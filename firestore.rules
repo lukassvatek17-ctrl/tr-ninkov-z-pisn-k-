@@ -24,6 +24,18 @@ service cloud.firestore {
       allow delete: if inn() && me() == u;
     }
 
+    // Totéž s profilovkou, když ji člověk kamarádům povolí
+    match /lide/{v} {
+      function foto(d) {
+        return d.keys().size() == 12 && d.keys().hasAll(['n', 'kod', 'l', 'x', 's', 'sd', 't', 'wd', 'wx', 'wt', 'r', 'f'])
+          && nick(d.n) && d.kod is string && d.kod.size() == 10
+          && count(d.l) && count(d.x) && count(d.s) && count(d.t) && count(d.wx) && count(d.wt)
+          && day(d.sd) && day(d.wd) && d.r is string && d.r.size() <= 400
+          && d.f is string && d.f.size() <= 60000;
+      }
+      allow create, update: if inn() && me() == v && foto(request.resource.data);
+    }
+
     // Kód vede jen k přezdívce. Vypsat kódy nejde, musí ho člověk dostat.
     match /kody/{k} {
       allow get: if inn();

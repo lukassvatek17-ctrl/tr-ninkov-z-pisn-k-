@@ -3,7 +3,7 @@
 Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s minulým tréninkem, vlastní sestavy a ranní váha.
 
 - Po otevření stránky v Chromu na Androidu ji jde nainstalovat na plochu. Pak běží i bez internetu.
-- V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu. Jen kdo si zapne kamarády, posílá do Firebase přezdívku, level, XP, sérii, počet tréninků a rekordy, když je povolí.
+- V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu. Jen kdo si zapne kamarády, posílá do Firebase přezdívku, level, XP, sérii, počet tréninků a rekordy a profilovku, když je povolí.
 - Záloha a obnovení: tlačítko **Záloha** na obrazovce Cviky. Soubor se zálohou ani fotky InBody sem nenahrávej, repozitář je veřejný.
 
 ## Pro úpravy
@@ -20,7 +20,7 @@ Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s mi
 | `figury.js` | kreslené ukázky cviků |
 | `uloziste.js` | ukládání do telefonu |
 | `prehled.js` | dlouhodobé grafy v Souhrnu tréninku |
-| `profil.js` | jméno a profilovka, ikona nebo vlastní fotka; zůstává jen v telefonu |
+| `profil.js` | jméno a profilovka, ikona nebo vlastní fotka; kamarádi ji vidí jen po povolení |
 | `uspechy.js` | série zapisování, XP, levely a odznaky, vše spočítané ze zápisů |
 | `kamaradi.js` | kamarádi: profil, kód, žebříček; jediná část, která něco posílá, a jen po zapnutí |
 | `firestore.rules` | pravidla ve Firebase, kdo co smí číst a měnit |
