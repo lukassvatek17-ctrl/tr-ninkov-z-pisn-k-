@@ -28,6 +28,8 @@ const r2=x=>Math.round(x*100)/100;
 function weeks(){const g={};for(const x of weights())(g[monday(x.d)]??=[]).push(x.v);let p=null;
   return Object.keys(g).sort().map(d=>{const a=g[d],avg=r2(a.reduce((q,x)=>q+x,0)/a.length),z=p===null?null:r2(avg-p);p=avg;
     return{d,avg,z,n:a.length,...(a.length<4?{k:'part',l:'málo vážení'}:z===null?{k:'',l:'první týden'}:grade(z,phaseOn(key(shift(asDate(d),6)))))}})}
+// Kolik ten den snědl: ručně zadané kcal, jinak nastavená makra
+const eaten=d=>{const x=at('aktivita',d)?.kc;return isN(x)?x:goalOn(d)?.v.kcal??null};
 const goalOn=d=>log('cile').filter(x=>x.d<=d&&isN(x.v.kcal)).pop();
 function form(d){const w=at('vaha',d),j=at('strava',d)||{};return{d,w:s(w),kcal:s(j.kcal),b:s(j.b),s:s(j.s),t:s(j.t),wasw:isN(w),wasf:at('strava',d)!=null}}
 const keep=()=>store.set('telo-form',B&&(B.dw||B.df)?B:null);
@@ -111,7 +113,7 @@ function bmr(){const i=log('inbody').filter(x=>x.d!==H0&&isN(x.v.bmr_kcal)).pop(
 function upkeep(){
   const all=weights(),e=all[all.length-1];if(!e||e.d<plus(today(),-7))return null;
   const w=all.filter(x=>x.d>=plus(e.d,-27)),n=w.length,X=w.map(x=>day(x.d)),span=X[n-1]-X[0];if(n<10||span<13)return null;
-  let eat=0;for(let i=0;i<=span;i++){const c=goalOn(plus(w[0].d,i));if(!c)return null;eat+=c.v.kcal}eat/=span+1;
+  let eat=0;for(let i=0;i<=span;i++){const c=eaten(plus(w[0].d,i));if(c===null)return null;eat+=c}eat/=span+1;
   const mx=X.reduce((a,b)=>a+b)/n,my=w.reduce((a,x)=>a+x.v,0)/n,sxx=X.reduce((a,x)=>a+(x-mx)**2,0),k=w.reduce((a,x,i)=>a+(X[i]-mx)*(x.v-my),0)/sxx;
   const er=Math.sqrt(w.reduce((a,x,i)=>a+(x.v-my-k*(X[i]-mx))**2,0)/(n-2)/sxx),r50=x=>Math.round(x/50)*50,half=Math.max(100,Math.ceil(2*er*7700/50)*50);
   return half>500?null:{m:r50(eat-k*7700),half,n,days:span+1};
@@ -119,6 +121,64 @@ function upkeep(){
 // Co váha opravdu dělá: průměrná změna za poslední skončené týdny v téhle fázi
 function trend(ws){const now=monday(today()),from=phaseFrom(),a=ws.filter(x=>x.n>=4&&x.d<now&&x.d>=plus(now,-35)&&(!from||x.d>=monday(from)));if(a.length<2)return null;
   const p=a[0],q=a[a.length-1],w=Math.round((day(q.d)-day(p.d))/7);return{z:r2((q.avg-p.avg)/w),w,n:a.length,q}}
+/* Aktivita po dnech: telo/aktivita, log {datum: {kr kroky, dr druh tréninku nebo null, m minuty, tk spálené kcal z hodinek, kc snědené kcal}}; co chybí, není zapsané.
+   met je náročnost bez klidového výdeje, krok kolik kroků za minutu se při ní ujde (aby se nepočítaly podruhé). */
+const ACT={gym:{n:'Posilovna',met:3,krok:15},beh:{n:'Běh',met:8,krok:160},chuze:{n:'Chůze',met:2.5,krok:110},kolo:{n:'Kolo',met:6,krok:0},plav:{n:'Plavání',met:5,krok:0},sport:{n:'Jiný sport',met:5,krok:80}};
+const r50=x=>Math.round(x/50)*50,massOn=d=>weights().filter(x=>x.d<=d).pop()?.v||weights()[0]?.v||null;
+// Krok má zhruba 0,75 m a chůze stojí navíc asi 0,5 kcal na kilo a kilometr
+const trainK=(v,m)=>!v.dr?0:isN(v.tk)?v.tk:isN(v.m)?ACT[v.dr].met*m*v.m/60:null;
+const stepK=(v,m)=>isN(v.kr)?Math.max(0,v.kr-(v.dr&&isN(v.m)?ACT[v.dr].krok*v.m:0))*m*.000375:null;
+const acts=()=>log('aktivita').filter(x=>x.v&&typeof x.v==='object').map(x=>({d:x.d,v:{...x.v,dr:ACT[x.v.dr]?x.v.dr:x.v.dr===undefined?undefined:null}}));
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+// Obvyklý den za poslední 4 týdny. Udržovací kalorie už běžnou aktivitu obsahují, proto se k nim přičítá jen rozdíl proti obvyklému dni.
+function usual(){
+  const from=plus(today(),-27),a=acts().filter(x=>x.d>=from&&x.d<=today()),st=a.map(x=>stepK(x.v,massOn(x.d)||0)).filter(x=>x!==null),tr=a.filter(x=>x.v.dr).map(x=>trainK(x.v,massOn(x.d)||0)).filter(x=>x!==null);
+  const all=h.trained(),on=new Set([...all.filter(d=>d>=from&&d<=today()),...a.filter(x=>x.v.dr).map(x=>x.d)]),first=[...all,...a.map(x=>x.d)].sort()[0]||today(),days=Math.min(28,day(today())-day(first)+1),share=days<14?4/7:Math.min(1,on.size/days);
+  return{s:mean(st),t:tr.length?mean(tr)*share:null,n:a.length,fresh:days<14};
+}
+// Odhad jednoho dne: výdej, příjem a rozdíl. Bez zápisu se nic nepočítá.
+function dayBalance(v,d,c){
+  const m=massOn(d),inn=isN(v.kc)?v.kc:goalOn(d)?.v.kcal??null,known=v.dr!==undefined||isN(v.kr);if(!m)return{inn,out:null};
+  const S=stepK(v,m),T=v.dr===undefined&&!isN(v.kr)?null:trainK(v,m);let out=null;
+  if(c.e)out=c.e.m+(S!==null&&c.u.s!==null?S-c.u.s:0)+(T!==null&&c.u.t!==null?T-c.u.t:0);
+  else if(c.b&&known)out=c.b.v*1.2+(S||0)+(T||0);
+  return{inn,out,S,T,z:out!==null&&inn!==null?inn-out:null};
+}
+let actW=0;
+const balT=z=>{const x=r50(z);return x?sg(x,0):'±0'},context=()=>({e:upkeep(),b:bmr(),u:usual()});
+function actText(v){return[isN(v.kr)?`${f(v.kr)} kroků`:'',v.dr?ACT[v.dr].n+(isN(v.m)?` ${f(v.m)} min`:'')+(isN(v.tk)?` (${f(v.tk)} kcal)`:''):'',isN(v.kc)?`snědeno ${f(v.kc)} kcal`:''].filter(Boolean).join(', ')||'Bez tréninku'}
+function actHtml(){
+  const c=context(),mo=plus(monday(today()),7*actW),by=new Map(acts().map(x=>[x.d,x.v])),days=Array.from({length:7},(_,i)=>plus(mo,i)).filter(d=>d<=today()),R=days.filter(d=>by.has(d)).map(d=>({d,...dayBalance(by.get(d),d,c)})),Z=R.filter(x=>x.z!=null),P=PH[phaseOn(today())],sum=Z.reduce((a,x)=>a+x.z,0),avg=Z.length?sum/Z.length:0;
+  const could=c.e||c.b,W=['Po','Út','St','Čt','Pá','So','Ne'];
+  return`<section class="fbox akt"><h2>Aktivita a kalorie po dnech</h2>
+  <div class="row pn"><button data-aw="-1" aria-label="Předchozí týden">‹</button><b class="x">${actW?`${dm(mo)} až ${dm(plus(mo,6))}`:'Tento týden'}</b><button data-aw="1" aria-label="Další týden" ${actW<0?'':'disabled'}>›</button></div>
+  <ul>${days.reverse().map(d=>{const v=by.get(d),x=R.find(y=>y.d===d);return`<li><button data-tdlg="aktivita" data-id="${d}"><span class="dn">${W[(asDate(d).getDay()+6)%7]}<small>${dm(d)}</small></span><span class="x">${v?esc(actText(v)):'<i>Zapsat</i>'}</span>${x&&x.z!=null?`<b class="num">${balT(x.z)}<small>kcal</small></b>`:v?'':'<b>+</b>'}</button></li>`}).join('')}</ul>
+  ${Z.length?`<p class="kc num"><b>${r50(avg)?`Asi ${f(Math.abs(r50(avg)))} kcal ${avg>0?'v plusu':'v minusu'}`:'Zhruba na nule'}</b></p><p>Průměr na den ${Z.length===1?'z 1 zapsaného dne':`ze ${Z.length} zapsaných dnů`.replace('ze 5','z 5').replace('ze 6','z 6')}${Z.length>1?`, dohromady ${balT(sum)} kcal`:''}. Na ${P.n} se hodí ${P===PH.udrz?'být do 100 kcal od nuly':`${P.r1>0?'plus':'minus'} ${f(Math.min(Math.abs(P.r1),Math.abs(P.r2)))} až ${f(Math.max(Math.abs(P.r1),Math.abs(P.r2)))} kcal denně`}.</p>`:`<p class="dim note">${!could?'Aby šlo spočítat plus nebo minus, zadej níž bazál.':'Zapiš kroky a trénink a uvidíš, jestli jsi ten den byl v plusu, nebo v minusu.'}</p>`}
+  <details><summary>Jak se to počítá</summary><p>Je to odhad, klidně o pár set kcal vedle. Nezapsané dny se nepočítají a radu nahoře tohle nemění, ta vychází z váhy.</p>
+  <p>${c.e?`<strong>Spálíš:</strong> tvůj obvyklý den, asi ${f(c.e.m)} kcal podle vývoje váhy. Obvyklý pohyb už v něm je, proto se přičte nebo odečte jen to, o co ses hýbal víc nebo míň než jindy. Co je u tebe obvyklé, se učí z toho, co zapisuješ (zatím ${c.u.n===1?'1 den':`${c.u.n} ${c.u.n>1&&c.u.n<5?'dny':'dnů'}`}), takže první dny vyjdou blízko sebe.${c.u.fresh?' První dva týdny počítám, že trénuješ 4× týdně.':''}`:'<strong>Spálíš:</strong> bazál krát 1,2 na trávení a běžný pohyb, k tomu kroky a trénink. Až bude dost vážení, začne se počítat přesněji z vývoje váhy.'}</p>
+  <p><strong>Trénink:</strong> kcal z hodinek mají přednost. Jinak se počítá na kilo váhy a hodinu: ${Object.values(ACT).map(x=>`${x.n.toLowerCase()} ${f(x.met)}`).join(', ')} kcal.</p>
+  <p><strong>Kroky:</strong> 1 000 kroků je zhruba ${f(Math.round((massOn(today())||80)*.375))} kcal. Kroky udělané při tréninku se odečtou, aby se nepočítaly dvakrát.</p>
+  <p><strong>Jíš:</strong> nastavená makra, pokud u dne nezadáš jiné číslo.</p></details></section>`;
+}
+function actDialog(d){
+  const old=at('aktivita',d)??null,v=acts().find(x=>x.d===d)?.v||{},dl=$('#tdlg');dl.dataset.kind='aktivita';
+  let dr=old?v.dr||'':h.trained().includes(d)?'gym':'';
+  const F=(id,l,val,ph='')=>`<label class="f">${l}<input id="g-${id}" inputmode="numeric" autocomplete="off" placeholder="${ph}" value="${s(val)}"></label>`,g=goalOn(d);
+  dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">${d===today()?'Dnes':cap(asDate(d).toLocaleDateString('cs-CZ',{weekday:'long'}))} ${dm(d)}</h2>${F('kr','Počet kroků',v.kr,'Třeba 8000')}
+  <div class="f"><span>Trénink</span><div class="sgs" role="group" aria-label="Druh tréninku">${[['','Bez tréninku'],...Object.entries(ACT).map(([k,x])=>[k,x.n])].map(([k,n])=>`<button type="button" data-dr="${k}" aria-pressed="${k===dr}">${n}</button>`).join('')}</div></div>
+  <div class="row" id="g-tr">${F('m','Délka (minuty)',v.m,'Třeba 90')}${F('tk','Spáleno (kcal)',v.tk,'Z hodinek')}</div>
+  <p class="dim note" id="g-tn">Spálené kcal vyplň, jen když je znáš, třeba z hodinek.</p>${F('kc','Snědeno (kcal)',v.kc,g?`Podle maker ${f(g.v.kcal)}`:'')}
+  <p class="act-r num" id="g-res" role="status"></p><p id="g-err" role="alert"></p><div class="row" style="margin-top:12px"><button type="submit" class="go x">Uložit</button><button type="button" data-gx>Zrušit</button></div>${old?'<button type="button" class="bare rmday" data-adel style="margin-top:10px;color:var(--down)">Smazat zápis dne</button>':''}</form>`;
+  const c=context(),val=id=>$('#g-'+id).value.trim().replace(/\s/g,''),LIM={kr:[0,120000,'kroky'],m:[1,900,'délku tréninku'],tk:[0,8000,'spálené kcal'],kc:[0,15000,'snědené kcal']};
+  const read=()=>{const o={},bad=[];for(const k in LIM){if((k==='m'||k==='tk')&&!dr)continue;const t=val(k);if(!t)continue;const n=/^\d+$/.test(t)?+t:NaN;if(!(n>=LIM[k][0]&&n<=LIM[k][1]))bad.push(LIM[k][2]);else o[k]=n}
+    if(dr)o.dr=dr;else if(isN(o.kr)||!isN(o.kc))o.dr=null;return{o,bad}};
+  const live=()=>{$('#g-err').textContent='';$('#g-tr').hidden=$('#g-tn').hidden=!dr;const{o,bad}=read(),ready=!bad.length&&(isN(o.kr)||isN(o.m)||isN(o.tk)||isN(o.kc)),x=ready?dayBalance(o,d,c):null;
+    $('#g-res').innerHTML=x&&x.z!=null?`Spálíš asi ${f(r50(x.out))} kcal, jíš ${f(x.inn)} kcal. <strong>${r50(x.z)?`${f(Math.abs(r50(x.z)))} kcal ${x.z>0?'v plusu':'v minusu'}`:'Zhruba na nule'}.</strong>`:''};
+  dl.oninput=live;live();dl.showModal();dl.scrollTop=0;
+  const save=(x,m)=>{put('telo-aktivita',d,x);dl.close();const y=scrollY;body();scrollTo(0,y);toast(m,()=>{put('telo-aktivita',d,old);body()})};
+  dl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('dr'in b.dataset){dr=b.dataset.dr;for(const x of dl.querySelectorAll('[data-dr]'))x.setAttribute('aria-pressed',x===b);return live()}if('gx'in b.dataset)dl.close();if('adel'in b.dataset)save(null,'Zápis dne smazán')};
+  dl.firstChild.onsubmit=e=>{e.preventDefault();const{o,bad}=read(),er=t=>$('#g-err').textContent=t;if(bad.length)return er('Zkontroluj '+bad.join(' a ')+'.');if(dr&&!isN(o.m)&&!isN(o.tk))return er('Doplň délku tréninku, nebo spálené kcal.');save(o,'Uloženo')};
+}
 function phaseHtml(ws){
   const ph=phaseOn(today()),P=PH[ph],t=trend(ws),g=t&&grade(t.z,ph),real=t&&(t.z>=PH.bulk.lo?'bulk':t.z<=-.15?'cut':'udrz'),from=phaseFrom();
   // Když poslední týden už fázi odpovídá, nevaruj, jen řekni, že to kolísá
@@ -162,7 +222,7 @@ function body(){
   const seg=['ruka_l_pct','ruka_p_pct','trup_pct','noha_l_pct','noha_p_pct'],c=(v,x)=>`<td>${isN(v[x])?f(v[x]):typeof v[x]==='string'?esc(v[x]):'–'}</td>`;
   const table=(cols)=>`<div class="tw"><table><thead><tr><th>Sken</th>${cols.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${[...ib].reverse().map(x=>`<tr><th>${dmy(x.d)}</th>${cols.map(q=>c(x.v,q[0])).join('')}</tr>`).join('')}</tbody></table></div>`;
   $('#t-adv').innerHTML=eatHtml(adv);
-  el.innerHTML=`${phaseHtml(ws)}
+  el.innerHTML=`${phaseHtml(ws)}${actHtml()}
   <section class="fbox makra"><div class="row"><h2 class="x">Denní makra</h2><button data-tdlg="cile" ${at('cile',today())?`data-id="${today()}"`:''}>${g?'Změnit':'Nastavit'}</button></div>${g?`<p class="dim note">${f(g.v.kcal)} kcal, platí od ${dmy(g.d)}.</p><div class="six">${GM.map(([k,l],i)=>`<div class="${i<3?'big':''}"><b class="num">${isN(g.v[k])?f(g.v[k])+' g':'–'}</b>${l.replace(' (g)','')}</div>`).join('')}</div>`:'<p class="dim note">Nastav je jednou a platí každý den, dokud je nezměníš.</p>'}</section>
   ${energyHtml(g)}
   <div class="facts three">${card(lk?kg(lk.avg)+' kg':'–','průměr týdne',lk?`od ${dm(lk.d)}${lk.z===null?'':', změna '+sg(lk.z)+' kg'}`:'až po 4 váženích')}${li&&isN(li.v.tuk_pct)?card(f(li.v.tuk_pct)+' %','tělesný tuk','InBody '+dmy(li.d)):''}${li&&isN(li.v.svaly_kg)?card(f(li.v.svaly_kg)+' kg','svaly','InBody '+dmy(li.d)):''}</div>
@@ -245,6 +305,7 @@ function bmrDialog(){
 }
 function dialog(kind,id,pre){
   if(kind==='bmr')return bmrDialog();
+  if(kind==='aktivita')return actDialog(id);
   editId=id||null;const ib=kind==='inbody',old=id?at(kind,id):null,v=old||(ib?{}:{...(goalOn(today())?.v||{}),note:''}),dl=$('#tdlg');dl.dataset.kind=kind;
   const val=k=>s(pre?.v[k]??v[k]),miss=k=>pre&&pre.v[k]==null,chk=k=>pre&&(miss(k)?!isN(v[k]):!pre.sure[k]),was=k=>pre&&old&&!miss(k)&&(old[k]??null)!==pre.v[k];
   const todo=pre?IB.filter(([k])=>chk(k)).length+(pre.dateSure?0:1):0,diff=pre&&old?IB.filter(([k])=>was(k)).length:0;
@@ -282,6 +343,7 @@ function click(b){const q=b.dataset;
   if(q.ph){const d=today(),old=at('faze',d)??null,was=phaseOn(plus(d,-1));if(q.ph===phaseOn(d))return true;
     put('telo-faze',d,q.ph===was?null:q.ph);const y=scrollY;body();scrollTo(0,y);toast('Fáze: '+PH[q.ph].n,()=>{put('telo-faze',d,old);body()});return true}
   if(q.span){span=q.span;store.set('telo-graf',span);body();return true}
+  if(q.aw){actW=Math.min(0,actW+ +q.aw);const y=scrollY;body();scrollTo(0,y);return true}
   if(q.mon){mon=Math.max(0,mon+ +q.mon);const y=scrollY;body();scrollTo(0,y);return true}
   if(q.dayOpen){B=form(q.dayOpen);keep();screen();scrollTo(0,$('nav.main').offsetTop);return true}
   if('accept'in q){const a=advice(weeks()),d=today();if(!a?.n)return true;const old=at('cile',d)??null;put('telo-cile',d,a.n);body();toast(`Nastaveno: ${isN(a.n.s)?f(a.n.s)+' g sacharidů, ':''}${f(a.n.kcal)} kcal`,()=>{put('telo-cile',d,old);body()});return true}
