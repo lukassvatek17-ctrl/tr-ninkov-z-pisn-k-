@@ -42,7 +42,7 @@ function stats(){
     if(x.vaha&&x.food&&x.act&&(x.train||x.rest))add('celyden',d);
   }
   const now=days.has(T)?days.get(T).run:days.get(plus(T,-1))?.run||0;
-  return{M,xp,days,now,best:M.streak?.at(-1)[1]||0,on:days.has(T)};
+  return{M,xp,wT,days,now,best:M.streak?.at(-1)[1]||0,on:days.has(T)};
 }
 
 /* ---------- odznaky ---------- */
@@ -107,6 +107,13 @@ function all(){
 /* ---------- obrazovka ---------- */
 const TN=['bronz','stříbro','zlato','diamant'];
 const badge=(x,big)=>{const c=CATS[x.c],hid=c.hid&&!x.at;return`<li class="bdg ${x.at?'t'+x.t:'no'}${big?' big':''}"><span class="ic">${svg(c.ico)}</span><b>${hid?'Tajný úspěch':esc(x.name)}</b><small>${hid?'Přijde sám':esc(x.d)}</small>${x.at?`<small class="ok">✓ ${dm(x.at)}</small>`:hid||x.v===1?'':`<span class="pr"><i style="width:${Math.min(100,x.now/x.v*100).toFixed(0)}%"></i></span><small class="num">${f(Math.floor(x.now))} z ${f(x.v)}</small>`}</li>`};
+// Série zvlášť podle druhu zápisu. Tréninky se počítají po týdnech, aby nikoho netlačily cvičit každý den.
+function runs(a){
+  const T=today(),run=(has,cur,step)=>{let n=0,d=has(cur)?cur:plus(cur,-step);while(has(d)){n++;d=plus(d,-step)}return n},top=(l,step)=>{let b=0,n=0,p='';for(const d of l){n=p&&plus(p,step)===d?n+1:1;p=d;b=Math.max(b,n)}return b};
+  const w=Object.keys(a.wT).sort(),o=[['bar','Trénink',run(d=>!!a.wT[d],monday(T),7),top(w,7),x=>pl(x,'týden','týdny','týdnů'),!!a.wT[monday(T)]]];
+  for(const[i,l,k]of[['scale','Váha','vaha'],['fork','Jídlo','food'],['shoe','Aktivita','act']]){const has=d=>!!a.days.get(d)?.[k];o.push([i,l,run(has,T,1),top([...a.days.keys()].filter(has).sort(),1),dny,has(T)])}
+  return o;
+}
 let tab='p';
 function click(b){if(!b.dataset.ut)return false;tab=b.dataset.ut;screen();return true}
 function screen(){
@@ -116,6 +123,7 @@ function screen(){
   <section class="lvc"><div class="lvn num"><small>Level</small>${L.l}</div><div class="x"><b>${L.rank}</b><div class="xpb" role="img" aria-label="${f(L.in)} z ${f(L.of)} XP do dalšího levelu"><i style="width:${(L.in/L.of*100).toFixed(1)}%"></i></div><small class="num">Ještě ${f(L.of-L.in)} XP do levelu ${L.l+1}</small></div></section>
   <section class="fbox stk ${a.on?'on':''}"><div class="row"><span class="fl">${svg('flame')}</span><div class="x"><b class="num">${dny(a.now)} v řadě</b><small>${a.on?'Dnešek máš zapsaný.':a.now?'Dnes ještě nic. Stačí váha, trénink nebo rest day.':'Zapiš cokoliv a série začne.'}</small></div><div class="bst"><b class="num">${f(a.best)}</b><small>nejdelší</small></div></div>
   <div class="wk7">${['Po','Út','St','Čt','Pá','So','Ne'].map((l,i)=>{const d=plus(mo,i),on=a.days.has(d);return`<span class="${on?'on':''} ${d===T?'now':''}"><i>${on?'✓':''}</i>${l}</span>`}).join('')}</div></section>
+  <section class="fbox"><h2>Série podle zápisů</h2><div class="srs">${runs(a).map(([i,l,n,b,w,on])=>`<div class="${on?'on':''}"><span class="ic">${svg(i)}</span><div><small>${l}</small><b class="num">${w(n)}</b><small>nejdéle ${f(b)}</small></div></div>`).join('')}</div><p class="dim note">Trénink se počítá po týdnech, stačí jeden za týden. Ostatní po dnech. Barevně je, co už máš zapsané teď.</p></section>
   ${near.length?`<section class="fbox"><h2>Nejblíž máš</h2><ul class="bgs">${near.map(x=>badge(x)).join('')}</ul></section>`:''}
   ${last.length?`<section class="fbox"><h2>Naposledy získané</h2><ul class="bgs">${last.map(x=>badge(x)).join('')}</ul></section>`:''}
   <section class="fbox"><h2>Za co jsou XP</h2><ul class="tips"><li>Trénink ${XP.train} XP, nejvýš 5× týdně, každý další ${XP.more} XP.</li><li>Zlepšení u cviku ${XP.up} XP, nejvýš 6 za den. Osobní rekord ${XP.rec} XP, nejvýš 2 za den.</li><li>Váha, jídlo, kroky a rest day po ${XP.note} XP za den. Sken InBody ${XP.scan} XP.</li><li>Úspěch ${XP.tier.map((x,i)=>`${TN[i]} ${x}`).join(', ')} XP.</li><li>Série se počítá po dnech, kdy cokoliv zapíšeš. Rest day do ní patří taky.</li></ul></section>`:CATS.map((c,i)=>{const l=[...a.got,...a.left].filter(x=>x.c===i),n=l.filter(x=>x.at).length,o=LIST.filter(x=>x.c===i).map(x=>l.find(y=>y.id===x.id));

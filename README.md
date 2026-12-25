@@ -13,13 +13,13 @@ Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s mi
 | Soubor | Co v něm je |
 | --- | --- |
 | `index.html` | vzhled, cviky, tréninky, souhrn |
-| `telo.js` | záložka Váha |
+| `telo.js` | záložka Váha a strava |
 | `inbody.js` | čtení listu InBody 270 z obrázku přímo v telefonu |
 | `jidlo.js` | čtení snědeného jídla ze screenshotu Kalorických tabulek |
 | `cteni/v1/` | čtečka textu [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0) a český model, stahuje se až při prvním použití |
 | `figury.js` | kreslené ukázky cviků |
 | `uloziste.js` | ukládání do telefonu |
-| `prehled.js` | dlouhodobé grafy v Souhrnu |
+| `prehled.js` | dlouhodobé grafy v Souhrnu tréninku |
 | `uspechy.js` | série zapisování, XP, levely a odznaky, vše spočítané ze zápisů |
 | `zaloha.js` | záloha a obnovení |
 | `sw.js` | běh bez internetu |
