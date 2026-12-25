@@ -13,7 +13,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | Soubor | Co v něm je |
 | --- | --- |
 | `index.html` | vzhled, cviky, tréninky, souhrn |
-| `telo.js` | záložka Váha a strava |
+| `telo.js` | záložka Tělo (Dnes, Váha, Jídlo, InBody) |
 | `inbody.js` | čtení listu InBody 270 z obrázku přímo v telefonu |
 | `jidlo.js` | čtení snědeného jídla ze screenshotu Kalorických tabulek |
 | `cteni/v1/` | čtečka textu [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0) a český model, stahuje se až při prvním použití |
