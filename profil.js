@@ -33,7 +33,7 @@ function open(){
   const d=$('#jdlg'),old={j:jmeno(),f:foto(),s:h.share()};let f=old.f,b=icon(f)?.b??0;d.setAttribute('aria-label','Profil');
   d.innerHTML=`<form method="dialog" class="prof"><div id="j-main"><div class="ptop"><span id="j-av"></span><label class="f x">Jméno<input id="j-n" maxlength="20" autocomplete="off" value="${esc(old.j)}"></label></div>
   <h3>Profilovka</h3><div class="two"><button type="button" data-pf>Vlastní fotka</button><button type="button" data-pl>Písmeno</button></div><input type="file" accept="image/*" id="j-f" hidden><p id="j-e" class="er" role="alert"></p>
-  ${old.s===null?'<p class="dim note">Jméno i profilovka zůstanou jen v tomhle telefonu a v záloze.</p>':`<label class="check"><input type="checkbox" id="j-s" ${old.s?'checked':''}><span>Ukázat profilovku kamarádům</span></label>`}
+  ${old.s===null?'<p class="dim note">Kamarádi jméno ani profilovku neuvidí.</p>':`<label class="check"><input type="checkbox" id="j-s" ${old.s?'checked':''}><span>Ukázat profilovku kamarádům</span></label>`}
   <div class="pik" role="group" aria-label="Ikony">${Object.entries(IK).map(([k,[e,l]])=>`<button type="button" data-pi="${k}" aria-label="${l}">${e}</button>`).join('')}</div>
   <div class="pbg" role="group" aria-label="Barva pozadí ikony">${BG.map(([c,l],i)=>`<button type="button" data-pb="${i}" aria-label="${l}"><i style="background:${c}"></i></button>`).join('')}</div>
   <div class="row pend"><button type="submit" class="go x">Uložit</button><button type="button" data-gx>Zrušit</button></div><button type="button" class="bare" data-nast>Další nastavení ›</button></div>
