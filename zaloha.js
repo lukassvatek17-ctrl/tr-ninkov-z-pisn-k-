@@ -35,8 +35,17 @@ async function open(){
   <p id="z-err" class="er" role="alert"></p><div id="z-ok"></div><button class="bare" data-z="close">Zavřít</button>`;
   $('#z-f').onchange=async e=>{const x=e.target.files[0];e.target.value='';if(x)check(await x.text())};
   if(!dl.open)dl.showModal();
-  if(has){const text=await build();file=new File([text],`zapisnik-zaloha-${today()}.txt`,{type:'text/plain'});
+  if(has){file=await make();
     const b=$('[data-z=share]',dl);if(b)b.hidden=!navigator.canShare?.({files:[file]})}
+}
+const make=async()=>new File([await build()],`zapisnik-zaloha-${today()}.txt`,{type:'text/plain'});
+const done=()=>{store.set('zaloha',Date.now());h.redraw()};
+const save=f=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);done();toast('Záloha je ve Stažených souborech')};
+// Záloha na jedno klepnutí: rovnou nabídka sdílení, kde nejde, tak stažení
+async function quick(){
+  let f;try{f=await make()}catch{return toast('Zálohu se nepovedlo připravit.')}
+  if(!navigator.canShare?.({files:[f]}))return save(f);
+  try{await navigator.share({files:[f],title:'Záloha zápisníku'});done();toast('Záloha odeslána')}catch(x){if(x?.name!=='AbortError')save(f)}
 }
 async function check(text){
   const er=$('#z-err'),ok=$('#z-ok');er.textContent='';ok.innerHTML='';
@@ -53,15 +62,15 @@ async function use(replace){
   if(replace)for(const k of['pending','drafts'])store.set(k,{});
   store.set('sestava',null);navigator.storage?.persist?.().catch(()=>{});reload('obnoveno');
 }
-dl.addEventListener('click',async e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=b.dataset.z,done=()=>{store.set('zaloha',Date.now());h.redraw()};
+dl.addEventListener('click',async e=>{const b=e.target.closest('[data-z]');if(!b)return;const z=b.dataset.z;
   if(z==='close')return dl.close();
   if(z==='pick')return $('#z-f').click();
   if(z==='text')return check($('#z-t').value);
   if(z==='merge'||z==='replace'){b.disabled=true;await use(z==='replace');b.disabled=false;return}
   if(!file)return;
   if(z==='share'){try{await navigator.share({files:[file],title:'Záloha zápisníku'});done();dl.close();toast('Záloha odeslána')}catch(x){if(x?.name!=='AbortError')$('#z-err').textContent='Odeslání nejde spustit. Použij Stáhnout do telefonu.'}return}
-  if(z==='down'){const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);done();dl.close();toast('Záloha je ve Stažených souborech')}
+  if(z==='down'){save(file);dl.close()}
 });
 function hello(){if(store.get('zprava',null)==='obnoveno'){store.set('zprava',null);toast('Záloha načtena',async()=>{await ULOZISTE.undo();reload('')})}}
-return{open,due,hello};
+return{open,quick,due,hello};
 };
