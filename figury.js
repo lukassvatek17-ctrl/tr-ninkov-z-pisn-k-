@@ -1,0 +1,238 @@
+// Kreslené postavy: každý pohyb má začátek (a) a konec (b), mezi nimi se plynule přechází.
+// Boční pohled: S rameno, H kyčel, W zápěstí, F kotník. Přední pohled (front): x je vzdálenost od osy těla.
+// p = nářadí, c = pokyny. Svaly ke každému pohybu jsou v U: hlavní se kreslí zlatě, vedlejší jsou jen v popisu.
+const FIG=(()=>{
+const ARM=21,LEG=27,lerp=(a,b,t)=>a+(b-a)*t,mix=(p,q,t)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)],R=n=>Math.round(n*10)/10;
+function ik(a,b,l,dir){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.01,m=Math.min(d,2*l-.2);dx/=d;dy/=d;const h=Math.sqrt(l*l-m*m/4);return[[a[0]+dx*m/2+dy*h*dir,a[1]+dy*m/2-dx*h*dir],[a[0]+dx*m,a[1]+dy*m]]}
+const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]);
+function arc(oA,oB,o,l,dA,dB,t,pa,pb){const A=ik(oA,pa,l,dA),B=ik(oB,pb,l,dB);const f=(x,y)=>{let d=y-x;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return x+d*t};
+  const u=f(ang(oA,A[0]),ang(oB,B[0])),v=f(ang(A[0],A[1]),ang(B[0],B[1]));const j=[o[0]+Math.cos(u)*l,o[1]+Math.sin(u)*l];return[j,[j[0]+Math.cos(v)*l,j[1]+Math.sin(v)*l]]}
+const L=(pts,w,c,o='')=>`<polyline points="${pts.map(p=>R(p[0])+','+R(p[1])).join(' ')}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`;
+const C=(p,r,c)=>`<circle cx="${R(p[0])}" cy="${R(p[1])}" r="${r}" fill="var(--${c})"/>`;
+const B=(x,y,w,h,r,c)=>`<rect x="${R(x)}" y="${R(y)}" width="${R(w)}" height="${R(h)}" rx="${r}" fill="var(--${c})"/>`;
+// Sval je hladký tvar z bodů [podíl délky od a k b, odsazení kolmo]; s = na které straně je předek.
+const blob=(ps,c)=>{const n=ps.length,q=i=>ps[(i+n)%n],z=p=>R(p[0])+' '+R(p[1]);return`<path d="M${z(ps[0])}${ps.map((p,i)=>{const a=q(i-1),b=q(i+1),d=q(i+2);return`C${z([p[0]+(b[0]-a[0])/6,p[1]+(b[1]-a[1])/6])} ${z([b[0]-(d[0]-p[0])/6,b[1]-(d[1]-p[1])/6])} ${z(b)}`}).join('')}Z" fill="var(--${c})" stroke="var(--tile)" stroke-width="1.3"/>`};
+const seg=(a,b,s,ps)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[(b[1]-a[1])/d*s,-(b[0]-a[0])/d*s];return ps.map(([f,o])=>[lerp(a[0],b[0],f)+n[0]*o,lerp(a[1],b[1],f)+n[1]*o])};
+const TRUP={ch:[[-.02,1],[.03,9],[.24,13],[.43,10],[.48,2],[.24,-3.5]],za:[[.02,-1],[.03,-9.5],[.3,-12],[.6,-10.5],[.8,-6],[.56,2.5],[.28,4]],chu:[[.0,1],[.03,8],[.13,11],[.23,10.5],[.24,2],[.12,-2]],chl:[[.18,2],[.18,10],[.3,12],[.42,9.5],[.46,3],[.32,-1]],
+  la:[[.16,0],[.12,-9.5],[.34,-12],[.62,-10.5],[.82,-6],[.58,2.5],[.32,4]],rh:[[.02,-3],[.02,-9],[.14,-10.5],[.24,-9],[.24,-1],[.12,1]],tr:[[-.28,-.5],[-.14,-7],[.06,-11.5],[.36,-10.5],[.24,-2],[-.02,5]],
+  lo:[[.52,-2],[.54,-9.5],[.78,-11],[1,-10],[1.02,-2],[.78,2]],ab:[[.42,3],[.42,9.5],[.66,10.5],[.94,9],[.94,3],[.68,2]],ob:[[.42,1],[.46,-5],[.86,-5],[.92,2],[.7,3]],gl:[[.9,-2],[.92,-10],[1.08,-12],[1.24,-8],[1.2,-1],[1.04,2]]};
+const NOHA={qu:[[.06,1],[.12,6.5],[.42,9],[.8,7],[.95,3],[.8,.4],[.42,-.5]],ha:[[.14,-1],[.16,-6.5],[.42,-8.5],[.78,-6.5],[.95,-3],[.78,-.6],[.42,.3]]},LYTKO=[[.06,-1],[.1,-5],[.32,-8.5],[.58,-6],[.7,-2],[.34,1]];
+const PAZE={bi:[[.12,.5],[.26,6],[.58,9],[.9,6],[1.04,1],[.6,-2.5]],te:[[.06,-.5],[.2,-6],[.54,-9],[.88,-6.5],[1.06,-1.5],[.56,2.5]],ds:[[-.3,0],[-.16,6],[.16,7],[.46,1],[.16,-7],[-.16,-6]],df:[[-.3,0],[-.16,6],[.16,7.4],[.46,2],[.16,0]],dr:[[-.36,1],[-.24,-6.5],[.12,-9],[.56,-4],[.4,2.5],[0,4]]},PREDL=[[.06,-3],[.06,3],[.3,5],[.72,3],[.72,-3],[.3,-5]];
+const plate=p=>C(p,14,'feq')+C(p,10.5,'feq2')+C(p,8.5,'feq')+C(p,2.5,'feq2');
+const stack=(x,t)=>B(x-11,-8,22,150,3,'feq2')+B(x-8,-4,16,142,2,'feq')+B(x-1,-4,2,142,0,'feq2')+[0,1,2,3,4,5].map(i=>B(x-7,(i<4?92:112)+(i<4?i*8:(i-4)*8+12)-(i<4?t*24:0),14,6.5,1.5,'fpad')).join('');
+
+function side(m,t,mu){
+  if(mu.includes('chu')&&mu.includes('chl'))mu=['ch'];if(mu.includes('la')&&mu.includes('rh'))mu=['za'];
+  const a=m.a,b={...m.a,...m.b},g=k=>mix(a[k],b[k],t),S=g('S'),H=g('H');
+  const ad=m.ad??-1,kd=m.kd??1;
+  const arm=(k,o=S)=>m.arc?arc(a.S,b.S,o,ARM,ad,ad,t,a[k],b[k]):ik(o,g(k),ARM,ad);
+  const leg=(k,o=H)=>m.larc?arc(a.H,b.H,o,LEG,kd,kd,t,a[k],b[k]):ik(o,g(k),LEG,k==='F2'?(m.kd2??kd):kd);
+  const[E,W]=arm('W'),[K,F]=leg('F');
+  const off=(ps,x,y)=>ps.map(p=>[p[0]+x,p[1]+y]);
+  const A2=a.W2?arm('W2'):off([E,W],5,-1.5),L2=a.F2?leg('F2'):off([K,F],5,-1);
+  const toe=(k,A,Kn)=>{const T=a[k]?g(k):null;if(T)return T;const u=ang(Kn,A)-Math.PI/2*(m.kd===-1&&k==='T'?-1:1);return[A[0]+Math.cos(u)*10,A[1]+Math.sin(u)*10+1]};
+  const T=toe('T',F,K),T2=a.F2?toe('T2',L2[1],L2[0]):off([T],5,-1)[0];
+  const u=[(S[0]-H[0])/40,(S[1]-H[1])/40],hd=m.head?g2(m.head,t):[S[0]+u[0]*15+(m.hx??2),S[1]+u[1]*15];
+  const x={S,H,E,W,K,F,T,W2:A2[1],F2:L2[1],t,hd};
+  const paint=fn=>mu.map(k=>{const q=fn(k);return q?blob(q,'fmus'):''}).join('');
+  const body=paint(k=>k==='ca'?seg(K,F,kd,LYTKO):NOHA[k]?seg(H,K,kd,NOHA[k]):TRUP[k]&&seg(S,H,m.flip?-1:1,TRUP[k]));
+  const near=L([S,E,W],12.5,'tile')+L([S,mix(S,E,.4)],9,'fig')+L([S,E,W],9,'fig');
+  const n=(m.p||[]).map(p=>props(p,x)),bk=n.map(q=>q[0]).join(''),fr=n.map(q=>q[1]||'').join('');
+  return bk+L([H,L2[0],L2[1],T2],9,'fig2')+(m.noFar?'':L([S,A2[0],A2[1]],7,'fig2'))+L([S,mix(S,H,.9)],17,'fig')+C(hd,9.5,'fig')+L([K,F],10,'fig')+L([H,K],13,'fig')+L([F,T],7,'fig')+
+    ghost(near,body)+paint(k=>PAZE[k]?seg(S,E,-ad,PAZE[k]):k==='fa'&&seg(E,W,1,PREDL))+fr;
+}
+// Paže nesmí zakrýt sval na trupu: sval je navrchu a paže přes něj jen prosvítá.
+const ghost=(arm,body)=>arm+body+(body?`<g opacity=".22">${arm}</g>`:'');
+const g2=(h,t)=>mix(h[0],h[1],t);
+function props(p,x){const[k,...v]=p,W=x.W;switch(k){
+  case'pad':return[L([[v[0],v[1]],[v[2],v[3]]],9,'fpad')];
+  case'post':return[L([[v[0],v[1]],[v[2],v[3]]],5,'feq')];
+  case'step':return[B(v[0],v[1],v[2],142-v[1],2,'feq')];
+  case'bar':return[plate(W),C(W,4,'feq2')];
+  case'barS':return[plate([x.S[0]-5,x.S[1]-5]),C([x.S[0]-5,x.S[1]-5],3.5,'feq2')];
+  case'padS':return[L([[x.S[0]-9,x.S[1]+2],[x.H[0]-10,x.H[1]-2]],8,'fpad')+L([[x.S[0]-5,x.S[1]-7],[x.S[0]+14,x.S[1]-7]],7,'fpad')];
+  case'db':return['',L([[W[0]-7,W[1]],[W[0]+7,W[1]]],3.5,'feq2')+L([[W[0]-7,W[1]-3],[W[0]-7,W[1]+3]],6,'feq')+L([[W[0]+7,W[1]-3],[W[0]+7,W[1]+3]],6,'feq')];
+  case'cable':return[L([v,[v[0]+(v[2]??14),v[1]]],4.5,'feq')+stack(v[0]+(v[2]??14),x.t)+L([[v[0],v[1]],W],1.8,'fline')+C(v,5,'feq'),L([[W[0]-1,W[1]-5],[W[0]+1,W[1]+5]],4,'feq2')];
+  case'lever':return[L([v,W],6,'feq')+C(v,6,'feq2'),L([[W[0],W[1]-5],[W[0],W[1]+5]],4.5,'feq2')];
+  case'roll':return[L([v,x.F],5,'feq')+C(v,5,'feq2'),C([x.F[0]+(v[2]||0),x.F[1]+(v[3]||0)],6,'fpad')];
+  case'sled':{const f=x.F,d=[.71,.71];return[L([[30,146],[150,26]],0,'feq')+L([[f[0]-10,f[1]-18],[f[0]+18,f[1]+10]],7,'feq')+plate([f[0]+16,f[1]-14])+L([[f[0]+6,f[1]-6],[v[0],v[1]]],4,'feq')]}
+  case'smith':{const q=v[0],y=v[1]==='S'?x.S[1]-5:W[1];return[L([[q-6,-9],[q+40,-9],[q+40,141],[q-40,141]],7,'feq')+[14,34,54,74,94].map(h=>C([q+40,h],1.8,'feq2')).join('')+L([[q,-8],[q,140]],4,'feq2')+B(q-6,y-11,12,22,3,'feq')]}
+  case'pullover':{const S=x.S,E=x.E,a=ang(S,W),o=[Math.cos(a+Math.PI/2)*9,Math.sin(a+Math.PI/2)*9],q=[lerp(38,43,x.t),lerp(126,108,x.t)];
+    return[L([[30,141],[112,141]],6,'feq')+L([[92,118],[78,141]],6,'feq')+L([[50,141],[30,62],[38,50],[S[0],S[1]+6]],6,'feq')+L([[S[0]-6,S[1]+8],q],5,'feq')+plate(q)+L([[S[0]+o[0],S[1]+o[1]],[W[0]+o[0]*.6,W[1]+o[1]*.6],W],5,'feq')+L([mix(S,E,.45),mix(S,E,1.05)].map(p=>[p[0]+o[0]*.9,p[1]+o[1]*.9]),8,'fpad'),L([[W[0]-1,W[1]-5],[W[0]+1,W[1]+5]],4.5,'feq2')]}
+  case'overarm':{const Q=[48,3],G=mix([104,10],[92,42],x.t),k=lerp(95,107,x.t)*Math.PI/180,q=[Q[0]+Math.cos(k)*112,Q[1]+Math.sin(k)*112];
+    return[L([[10,141],[122,141]],6,'feq')+L([[50,141],Q,[26,60],[18,141]],5.5,'feq')+L([[108,141],[108,79],[98,79]],5.5,'feq')+L([Q,q],5,'feq')+plate(q)+L([[96,79],[96,88]],8,'fpad')+L([[91,96],[104,96]],8,'fpad')+L([Q,G],7.5,'feq')+C(Q,5.5,'feq2')+L([G,[W[0]+3,W[1]-5]],3.5,'feq'),L([[W[0]-3,W[1]-6],[W[0]+3,W[1]+6]],4.5,'feq2')]}
+  case'lowarm':{const Q=[130,24],k=lerp(172,196,x.t)*Math.PI/180,q=[Q[0]+Math.cos(k)*28,Q[1]+Math.sin(k)*28];
+    return[L([[58,141],[158,141]],6,'feq')+L([[122,141],[136,82],Q,[150,141]],5.5,'feq')+L([[97,80],[137,80]],5.5,'feq')+L([Q,q],6,'feq')+plate(q)+L([Q,W],6.5,'feq')+C(Q,5.5,'feq2'),L([[W[0]-1,W[1]-6],[W[0]+1,W[1]+6]],4.5,'feq2')]}
+  case'tbar':{const Q=[62,130],k=lerp(-15.5,-30.5,x.t)*Math.PI/180,at=l=>[Q[0]+Math.cos(k)*l,Q[1]+Math.sin(k)*l],q=at(75);
+    return[L([[44,141],[150,141]],6,'feq')+L([[92,141],[108,68],[142,141]],5.5,'feq')+L([[30,110],[52,133],[60,141]],6,'feq')+L([Q,q],6,'feq')+C(Q,5,'feq2')+plate(q)+L([at(56),W],4.5,'feq')+L([[114,61],[102,73]],9,'fpad'),L([[W[0]-5,W[1]-2],[W[0]+5,W[1]+2]],4.5,'feq2')]}
+  case'presarm':{const Q=[62,2],k=ang(Q,W)-25*Math.PI/180,q=[Q[0]+Math.cos(k)*52,Q[1]+Math.sin(k)*52];
+    return[L([[28,141],[112,141]],6,'feq')+L([Q,[47,58],[54,92],[82,141]],6,'feq')+L([[52,88],[36,141]],5.5,'feq')+L([Q,q],6.5,'feq')+L([mix(Q,q,.8),[W[0]+2,W[1]+4]],5.5,'feq')+plate(q)+C(Q,5.5,'feq2'),L([[W[0],W[1]-6],[W[0],W[1]+6]],4.5,'feq2')]}
+  case'rope':return[L([v,[v[0]+(v[2]??14),v[1]]],4.5,'feq')+stack(v[0]+(v[2]??14),x.t)+L([[v[0],v[1]],W],2,'fline')+C(v,5,'feq'),L([W,[W[0]-1,W[1]+9]],2,'fline')+C([W[0]-1,W[1]+10],3.5,'feq2')];
+  case'rail':return[L([[v[0],v[1]],[v[2],v[3]]],4,'feq')];
+  case'pull':return[C(W,0,'feq')]}
+  return['']}
+
+function front(m,t,mu){
+  const a=m.a,b={...a,...m.b},c=100,g=k=>mix(a[k],b[k],t),sy=lerp(a.sy,b.sy,t),hy=lerp(a.hy,b.hy,t),le=lerp(a.lean||0,b.lean||0,t);
+  const P=(p,s,q=0)=>[c+p[0]*s+q,p[1]],up=y=>le*Math.max(0,(hy-y)/40);
+  const E=g('E'),W=g('W'),K=g('K'),F=g('F');
+  const J=s=>{const o=m.one&&s<0,e=o?(m.rest||[a.E,a.W])[0]:E,w=o?(m.rest||[a.E,a.W])[1]:W;return{S:P([14,sy+Math.abs(0)-s*le*.12],s,up(sy)),E:P(e,s,up(e[1])),W:P(w,s,up(w[1])),H:P([7,hy],s),K:P(K,s),F:P(F,s)}};
+  const r=J(1),l=J(-1),q=[r,l],top=[c+up(sy),sy],hip=[c,hy],D=(m.p||[]).map(p=>p[0]);let bk='',fr='';
+  for(const[k,...v]of m.p||[]){
+    if(k==='bench')bk+=B(c-15,v[0]-24,30,v[1]-v[0]+24,8,'fpad');
+    if(k==='back')bk+=B(c-17,sy-10,34,hy-sy+12,8,'fpad');
+    if(k==='seat')bk+=L([[c,hy+10],[c,140]],7,'feq')+B(c-22,hy+2,44,10,5,'fpad')+L([[c-18,141],[c+18,141]],5,'feq');
+    if(k==='dbs')for(const j of m.one?[r]:q)fr+=L([[j.W[0]-8,j.W[1]],[j.W[0]+8,j.W[1]]],3.5,'feq2')+[-8,8].map(d=>L([[j.W[0]+d,j.W[1]-3.5],[j.W[0]+d,j.W[1]+3.5]],6,'feq')).join('');
+    if(k==='bar'){const y=r.W[1];bk+=L([[c-62,y],[c+62,y]],3.5,'feq2')+[-1,1].map(s=>B(c+s*56-3,y-15,6,30,2,'feq')+B(c+s*49-2.5,y-11,5,22,2,'feq')).join('')}
+    if(k==='smith'){const y=r.W[1];bk+=L([[c-46,140],[c-46,-9],[c+46,-9],[c+46,140]],7,'feq')+[-1,1].map(s=>L([[c+s*38,-6],[c+s*38,140]],3.5,'feq2')+L([[c+s*54,142],[c+s*32,142]],6,'feq')+B(c+s*38-5,y-9,10,18,3,'feq')).join('')}
+    if(k==='cables')for(const[j,s]of m.one?[[r,m.cross?-1:1]]:[[r,1],[l,-1]])bk+=stack(c+s*88,t)+L([[c+s*76,v[0]],j.W],1.8,'fline')+C([c+s*76,v[0]],5,'feq');
+    if(k==='low')bk+=q.map(j=>L([[c,138],j.W],1.8,'fline')).join('')+C([c,139],6,'feq');
+    if(k==='levers')for(const[j,s]of[[r,1],[l,-1]])bk+=L([[c+s*v[0],v[1]],j.W],6,'feq')+C([c+s*v[0],v[1]],6,'feq2');
+    if(k==='pads')for(const[j,s]of[[r,1],[l,-1]])bk+=L([[j.W[0]+s*3,j.W[1]-10],[j.W[0]+s*3,j.W[1]+12]],8,'fpad')+L([[c+s*6,-6],[j.W[0]+s*3,-6],[j.W[0]+s*3,j.W[1]-10]],4,'feq');
+    if(k==='elb')for(const[j,s]of[[r,1],[l,-1]])bk+=L([[c+s*v[0],v[1]],[j.E[0]+s*7,j.E[1]]],5,'feq')+L([[j.E[0]+s*7,j.E[1]-6],[j.E[0]+s*7,j.E[1]+8]],7,'fpad');
+    if(k==='knee')for(const[j,s]of[[r,1],[l,-1]])fr+=L([[j.K[0]+s*v[0],j.K[1]-9],[j.K[0]+s*v[0],j.K[1]+9]],7,'fpad')+L([[j.K[0]+s*v[0],j.K[1]+9],[c+s*14,136]],4,'feq');
+  }
+  const T=(s,ps)=>ps.map(([f,x])=>{const y=lerp(sy,hy,f);return[c+up(y)+s*x*(1-f*.3),y]}),bv=m.back;
+  const TR={chu:[[.0,.6],[-.04,9],[.06,17],[.2,16],[.22,.6]],chl:[[.24,.6],[.23,16],[.38,14],[.46,7],[.42,.6]],tr:bv?[[-.26,0],[-.2,4],[-.04,16],[.16,9],[.5,0]]:[[-.24,3],[-.08,9],[-.03,17],[.05,5]],rh:[[.14,.6],[.1,11],[.28,12],[.46,.6]],la:[[.26,9],[.2,18],[.5,17],[.8,7],[.72,1],[.44,2]],
+    ob:[[.46,10],[.44,18],[.72,18],[1,16],[.86,9]],ab:[[.46,.6],[.46,8],[.7,8.5],[.98,6],[1.06,.6]]};
+  const LG={qu:[[.08,0],[.2,5],[.5,6.5],[.88,3],[.88,-3],[.4,-3]],ad:[[-.1,-1],[.05,-6.5],[.45,-7.5],[.95,-5],[.8,2],[.2,3]],gm:[[-.3,1],[-.24,7],[.05,8],[.3,5],[.1,0]],gl:[[-.1,-4],[-.12,4],[.15,6],[.3,0],[.15,-5]]};
+  const AR={bi:[[.26,0],[.4,5],[.68,5],[.94,0],[.68,-5],[.4,-5]],ds:[[-.3,0],[-.14,6.5],[.16,7],[.5,0],[.16,-7],[-.14,-6.5]],df:[[-.24,1],[-.1,6],[.18,6],[.46,1],[.18,-1]]};AR.te=AR.bi;AR.dr=AR.ds;
+  const paint=fn=>mu.map(k=>q.map((j,i)=>{const p=fn(k,j,i?-1:1);return p?blob(p,'fmus'):''}).join('')).join('');
+  const min=(a,b,l)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return d<l?[a[0]+(b[0]-a[0])/d*l,a[1]+(b[1]-a[1])/d*l]:b};
+  const body=paint((k,j,s)=>TR[k]?T(s,TR[k]):LG[k]&&seg(j.H,min(j.H,j.K,24),s,LG[k]));
+  const near=q.map(j=>L([mix(j.S,j.E,.25),j.E,j.W],12.5,'tile')+L([j.S,j.E,j.W],9,'fig')).join('');
+  const tw=s=>[c+s*13+up(sy),sy];
+  return bk+q.map(j=>L([j.H,j.K,j.F],11,'fig')+L([j.F,[j.F[0]+(j===r?4:-4),j.F[1]+2]],8,'fig')).join('')+
+   `<polygon points="${[tw(-1),tw(1),[c+8,hy],[c-8,hy]].map(p=>R(p[0])+','+R(p[1])).join(' ')}" fill="var(--fig)" stroke="var(--fig)" stroke-width="10" stroke-linejoin="round"/>`+
+   L([top,[c+le*1.25,sy-9]],8,'fig')+C([c+le*1.4,sy-17],9.5,'fig')+
+   ghost(near,body)+paint((k,j,s)=>m.one&&s<0&&k!=='tr'?null:AR[k]?seg(j.S,min(j.S,j.E,18),k==='df'?-s:s,AR[k]):k==='fa'&&seg(j.E,j.W,1,PREDL))+fr+(mu.includes('ad')?body:'');
+}
+
+/* ---- základní postoje ---- */
+const sit={H:[78,104],F:[104,138]},stand={H:[84,85],F:[84,138],S:[84,45]};
+const fs={sy:46,hy:86,K:[9,112],F:[10,138]},fsit={sy:58,hy:98,K:[22,108],F:[20,136]};
+const seat=['pad',66,113,96,113],post=['post',80,116,80,140],backr=['pad',62,66,63,106];
+const lie=['pad',50,109,116,109],lp=['post',60,112,60,140],lp2=['post',108,112,108,140];
+const flat={H:[106,97],S:[66,97],F:[130,138]},inc={H:[104,104],S:[74,77],F:[130,138]},dec={H:[106,90],S:[68,102],F:[134,116]};
+const ip=[['pad',106,114,116,114],['pad',62,78,98,112],['post',106,116,106,140],['post',72,92,72,140]];
+const X=(o,n)=>({...o,...n});
+const M={};
+M.pulldown={n:'Stahování kladky shora',a:{...sit,S:[76,64],W:[94,26]},b:{S:[71,65],W:[88,64]},p:[seat,post,['pad',92,91,104,91],['cable',98,-2,52]],c:['Stehna zapři pod opěrky, hrudník drž vzhůru.','Táhni lokty dolů k bokům, tyč ke klíčním kostem.','Nahoru pouštěj pomalu až do natažených paží.']};
+M.highrow={n:'Tah shora na stroji',a:{...sit,S:[78,64],W:[104,32]},b:{W:[88,70],S:[74,64]},p:[seat,post,['pad',92,74,92,92],['lever',140,18]],c:['Hrudník opři o opěrku.','Táhni lokty šikmo dolů a dozadu.','Vpředu nech lopatky vytáhnout.']};
+M.row={n:'Veslování na kladce v sedě',a:{H:[62,112],S:[70,73],W:[109,88],F:[112,118]},b:{S:[60,72],W:[80,92]},p:[['pad',46,121,78,121],['post',62,124,62,140],['rail',116,106,122,132],['cable',160,96]],c:['Záda rovná, kolena lehce pokrčená.','Přitáhni k břichu a stáhni lopatky k sobě.','Vracej pomalu, nepředkláněj se v bedrech.']};
+M.rowm={n:'Veslování na stroji',a:{...sit,S:[78,64],W:[118,76]},b:{W:[90,80]},p:[seat,post,['pad',93,66,93,92],['lever',134,138]],c:['Hrudník drž na opěrce po celou sérii.','Lokty táhni dozadu, na konci stáhni lopatky.','Pouštěj pomalu do natažených paží.']};
+M.lowrow={n:'Tah zdola na stroji',a:{...sit,S:[78,64],W:[112,90]},b:{W:[86,86]},p:[seat,post,['pad',93,66,93,86],['lever',146,132]],c:['Opři se hrudníkem a nadechni se.','Táhni lokty podél těla dozadu nahoru.','Netrhej, závaží pouštěj pod kontrolou.']};
+M.bent={n:'Veslování v předklonu',a:{H:[66,88],S:[99,65],F:[82,138],W:[100,107]},b:{W:[86,86]},p:[['bar']],c:['Předkloň se s rovnými zády, kolena pokrčená.','Přitáhni osu k břichu, lokty podél těla.','Trup drž na místě, nepomáhej si švihem.']};
+M.dead={n:'Mrtvý tah',a:{H:[60,100],S:[95,81],F:[84,138],W:[92,126]},b:{H:[84,85],S:[84,45],W:[90,87]},p:[['bar']],c:['Osa nad středem chodidel, záda rovná.','Zatlač nohama do země, osu veď těsně u těla.','Nahoře se narovnej, nezaklánej se.']};
+M.backext={n:'Zvedání trupu na spodní záda',kd:-1,a:{H:[96,88],S:[126,114],F:[62,130],W:[116,122]},b:{S:[122,57],W:[126,74]},p:[['pad',88,98,106,88],['post',96,98,96,140],['pad',56,120,64,124],['post',56,124,80,140]],c:['Opěrka patří těsně pod kyčle.','Předkloň se s rovnými zády.','Zvedni se do roviny s nohama, ne výš.']};
+M.shrug={n:'Krčení ramen',a:{...stand,S:[84,48],W:[90,89]},b:{S:[84,39],W:[90,80]},p:[['bar']],c:['Paže nech natažené, jen drží váhu.','Zvedni ramena rovně k uším.','Nahoře vydrž vteřinu, nekruž rameny.']};
+M.revfly={n:'Obrácený motýlek',front:1,back:1,a:{...fsit,E:[18,62],W:[7,62]},b:{E:[37,60],W:[58,58]},p:[['seat'],['pads']],c:['Hrudník opři o opěrku, lokty mírně pokrčené.','Rozpaž do stran až do roviny s rameny.','Vracej pomalu, nenech závaží dopadnout.']};
+M.facepull={n:'Tah na zadní ramena',a:{...stand,W:[122,50]},b:{W:[100,40]},ad:1,p:[['cable',160,34]],c:['Kladka zhruba ve výši očí.','Táhni k obličeji, lokty vysoko do stran.','Stáhni lopatky a pomalu pusť.']};
+M.lat={n:'Upažování s jednoručkami',front:1,a:{...fs,E:[19,67],W:[19,87]},b:{E:[36,49],W:[57,47]},p:[['dbs']],c:['Lokty mírně pokrčené, ramena dole.','Zvedej do stran jen do výše ramen.','Dolů pomalu, bez houpání trupem.']};
+M.latm={n:'Upažování na stroji v sedě',front:1,a:{...fsit,E:[21,79],W:[13,92]},b:{E:[38,60],W:[42,79]},p:[['back'],['seat'],['elb',26,38]],c:['Osa stroje patří do výše ramen.','Tlač lokty do stran, ne rukama.','Zastav ve výši ramen a pomalu vrať.']};
+M.latms={...{n:'Upažování na stroji ve stoje',front:1,p:[['elb',26,26]],c:['Postav se vzpřímeně, ramena dole.','Tlač lokty do stran do výše ramen.','Vracej pomalu, nezvedej ramena k uším.']},a:{...fs,E:[21,67],W:[15,82]},b:{E:[38,48],W:[42,66]}};
+M.latc={n:'Upažování na kladce',front:1,one:1,cross:1,rest:[[19,67],[13,84]],a:{...fs,E:[17,67],W:[4,85]},b:{E:[36,49],W:[57,47]},p:[['cables',136]],c:['Kladka dole na opačné straně těla.','Zvedej paži do strany do výše ramene.','Dolů pomalu, drž napětí v lanku.']};
+M.upright={n:'Tah k bradě',front:1,a:{...fs,E:[20,66],W:[11,86]},b:{E:[37,45],W:[11,54]},p:[['bar']],c:['Osu veď těsně podél těla.','Lokty jdou první a jsou nejvýš.','Zastav, jakmile jsou lokty ve výši ramen.']};
+M.uprightc={...{n:'Tah k bradě na spodní kladce',front:1,p:[['low']],c:['Postav se čelem těsně ke kladce.','Táhni podél těla, lokty vedou pohyb.','Zastav, jakmile jsou lokty ve výši ramen.']},a:{...fs,E:[20,66],W:[9,86]},b:{E:[37,45],W:[9,54]}};
+M.press={n:'Tlaky nad hlavu v sedě',front:1,a:{...fsit,E:[33,68],W:[33,46]},b:{E:[25,38],W:[16,18]},p:[['back'],['seat'],['dbs']],c:['Záda opři, břicho zpevni.','Tlač nahoru nad hlavu, lokty nezamykej.','Spouštěj k uším, zápěstí nad lokty.']};
+M.pressm={...{n:'Tlaky nad hlavu na stroji',front:1,p:[['back'],['seat'],['levers',52,86]],c:['Sedák nastav tak, aby madla byla u ramen.','Tlač nahoru, záda nech na opěrce.','Spouštěj pomalu zpět k ramenům.']},a:{...fsit,E:[33,72],W:[33,50]},b:{E:[29,40],W:[25,18]}};
+M.pressb={n:'Tlak velké činky nad hlavu',front:1,a:{...fs,E:[26,64],W:[25,43]},b:{E:[27,26],W:[25,6]},p:[['bar']],c:['Stoj pevně, zpevni břicho a zadek.','Tlač osu rovně nahoru těsně kolem obličeje.','Nezaklánej se v bedrech.']};
+const bpc=['Lopatky stáhni k sobě, nohy pevně na zemi.','Spusť k hrudníku, lokty šikmo od těla.','Vytlač nahoru, zadek zůstává na lavici.'];
+M.bench={n:'Bench press',a:{...flat,W:[72,84]},b:{W:[70,57]},p:[lie,lp,lp2,['bar']],c:bpc};
+M.benchdb={n:'Tlaky s jednoručkami',a:{...flat,W:[72,82]},b:{W:[70,57]},p:[lie,lp,lp2,['db']],c:['Lopatky stáhni k sobě, nohy pevně na zemi.','Spouštěj činky vedle hrudníku, předloktí svisle.','Vytlač nahoru a lehce k sobě.']};
+M.benchm={n:'Tlaky na stroji v leže',a:{...flat,W:[72,82]},b:{W:[70,57]},p:[lie,lp,lp2,['lever',22,92]],c:['Madla patří do výše prsou.','Tlač nahoru, lopatky drž u sebe.','Spouštěj pomalu do protažení.']};
+M.incline={n:'Šikmý bench nahoru',a:{...inc,W:[88,68]},b:{W:[88,38]},p:[...ip,['bar']],c:['Lavici nastav zhruba na 30 stupňů.','Spusť na horní část hrudníku.','Tlač svisle nahoru, lopatky u sebe.']};
+M.inclinedb=X(M.incline,{n:'Šikmé tlaky s jednoručkami',p:[...ip,['db']],c:['Lavici nastav zhruba na 30 stupňů.','Spouštěj činky vedle horní části hrudníku.','Tlač nahoru, předloktí drž svisle.']});
+M.smithinc=X(M.incline,{n:'Šikmý bench na Smith machine',p:[['smith',88],...ip,['bar']],c:['Lavici posuň tak, aby osa šla na horní hrudník.','Spouštěj pomalu, lokty pod osou.','Vytlač nahoru, lokty nezamykej.']});
+M.smith=X(M.bench,{n:'Bench na Smith machine',a:{...flat,W:[71,84]},b:{W:[71,57]},p:[['smith',71],lie,lp,lp2,['bar']],c:['Lavici posuň tak, aby osa šla na střed prsou.','Lopatky stáhni k sobě, spouštěj pomalu.','Vytlač nahoru, lokty nezamykej.']});
+M.decline={n:'Šikmý bench dolů',a:{...dec,W:[78,88]},b:{W:[76,61]},p:[['pad',56,114,112,98],['post',64,114,64,140],['post',106,102,106,140],['pad',126,108,132,108],['post',128,110,128,140],['bar']],c:['Nohy zahákni pod opěrky.','Spusť na spodní část hrudníku.','Tlač svisle nahoru, lopatky u sebe.']};
+M.chest={n:'Tlaky na prsa v sedě',a:{...sit,S:[76,64],W:[90,76]},b:{W:[117,72]},p:[seat,post,backr,['lever',122,138]],c:['Madla nastav do výše středu prsou.','Tlač dopředu, lopatky drž na opěrce.','Vracej pomalu do protažení prsou.']};
+M.chestup=X(M.chest,{n:'Tlaky na horní hrudník v sedě',a:{...sit,S:[76,64],W:[90,68]},b:{W:[112,46]},p:[seat,post,backr,['lever',136,128]],c:['Sedák níž, madla ve výši horního hrudníku.','Tlač šikmo nahoru, ramena dole.','Vracej pomalu, lopatky na opěrce.']});
+M.chestdn=X(M.chest,{n:'Tlaky na spodní prsa v sedě',a:{...sit,S:[76,64],W:[90,82]},b:{W:[112,86]},p:[seat,post,backr,['lever',140,30]],c:['Sedák výš, madla u spodní části prsou.','Tlač dopředu a mírně dolů.','Vracej pomalu, ramena nezvedej.']});
+M.fly={n:'Motýlek na stroji',front:1,a:{...fsit,E:[37,62],W:[57,60]},b:{E:[20,66],W:[7,64]},p:[['back'],['seat'],['pads']],c:['Záda opři, lokty mírně pokrčené.','Sveď ruce před hrudník a krátce vydrž.','Otevírej jen do příjemného protažení.']};
+const lay={sy:50,hy:90,K:[14,114],F:[16,138]};
+M.flym={n:'Motýlek v leže na stroji (pohled shora)',front:1,a:{...lay,E:[36,54],W:[56,50]},b:{E:[20,58],W:[7,56]},p:[['bench',50,96],['levers',62,8]],c:['Lopatky stáhni k sobě na lavici.','Obloukem sveď paže nad hrudník.','Rozpažuj pomalu, lokty mírně pokrčené.']};
+M.flydb=X(M.flym,{n:'Rozpažování s jednoručkami (pohled shora)',p:[['bench',50,96],['dbs']]});
+const cb={front:1,m:['chest']};
+M.crosshi={...cb,n:'Kladky z vrchu',a:{...fs,E:[36,42],W:[54,30]},b:{E:[22,64],W:[6,80]},p:[['cables',2]],c:['Udělej krok dopředu, trup mírně předkloň.','Stahuj obloukem dolů před boky.','Pouštěj pomalu nahoru do protažení.']};
+M.crossmid={...cb,n:'Kladky ze středu',a:{...fs,E:[36,52],W:[56,50]},b:{E:[22,58],W:[6,56]},p:[['cables',50]],c:['Kladky nastav do výše prsou.','Sveď ruce před hrudník a krátce vydrž.','Lokty zůstávají mírně pokrčené.']};
+M.crosslo={...cb,n:'Kladky ze spodu',a:{...fs,E:[34,66],W:[50,82]},b:{E:[24,56],W:[6,42]},p:[['cables',134]],c:['Kladky nastav dolů, krok dopředu.','Zvedej obloukem do výše horního hrudníku.','Pouštěj pomalu, ramena dole.']};
+M.push={n:'Stahování kladky na triceps',arc:1,a:{...stand,S:[80,46],H:[82,85],W:[104,58]},b:{W:[92,86]},p:[['cable',106,-4,40]],c:['Lokty drž u těla, nehýbou se.','Stlač dolů až do natažených paží.','Vracej jen do pravého úhlu v lokti.']};
+M.pushsit=X(M.push,{n:'Stahování kladky v sedě',a:{...sit,S:[78,64],W:[102,77]},b:{W:[92,103]},p:[seat,post,backr,['cable',106,-4,46]]});
+M.over={n:'Triceps za hlavou na kladce',arc:1,ad:-1,a:{...stand,S:[84,48],W:[70,32]},b:{W:[98,9]},p:[['cable',40,132,-14]],hx:5,c:['Stoupni si zády ke kladce.','Lokty míří dopředu a zůstávají u hlavy.','Natáhni paže nahoru, vracej do protažení.']};
+M.overdb=X(M.over,{n:'Činka za hlavou',a:{...sit,S:[78,64],W:[66,50]},b:{W:[90,24]},p:[seat,post,backr,['db']],c:['Záda opři, břicho zpevni.','Lokty drž u hlavy, míří dopředu.','Spusť za hlavu a natáhni paže nahoru.']});
+M.overbar=X(M.over,{n:'Velká činka za hlavou',p:[['bar']],c:['Stoj pevně, břicho zpevněné.','Spusť osu za hlavu, lokty drž u sebe.','Natáhni paže nahoru bez prohnutí v zádech.']});
+M.dipm={n:'Dipy na stroji v sedě',a:{...sit,S:[78,64],W:[88,82]},b:{W:[90,104]},p:[seat,post,backr,['lever',140,92]],c:['Zapři se zády, ramena dole.','Tlač madla dolů podél těla.','Vracej do pravého úhlu v loktech.']};
+M.dip={n:'Kliky na bradlech',kd:-1,a:{S:[92,74],H:[86,113],F:[62,130],W:[94,86]},b:{S:[92,44],H:[88,84],F:[64,108]},kd:1,p:[['post',94,88,94,140],['rail',74,88,116,88]],c:['Ramena drž dole, trup mírně předkloněný.','Spusť se do pravého úhlu v loktech.','Vytlač se nahoru bez švihu nohama.']};
+M.curl={n:'Bicepsový zdvih s velkou činkou',arc:1,a:{...stand,W:[90,87]},b:{W:[102,52]},p:[['bar']],c:['Lokty drž u těla.','Zvedej předloktí, trupem nehoupej.','Spouštěj pomalu do natažení.']};
+M.curldb=X(M.curl,{n:'Bicepsový zdvih s jednoručkami',p:[['db']],c:['Lokty drž u těla.','Při zvedání vytoč dlaň nahoru.','Spouštěj pomalu do natažení.']});
+M.curlsit=X(M.curldb,{n:'Bicepsový zdvih v sedě',a:{...sit,S:[78,64],W:[84,105]},b:{W:[98,68]},p:[seat,post,backr,['db']]});
+M.curlc=X(M.curl,{n:'Bicepsový zdvih na kladce',p:[['cable',122,136,34]],c:['Postav se čelem ke spodní kladce.','Lokty u těla, zvedej jen předloktí.','Dolů pomalu, drž napětí v lanku.']});
+M.curlcs=X(M.curlc,{n:'Bicepsový zdvih na kladce v sedě',a:{...sit,S:[78,64],W:[92,102]},b:{W:[98,68]},p:[seat,post,['cable',130,134,30]]});
+const pr={H:[70,104],F:[98,138],S:[74,65]},pp=[['pad',84,82,104,96],['post',98,96,98,140],['pad',58,113,84,113],['post',70,116,70,140]];
+M.preacher={n:'Biceps na lavici',arc:1,a:{...pr,W:[108,90]},b:{W:[97,58]},p:[...pp,['bar']],c:['Paže polož celou plochou na opěrku.','Zvedej, lokty zůstávají na opěrce.','Spouštěj pomalu, dole loket nepropínej.']};
+M.preacherm=X(M.preacher,{n:'Stroj na biceps',p:[...pp,['lever',92,84]],c:['Loket zarovnej s osou stroje.','Přitáhni madla k ramenům.','Vracej pomalu skoro do natažení.']});
+M.preacherdb=X(M.preacher,{n:'Biceps s oporou lokte',p:[...pp,['db']],noFar:1,c:['Paži opři o lavičku nebo vnitřek stehna.','Zvedni činku k rameni bez pomoci těla.','Spouštěj pomalu do natažení.']});
+M.legpress={n:'Leg press',kd:-1,a:{S:[34,92],H:[66,116],F:[86,92],W:[64,118],T:[79,85]},b:{F:[102,79],T:[95,72]},p:[['pad',24,96,56,122],['pad',58,126,78,126],['post',48,122,48,140],['sled',146,34]],c:['Celá záda i zadek nech na opěrce.','Spouštěj, dokud se nezvedá zadek.','Tlač přes paty, kolena nahoře nepropínej.']};
+M.legpress1=X(M.legpress,{n:'Leg press jednou nohou',a:{...M.legpress.a,F2:[94,136],T2:[104,138]},b:{F:[102,79],T:[95,72]},kd2:1});
+const sqH=['Chodidla na šířku ramen, špičky mírně ven.','Dřepni s rovnými zády, kolena míří nad špičky.','Zvedej se přes celé chodidlo.'];
+M.squat={n:'Dřep s velkou činkou',a:{H:[84,85],S:[86,45],F:[84,138],W:[90,50]},b:{H:[62,113],S:[84,80],W:[88,85]},p:[['barS']],c:sqH};
+M.smithsq=X(M.squat,{n:'Dřep na Smith machine',a:{...M.squat.a,S:[84,45],W:[89,50]},b:{H:[66,113],S:[84,77],W:[89,82]},p:[['smith',79,'S'],['barS']],c:['Osu opři o horní záda, chodidla kousek před osu.','Dřepni s rovnými zády, osa jede svisle.','Zvedej se přes celé chodidlo.']});
+M.hack={n:'Dřep na stroji',a:{H:[78,88],S:[72,49],F:[96,138],W:[82,56]},b:{H:[62,112],S:[56,73],W:[66,80]},p:[['rail',34,20,78,142],['padS']],c:['Záda i zadek drž na opěrce.','Spouštěj do hloubky, kolena nad špičky.','Tlač přes paty, nahoře kolena nepropínej.']};
+M.legext={n:'Předkopávání',larc:1,a:{H:[72,98],S:[62,60],F:[96,126],W:[72,101]},b:{F:[126,96]},p:[['pad',62,108,94,108],['pad',50,62,58,104],['post',76,112,76,140],['roll',99,104,3,-6]],c:['Koleno zarovnej s osou stroje.','Natáhni nohy a nahoře vteřinu vydrž.','Spouštěj pomalu, zadek drž na sedáku.']};
+M.legext1=X(M.legext,{n:'Předkopávání jednou nohou',a:{...M.legext.a,F2:[98,125]},b:{F:[126,96],F2:[98,125]}});
+M.legcurl={n:'Zakopávání v leže',larc:1,kd:-1,a:{S:[56,96],H:[96,96],F:[149,99],W:[56,124]},b:{F:[130,72]},p:[['pad',42,107,118,107],['post',56,110,56,140],['post',106,110,106,140],['roll',123,104,2,-7]],head:[[40,94],[40,94]],c:['Kolena těsně za hranou lavice.','Přitáhni paty k zadku, boky nezvedej.','Spouštěj pomalu do natažení.']};
+M.legcurls={n:'Zakopávání ve stoje',larc:1,a:{H:[84,85],S:[90,46],F:[82,138],W:[112,66],F2:[88,138],T2:[98,139]},b:{F:[58,110],F2:[88,138]},p:[['pad',98,78,98,104],['post',100,60,100,140],['rail',100,66,116,66],['roll',86,112,-2,-6]],c:['Stehno opři o opěrku, stůj rovně.','Přitáhni patu k zadku.','Spouštěj pomalu, bokem neuhýbej.']};
+M.calf={n:'Lýtka ve stoje',a:{H:[84,79],S:[84,39],F:[82,132],T:[93,128],W:[92,44]},b:{H:[86,68],S:[86,28],F:[86,118],W:[94,33]},p:[['step',88,132,24],['padS']],c:['Špičky na hraně, paty volně dolů.','Zvedni se co nejvýš na špičky.','Dole se vždy protáhni, nehoupej.']};
+M.calfsit={n:'Lýtka v sedě',a:{H:[66,102],S:[66,62],F:[94,130],T:[104,127],W:[86,84]},b:{F:[96,119]},p:[['pad',52,111,78,111],['post',64,114,64,140],['step',100,131,24],['pad',84,88,98,88],['post',98,86,130,80]],c:['Opěrka leží těsně nad koleny.','Zvedni paty co nejvýš a vydrž.','Spusť je dolů až do protažení.']};
+const bg={H:[78,88],S:[80,48],F:[96,138],F2:[44,112],T2:[36,116]},bgb={H:[72,111],S:[76,71]};
+M.bulg={n:'Bulharský dřep s jednoručkami',a:{...bg,W:[82,90]},b:{...bgb,W:[78,113]},p:[['pad',28,122,54,122],['post',40,126,40,140],['db']],c:['Nárt zadní nohy polož na lavičku.','Klesej rovně dolů, váha na přední patě.','Zatlač přední nohou a zvedni se.']};
+M.bulgm=X(M.bulg,{n:'Bulharský dřep ve stroji',a:{...bg,W:[84,54]},b:{...bgb,W:[80,77]},p:[['rail',75,-8,75,140],['pad',28,122,54,122],['post',40,126,40,140],['barS']]});
+M.add={n:'Snožování',front:1,a:{...fsit,E:[22,78],W:[20,96],K:[42,106],F:[40,134]},b:{K:[13,110],F:[12,137]},p:[['back'],['seat'],['knee',-8]],c:['Záda opři, drž se madel.','Stáhni kolena k sobě a krátce vydrž.','Otevírej pomalu do protažení.']};
+M.abd=X(M.add,{n:'Odnožování',a:{...fsit,E:[22,78],W:[20,96],K:[13,110],F:[12,137]},b:{K:[42,106],F:[40,134]},p:[['back'],['seat'],['knee',9]],c:['Záda opři, drž se madel.','Roztlač kolena do stran.','Vracej pomalu, závaží nepouštěj.']});
+M.crunch={n:'Břicho na stroji',a:{...sit,S:[74,64],W:[86,58]},b:{S:[98,71],W:[108,68]},p:[seat,post,['pad',60,72,62,106],['lever',56,20]],c:['Záda opři, madla drž u ramen.','Vydechni a zakulať se břichem dopředu.','Vracej pomalu, netahej rukama.']};
+M.side={n:'Šikmé břicho na stroji',front:1,a:{...fsit,lean:-15,E:[30,72],W:[20,54]},b:{lean:15},p:[['seat']],c:['Boky drž pevně na sedáku.','Ukloň se do strany silou břicha.','Vracej pomalu, pak vyměň strany.']};
+
+// Smith machine: osa jede jen svisle po vodicích tyčích
+M.bents=X(M.bent,{n:'Veslování v předklonu na Smith machine',a:{...M.bent.a,W:[95,106]},b:{W:[95,82]},p:[['smith',95],['bar']],c:['Postav se těsně k ose, předkloň se s rovnými zády.','Přitáhni osu k břichu, lokty podél těla.','Osa jede svisle, trup drž na místě.']});
+M.uprights=X(M.upright,{n:'Tah k bradě na Smith machine',p:[['smith'],['bar']],c:['Postav se těsně k ose, úchop na šířku ramen.','Táhni nahoru, lokty jdou první a jsou nejvýš.','Zastav, jakmile jsou lokty ve výši ramen.']});
+M.bulgs=X(M.bulg,{n:'Bulharský dřep na Smith machine',a:{...bg,W:[84,54]},b:{...bgb,S:[80,72],W:[84,81]},p:[['smith',75,'S'],['pad',28,122,54,122],['post',40,126,40,140],['barS']],c:['Osu opři o horní záda, nárt zadní nohy na lavičku.','Klesej svisle dolů, váha na přední patě.','Zatlač přední nohou a zvedni se.']});
+
+// Podle fotky stroje: záda v záklonu, triceps na opěrkách, madlo končí v klíně
+M.pullover={n:'Pullover na stroji',arc:1,a:{H:[84,108],S:[62,74],F:[124,134],W:[51,35]},b:{W:[97,94]},p:[['pullover'],['pad',78,118,108,114],['pad',51,80,71,113]],c:['Opři záda i zadek, triceps polož na opěrky.','Tlač lokty obloukem dolů, až je madlo v klíně.','Nahoru pouštěj pomalu, dokud cítíš protažení zad.']};
+
+M.highrow1={n:'Tah shora na stroji jednou rukou',a:{...sit,S:[80,64],W:[101,34],W2:[107,77]},b:{S:[67,66],W:[86,67]},p:[seat,post,['overarm']],c:['Stehna zapři pod válce, volnou rukou se drž stroje.','Táhni loket dolů a dozadu k boku, hrudník vypni.','Nahoru pouštěj pomalu do natažené paže.']};
+
+M.lowrowh={n:'Tah zdola na stroji s kotouči',a:{...sit,S:[80,64],W:[113,90]},b:{S:[74,64],W:[90,87]},p:[seat,post,['lowarm'],['pad',95,68,95,90]],c:['Hrudník opři o opěrku, nohy pevně na zemi.','Táhni oběma rukama k pasu, lokty dozadu a do stran.','Na konci stáhni lopatky, pak pomalu natáhni paže.']};
+
+M.tbar={n:'T-bar s hrudní opěrkou',a:{H:[79,76],S:[107,48],F:[46,118],T:[53,126],W:[112,89]},b:{W:[97,74]},p:[['tbar']],c:['Hrudník opři o opěrku, tělo natažené, nohy zapři o plošinu.','Táhni madla k tělu, lokty dozadu.','Nahoře stáhni lopatky, pak pomalu natáhni paže.']};
+
+M.chesth={n:'Tlaky v sedě na stroji s kotouči',a:{H:[80,104],S:[71,65],F:[106,138],W:[88,79]},b:{W:[112,67]},p:[['presarm'],['pad',68,113,98,113],['pad',57,64,67,106]],c:['Sedák nastav tak, aby madla byla ve výšce hrudníku.','Záda opři, lopatky stáhni k sobě.','Tlač dopředu, pak pomalu vracej do protažení prsou.']};
+
+M.push1={n:'Stahování lanka jednou rukou',arc:1,a:{...M.push.a,W2:[92,80]},b:{W:[92,86],W2:[92,80]},p:[['rope',106,-4,40]],c:['Chyť přímo lanko z horní kladky, bez madla.','Loket drž u těla, hýbe se jen předloktí.','Stlač dolů do natažené paže a pomalu vracej.']};
+
+M.curlback={n:'Biceps na kladce zády ke stroji',arc:1,a:{H:[98,85],S:[102,46],F:[96,138],W:[80,80],W2:[106,85]},b:{W:[112,51],W2:[106,85]},p:[['cable',46,132,-15]],c:['Stoupni si zády ke spodní kladce, ruka začíná natažená za tělem.','Loket nech vzadu a zvedej jen předloktí.','Vracej pomalu, dokud neucítíš protažení bicepsu.']};
+
+M.smithsh=X(M.pressb,{n:'Tlak nad hlavu na Smith machine',p:[['smith'],['bar']],c:['Osu nastav těsně před obličej.','Tlač nahoru, břicho zpevněné.','Spouštěj pomalu k bradě.']});
+const N={la:'široký sval zádový',rh:'střed zad',tr:'trapézy',dr:'zadní ramena',ds:'střední ramena',df:'přední ramena',chu:'horní hrudník',chl:'střední a spodní hrudník',bi:'biceps',te:'triceps',fa:'předloktí',ab:'přímé břišní svaly',ob:'šikmé břišní svaly',qu:'přední stehna',ha:'zadní stehna',gl:'zadek',gm:'boční strana zadku',ad:'vnitřní stehna',ca:'lýtka',lo:'spodní záda'};
+// pohyb: 'hlavní|vedlejší'
+const U={};const u=(ks,v)=>ks.split(' ').forEach(k=>U[k]=v.split('|').map(x=>x.split(' ').filter(Boolean)));
+u('pulldown highrow highrow1','la|rh bi dr');u('row rowm lowrow lowrowh bent bents tbar','la rh|bi dr');u('pullover','la|te rh');
+u('dead','lo gl ha|qu la tr fa');u('backext','lo|gl ha');u('shrug','tr|fa');u('revfly facepull','dr|rh tr');
+u('lat latm latms latc','ds|df tr');u('upright uprightc uprights','ds tr|df bi');u('press pressm pressb smithsh','df ds|te chu');
+u('bench benchdb benchm smith chest chesth','chu chl|te df');u('incline inclinedb smithinc chestup','chu|df te');u('decline chestdn','chl|te df');
+u('fly flym flydb crossmid','chu chl|df');u('crosshi','chl|df');u('crosslo','chu|df');
+u('push push1 pushsit over overdb overbar','te|');u('dipm dip','te|chl df');
+u('curl curldb curlsit curlc curlcs curlback preacher preacherm preacherdb','bi|fa');
+u('legpress legpress1 squat smithsq bulg bulgm bulgs','qu gl|ha ad');u('hack','qu|gl ad');u('legext legext1','qu|');u('legcurl legcurls','ha|ca');u('calf calfsit','ca|');
+u('add','ad|');u('abd','gm|gl');u('crunch','ab|ob');u('side','ob|ab');
+const names=l=>l.includes('chu')&&l.includes('chl')?['hrudník',...l.filter(x=>!/^ch/.test(x)).map(x=>N[x])]:l.map(x=>N[x]);
+// Obrázek je uložený přímo u cviku v poli pic
+const of=ex=>M[ex.pic]?ex.pic:null;
+const draw=(k,t)=>(M[k].front?front:side)(M[k],t,U[k][0]);
+// Výřez obrázku u každého pohybu, aby postava vyplnila místo.
+const BOX={"pulldown":[53,-14,115,160],"highrow":[58,5,95,141],"row":[39,-14,153,160],"rowm":[59,32,88,114],"lowrow":[58,32,101,114],"bent":[59,39,71,107],"dead":[48,13,79,133],"backext":[46,28,110,118],"shrug":[69,5,42,141],"revfly":[32,-13,136,159],"facepull":[69,-14,123,160],"lat":[28,12,144,134],"latm":[48,24,104,122],"latms":[48,12,104,134],"latc":[0,-14,164,160],"upright":[31,12,138,134],"uprightc":[56,12,88,134],"press":[52,7,96,139],"pressm":[35,11,130,135],"pressb":[31,-14,138,160],"bench":[36,36,116,110],"benchdb":[36,47,116,99],"benchm":[9,45,143,101],"incline":[48,17,104,129],"inclinedb":[48,28,104,118],"smithinc":[41,-14,111,160],"smith":[24,-14,128,160],"decline":[39,40,117,106],"chest":[55,32,80,114],"chestup":[55,32,94,114],"chestdn":[55,17,98,129],"fly":[33,-13,134,159],"flym":[25,-5,150,151],"flydb":[29,16,142,130],"crosshi":[0,-14,200,160],"crossmid":[0,-14,200,160],"crosslo":[0,-14,200,160],"push":[64,-14,100,160],"pushsit":[55,-14,115,160],"over":[8,-14,102,160],"overdb":[51,13,75,133],"overbar":[49,-13,70,159],"dipm":[55,32,98,114],"dip":[51,12,72,134],"curl":[68,13,60,133],"curldb":[69,13,52,133],"curlsit":[55,32,71,114],"curlc":[69,-14,105,160],"curlcs":[59,-14,119,160],"preacher":[51,33,81,113],"preacherm":[51,33,72,113],"preacherdb":[51,33,74,113],"legpress":[7,19,150,127],"legpress1":[7,19,150,127],"squat":[49,13,62,133],"smithsq":[32,-14,96,160],"hack":[27,13,91,133],"legext":[43,29,99,117],"legext1":[43,29,99,117],"legcurl":[23,52,141,94],"legcurls":[43,14,82,132],"calf":[67,-4,52,150],"calfsit":[45,30,92,116],"bulg":[21,16,92,130],"bulgm":[21,-14,92,160],"add":[49,24,102,122],"abd":[42,24,116,122],"crunch":[43,7,83,139],"side":[53,24,94,122],"bents":[48,-14,96,160],"uprights":[31,-14,138,160],"bulgs":[21,-14,103,160],"pullover":[17,21,128,125],"highrow1":[0,-10,129,156],"lowrowh":[51,-5,114,151],"tbar":[23,21,134,125],"chesth":[21,-11,109,157],"push1":[64,-14,100,160],"curlback":[13,-14,111,160],"smithsh":[31,-14,138,160]};
+const box=k=>(BOX[k]||[0,-14,200,160]).join(' ');
+const svg=(k,t,cls='')=>`<svg class="fig ${cls}" viewBox="${box(k)}" aria-hidden="true">${draw(k,t)}</svg>`;
+return{M,U,of,draw,svg,box,main:k=>names(U[k][0]),side:k=>names(U[k][1])};
+})();
