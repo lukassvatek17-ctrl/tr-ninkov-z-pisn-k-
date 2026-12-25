@@ -1,13 +1,21 @@
 // Ukládá aplikaci do telefonu, aby běžela bez internetu. VERZE se mění skriptem verze.mjs při každé úpravě.
-const VERZE='c56561d052';
-const SOUBORY=['./','figury.js','telo.js','inbody.js','uloziste.js','zaloha.js','prehled.js','manifest.webmanifest','ikony/ikona-192.png','ikony/ikona-512.png','ikony/ikona-maska-512.png',
+const VERZE='986a3b1e1a';
+const SOUBORY=['./','figury.js','telo.js','inbody.js','jidlo.js','uloziste.js','zaloha.js','prehled.js','manifest.webmanifest','ikony/ikona-192.png','ikony/ikona-512.png','ikony/ikona-maska-512.png',
   ...['barlow-latin-400','barlow-latin-500','barlow-latin-600','barlow-latin-ext-400','barlow-latin-ext-500','barlow-latin-ext-600','barlow-semi-condensed-latin-600','barlow-semi-condensed-latin-700','barlow-semi-condensed-latin-ext-600','barlow-semi-condensed-latin-ext-700'].map(x=>`pisma/${x}-normal.woff2`)];
 const CACHE='zapisnik-'+VERZE;
 // Čtečka InBody je velká, proto se stahuje až při prvním použití a přežije i nové verze aplikace.
 const CTENI='cteni-v1';
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SOUBORY.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('zapisnik-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+// Sdílení z jiné aplikace (třeba screenshot z galerie): obrázky se odloží v telefonu a převezme si je otevřená aplikace
+const SDILENE='sdilene';
+async function share(q){
+  try{const l=(await q.formData()).getAll('obrazky').filter(x=>x.size&&x.type.startsWith('image/')).slice(0,20);await caches.delete(SDILENE);const c=await caches.open(SDILENE);
+    for(const[i,x]of l.entries())await c.put(`./sdilene/${String(i).padStart(2,'0')}`,new Response(x,{headers:{'content-type':x.type,'x-nazev':encodeURIComponent(x.name||''),'x-zmena':String(x.lastModified||Date.now()),'x-prislo':String(Date.now())}}))}catch{}
+  return Response.redirect('./#vaha',303);
+}
 self.addEventListener('fetch',e=>{
+  if(e.request.method==='POST'&&new URL(e.request.url).pathname===new URL('sdilet',self.registration.scope).pathname)return e.respondWith(share(e.request));
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
   if(new URL(e.request.url).pathname.includes('/cteni/v1/'))return e.respondWith(caches.open(CTENI).then(async c=>{const m=await c.match(e.request);if(m)return m;const r=await fetch(e.request);if(r.ok)e.waitUntil(c.put(e.request,r.clone()).catch(()=>{}));return r}));
   const key=e.request.mode==='navigate'?'./':e.request;
