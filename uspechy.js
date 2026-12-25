@@ -148,7 +148,7 @@ function click(b){const s=b.dataset;
 // Souhrn pro kamarády: žádná váha, jídlo ani jednotlivé zápisy
 const me=()=>{const a=all();return{l:a.lv.l,x:a.xp,s:a.now,sd:a.last,t:a.M.trenink?.at(-1)[1]||0,wx:a.wx,wt:a.wt,r:a.R.slice(-3).reverse()}};
 function screen(){
-  const kam=h.kam(),fr=kam.on()&&h.friends(),seg=`<div class="seg" role="group" aria-label="Úspěchy">${[['p','Přehled'],['o','Odznaky']].map(([k,l])=>`<button data-ut="${k}" aria-pressed="${!fr&&k===tab}">${l}</button>`).join('')}${kam.on()?`<button data-go="kamaradi" aria-pressed="${fr}">Kamarádi${kam.wait()?` <i class="dot">${kam.wait()}</i>`:''}</button>`:''}</div>`;
+  const kam=h.kam(),fr=kam.on()&&h.friends(),seg=`${h.hd('tu','Úspěchy','pt')}<div class="seg" role="group" aria-label="Úspěchy">${[['p','Přehled'],['o','Odznaky']].map(([k,l])=>`<button data-ut="${k}" aria-pressed="${!fr&&k===tab}">${l}</button>`).join('')}${kam.on()?`<button data-go="kamaradi" aria-pressed="${fr}">Kamarádi${kam.wait()?` <i class="dot">${kam.wait()}</i>`:''}</button>`:''}</div>`;
   if(fr){$('#app').innerHTML=`${h.head('ach')}<main class="in ach">${seg}${kam.screen()}</main>`;return}
   const a=all(),L=a.lv,T=today(),mo=monday(T),n=h.jmeno();
   const near=a.left.filter(x=>!Object.entries(HID).some(([k,l])=>l.includes(x.k)&&telo.hid(k))&&!CATS[x.c].hid&&x.now>0&&x.v>1).sort((x,y)=>y.now/y.v-x.now/x.v).filter((x,i,l)=>l.findIndex(y=>y.k===x.k)===i).slice(0,3),last=[...a.got].sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:y.t-x.t).slice(0,3);

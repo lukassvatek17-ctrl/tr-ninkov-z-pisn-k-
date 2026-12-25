@@ -1,4 +1,4 @@
-/* Úložiště v telefonu (IndexedDB). Nic se nikam neposílá.
+/* Úložiště v telefonu (IndexedDB). Samo nic nikam neposílá, na účet zápisy kopíruje ucet.js.
    Má stejné rozhraní jako databáze, se kterou zápisník vznikl: doc().update/set, collection().doc/onSnapshot. */
 const ULOZISTE=(()=>{
 const COLS=['cviky','telo'],subs={cviky:new Set(),telo:new Set()};
@@ -37,12 +37,14 @@ const fill=(t,data)=>Promise.all(COLS.flatMap(c=>{const s=t.objectStore(c);retur
 // Co už v telefonu je, má přednost; ze zálohy se jen doplní, co chybí. Cvik smazaný v telefonu zůstane smazaný.
 function merge(now,add){const out={};for(const c of COLS){out[c]={...now[c]};for(const[id,v]of Object.entries(add[c])){const o=now[c][id];out[c][id]=o?o.smazano||v.smazano?o:{...v,...o,log:{...(v.log||{}),...(o.log||{})}}:v}}return out}
 // Před obnovou se odloží současný stav, aby šla vrátit zpět.
-const restore=(data,replace)=>tx([...COLS,'pojistka'],'readwrite',async t=>{const now=await all(t);await wait(t.objectStore('pojistka').put(now,'pred-obnovou'));
+const restore=(data,replace,only)=>tx([...COLS,'pojistka'],'readwrite',async t=>{const now=await all(t);await wait(t.objectStore('pojistka').put(now,'pred-obnovou'));
   // Přihlášení ke kamarádům, které záloha nezná, zůstane
-  if(replace&&!data.telo.kamaradi&&now.telo.kamaradi)data={...data,telo:{...data.telo,kamaradi:now.telo.kamaradi}};
+  if(replace&&!only&&!data.telo.kamaradi&&now.telo.kamaradi)data={...data,telo:{...data.telo,kamaradi:now.telo.kamaradi}};
   await fill(t,replace?data:merge(now,data))});
 const undo=()=>tx([...COLS,'pojistka'],'readwrite',async t=>{const s=t.objectStore('pojistka'),old=await wait(s.get('pred-obnovou'));if(old){await fill(t,old);await wait(s.delete('pred-obnovou'))}});
 // Víc cviků najednou: přidají se všechny, nebo žádný
 const many=async(c,l)=>{await tx([c],'readwrite',t=>{const s=t.objectStore(c);return Promise.all(l.map(([id,v])=>wait(v?s.put(v,id):s.delete(id))))});changed(c)};
-return{db,dump,restore,undo,many};
+// Změny z účtu: fn dostane stav v telefonu a vrátí nový (null = smazat, stejný = beze změny)
+const apply=async l=>{const ch=new Set();await tx(COLS,'readwrite',async t=>{for(const[c,id,fn]of l){const s=t.objectStore(c),o=await wait(s.get(id))??null,n=fn(o);if(n===o)continue;ch.add(c);await wait(n===null?s.delete(id):s.put(n,id))}});for(const c of ch)changed(c);return ch.size>0};
+return{db,dump,restore,undo,many,apply};
 })();

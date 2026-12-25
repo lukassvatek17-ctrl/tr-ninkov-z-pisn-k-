@@ -2,25 +2,17 @@
    Do služby (Firebase) jde jen přezdívka, level, XP, série, počet tréninků, součet týdne a rekordy a profilovka, když je povolí.
    Cviky, váhu těla, jídlo a InBody (sdilene/) jen když si je každý zvlášť zapne. Výchozí je vypnuto.
    Profil nemá e-mail: aplikace si vymyslí náhodné přihlášení a uloží ho k zápisům, takže se obnoví i ze zálohy na novém telefonu.
-   Klíč níž je veřejný, označuje jen projekt. Kdo co smí číst a měnit, hlídá firestore.rules přímo ve službě. */
+   Spojení se službou je v sluzba.js, kdo co smí číst a měnit, hlídá firestore.rules. */
 const KAMARADI=h=>{
-const SLUZBA={projekt:'zapisnik-kamaradi',klic:'AIzaSyBoF5R7zysNB58x8c_89Z9oW4Sdw_ia1zQ'};
-const AUTH='https://identitytoolkit.googleapis.com/v1/accounts:',DB='https://firestore.googleapis.com/v1/',DOCS=`projects/${SLUZBA.projekt}/databases/(default)/documents`;
+const{DB,DOCS,Chyba,call,auth,encF,decF}=SLUZBA;
 const{$,esc,f,pl,today,asDate,key,shift,store,telo,put,flush,toast,me}=h;
-const on=()=>!!SLUZBA.projekt,ja=()=>telo.raw('kamaradi').ja||null;
+const on=SLUZBA.on,ja=()=>telo.raw('kamaradi').ja||null;
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rnd=(n,abc)=>{let s='';while(s.length<n)for(const x of crypto.getRandomValues(new Uint8Array(n)))if(s.length<n&&x<256-256%abc.length)s+=abc[x%abc.length];return s};
 const CODE=/^[A-HJ-NP-Z2-9]{10}$/,clean=s=>String(s||'').toUpperCase().replace(/.*#PRITEL-/s,'').replace(/[^A-Z0-9]/g,''),pretty=c=>`${c.slice(0,3)}-${c.slice(3,6)}-${c.slice(6)}`;
 const monday=()=>{const x=asDate(today());return key(shift(x,-(x.getDay()+6)%7))},yest=()=>key(shift(asDate(today()),-1));
 const nick=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,20);
 
 /* ---------- služba ---------- */
-class Chyba extends Error{constructor(k){super(k);this.k=k}}
-async function call(url,body,token,method='POST'){
-  let r;try{r=await fetch(url,{method,headers:{...(body?{'content-type':'application/json'}:{}),...(token?{authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000),referrerPolicy:'strict-origin-when-cross-origin'})}catch{throw new Chyba('sit')}
-  const j=await r.json().catch(()=>null);if(r.ok)return j;
-  const m=(Array.isArray(j)?j[0]:j)?.error;throw new Chyba(r.status===404?'neni':r.status===429||m?.status==='RESOURCE_EXHAUSTED'?'plno':r.status===401||r.status===403?'nesmi':/INVALID_LOGIN|EMAIL_NOT_FOUND|INVALID_PASSWORD|USER_DISABLED/.test(m?.message)?'profil':'jina');
-}
-const auth=(what,b)=>call(`${AUTH}${what}?key=${SLUZBA.klic}`,b);
 let tok=null;
 async function token(){
   const j=ja();if(!j)throw new Chyba('profil');
@@ -28,10 +20,6 @@ async function token(){
   const r=await auth('signInWithPassword',{email:j.id,password:j.h,returnSecureToken:true});
   tok={uid:r.localId,t:r.idToken,to:Date.now()+(r.expiresIn-120)*1000};return tok.t;
 }
-const enc=v=>v===null?{nullValue:null}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?{integerValue:String(Math.round(v))}:typeof v==='string'?{stringValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(enc)}}:{mapValue:{fields:encF(v)}};
-const encF=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,enc(v)]));
-const dec=v=>'stringValue'in v?v.stringValue:'integerValue'in v?+v.integerValue:'booleanValue'in v?v.booleanValue:'arrayValue'in v?(v.arrayValue.values||[]).map(dec):'mapValue'in v?decF(v.mapValue.fields):null;
-const decF=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,dec(v)]));
 const get=async p=>decF((await call(DB+DOCS+'/'+p,null,await token(),'GET')).fields);
 const commit=async w=>call(DB+DOCS+':commit',{writes:w},await token());
 const up=(p,d,mask)=>({update:{name:DOCS+'/'+p,fields:encF(d)},...(mask?{updateMask:{fieldPaths:mask},currentDocument:{exists:true}}:{})}),del=p=>({delete:DOCS+'/'+p});
@@ -130,10 +118,10 @@ async function more(x){
 const sets=l=>{l=arr(l).slice(0,6);const w=l[0]?.[0],same=l.every(s=>s[0]===w),r=s=>num(s[1])?f(s[1]):'–';return!l.length?'':same?`${num(w)&&w?f(w)+' kg × ':''}${l.map(r).join(' / ')}`:l.map(s=>`${num(s[0])?f(s[0]):0}×${r(s)}`).join(' / ')+' kg'};
 function details(d,n){
   const li=(a,b,c)=>`<li><span>${a}${c?`<small>${c}</small>`:''}</span><b class="num">${b}</b></li>`,c=arr(d.c).filter(x=>typeof x[0]==='string'),w=arr(d.w).filter(x=>day(x[0])&&num(x[1])),j=arr(d.j).filter(x=>day(x[0])&&num(x[1])),i=arr(d.i).filter(x=>day(x[0])),o=[];
-  if(c.length)o.push(`<h3>Cviky</h3>`+[...h.GROUPS,''].map(g=>{const l=c.filter(x=>g?x[1]===g:!h.GROUPS.includes(x[1]));return l.length?`<details><summary>${g||'Ostatní'} (${l.length})</summary><ul class="rek">${l.map(x=>li(esc(x[0].slice(0,60)),sets(x[3]),[day(x[2]),Array.isArray(x[4])&&num(x[4][1])?'nejlepší '+(num(x[4][0])&&x[4][0]?f(x[4][0])+' kg × ':'')+f(x[4][1]):''].filter(Boolean).join(', '))).join('')}</ul></details>`:''}).join(''));
-  if(w.length){const a=w.at(-1),b=w[0],z=Math.round((a[1]-b[1])*10)/10;o.push(`<h3>Váha těla</h3><p><b class="num">${f(a[1])} kg</b>, ${day(a[0])}${w.length>1?`, od ${day(b[0])} ${z>0?'+':z<0?'−':''}${f(Math.abs(z))} kg`:''}</p><details><summary>Poslední vážení</summary><ul class="rek">${w.slice(-14).reverse().map(x=>li(day(x[0]),f(x[1])+' kg')).join('')}</ul></details>`)}
-  if(j.length)o.push(`<h3>Jídlo</h3><ul class="rek">${j.slice(-7).reverse().map(x=>li(day(x[0]),f(x[1])+' kcal',[['B',2],['S',3],['T',4]].filter(([,k])=>num(x[k])).map(([l,k])=>l+' '+f(x[k])+' g').join(', '))).join('')}</ul>`);
-  if(i.length)o.push(`<h3>InBody</h3><ul class="rek">${i.slice().reverse().map(x=>li(day(x[0])+' '+x[0].slice(0,4),[num(x[1])?f(x[1])+' kg svalů':'',num(x[2])?f(x[2])+' % tuku':''].filter(Boolean).join(', '))).join('')}</ul>`);
+  if(c.length)o.push(`<h3 class="ih">${h.ik('tl')}Cviky</h3>`+[...h.GROUPS,''].map(g=>{const l=c.filter(x=>g?x[1]===g:!h.GROUPS.includes(x[1]));return l.length?`<details><summary>${g||'Ostatní'} (${l.length})</summary><ul class="rek">${l.map(x=>li(esc(x[0].slice(0,60)),sets(x[3]),[day(x[2]),Array.isArray(x[4])&&num(x[4][1])?'nejlepší '+(num(x[4][0])&&x[4][0]?f(x[4][0])+' kg × ':'')+f(x[4][1]):''].filter(Boolean).join(', '))).join('')}</ul></details>`:''}).join(''));
+  if(w.length){const a=w.at(-1),b=w[0],z=Math.round((a[1]-b[1])*10)/10;o.push(`<h3 class="ih">${h.ik('w')}Váha těla</h3><p><b class="num">${f(a[1])} kg</b>, ${day(a[0])}${w.length>1?`, od ${day(b[0])} ${z>0?'+':z<0?'−':''}${f(Math.abs(z))} kg`:''}</p><details><summary>Poslední vážení</summary><ul class="rek">${w.slice(-14).reverse().map(x=>li(day(x[0]),f(x[1])+' kg')).join('')}</ul></details>`)}
+  if(j.length)o.push(`<h3 class="ih">${h.ik('j')}Jídlo</h3><ul class="rek">${j.slice(-7).reverse().map(x=>li(day(x[0]),f(x[1])+' kcal',[['B',2],['S',3],['T',4]].filter(([,k])=>num(x[k])).map(([l,k])=>l+' '+f(x[k])+' g').join(', '))).join('')}</ul>`);
+  if(i.length)o.push(`<h3 class="ih">${h.ik('i')}InBody</h3><ul class="rek">${i.slice().reverse().map(x=>li(day(x[0])+' '+x[0].slice(0,4),[num(x[1])?f(x[1])+' kg svalů':'',num(x[2])?f(x[2])+' % tuku':''].filter(Boolean).join(', '))).join('')}</ul>`);
   return o.join('')||`<p class="dim">Cviky, váhu, jídlo ani InBody ${esc(n)} neukazuje. Zapíná se to v Můj profil a soukromí.</p>`;
 }
 function screen(){if(ja()&&Date.now()-at>60000&&!running&&!busy&&(err!=='sit'||Date.now()-tried>60000)){tried=Date.now();sync()}return body()}
