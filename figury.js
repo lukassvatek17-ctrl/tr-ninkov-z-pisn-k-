@@ -76,6 +76,7 @@ function props(p,x){const[k,...v]=p,W=x.W;switch(k){
   case'mine':{const d=ang(v,W),q=l=>[W[0]+Math.cos(d)*l,W[1]+Math.sin(d)*l];return[L([v,q(v[2]??10)],4.5,'feq2')+C(v,6,'feq')+plate(q(v[3]??-8))]}
   case'barH':return['',plate([x.H[0]+4,x.H[1]-14])+C([x.H[0]+4,x.H[1]-14],4,'feq2')];
   case'cableF':return[L([v,[v[0]+v[2],v[1]]],4.5,'feq')+stack(v[0]+v[2],x.t)+L([[v[0],v[1]],[x.F[0],x.F[1]-5]],1.8,'fline')+C(v,5,'feq'),L([[x.F[0]-4,x.F[1]-6],[x.F[0]+4,x.F[1]-6]],5,'feq2')];
+  case'wrist':{const d=ang(x.E,W)+lerp(v[0],v[1],x.t),q=[W[0]+Math.cos(d)*9,W[1]+Math.sin(d)*9];return['',L([W,q],7,'fig')+plate(q)]}
   case'strap':return[L([v,W],1.8,'fline')+C(v,4,'feq'),L([[W[0]-1,W[1]-5],[W[0]+1,W[1]+5]],4,'feq2')];
   case'ball':return[C([x.F[0]+2,x.F[1]+19],14,'feq')];
   case'belt':return[L([[x.H[0]+4,x.H[1]],[x.H[0]+4,x.H[1]+28]],2,'fline')+plate([x.H[0]+4,x.H[1]+30])];
@@ -87,7 +88,7 @@ function front(m,t,mu){
   const a=m.a,b={...a,...m.b},c=100,g=k=>mix(a[k],b[k],t),sy=lerp(a.sy,b.sy,t),hy=lerp(a.hy,b.hy,t),le=lerp(a.lean||0,b.lean||0,t);
   const P=(p,s,q=0)=>[c+p[0]*s+q,p[1]],up=y=>le*Math.max(0,(hy-y)/40);
   const E=g('E'),W=g('W'),K=g('K'),F=g('F');
-  const J=s=>{const o=m.one&&s<0,e=o?(m.rest||[a.E,a.W])[0]:E,w=o?(m.rest||[a.E,a.W])[1]:W;return{S:P([14,sy+Math.abs(0)-s*le*.12],s,up(sy)),E:P(e,s,up(e[1])),W:P(w,s,up(w[1])),H:P([7,hy],s),K:P(m.oneL&&s<0?m.oneL[0]:K,s),F:P(m.oneL&&s<0?m.oneL[1]:F,s)}};
+  const J=s=>{const o=m.one&&s<0,e=o?(m.rest||[a.E,a.W])[0]:E,w=o?(m.rest||[a.E,a.W])[1]:W;return{S:P([14,sy+Math.abs(0)-s*le*.12],s,up(sy)),E:P(e,s,up(e[1])),W:P(w,s,up(w[1])),H:P([7,hy],s),K:P(m.oneL&&s<0?mix(m.oneL[0],m.oneL[2]||m.oneL[0],t):K,s),F:P(m.oneL&&s<0?mix(m.oneL[1],m.oneL[3]||m.oneL[1],t):F,s)}};
   const r=J(1),l=J(-1),q=[r,l],top=[c+up(sy),sy],hip=[c,hy],D=(m.p||[]).map(p=>p[0]);let bk='',fr='';
   for(const[k,...v]of m.p||[]){
     if(k==='bench')bk+=B(c-15,v[0]-24,30,v[1]-v[0]+24,8,'fpad');
@@ -113,7 +114,7 @@ function front(m,t,mu){
     ob:[[.46,10],[.44,18],[.72,18],[1,16],[.86,9]],ab:[[.46,.6],[.46,8],[.7,8.5],[.98,6],[1.06,.6]]};
   const LG={qu:[[.08,0],[.2,5],[.5,6.5],[.88,3],[.88,-3],[.4,-3]],ad:[[-.1,-1],[.05,-6.5],[.45,-7.5],[.95,-5],[.8,2],[.2,3]],gm:[[-.3,1],[-.24,7],[.05,8],[.3,5],[.1,0]],gl:[[-.1,-4],[-.12,4],[.15,6],[.3,0],[.15,-5]]};
   const AR={bi:[[.26,0],[.4,5],[.68,5],[.94,0],[.68,-5],[.4,-5]],ds:[[-.3,0],[-.14,6.5],[.16,7],[.5,0],[.16,-7],[-.14,-6.5]],df:[[-.24,1],[-.1,6],[.18,6],[.46,1],[.18,-1]]};AR.te=AR.bi;AR.dr=AR.ds;
-  const paint=fn=>mu.map(k=>q.map((j,i)=>{if(m.oneL&&i&&LG[k])return'';const p=fn(k,j,i?-1:1);return p?blob(p,'fmus'):''}).join('')).join('');
+  const paint=fn=>mu.map(k=>q.map((j,i)=>{if(m.oneL&&!m.oneL[2]&&i&&LG[k])return'';const p=fn(k,j,i?-1:1);return p?blob(p,'fmus'):''}).join('')).join('');
   const min=(a,b,l)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return d<l?[a[0]+(b[0]-a[0])/d*l,a[1]+(b[1]-a[1])/d*l]:b};
   const body=paint((k,j,s)=>TR[k]?T(s,TR[k]):LG[k]&&seg(j.H,min(j.H,j.K,24),s,LG[k]));
   const near=q.map(j=>L([mix(j.S,j.E,.25),j.E,j.W],12.5,'tile')+L([j.S,j.E,j.W],9,'fig')).join('');
@@ -360,6 +361,67 @@ M.bicycle={n:'Kolo vleže na břicho',kd2:1,a:{S:[62,116],H:[97,132],F:[112,107]
 M.declsit={n:'Sedy lehy na šikmé lavici',a:{S:[57,104],H:[93,87],F:[130,110],W:[62,86]},b:{S:[96,47],W:[110,62]},p:[['pad',42,122,102,95],['post',54,120,54,140],['post',98,100,98,140],['post',98,122,126,122],['pad',124,120,132,120]],c:['Nohy zahákni pod válce.','Zvedej trup břichem, netahej za hlavu.','Pokládej se pomalu zpět.']};
 M.kneeup={n:'Zvedání kolen v opoře o předloktí',a:{S:[84,44],H:[84,84],F:[82,136],W:[104,65]},b:{H:[87,83],F:[106,103]},p:[['pad',71,40,71,82],['post',64,30,64,140],['pad',82,73,106,73],['post',64,76,80,76]],c:['Předloktí polož na opěrky, záda opři.','Přitáhni kolena k hrudníku.','Spouštěj pomalu, nohama nešvihej.']};
 M.tuck={n:'Přitahování kolen v sedě na lavici',a:{S:[56,78],H:[82,107],F:[133,117],W:[64,112]},b:{S:[70,69],F:[110,112]},p:[['pad',56,117,92,117],['post',64,120,64,140],['post',84,120,84,140],fl],c:['Sedni si na kraj lavice a chyť se jí.','Přitáhni kolena k hrudníku.','Natahuj nohy pomalu, nepokládej je.']};
+// Jiné nářadí u stejného pohybu
+M.bentdb=X(M.bent,{n:'Veslování s jednoručkami v předklonu',p:[['db']]});
+M.deaddb=X(M.dead,{n:'Mrtvý tah s jednoručkami',p:[['db']],c:['Činky vedle nohou, záda rovná.','Zatlač nohama do země, činky veď těsně u těla.','Nahoře se narovnej, nezaklánej se.']});
+M.shrugsm=X(M.shrug,{n:'Krčení ramen na Smith machine',a:{...M.shrug.a,W:[92,89]},b:{...M.shrug.b,W:[92,80]},p:[['smith',92],['bar']]});
+M.shrugc=X(M.shrug,{n:'Krčení ramen na kladce',a:{...M.shrug.a,W:[96,86]},b:{...M.shrug.b,W:[96,77]},p:[['cable',128,136,30]],c:['Postav se čelem ke spodní kladce.','Zvedni ramena rovně k uším.','Nahoře vydrž vteřinu, nekruž rameny.']});
+M.declinedb=X(M.decline,{n:'Tlaky s jednoručkami na lavici hlavou dolů',p:[...M.decline.p.slice(0,-1),['db']]});
+M.benchdbn=X(M.pulldb,{n:'Pullover s velkou činkou',p:[lie,lp,lp2,['bar']],c:['Lehni si na lavici, lokty mírně pokrčené.','Spusť osu obloukem za hlavu.','Vrať ji nad hrudník, boky drž dole.']});
+M.pressbs=X(M.press,{n:'Tlak velké činky nad hlavu v sedě',a:{...fsit,E:[27,76],W:[26,55]},b:{E:[27,38],W:[25,18]},p:[['back'],['seat'],['bar']],c:['Záda opři, břicho zpevni.','Tlač osu rovně nahoru nad hlavu.','Spouštěj pomalu k bradě.']});
+M.uprightdb=X(M.upright,{n:'Tah k bradě s jednoručkami',p:[['dbs']],c:['Činky veď těsně podél těla.','Lokty jdou první a jsou nejvýš.','Zastav, jakmile jsou lokty ve výši ramen.']});
+M.latsit=X(M.lat,{n:'Upažování s jednoručkami v sedě',a:{...fsit,E:[19,79],W:[19,98]},b:{E:[36,61],W:[57,59]},p:[['seat'],['dbs']]});
+M.skulldb=X(M.skull,{n:'Francouzský tlak s jednoručkami',p:[lie,lp,lp2,['db']],c:['Lokty míří ke stropu a nehýbou se.','Spusť činky vedle hlavy.','Natáhni paže, lokty drž u sebe.']});
+M.kickcable=X(M.kick,{n:'Zapažování na kladce',p:[['cable',134,100,18]],c:['Předkloň se ke spodní kladce, nadloktí podél trupu.','Natáhni loket dozadu do rovné paže.','Vracej pomalu, loket zůstává na místě.']});
+M.preacherc=X(M.preacher,{n:'Biceps na lavici s kladkou',p:[...pp,['cable',138,134,26]]});
+M.lungebw=X(M.lunge,{n:'Výpady bez zátěže',p:[fl]});
+M.lungesm=X(M.lungebar,{n:'Výpady na Smith machine',p:[['smith',79,'S'],['barS'],fl]});
+M.bulgbw=X(M.bulg,{n:'Bulharský dřep bez zátěže',p:M.bulg.p.slice(0,2)});
+M.bulgbar=X(M.bulgm,{n:'Bulharský dřep s velkou činkou',p:M.bulgm.p.slice(1)});
+M.stepbw=X(M.stepup,{n:'Výstupy na bednu bez zátěže',p:[['step',84,116,44],fl]});
+M.calfsm=X(M.calf,{n:'Lýtka na Smith machine',p:[['smith',79,'S'],['step',88,132,24],['barS']]});
+M.calfbw=X(M.calfdb,{n:'Lýtka ve stoje bez zátěže',p:[['step',88,132,24]]});
+M.rdlsm=X(M.rdl,{n:'Rumunský mrtvý tah na Smith machine',a:{...stand,W:[93,86]},b:{H:[60,90],S:[95,71],W:[93,112]},p:[['smith',93],['bar']]});
+M.goodkb=X(M.goblet,{n:'Dřep s kettlebellem před tělem',p:[['kb']]});
+M.rdlkb=X(M.rdl,{n:'Rumunský mrtvý tah s kettlebellem',p:[['kb']]});
+M.rowkb=X(M.rowdb,{n:'Přítah kettlebellu v předklonu',p:[...M.rowdb.p.slice(0,2),['kb']]});
+M.deadkb=X(M.dead,{n:'Mrtvý tah s kettlebellem',p:[['kb'],fl],c:['Kettlebell mezi chodidly, záda rovná.','Zatlač nohama do země.','Nahoře se narovnej, nezaklánej se.']});
+M.deadsm=X(M.dead,{n:'Mrtvý tah na Smith machine',a:{...M.dead.a,W:[92,125]},b:{...M.dead.b,W:[92,87]},p:[['smith',92],['bar']]});
+M.closesm=X(M.smith,{n:'Bench úzkým úchopem na Smith machine',c:['Úchop na šířku ramen, ne užší.','Spouštěj na spodní hrudník, lokty u těla.','Vytlač nahoru do natažených paží.']});
+M.declinesm=X(M.decline,{n:'Šikmý bench dolů na Smith machine',a:{...dec,W:[77,88]},b:{W:[77,61]},p:[['smith',77],...M.decline.p]});
+M.presssm=X(M.pressbs,{n:'Tlak nad hlavu v sedě na Smith machine',p:[['smith'],['back'],['seat'],['bar']]});
+M.overdbst=X(M.over,{n:'Činka za hlavou ve stoje',p:[['db']],c:['Stoj pevně, činku drž oběma rukama.','Spusť ji za hlavu, lokty drž u sebe.','Natáhni paže nahoru bez prohnutí v zádech.']});
+M.overbarsit=X(M.overdb,{n:'Velká činka za hlavou v sedě',p:[seat,post,backr,['bar']]});
+M.pushdia=X(M.pushup,{n:'Diamantové kliky',c:['Dlaně dej k sobě pod hrudník.','Spusť se dolů, lokty podél těla.','Vytlač se nahoru, tělo drž rovné.']});
+M.hammersit=X(M.curlsit,{n:'Kladivový zdvih v sedě',p:[seat,post,backr,['dbv']],c:M.hammer.c});
+M.hammerinc=X(M.curlinc,{n:'Kladivový zdvih na šikmé lavici',p:[...M.curlinc.p.slice(0,-1),['dbv']]});
+M.squatdb=X(M.squatbw,{n:'Dřep s jednoručkami',a:{...stand,W:[86,87]},b:{H:[62,113],S:[84,80],W:[84,121]},p:[['db']],c:sqH});
+M.squatfdb=X(M.squatf,{n:'Přední dřep s jednoručkami',p:[['db']],c:['Činky opři o ramena, lokty vysoko.','Dřepni co nejvíc zpříma.','Zvedej se přes celé chodidlo.']});
+M.thrusterdb=X(M.thruster,{n:'Dřep s tlakem s jednoručkami',p:[['db'],fl],c:['Činky drž u ramen a dřepni.','Prudce se zvedni a hned je tlač nad hlavu.','Spusť je na ramena a plynule pokračuj.']});
+M.lungekb=X(M.lunge,{n:'Výpady s kettlebelly',p:[['kb'],fl]});
+// Třetí várka pohybů
+M.renegade={n:'Přítahy jednoruček v podporu',flip:1,kd:-1,ad:1,a:{...plank,W2:[60,137]},b:{W:[78,109],W2:[60,137]},p:[['db'],fl],c:['Opři se o činky jako na klik, tělo zpevněné.','Přitáhni jednu činku k boku.','Boky drž v klidu a strany střídej.']};
+M.deadhang={n:'Vis na hrazdě',a:hang,b:{S:[84,39],H:[84,79],F:[78,132]},p:[['hbar']],c:['Chyť se hrazdy na šířku ramen.','Vis klidně a drž pevný stisk.','Dýchej a postupně prodlužuj čas.']};
+M.svend={n:'Tlak s kotoučem před hrudník',a:{...stand,W:[97,58]},b:{W:[124,55]},p:[['bar']],c:['Kotouč stiskni mezi dlaněmi u hrudníku.','Tlač ho dopředu a pořád ho svírej.','Vracej pomalu, ramena drž dole.']};
+M.pushpress={n:'Tlak nad hlavu s pomocí nohou',ad:-1,a:{S:[82,55],H:[78,94],F:[84,138],W:[97,56]},b:{...stand,W:[89,4]},p:[['bar'],fl],c:['Osu drž na předních ramenech, krátce podřepni.','Prudce se narovnej a vytlač osu nad hlavu.','Spusť ji zpět na ramena.']};
+M.snatch={n:'Trh',ad:-1,a:{...M.dead.a},b:{...stand,W:[86,4]},p:[['bar'],fl],c:['Široký úchop, záda rovná.','Prudce narovnej boky a veď osu těsně u těla.','Chyť ji nad hlavou v natažených pažích.']};
+M.ohsquat={n:'Dřep s činkou nad hlavou',a:{...stand,W:[86,4]},b:{H:[62,113],S:[80,77],W:[84,36]},p:[['bar'],fl],c:['Široký úchop, paže natažené nad hlavou.','Dřepni co nejvíc zpříma, osa nad chodidly.','Zvedej se přes celé chodidlo.']};
+M.jumpsq={n:'Dřep s výskokem',ad:-1,a:{H:[62,113],S:[82,78],F:[84,138],W:[62,104]},b:{S:[84,23],H:[84,63],F:[84,116],T:[92,124],W:[92,64]},p:[fl],c:['Dřepni a švihni pažemi dozadu.','Vyskoč co nejvýš.','Doskoč měkce rovnou do dalšího dřepu.']};
+M.ghr={n:'Zvedání trupu vkleče na stroji',flip:1,kd:-1,ad:1,a:{S:[28,92],H:[68,95],F:[119,94],T:[122,104],W:[40,104]},b:{S:[92,28],H:[94,68],W:[80,46]},p:[['pad',88,108,102,108],['post',95,112,95,140],['pad',116,85,122,85],['post',134,140,134,94],['post',134,94,124,86],['post',80,141,146,141]],c:['Kolena na opěrku, kotníky zapři pod válce.','Zvedni tělo do kleku silou zadních stehen.','Spouštěj se pomalu do roviny.']};
+M.sledpush={n:'Tlačení saní',kd2:1,a:{S:[94,72],H:[62,95],F:[82,134],F2:[28,128],T2:[34,137],W:[133,76]},b:{F:[28,128],T:[34,137],F2:[82,134],T2:[92,136]},p:[['post',137,58,137,132],['step',118,132,48],fl],c:['Nakloň se do saní, záda rovná.','Tlač krátkými silnými kroky.','Paže drž pevné, břicho zpevněné.']};
+M.sledpush.a.T=[92,136];
+M.pullthru={n:'Protahování kladky mezi nohama',a:{H:[60,92],S:[95,74],F:[84,138],W:[72,108]},b:{H:[84,85],S:[84,45],W:[90,87]},p:[['cable',30,128,-14],fl],c:['Stoupni si zády ke spodní kladce, lano mezi nohama.','Tlač boky dozadu, záda drž rovná.','Narovnej se silou zadku.']};
+M.lungeside={n:'Boční výpad',front:1,oneL:[[9,112],[10,138],[33,121],[58,138]],a:{...fs,E:[19,64],W:[8,56]},b:{sy:63,hy:103,K:[25,109],F:[16,138],E:[19,81],W:[8,73]},c:['Udělej široký krok do strany.','Sedni si do jedné nohy, druhá zůstává natažená.','Odraz se zpátky a strany střídej.']};
+M.wristc={n:'Zdvih zápěstí s podporou předloktí',a:{S:[76,66],H:[62,104],F:[98,138],W:[104,103]},p:[['pad',46,113,76,113],['post',61,116,61,140],['wrist',.95,-.75]],c:['Předloktí polož na stehna, zápěstí přes kolena.','Zvedej činku jen pohybem zápěstí.','Spouštěj pomalu do protažení.']};
+M.wristc.b={};
+M.chop={n:'Dřevorubec na kladce',arc:1,a:{...stand,S:[88,46],W:[124,26]},b:{S:[86,50],W:[74,88]},p:[['cable',150,-6,20],fl],c:['Stoupni si bokem ke kladce, ruce nahoře.','Stáhni lanko šikmo přes tělo k druhému boku.','Otáčej trupem, paže zůstávají skoro natažené.']};
+M.hollow={n:'Držení lodičky na zádech',a:{S:[60,126],H:[98,134],F:[149,124],W:[22,113]},b:{S:[61,121],F:[148,115],W:[25,103]},p:[fl],c:['Lehni si na záda, bedra tlač do země.','Zvedni lopatky, paže i natažené nohy.','Vydrž a dýchej, bedra nezvedej.']};
+M.lsit={n:'Výdrž v přednosu',a:{S:[84,86],H:[90,125],F:[113,128],W:[82,127]},b:{F:[142,121]},p:[['step',72,131,20],fl],c:['Zapři se rukama a zvedni zadek ze země.','Natáhni nohy dopředu do vodorovna.','Ramena tlač dolů a dýchej.']};
+M.dragon={n:'Dračí vlajka',a:{S:[56,98],H:[96,95],F:[149,92],W:[30,100]},b:{H:[88,74],F:[130,43]},head:[[41,98],[41,99]],p:[['pad',28,109,104,109],['post',40,112,40,140],['post',94,112,94,140]],c:['Lehni si na lavici a chyť se jí za hlavou.','Zvedni celé tělo v jedné linii.','Spouštěj co nejpomaleji, neprohýbej se.']};
+M.toesbar={n:'Přednožování až k hrazdě',larc:1,a:{...hang,F:[86,129]},b:{S:[78,38],H:[94,74],F:[104,22]},p:[['hbar',-34]],c:['Vis na hrazdě, ramena aktivní.','Zvedni natažené nohy až k hrazdě.','Spouštěj pomalu, nehoupej se.']};
+M.revcrunch={n:'Obrácené zkracovačky',a:{S:[56,132],H:[96,132],F:[124,113],W:[92,138]},b:{H:[92,121],F:[92,90]},p:[fl],c:['Lehni si na záda, kolena pokrčená.','Přitáhni kolena k hrudníku a zvedni zadek.','Vracej pomalu, nohama nešvihej.']};
+M.flutter={n:'Stříhání nohama vleže',kd2:1,a:{...supine,W:[91,137],F:[142,114],F2:[144,130],T2:[148,121]},b:{F:[144,130],F2:[142,114]},p:[fl],c:['Bedra tlač do země, ruce podél těla.','Nohy drž nízko a střídavě je zvedej.','Pohyb je krátký a plynulý.']};
+M.flutter.a.T=[147,105];M.flutter.b.T=[148,121];M.flutter.b.T2=[147,105];
 const N={la:'široký sval zádový',rh:'střed zad',tr:'trapézy',dr:'zadní ramena',ds:'střední ramena',df:'přední ramena',chu:'horní hrudník',chl:'střední a spodní hrudník',bi:'biceps',te:'triceps',fa:'předloktí',ab:'přímé břišní svaly',ob:'šikmé břišní svaly',qu:'přední stehna',ha:'zadní stehna',gl:'zadek',gm:'boční strana zadku',ad:'vnitřní stehna',ca:'lýtka',ti:'přední strana bérců',lo:'spodní záda'};
 // pohyb: 'hlavní|vedlejší'
 const U={};const u=(ks,v)=>ks.split(' ').forEach(k=>U[k]=v.split('|').map(x=>x.split(' ').filter(Boolean)));
@@ -382,7 +444,113 @@ u('latone','la|rh bi dr');u('rowst rowinc trxrow','la rh|bi dr');u('trapbar','qu
 u('yraise','tr|dr ds');u('extrot bandpull','dr|rh');u('pike','df ds|te chu');u('floorp cablepress trxpush','chu chl|te df');u('tricm skullinc pushcross','te|');u('spider','bi|fa');u('hammerx','bi fa|');
 u('sissy wallsit','qu|gl');u('beltsq pistol legpressh boxjump','qu gl|ha ad');u('nordic','ha|gl ca');u('ballcurl','ha|gl ca');u('bridge1 donkey','gl|ha');u('abdc','gm|gl');u('addc','ad|');u('tib','ti|');u('thruster','qu gl df|te ha');u('clean','gl ha tr|qu lo df');
 u('sidep twist','ob|ab');u('vup deadbug bicycle declsit kneeup tuck','ab|ob');
+u('bentdb renegade','la rh|bi dr');u('deaddb','lo gl ha|qu la tr fa');u('shrugsm shrugc','tr|fa');u('declinedb','chl|te df');u('benchdbn','chl|la te');u('pressbs pushpress','df ds|te chu');u('uprightdb','ds tr|df bi');u('latsit','ds|df tr');u('skulldb kickcable','te|');u('preacherc','bi|fa');
+u('lungebw lungesm bulgbw bulgbar stepbw goodkb ohsquat jumpsq sledpush lungeside','qu gl|ha ad');u('calfsm calfbw','ca|');u('rdlsm rdlkb','ha gl|lo');u('ghr','ha|gl ca');u('pullthru','gl|ha lo');u('snatch','gl ha tr|qu ds');
+u('rowkb','la rh|bi dr');u('deadkb deadsm','lo gl ha|qu la tr fa');u('closesm','te|chl df');u('declinesm','chl|te df');u('presssm','df ds|te chu');u('overdbst overbarsit','te|');u('pushdia','te|chu chl df');u('hammersit hammerinc','bi fa|');u('squatdb squatfdb lungekb','qu gl|ha ad');u('thrusterdb','qu gl df|te ha');
+u('deadhang wristc','fa|');U.deadhang=[['fa'],['la']];u('svend','chu chl|df te');u('chop','ob|ab');u('hollow lsit dragon toesbar revcrunch flutter','ab|ob');
 u('crunch','ab|ob');u('side','ob|ab');
+// Zavedené anglické názvy, ukazují se v katalogu a dá se podle nich hledat
+`pulldown=Lat Pulldown|highrow=High Row Machine|row=Seated Cable Row|rowm=Seated Row Machine|lowrow=Low Row Machine|bent=Barbell Bent-Over Row|dead=Deadlift|backext=Back Extension|shrug=Barbell Shrug|bents=Smith Machine Bent-Over Row|pullover=Pullover Machine|highrow1=Single-Arm High Row|lowrowh=Plate-Loaded Low Row|tbar=Chest-Supported T-Bar Row|pullup=Pull-Up|pullupas=Assisted Pull-Up|chinup=Chin-Up|rowdb=One-Arm Dumbbell Row|rowmine=Landmine T-Bar Row|pullst=Straight-Arm Pulldown|rowinv=Inverted Row|superman=Superman|shrugdb=Dumbbell Shrug|latone=Half-Kneeling Single-Arm Lat Pulldown|rowst=Standing Cable Row|birddog=Bird Dog|rowinc=Chest-Supported Dumbbell Row|revhyp=Reverse Hyperextension|farmer=Farmer's Walk|yraise=Incline Y Raise|trxrow=TRX Row
+revfly=Reverse Pec Deck|facepull=Face Pull|lat=Dumbbell Lateral Raise|latm=Seated Lateral Raise Machine|latms=Standing Lateral Raise Machine|latc=Cable Lateral Raise|upright=Barbell Upright Row|uprightc=Cable Upright Row|press=Seated Dumbbell Shoulder Press|pressm=Shoulder Press Machine|pressb=Overhead Press|uprights=Smith Machine Upright Row|pressdb=Standing Dumbbell Shoulder Press|arnold=Arnold Press|front=Dumbbell Front Raise|frontpl=Plate Front Raise|frontc=Cable Front Raise|reardb=Bent-Over Rear Delt Fly|rearc=Cable Rear Delt Fly|landp=Landmine Press|hands=Handstand Push-Up|smithsh=Smith Machine Shoulder Press|extrot=Cable External Rotation|pike=Pike Push-Up|bandpull=Band Pull-Apart
+bench=Bench Press|benchdb=Dumbbell Bench Press|benchm=Lying Chest Press Machine|incline=Incline Bench Press|inclinedb=Incline Dumbbell Press|smithinc=Smith Machine Incline Press|smith=Smith Machine Bench Press|decline=Decline Bench Press|chest=Chest Press Machine|chestup=Incline Chest Press Machine|chestdn=Decline Chest Press Machine|fly=Pec Deck|flym=Lying Fly Machine|flydb=Dumbbell Fly|crosshi=High-to-Low Cable Fly|crossmid=Cable Crossover|crosslo=Low-to-High Cable Fly|chesth=Plate-Loaded Chest Press|pushup=Push-Up|pushupkn=Knee Push-Up|pushupin=Incline Push-Up|pushupdec=Decline Push-Up|dipchest=Chest Dip|pulldb=Dumbbell Pullover|crossone=Single-Arm Cable Fly|floorp=Dumbbell Floor Press|cablepress=Standing Cable Chest Press|trxpush=TRX Push-Up
+push=Triceps Pushdown|pushsit=Seated Triceps Pushdown|over=Overhead Cable Triceps Extension|overdb=Overhead Dumbbell Triceps Extension|overbar=Overhead Barbell Triceps Extension|dipm=Seated Dip Machine|dip=Triceps Dip|push1=Single-Arm Triceps Pushdown|skull=Skull Crusher|closeb=Close-Grip Bench Press|kick=Triceps Kickback|pushrope=Rope Pushdown|dipb=Bench Dip|overone=Single-Arm Overhead Triceps Extension|tricm=Triceps Extension Machine|skullinc=Incline Skull Crusher|pushcross=Cross-Body Triceps Extension
+curl=Barbell Curl|curldb=Dumbbell Curl|curlsit=Seated Dumbbell Curl|curlc=Cable Curl|curlcs=Seated Cable Curl|preacher=Preacher Curl|preacherm=Biceps Curl Machine|preacherdb=Single-Arm Preacher Curl|curlback=Bayesian Curl|hammer=Hammer Curl|curlrev=Reverse Curl|curlinc=Incline Dumbbell Curl|curlcon=Concentration Curl|curlhigh=High Cable Curl|spider=Spider Curl|hammerx=Cross-Body Hammer Curl
+legpress=Leg Press|legpress1=Single-Leg Press|squat=Back Squat|smithsq=Smith Machine Squat|hack=Hack Squat|legext=Leg Extension|legext1=Single-Leg Extension|legcurl=Lying Leg Curl|legcurls=Standing Leg Curl|calf=Standing Calf Raise|calfsit=Seated Calf Raise|bulg=Bulgarian Split Squat|bulgm=Machine Bulgarian Split Squat|add=Hip Adduction Machine|abd=Hip Abduction Machine|bulgs=Smith Machine Bulgarian Split Squat|rdl=Romanian Deadlift|rdldb=Dumbbell Romanian Deadlift|sumo=Sumo Deadlift|morning=Good Morning|squatf=Front Squat|goblet=Goblet Squat|squatbw=Bodyweight Squat|squatsumo=Dumbbell Sumo Squat|lunge=Dumbbell Lunge|lungebar=Barbell Lunge|stepup=Step-Up|thrust=Hip Thrust|bridge=Glute Bridge|kickc=Cable Glute Kickback|legcurlsit=Seated Leg Curl|calfpress=Leg Press Calf Raise|calfdb=Dumbbell Calf Raise|swing=Kettlebell Swing|rdlone=Single-Leg Romanian Deadlift|trapbar=Trap Bar Deadlift|sissy=Sissy Squat|wallsit=Wall Sit|beltsq=Belt Squat|nordic=Nordic Curl|ballcurl=Stability Ball Leg Curl|bridge1=Single-Leg Glute Bridge|donkey=Donkey Kick|abdc=Cable Hip Abduction|addc=Cable Hip Adduction|legpressh=Seated Leg Press|boxjump=Box Jump|pistol=Pistol Squat|tib=Tibialis Raise|thruster=Thruster|clean=Power Clean
+bentdb=Dumbbell Bent-Over Row|deaddb=Dumbbell Deadlift|shrugsm=Smith Machine Shrug|shrugc=Cable Shrug|declinedb=Decline Dumbbell Press|benchdbn=Barbell Pullover|pressbs=Seated Barbell Shoulder Press|uprightdb=Dumbbell Upright Row|latsit=Seated Dumbbell Lateral Raise|skulldb=Dumbbell Skull Crusher|kickcable=Cable Triceps Kickback|preacherc=Cable Preacher Curl|lungebw=Bodyweight Lunge|lungesm=Smith Machine Lunge|bulgbw=Bodyweight Bulgarian Split Squat|bulgbar=Barbell Bulgarian Split Squat|stepbw=Bodyweight Step-Up|calfsm=Smith Machine Calf Raise|calfbw=Bodyweight Calf Raise|rdlsm=Smith Machine Romanian Deadlift|goodkb=Kettlebell Goblet Squat|rdlkb=Kettlebell Romanian Deadlift|rowkb=Kettlebell Row|deadkb=Kettlebell Deadlift|deadsm=Smith Machine Deadlift|closesm=Smith Machine Close-Grip Bench Press|declinesm=Smith Machine Decline Press|presssm=Seated Smith Machine Shoulder Press|overdbst=Standing Dumbbell Triceps Extension|overbarsit=Seated Barbell Triceps Extension|pushdia=Diamond Push-Up|hammersit=Seated Hammer Curl|hammerinc=Incline Hammer Curl|squatdb=Dumbbell Squat|squatfdb=Dumbbell Front Squat|thrusterdb=Dumbbell Thruster|lungekb=Kettlebell Lunge
+renegade=Renegade Row|deadhang=Dead Hang|svend=Svend Press|pushpress=Push Press|snatch=Snatch|ohsquat=Overhead Squat|jumpsq=Jump Squat|ghr=Glute-Ham Raise|sledpush=Sled Push|pullthru=Cable Pull-Through|lungeside=Lateral Lunge|wristc=Wrist Curl|chop=Cable Woodchop|hollow=Hollow Body Hold|lsit=L-Sit|dragon=Dragon Flag|toesbar=Toes-to-Bar|revcrunch=Reverse Crunch|flutter=Flutter Kicks
+crunch=Ab Crunch Machine|side=Side Bend Machine|plank=Plank|situp=Sit-Up|crunchf=Crunch|legraise=Lying Leg Raise|hangleg=Hanging Leg Raise|hangknee=Hanging Knee Raise|wheel=Ab Wheel Rollout|crunchc=Kneeling Cable Crunch|climb=Mountain Climber|sidedb=Dumbbell Side Bend|sidep=Side Plank|twist=Russian Twist|vup=V-Up|deadbug=Dead Bug|bicycle=Bicycle Crunch|declsit=Decline Sit-Up|kneeup=Captain's Chair Knee Raise|tuck=Seated Knee Tuck`.split(/[|\n]/).forEach(x=>{const[k,e]=x.split('=');M[k].e=e});
+// Zavedené varianty se stejným pohybem i nářadím: kresba|česky|anglicky
+const V=`pulldown|Stahování kladky širokým úchopem|Wide-Grip Lat Pulldown
+pulldown|Stahování kladky úzkým úchopem|Close-Grip Lat Pulldown
+pulldown|Stahování kladky podhmatem|Reverse-Grip Lat Pulldown
+pulldown|Stahování kladky neutrálním úchopem|Neutral-Grip Lat Pulldown
+pulldown|Stahování kladky s V madlem|V-Bar Pulldown
+pullup|Shyby širokým úchopem|Wide-Grip Pull-Up
+pullup|Negativní shyby|Negative Pull-Up
+chinup|Shyby neutrálním úchopem|Neutral-Grip Pull-Up
+chinup|Shyby úzkým podhmatem|Close-Grip Chin-Up
+row|Veslování na kladce širokým úchopem|Wide-Grip Seated Cable Row
+row|Veslování na kladce úzkým úchopem|Close-Grip Seated Cable Row
+row|Veslování na kladce podhmatem|Underhand Seated Cable Row
+rowst|Přítah na kladce ve stoje jednou rukou|Single-Arm Cable Row
+bent|Veslování v předklonu podhmatem|Underhand Barbell Row
+bent|Veslování podle Yatese|Yates Row
+pullst|Stahování lana nataženýma rukama|Rope Straight-Arm Pulldown
+trxrow|Přítahy na gymnastických kruzích|Ring Row
+dead|Mrtvý tah s pauzou|Paused Deadlift
+dead|Mrtvý tah širokým úchopem|Snatch-Grip Deadlift
+backext|Hyperextenze v úhlu 45°|45-Degree Hyperextension
+facepull|Tah lana na zadní ramena|Rope Face Pull
+latc|Upažování na kladce v náklonu|Leaning Cable Lateral Raise
+press|Tlaky nad hlavu neutrálním úchopem v sedě|Neutral-Grip Seated Dumbbell Press
+pressb|Vojenský tlak|Military Press
+pressbs|Tlak za hlavou v sedě|Seated Behind-the-Neck Press
+front|Střídavé předpažování|Alternating Dumbbell Front Raise
+frontpl|Předpažování s velkou činkou|Barbell Front Raise
+upright|Tah k bradě s EZ osou|EZ-Bar Upright Row
+bench|Bench press s pauzou|Paused Bench Press
+bench|Bench press podhmatem|Reverse-Grip Bench Press
+benchdb|Tlaky s jednoručkami u sebe|Dumbbell Squeeze Press
+benchdb|Tlaky s jednoručkami neutrálním úchopem|Neutral-Grip Dumbbell Press
+benchdb|Střídavé tlaky s jednoručkami na lavici|Alternating Dumbbell Bench Press
+inclinedb|Šikmé tlaky neutrálním úchopem|Neutral-Grip Incline Dumbbell Press
+pushup|Kliky širokým úchopem|Wide Push-Up
+pushup|Kliky s tlesknutím|Clap Push-Up
+trxpush|Kliky na gymnastických kruzích|Ring Push-Up
+push|Stahování V madla na triceps|V-Bar Pushdown
+push|Stahování rovné tyče na triceps|Straight-Bar Pushdown
+push|Stahování kladky na triceps podhmatem|Reverse-Grip Pushdown
+over|Triceps za hlavou s lanem|Overhead Rope Extension
+overbar|Triceps za hlavou s EZ osou|EZ-Bar Overhead Extension
+skull|Francouzský tlak s EZ osou|EZ-Bar Skull Crusher
+curl|Bicepsový zdvih s EZ osou|EZ-Bar Curl
+curl|Bicepsový zdvih úzkým úchopem|Close-Grip Barbell Curl
+curl|Bicepsový zdvih širokým úchopem|Wide-Grip Barbell Curl
+curl|Biceps 21|21s Curl
+curldb|Střídavý bicepsový zdvih|Alternating Dumbbell Curl
+curldb|Zottmanův zdvih|Zottman Curl
+curlc|Bicepsový zdvih na kladce s EZ osou|EZ-Bar Cable Curl
+curlc|Zdvih nadhmatem na kladce|Reverse Cable Curl
+curlc|Bicepsový zdvih na kladce jednou rukou|Single-Arm Cable Curl
+curlrev|Zdvih nadhmatem s EZ osou|EZ-Bar Reverse Curl
+preacher|Biceps na lavici s EZ osou|EZ-Bar Preacher Curl
+hammer|Střídavý kladivový zdvih|Alternating Hammer Curl
+wristc|Obrácený zdvih zápěstí|Reverse Wrist Curl
+squat|Dřep s osou nízko na zádech|Low-Bar Squat
+squat|Dřep s osou vysoko na zádech|High-Bar Squat
+squat|Dřep s pauzou|Paused Squat
+legpress|Leg press s nohama vysoko|High-Foot Leg Press
+legpress|Leg press s nohama nízko|Low-Foot Leg Press
+legpress|Leg press s nohama úzko|Narrow-Stance Leg Press
+legpress|Leg press s nohama široko|Wide-Stance Leg Press
+hack|Dřep na stroji s nohama úzko|Narrow-Stance Hack Squat
+lunge|Výpady vzad|Dumbbell Reverse Lunge
+lunge|Výpady v chůzi|Walking Lunge
+lunge|Statický výpad|Dumbbell Split Squat
+lungebar|Výpady vzad s velkou činkou|Barbell Reverse Lunge
+lungebar|Statický výpad s velkou činkou|Barbell Split Squat
+lungebw|Výpady vzad bez zátěže|Bodyweight Reverse Lunge
+rdl|Mrtvý tah s nataženýma nohama|Stiff-Leg Deadlift
+rdldb|Mrtvý tah s jednoručkami a nataženýma nohama|Dumbbell Stiff-Leg Deadlift
+plank|Plank na maximální napětí|RKC Plank
+declsit|Zkracovačky na šikmé lavici|Decline Crunch
+climb|Horolezec křížem|Cross-Body Mountain Climber
+hollow|Kolébání v lodičce|Hollow Body Rock
+row|Veslování na kladce neutrálním úchopem|Neutral-Grip Seated Cable Row
+bench|Bench press širokým úchopem|Wide-Grip Bench Press
+rowm|Veslování na stroji jednou rukou|Single-Arm Machine Row
+chest|Tlaky na prsa na stroji jednou rukou|Single-Arm Machine Chest Press
+floorp|Tlaky vleže na zemi jednou rukou|Single-Arm Floor Press
+landp|Tlak s osou v rohu jednou rukou|Single-Arm Landmine Press
+pressdb|Střídavé tlaky s jednoručkami|Alternating Dumbbell Shoulder Press
+frontc|Předpažování na kladce s lanem|Rope Front Raise
+curlc|Kladivový zdvih na kladce s lanem|Rope Hammer Curl
+spider|Zdvih s EZ osou vleže na šikmé lavici|EZ-Bar Spider Curl
+swing|Švih s kettlebellem jednou rukou|One-Arm Kettlebell Swing
+lungesm|Výpady vzad na Smith machine|Smith Machine Reverse Lunge
+lungekb|Výpady v chůzi s kettlebelly|Kettlebell Walking Lunge
+pushdia|Kliky na triceps|Close-Grip Push-Up
+hack|Dřep na stroji s nohama široko|Wide-Stance Hack Squat`.split('\n').map(x=>x.split('|'));
 const names=l=>l.includes('chu')&&l.includes('chl')?['hrudník',...l.filter(x=>!/^ch/.test(x)).map(x=>N[x])]:l.map(x=>N[x]);
 // Obrázek je uložený přímo u cviku v poli pic
 const of=ex=>M[ex.pic]?ex.pic:null;
@@ -391,11 +559,11 @@ const draw=(k,t)=>(M[k].front?front:side)(M[k],t,U[k][0]);
 const BOX={"pulldown":[53,-14,115,160],"highrow":[58,5,95,141],"row":[39,-14,153,160],"rowm":[59,32,88,114],"lowrow":[58,32,101,114],"bent":[59,39,71,107],"dead":[48,13,79,133],"backext":[46,28,110,118],"shrug":[69,5,42,141],"revfly":[32,-13,136,159],"facepull":[69,-14,123,160],"lat":[28,12,144,134],"latm":[48,24,104,122],"latms":[48,12,104,134],"latc":[0,-14,164,160],"upright":[31,12,138,134],"uprightc":[56,12,88,134],"press":[52,7,96,139],"pressm":[35,11,130,135],"pressb":[31,-14,138,160],"bench":[36,36,116,110],"benchdb":[36,47,116,99],"benchm":[9,45,143,101],"incline":[48,17,104,129],"inclinedb":[48,28,104,118],"smithinc":[41,-14,111,160],"smith":[24,-14,128,160],"decline":[39,40,117,106],"chest":[55,32,80,114],"chestup":[55,32,94,114],"chestdn":[55,17,98,129],"fly":[33,-13,134,159],"flym":[25,-5,150,151],"flydb":[29,16,142,130],"push":[64,-14,100,160],"pushsit":[55,-14,115,160],"over":[8,-14,102,160],"overdb":[51,13,75,133],"overbar":[49,-13,70,159],"dipm":[55,32,98,114],"dip":[51,12,72,134],"curl":[68,13,60,133],"curldb":[69,13,52,133],"curlsit":[55,32,71,114],"curlc":[69,-14,105,160],"curlcs":[59,-14,119,160],"preacher":[51,33,81,113],"preacherm":[51,33,72,113],"preacherdb":[51,33,74,113],"legpress":[7,19,150,127],"legpress1":[7,19,150,127],"squat":[49,13,62,133],"smithsq":[32,-14,96,160],"hack":[27,13,91,133],"legext":[43,29,99,117],"legext1":[43,29,99,117],"legcurl":[23,52,141,94],"legcurls":[43,14,82,132],"calf":[67,-4,52,150],"calfsit":[45,30,92,116],"bulg":[21,16,92,130],"bulgm":[21,-14,92,160],"add":[49,24,102,122],"abd":[42,24,116,122],"crunch":[43,7,83,139],"side":[53,24,94,122],"bents":[48,-14,96,160],"uprights":[31,-14,138,160],"bulgs":[21,-14,103,160],"pullover":[17,21,128,125],"highrow1":[0,-10,129,156],"lowrowh":[51,-5,114,151],"tbar":[23,21,134,125],"chesth":[21,-11,109,157],"push1":[64,-14,100,160],"curlback":[13,-14,111,160],"smithsh":[31,-14,138,160],
 "pullup":[34,-14,132,161],"pullupas":[34,-14,132,161],"chinup":[63,-14,63,161],"rowdb":[42,56,112,92],"rowmine":[7,44,127,103],"pullst":[67,-14,117,162],"rowinv":[25,53,150,95],"rdl":[46,17,79,131],"rdldb":[46,17,79,131],"sumo":[33,16,134,131],"morning":[54,17,76,131],"superman":[19,96,165,52],"shrugdb":[68,9,39,139],"pushup":[25,83,150,65],"pushupkn":[25,80,150,68],"pushupin":[25,50,150,98],"pushupdec":[25,85,150,63],"dipchest":[34,20,87,126],"pulldb":[13,46,140,100],"crossone":[70,-11,130,158],"pressdb":[53,-3,94,150],"arnold":[65,8,70,139],"front":[72,17,66,131],"frontpl":[72,17,70,131],"frontc":[12,-11,125,159],"reardb":[30,42,140,105],"rearc":[0,-11,167,158],"landp":[72,-5,113,153],"hands":[25,-14,150,162],"skull":[25,39,128,107],"closeb":[40,40,113,106],"kick":[46,43,80,103],"pushrope":[68,-12,92,159],"dipb":[25,30,150,118],"overone":[57,-1,54,149],"hammer":[72,17,46,131],"curlrev":[72,17,52,131],"curlinc":[47,51,102,95],"curlcon":[40,48,85,98],"curlhigh":[0,-11,200,158],"squatf":[45,17,70,131],"goblet":[45,17,66,131],"squatbw":[25,17,150,131],"squatsumo":[53,16,94,131],"lunge":[25,18,150,130],"lungebar":[25,18,150,130],"stepup":[25,-10,150,158],"thrust":[25,63,150,85],"bridge":[25,102,150,46],"kickc":[32,-11,142,159],"legcurlsit":[42,33,98,113],"calfpress":[11,23,142,125],"calfdb":[71,0,44,145],"swing":[25,17,150,131],"rdlone":[9,17,166,131],"plank":[25,97,150,51],"situp":[25,67,150,81],"crunchf":[25,88,150,60],"legraise":[24,66,151,82],"hangleg":[46,-14,107,161],"hangknee":[46,-14,80,161],"wheel":[25,66,156,82],"crunchc":[25,-14,150,162],"climb":[25,83,150,65],"sidedb":[50,16,88,131],
 "latone":[25,-14,150,162],"rowst":[59,-11,127,159],"trapbar":[25,17,150,131],"birddog":[15,82,160,66],"rowinc":[38,41,89,107],"revhyp":[30,67,136,79],"farmer":[25,18,150,130],"yraise":[48,2,104,145],"extrot":[0,-11,147,158],"pike":[25,68,150,80],"floorp":[25,81,150,67],"cablepress":[6,-11,169,159],"trxpush":[25,-14,150,162],"trxrow":[25,-14,150,162],"tricm":[50,37,73,109],"skullinc":[32,19,121,127],"pushcross":[0,-11,149,158],"spider":[38,41,102,107],"hammerx":[71,16,64,131],"sissy":[25,14,150,134],"wallsit":[25,-13,150,161],"beltsq":[45,3,89,143],"donkey":[25,54,150,94],"abdc":[0,-11,153,158],"addc":[63,-11,137,158],"legpressh":[30,43,109,103],"pistol":[25,17,150,131],"tib":[25,-13,150,161],"thruster":[25,-13,150,161],"clean":[25,17,150,131],"sidep":[25,63,150,85],"twist":[25,77,150,71],"vup":[8,63,167,85],"deadbug":[11,80,164,68],"bicycle":[25,88,150,60],"declsit":[33,19,119,127],"kneeup":[58,16,71,131],"tuck":[25,42,150,106],
-"bandpull":[33,16,134,131],"nordic":[23,41,152,107],"ballcurl":[17,73,158,75],"bridge1":[24,76,151,72],"boxjump":[25,28,150,120]};
+"bandpull":[33,16,134,131],"nordic":[23,41,152,107],"ballcurl":[17,73,158,75],"bridge1":[24,76,151,72],"boxjump":[25,28,150,120],"bentdb":[56,43,70,103],"deaddb":[44,17,79,131],"shrugsm":[45,-14,94,162],"shrugc":[68,-11,104,159],"declinedb":[43,51,114,95],"benchdbn":[9,39,144,107],"pressbs":[33,0,134,147],"uprightdb":[53,16,94,131],"latsit":[29,28,142,119],"skulldb":[29,46,124,100],"kickcable":[49,-11,117,157],"preacherc":[50,-11,128,157],"lungebw":[25,18,150,130],"lungesm":[25,-14,150,162],"bulgbw":[20,20,93,127],"bulgbar":[20,20,93,127],"stepbw":[25,-10,150,158],"calfsm":[32,-14,94,162],"calfbw":[71,0,44,145],"rdlsm":[44,-14,96,162],"goodkb":[45,17,75,131],"rdlkb":[46,17,79,131],"renegade":[25,79,150,69],"deadhang":[70,-14,56,161],"svend":[67,17,74,131],"pushpress":[25,-13,150,161],"snatch":[25,-13,150,161],"ohsquat":[25,-13,150,161],"jumpsq":[25,-5,150,153],"ghr":[2,0,150,147],"sledpush":[20,50,155,98],"pullthru":[2,-11,173,159],"lungeside":[31,16,103,131],"wristc":[38,39,90,107],"chop":[25,-14,159,162],"hollow":[12,93,163,55],"lsit":[25,58,150,90],"dragon":[20,26,143,120],"toesbar":[46,-14,111,161],"revcrunch":[25,74,150,74],"flutter":[24,97,151,51],"rowkb":[42,56,112,92],"deadkb":[25,17,150,131],"deadsm":[44,-14,95,162],"closesm":[24,-14,129,162],"declinesm":[30,-14,127,162],"presssm":[33,-14,134,162],"overdbst":[57,-1,54,149],"overbarsit":[48,7,79,139],"pushdia":[25,83,150,65],"hammersit":[54,36,73,110],"hammerinc":[47,51,102,95],"squatdb":[45,17,64,131],"squatfdb":[45,17,66,131],"thrusterdb":[25,-6,150,154],"lungekb":[25,18,150,130]};
 const box=k=>(BOX[k]||[0,-14,200,160]).join(' ');
 const svg=(k,t,cls='')=>`<svg class="fig ${cls}" viewBox="${box(k)}" aria-hidden="true">${draw(k,t)}</svg>`;
 // Partie podle prvního hlavního svalu; podle ní se obrázky řadí ve výběru
 const PART={la:'Záda',rh:'Záda',tr:'Záda',lo:'Záda',dr:'Ramena',ds:'Ramena',df:'Ramena',chu:'Hrudník',chl:'Hrudník',te:'Triceps',bi:'Biceps',fa:'Biceps',ab:'Břicho',ob:'Břicho'};
 const part=k=>PART[U[k][0][0]]||'Nohy';
-return{M,U,part,of,draw,svg,box,main:k=>names(U[k][0]),side:k=>names(U[k][1])};
+return{M,V,U,part,of,draw,svg,box,main:k=>names(U[k][0]),side:k=>names(U[k][1])};
 })();

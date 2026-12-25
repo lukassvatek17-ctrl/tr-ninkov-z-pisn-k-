@@ -39,5 +39,7 @@ function merge(now,add){const out={};for(const c of COLS){out[c]={...now[c]};for
 // Před obnovou se odloží současný stav, aby šla vrátit zpět.
 const restore=(data,replace)=>tx([...COLS,'pojistka'],'readwrite',async t=>{const now=await all(t);await wait(t.objectStore('pojistka').put(now,'pred-obnovou'));await fill(t,replace?data:merge(now,data))});
 const undo=()=>tx([...COLS,'pojistka'],'readwrite',async t=>{const s=t.objectStore('pojistka'),old=await wait(s.get('pred-obnovou'));if(old){await fill(t,old);await wait(s.delete('pred-obnovou'))}});
-return{db,dump,restore,undo};
+// Víc cviků najednou: přidají se všechny, nebo žádný
+const many=async(c,l)=>{await tx([c],'readwrite',t=>{const s=t.objectStore(c);return Promise.all(l.map(([id,v])=>wait(v?s.put(v,id):s.delete(id))))});changed(c)};
+return{db,dump,restore,undo,many};
 })();

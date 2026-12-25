@@ -119,7 +119,8 @@ nav.main button{padding-inline:4px;flex:1 0 auto;white-space:nowrap}
 .four{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.tsave{width:100%;min-height:54px;font-size:18px;margin:14px 0 6px}.er,#g-err{color:var(--down);font-weight:600;margin-top:8px}.er:empty{display:none}.fbox{margin-top:12px;border-radius:16px;padding:14px 14px 8px;background:var(--soft)}.fbox h2{margin:0}.wbox input{background:light-dark(#fff,#1d1a0e);border-color:light-dark(#d9b52e,#7d6820)}
 .ocr{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)}.ocr button:not(.go){background:var(--bg)}.ocr button:disabled{opacity:.45}.ocrb{height:8px;margin-top:10px;border-radius:4px;background:var(--bg);overflow:hidden}.ocrb i{display:block;height:100%;width:0;background:var(--btn);transition:width .3s}.note.bad{color:var(--down);font-weight:600}.verdict.todo{background:light-dark(#ffe9d6,#3b2411)}.verdict.todo b,.hint{color:light-dark(#9a4206,#ffb27d)}input.chk{border:2px solid light-dark(#c2560c,#d9742c);background:light-dark(#fff4ea,#2c1d10)}.hint{display:block;font-size:14px;font-weight:600}.hint.old{color:var(--dim);font-weight:400}.four{align-items:start}
 .pick{margin-top:14px;font-weight:600}#f-picb{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;padding:6px 14px 6px 6px;text-align:left;font-weight:500;line-height:1.25}#f-picb .x{flex:1}#f-picb b{color:var(--blue)}
-#pdlg{width:min(720px,calc(100vw - 12px));height:calc(100dvh - 24px);max-height:none;padding:0 14px 20px;overflow-y:auto}.ph{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:14px}.ph h2{margin:0}.ph input{margin-top:10px}#p-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}#p-l .empty{grid-column:1/-1}.pc{display:flex;flex-direction:column;width:100%;height:100%;padding:0 0 8px;border-radius:14px;overflow:hidden;font-size:14px;line-height:1.2;text-align:left}.pc.none{background:var(--g6,#39475f);--fig:#c3cad6;--fig2:#8d98ab;color:#fff}.pc .fig{height:92px;padding:4px 4px 0;margin-bottom:6px}.pc span{padding:0 8px;overflow-wrap:anywhere;hyphens:auto}.pc[aria-pressed=true]{box-shadow:0 0 0 4px var(--gold)}
+#kdlg{padding-bottom:0!important}.pc small{padding:2px 8px 0;font-size:13px;font-weight:400;opacity:.85;overflow-wrap:anywhere}#k-l .pc{position:relative}#k-l .pc[aria-pressed=true]::after{content:'✓';position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1d1800;display:grid;place-items:center;font-weight:700;font-size:17px}#k-l .pc:disabled{opacity:.5}#k-l .pc i{position:absolute;top:6px;left:6px;padding:3px 9px;border-radius:12px;background:#fff;color:#12151d;font-style:normal;font-size:13px}.kadd{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:10px 0 14px}.kadd button{width:100%}.kadd button:disabled{opacity:.45}
+#pdlg,#kdlg{width:min(720px,calc(100vw - 12px));height:calc(100dvh - 24px);max-height:none;padding:0 14px 20px;overflow-y:auto}.ph{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:14px}.ph h2{margin:0}.ph input{margin-top:10px}#p-l,#k-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}#p-l .empty,#k-l .empty{grid-column:1/-1}.pc{display:flex;flex-direction:column;width:100%;height:100%;padding:0 0 8px;border-radius:14px;overflow:hidden;font-size:14px;line-height:1.2;text-align:left}.pc.none{background:var(--g6,#39475f);--fig:#c3cad6;--fig2:#8d98ab;color:#fff}.pc .fig{height:92px;padding:4px 4px 0;margin-bottom:6px}.pc span{padding:0 8px;overflow-wrap:anywhere;hyphens:auto}.pc[aria-pressed=true]{box-shadow:0 0 0 4px var(--gold)}
 .wnav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}header .wnav button{background:none;min-width:44px;padding:0 6px;font-size:15px;font-weight:500;color:#d3d7e0}header .wnav button:first-child,header .wnav button:last-child{font-size:26px;line-height:1}.wnav+.week{margin-top:2px}.week .fut i{background:none;box-shadow:inset 0 0 0 2px var(--rest)}.cal .rest.fut,.days .rest.fut{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--rest)}
 .danger{background:var(--downbg);color:var(--down)}.danger+.bare{display:block}
 .adv{margin-bottom:0}.adv.ok{background:var(--upbg)}.adv.ok b{color:var(--up)}.adv.fast{background:var(--downbg)}.adv.fast b{color:var(--down)}.adv.slow,.adv.drop{background:light-dark(#ffe9d6,#3b2411)}.adv.slow b,.adv.drop b{color:light-dark(#9a4206,#ffb27d)}
@@ -143,6 +144,7 @@ details{border-bottom:1px solid var(--line);margin-top:12px;padding-bottom:12px}
 <div id="toast" role="status" hidden><span></span><button id="undo">Vrátit</button></div>
 <dialog id="tdlg" aria-label="Záznam"></dialog>
 <dialog id="pdlg" aria-label="Vybrat obrázek"><div class="ph"><div class="row"><h2 class="x">Vybrat obrázek</h2><button id="p-x">Zavřít</button></div><input id="p-s" type="search" placeholder="Hledat, třeba shyby" aria-label="Hledat obrázek"><div class="chips" id="p-g" role="group" aria-label="Partie"></div></div><ul id="p-l"></ul></dialog>
+<dialog id="kdlg" aria-labelledby="k-t"><div class="ph"><div class="row"><h2 class="x" id="k-t">Přidat cviky</h2><button id="k-x">Zavřít</button></div><input id="k-s" type="search" placeholder="Hledat, třeba bench nebo pull-up" aria-label="Hledat cvik v katalogu"><div class="chips" id="k-g" role="group" aria-label="Partie"></div></div><button class="bare" id="k-own" style="padding-inline:0">Není tu? Vytvoř si vlastní cvik</button><ul id="k-l"></ul><div class="kadd"><button class="go" id="k-add"></button></div></dialog>
 <dialog id="zdlg" aria-label="Záloha a obnovení"></dialog>
 <dialog id="dlg" aria-labelledby="dt"><form id="frm"><h2 id="dt" style="margin-top:0"></h2>
 <label class="f">Název<input id="f-name" required maxlength="120"></label>
@@ -311,7 +313,7 @@ function week(){$('#wkn').textContent=weekName();const rs=new Set(rests(true));c
   return['Po','Út','St','Čt','Pá','So','Ne'].map((l,i)=>{const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const q=rs.has(k),T=on.has(k)?'span':'button';return`<${T} ${T==='button'?`data-rest="${k}" aria-pressed="${q}" aria-label="Rest day ${d.getDate()}. ${d.getMonth()+1}."`:''} class="wd ${on.has(k)?'on':q?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}"><i></i>${l}<br><small>${d.getDate()}. ${d.getMonth()+1}.</small>${on.get(k)?`<br><small class="sp">${on.get(k).includes('+')?'Mix':on.get(k)}</small>`:q?'<br><small class="sp">Rest</small>':''}</${T}>`}).join('')}
 function listScreen(){
   $('#app').innerHTML=`<header><div class="in"><div class="row"><h1 class="x">Tréninkový zápisník</h1><button data-add>Nový cvik</button></div><p class="sub" id="sum"></p><div class="wnav"><button data-wk="-1" aria-label="Předchozí týden">‹</button><button data-wk="0" id="wkn"></button><button data-wk="1" aria-label="Další týden">›</button></div><div class="week" id="week" role="group" aria-labelledby="wkn"></div><div id="restb"></div></div></header>${nav('list')}
-  <main class="in"><div id="inst" ${instal?'':'hidden'}><span>Přidej si zápisník na plochu telefonu.</span><button class="go" data-inst>Nainstalovat</button></div>${exs.length?'':'<div class="verdict"><b>Začni prvním cvikem</b>Pojmenuj si ho, jak chceš, a zapisuj k němu váhu a opakování. Příště uvidíš, jestli ses zlepšil.<br><button class="go" data-add style="margin-top:12px">Přidat cvik</button> <button class="bare" data-zaloha>Mám zálohu</button></div>'}<div id="today"></div><div id="plans"></div><div class="seg" id="split" role="group" aria-label="Trénink"></div><div class="tiles" id="chips" role="group" aria-label="Partie"></div><input id="q" type="search" placeholder="Hledat cvik" aria-label="Hledat cvik" value="${esc(q)}"><div id="items"></div></main>`;
+  <main class="in"><div id="inst" ${instal?'':'hidden'}><span>Přidej si zápisník na plochu telefonu.</span><button class="go" data-inst>Nainstalovat</button></div>${exs.length?'':'<div class="verdict"><b>Vyber si svoje cviky</b>Klepni na ty, které cvičíš, a přidej je najednou. Pak k nim zapisuj váhu a opakování a příště uvidíš, jestli ses zlepšil.<br><button class="go" data-add style="margin-top:12px">Vybrat cviky</button> <button class="bare" data-zaloha>Mám zálohu</button></div>'}<div id="today"></div><div id="plans"></div><div class="seg" id="split" role="group" aria-label="Trénink"></div><div class="tiles" id="chips" role="group" aria-label="Partie"></div><input id="q" type="search" placeholder="Hledat cvik" aria-label="Hledat cvik" value="${esc(q)}"><div id="items"></div></main>`;
   $('#q').oninput=e=>{q=e.target.value;items()};items();
 }
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -323,7 +325,7 @@ function items(){
   $('#split').innerHTML=['Vše',...Object.keys(SPLIT)].map(k=>`<button data-split="${k}" aria-pressed="${k===(sg?split:'Vše')}">${k}</button>`).join('');
   const ch=$('#chips');ch.hidden=gs.length<3;if(ch.dataset.k!==gs.join()+group){const x=ch.scrollLeft;ch.dataset.k=gs.join()+group;ch.innerHTML=gs.map(g=>`<button data-g="${g}" class="${COVER[g]?gc(g):'all'}" aria-pressed="${g===group}">${COVER[g]?FIG.svg(COVER[g],.8):''}${g}</button>`).join('');ch.scrollLeft=x}
   const words=plain(q).split(/\s+/).filter(Boolean);
-  const l=exs.filter(e=>(group==='Skryté'?e.hidden:!e.hidden&&(words.length||(group==='Vše'?!sg||sg.includes(e.group):e.group===group)))&&words.every(w=>plain(e.name+' '+e.group).includes(w)));
+  const l=exs.filter(e=>(group==='Skryté'?e.hidden:!e.hidden&&(words.length||(group==='Vše'?!sg||sg.includes(e.group):e.group===group)))&&words.every(w=>plain(e.name+' '+e.group+' '+(FIG.M[e.pic]?.e||'')).includes(w)));
   const t=today();
   const BD={up:'▲ Lepší',down:'▼ Slabší',same:'= Stejně'};
   $('#items').innerHTML=l.length?[...new Set([...(sg||[]).filter(g=>l.some(e=>e.group===g)),...l.map(e=>e.group)])].map(g=>`<h2>${esc(g)}</h2><ul class="cards">${l.filter(e=>e.group===g).map(ex=>{const a=entries(ex),e=last(a),c=e?compare(a[a.length-2],e):null,done=e?.d===t;
@@ -420,7 +422,7 @@ function editScreen(){
   <div class="save"><button class="back" data-pcancel>Zrušit</button><button class="go" data-psave>Uložit trénink</button></div></main>`;
   found();
 }
-function found(){const w=plain(eq).split(/\s+/).filter(Boolean),l=w.length?visible().filter(e=>!E.x.includes(e.id)&&w.every(q=>plain(e.name+' '+e.group).includes(q))):[];
+function found(){const w=plain(eq).split(/\s+/).filter(Boolean),l=w.length?visible().filter(e=>!E.x.includes(e.id)&&w.every(q=>plain(e.name+' '+e.group+' '+(FIG.M[e.pic]?.e||'')).includes(q))):[];
   $('#p-res').innerHTML=l.length?`<div class="cand">${l.map(ex=>`<button data-padd="${esc(ex.id)}">${mini(ex)}<span>${esc(ex.name)}</span></button>`).join('')}</div>`:w.length?'<p class="dim note">Nic takového tu není, nebo už to v tréninku máš.</p>':'<p class="dim note">Napiš třeba bench nebo triceps.</p>'}
 const putPlan=(id,v)=>put('telo-treninky',id,v);
 function planClick(s){
@@ -591,13 +593,44 @@ function dialog(ex,vals){
   for(const k in v){const el=$('#f-'+k);if(k==='hidden')el.checked=v[k];else el.value=v[k]}
   showPic();$('#dlg').showModal();
 }
+/* katalog hotových cviků: jde jich označit víc najednou */
+const TOP='pulldown pullup row bent dead rowdb press pressdb lat reardb bench inclinedb fly crossmid pushup dipchest push pushrope skull curl curldb hammer preacher squat legpress rdl legext legcurl calf lunge thrust plank crunchf hangleg'.split(' ');
+const TOPS='Nejčastější',KAT=new Map([...[...TOP,...Object.keys(FIG.M).filter(k=>!TOP.includes(k))].map(k=>[k,{p:k,n:FIG.M[k].n.replace(/ \(.*\)$/,''),e:FIG.M[k].e}]),...FIG.V.map(([p,n,e],i)=>['v'+i,{p,n,e,v:1}])].map(([k,x])=>[k,{...x,g:FIG.part(x.p),q:plain(x.n+' '+x.e+' '+FIG.part(x.p))}])),picked=new Set();let kg=TOPS;
+function katalog(){
+  const ws=plain($('#k-s').value).split(/\s+/).filter(Boolean),names=new Set(exs.map(e=>plain(e.name.trim()))),vn=new Set(FIG.V.map(x=>plain(x[1])));
+  // Vlastní cvik se stejnou kresbou platí za základní cvik; varianty se poznají jen podle názvu
+  const pics=new Set(exs.filter(e=>!vn.has(plain(e.name.trim()))).map(e=>FIG.of(e))),have=x=>!x.v&&pics.has(x.p)||names.has(plain(x.n))||names.has(plain(x.e));
+  $('#k-g').innerHTML=[TOPS,...GROUPS].map(g=>`<button data-kg="${g}" aria-pressed="${!ws.length&&g===kg}">${g}</button>`).join('');
+  const l=[...KAT].filter(([k,x])=>ws.length?ws.every(w=>x.q.includes(w)):kg===TOPS?TOP.includes(k):x.g===kg);
+  $('#k-l').innerHTML=GROUPS.flatMap(g=>l.filter(([,x])=>x.g===g)).map(([k,x])=>{const h=have(x);return`<li><button data-k="${k}" class="pc ${gc(x.g)}" ${h?'disabled':`aria-pressed="${picked.has(k)}"`}>${FIG.svg(x.p,.8)}<span>${esc(x.n)}</span>${x.e===x.n?'':`<small lang="en">${esc(x.e)}</small>`}${h?'<i>Už máš</i>':''}</button></li>`}).join('')||'<li class="empty">Nic takového tu není. Zkus jiné slovo, nebo si vytvoř vlastní cvik.</li>';
+}
+const kBtn=()=>{const n=picked.size;$('#k-add').disabled=!n;$('#k-add').textContent=n?`Přidat ${cviku(n)}`:'Klepni na cviky, které chceš'};
+function openKatalog(){picked.clear();kg=GROUPS.includes(group)?group:TOPS;$('#k-s').value='';katalog();kBtn();$('#kdlg').showModal();$('#k-x').focus({preventScroll:true});$('#kdlg').scrollTop=0;$('#k-g [aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'})}
+$('#k-x').onclick=()=>$('#kdlg').close();
+$('#k-own').onclick=()=>{$('#kdlg').close();dialog(null)};
+$('#k-s').oninput=()=>{katalog();$('#kdlg').scrollTop=0};
+$('#kdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.kg){kg=b.dataset.kg;$('#k-s').value='';const x=$('#k-g').scrollLeft;katalog();$('#k-g').scrollLeft=x;$('#kdlg').scrollTop=0}
+  else if(b.dataset.k){const k=b.dataset.k,on=!picked.has(k);if(on)picked.add(k);else picked.delete(k);b.setAttribute('aria-pressed',on);kBtn()}});
+$('#k-add').onclick=async()=>{
+  let o=Math.max(0,...exs.map(e=>e.order||0));
+  const l=GROUPS.flatMap(g=>[...picked].map(k=>KAT.get(k)).filter(x=>x.g===g)).map(x=>[db.collection('cviky').doc().id,{name:x.n,group:x.g,step:2.5,goal:12,note:'',pic:x.p,hidden:false,order:o+=10,log:{},base:null}]),ids=l.map(x=>x[0]);
+  $('#k-add').disabled=true;
+  try{await ULOZISTE.many('cviky',l)}catch{kBtn();$('#kdlg').close();return toast('Uložení se nepovedlo. Zkontroluj, jestli je v telefonu volné místo.')}
+  exs=[...exs.filter(e=>!ids.includes(e.id)),...l.map(([id,v])=>({id,...v}))];navigator.storage?.persist?.().catch(()=>{});
+  $('#kdlg').close();render();toast(l.length===1?'Cvik přidán':`Přidáno: ${cviku(l.length)}`,async()=>{
+    // Cvik, ke kterému se mezitím něco zapsalo, zůstane
+    const rm=ids.filter(id=>{const e=byId(id);return e&&!entries(e).length&&!pending[id]&&!drafts[id]});
+    try{await ULOZISTE.many('cviky',rm.map(id=>[id,null]))}catch{return toast('Vrácení se nepovedlo.')}
+    exs=exs.filter(e=>!rm.includes(e.id));render()});
+};
 /* výběr obrázku: mřížka kreseb podle partií */
 let pg='Vše';
 function showPic(){const k=$('#f-pic').value,m=FIG.M[k],g=$('#f-group').value;$('#f-pici').className='mini '+gc(g);$('#f-pici').innerHTML=m?FIG.svg(k,.8):NOPIC;$('#f-picn').textContent=m?m.n:'Bez obrázku'}
 function pics(){
   const ws=plain($('#p-s').value).split(/\s+/).filter(Boolean),cur=$('#f-pic').value,all=Object.keys(FIG.M);
   $('#p-g').innerHTML=['Vše',...GROUPS].map(g=>`<button data-pg="${g}" aria-pressed="${!ws.length&&g===pg}">${g}</button>`).join('');
-  const l=all.filter(k=>ws.length?ws.every(w=>plain(FIG.M[k].n+' '+FIG.part(k)+' '+FIG.main(k).join(' ')).includes(w)):pg==='Vše'||FIG.part(k)===pg);
+  const l=all.filter(k=>ws.length?ws.every(w=>plain(FIG.M[k].n+' '+FIG.M[k].e+' '+FIG.part(k)+' '+FIG.main(k).join(' ')).includes(w)):pg==='Vše'||FIG.part(k)===pg);
   const card=(k,c,s,n)=>`<li><button data-pk="${k}" class="pc ${c}" aria-pressed="${k===cur}">${s}<span>${n}</span></button></li>`;
   $('#p-l').innerHTML=(ws.length?'':card('-','none',NOPIC,'Bez obrázku'))+GROUPS.flatMap(g=>l.filter(k=>FIG.part(k)===g)).map(k=>card(k,gc(FIG.part(k)),FIG.svg(k,.8),FIG.M[k].n)).join('')+(ws.length&&!l.length?'<li class="empty">Nic takového tu není. Zkus jiné slovo.</li>':'');
 }
@@ -665,7 +698,7 @@ $('#app').addEventListener('click',ev=>{
   if('get'in s){const p=instal;if(!p){$('#how').hidden=false;return $('#how').scrollIntoView({block:'nearest'})}instal=null;return p.prompt()}
   if('skip'in s){skip=true;return render()}
   if('inst'in s){const p=instal;instal=null;$('#inst').hidden=true;return p?.prompt()}
-  if('add'in s)return dialog(null);
+  if('add'in s)return openKatalog();
   if('edit'in s)return dialog(byId(X));
   if(s.split){split=s.split;group='Vše';store.set('split',split);store.set('group',group);q='';$('#q').value='';$('#chips').scrollLeft=0;return items()}
   if(s.g){group=s.g;store.set('group',group);q='';$('#q').value='';return items()}
