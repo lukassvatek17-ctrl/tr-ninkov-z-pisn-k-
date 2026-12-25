@@ -10,14 +10,27 @@ const IC={m:['o-tr','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"
   f:['o-us','<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4-6 8-6s7 2 8 6"/>'],r:['o-us','<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/>'],w:['z-w',telo.ZI.w]};
 const icon=(x,c='')=>x?`<svg class="${c}${x[0]}" viewBox="0 0 24 24" aria-hidden="true">${x[1]}</svg>`:'',ofTab=k=>{const x=h.nav1(k);return x&&[x.c,x.i]};
 const sw=(k,l,s='',a='data-nx',on=!telo.hid(k),i=ofTab(k)||IC[k])=>`<label class="sw">${icon(i)}<span class="x"><b>${l}</b>${s?`<small>${s}</small>`:''}</span><input type="checkbox" role="switch" ${a}="${k}" ${on?'checked':''}></label>`;
+const CIL={n:'Nabrat svaly',s:'Zesílit',z:'Zhubnout',u:'Udržet se',k:'Zlepšit kondici'},pl=h.pl;
+// Jak dlouho cvičí, z měsíce a roku začátku
+function since(od){
+  if(!/^\d{4}-\d{2}$/.test(od||''))return'';const[y,m]=od.split('-').map(Number),[Y,M]=h.today().split('-').map(Number),n=(Y-y)*12+M-m,r=Math.floor(n/12),z=n%12;
+  return n<0?'':n<1?'čerstvě od tohoto měsíce':[r?pl(r,'rok','roky','let'):'',z?pl(z,'měsíc','měsíce','měsíců'):''].filter(Boolean).join(' a ');
+}
 function profile(){
-  const o=telo.raw('profil'),m=h.jmeno(),b=telo.bmr(),v=x=>isN(x)?x:'';
-  return`${h.ucet().card()}<section class="fbox"><h2>Můj profil</h2><div class="row sp">${h.av()}<b class="x">${m?esc(m):'Zatím bez jména'}</b><button data-prof>Upravit profil</button></div></section>
-  <section class="fbox"><h2>Základní údaje</h2><p class="dim note">Slouží k odhadu bazálu, když nemáš InBody.</p>
-  <div class="four"><label class="f">Výška (cm)<input id="n-v" inputmode="numeric" autocomplete="off" value="${v(o.vyska)}"></label><label class="f">Rok narození<input id="n-r" inputmode="numeric" autocomplete="off" value="${v(o.rok)}"></label></div>
-  <label class="f">Pohlaví pro výpočet<select id="n-p"><option value="">Nevybráno</option><option value="m" ${o.pohlavi==='m'?'selected':''}>Muž</option><option value="z" ${o.pohlavi==='z'?'selected':''}>Žena</option></select></label>
+  const o=telo.raw('profil'),m=h.jmeno(),b=telo.bmr(),v=x=>isN(x)?f(x):'',me=h.me(),w=telo.log('vaha').filter(x=>isN(x.v)).at(-1)?.v,age=isN(o.rok)?+h.today().slice(0,4)-o.rok:null,s=since(o.od),top=h.top(),n=isN(o.tydne)?o.tydne:0,diff=isN(o.cilv)&&isN(w)?Math.round((o.cilv-w)*10)/10:null;
+  const t=[[f(me.t),pl(me.t,'trénink','tréninky','tréninků').replace(/^\S+ /,'')],age&&['~'+f(age),pl(age,'rok','roky','let').replace(/^\S+ /,'')],isN(o.vyska)&&[f(o.vyska)+' cm','výška'],isN(w)&&[f(w)+' kg','váha']].filter(Boolean),li=(a,c)=>`<li><span>${a}</span><b>${c}</b></li>`;
+  const sel=(id,l,x,list)=>`<label class="f">${l}<select id="${id}"><option value="">Nevybráno</option>${list.map(([k,t])=>`<option value="${k}" ${String(x)===String(k)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+  const facts=[s&&li('Cvičím',s),CIL[o.cil]&&li('Můj cíl',CIL[o.cil]),diff!==null&&li('Cílová váha',`${f(o.cilv)} kg, ${diff?`${diff>0?'přibrat':'zhubnout'} ${f(Math.abs(diff))} kg`:'splněno'}`),o.kde&&li('Kde cvičím',esc(String(o.kde))),top&&li('Nejtěžší série',`${esc(top.n)}, ${f(top.w)} kg × ${f(top.r)}`)].filter(Boolean).join('');
+  return`<section class="fbox mp"><div class="row"><button class="pav" data-prof aria-label="Upravit jméno a profilovku">${h.av()}</button><div class="x"><h2>${m?esc(m):'Můj profil'}</h2>${telo.hid('tu')?'':`<p class="dim">Level ${f(me.l)}, ${h.rank(me.l)}</p>`}</div></div>
+  <div class="six st${t.length===4?' ctyri':''}">${t.map(([a,c])=>`<div><b class="num">${a}</b><small>${c}</small></div>`).join('')}</div>${facts?`<ul class="fakta">${facts}</ul>`:''}
+  ${n?`<div class="tyd"><div class="row"><span class="x">Tréninky tento týden</span><b class="num">${f(me.wt)} z ${n}</b></div><span class="xpb"><i style="width:${Math.min(100,me.wt/n*100).toFixed(0)}%"></i></span></div>`:''}<button class="tsave" data-prof>Upravit jméno a fotku</button></section>
+  <section class="fbox"><h2>Údaje o mně</h2><p class="dim note">Vyplň, co chceš. Kamarádi to neuvidí.</p>
+  <div class="four"><label class="f">Cvičím od<input id="n-od" type="month" max="${h.today().slice(0,7)}" placeholder="2023-05" value="${esc(o.od||'')}"></label>${sel('n-t','Tréninků týdně',o.tydne,[1,2,3,4,5,6,7].map(x=>[x,x]))}</div>
+  ${sel('n-c','Můj cíl',o.cil,Object.entries(CIL))}<div class="four"><label class="f">Cílová váha (kg)<input id="n-cv" inputmode="decimal" autocomplete="off" value="${v(o.cilv)}"></label><label class="f">Kde cvičím<input id="n-m" maxlength="30" autocomplete="off" placeholder="Posilovna, doma…" value="${esc(o.kde||'')}"></label></div>
+  <div class="four"><label class="f">Výška (cm)<input id="n-v" inputmode="numeric" autocomplete="off" value="${v(o.vyska)}"></label><label class="f">Rok narození<input id="n-r" inputmode="numeric" autocomplete="off" value="${isN(o.rok)?o.rok:''}"></label></div>
+  ${sel('n-p','Pohlaví pro výpočet',o.pohlavi,[['m','Muž'],['z','Žena']])}
   <p id="n-e" class="er" role="alert"></p><button class="go tsave" data-nu>Uložit údaje</button>
-  <p class="dim note">${b?`Bazál teď: <b class="num">${f(b.v)} kcal</b>, ${b.est?'odhad z těchto údajů a váhy':b.own?'zadaný ručně':'z InBody'}.`:'Bazál zatím chybí. K odhadu je potřeba výška, rok, pohlaví a aspoň jedna ranní váha.'}</p></section>`;
+  <p class="dim note">${b?`Bazál teď: <b class="num">${f(b.v)} kcal</b>, ${b.est?'odhad z výšky, věku, pohlaví a váhy':b.own?'zadaný ručně':'z InBody'}.`:'Z výšky, roku, pohlaví a ranní váhy se odhadne bazál, když nemáš InBody.'}</p></section>${h.ucet().card()}`;
 }
 function privacy(){
   const p=h.kam().priv();if(!p)return`<section class="fbox"><h2>Kamarádi jsou vypnutí</h2><p class="dim note">Nic se nikam neposílá. Když si je zapneš, vybereš si tady, co uvidí.</p><button class="go tsave" data-go="kamaradi">Zapnout kamarády</button></section>`;
@@ -42,11 +55,14 @@ function saveInfo(){
   const o=telo.raw('profil'),y=+h.today().slice(0,4),g=id=>$(id).value.trim(),v=g('#n-v'),r=g('#n-r'),p=g('#n-p'),bad=(id,t)=>{$('#n-e').textContent=t;$(id).focus()};
   if(v&&!(/^\d+$/.test(v)&&+v>=100&&+v<=250))return bad('#n-v','Výška: napiš celé centimetry, třeba 180.');
   if(r&&!(/^\d{4}$/.test(r)&&+r>=y-100&&+r<=y-10))return bad('#n-r','Rok narození: zkontroluj číslo.');
-  const old=['vyska','rok','pohlavi'].map(k=>['telo-profil',k,o[k]??null]);document.activeElement?.blur();
-  putAll([['telo-profil','vyska',v?+v:null],['telo-profil','rok',r?+r:null],['telo-profil','pohlavi',p||null]]);redraw();toast('Údaje uložené',()=>{putAll(old);redraw()});
+  const od=g('#n-od'),cv=g('#n-cv').replace(',','.'),t=g('#n-t');
+  if($('#n-od').validity.badInput||od&&!(/^\d{4}-(0[1-9]|1[0-2])$/.test(od)&&od>='1950-01'&&od<=h.today().slice(0,7)))return bad('#n-od','Cvičím od: vyber měsíc a rok, který už byl.');
+  if(cv&&!(/^\d+(\.\d+)?$/.test(cv)&&+cv>=30&&+cv<=300))return bad('#n-cv','Cílová váha: napiš kila, třeba 85.');
+  const now={vyska:v?+v:null,rok:r?+r:null,pohlavi:p||null,od:od||null,cil:g('#n-c')||null,cilv:cv?Math.round(cv*10)/10:null,tydne:t?+t:null,kde:g('#n-m').replace(/\s+/g,' ')||null},put=x=>putAll(Object.keys(now).map(k=>['telo-profil',k,x[k]??null])),old={...o};document.activeElement?.blur();
+  put(now);redraw();scrollTo(0,0);toast('Údaje uložené',()=>{put(old);redraw()});
 }
 const redraw=()=>{if(!$(".nast"))return;const y=scrollY;screen();scrollTo(0,y)};
 function click(b){const s=b.dataset;if(s.nt){tab=s.nt;screen()}else if('nu'in s)saveInfo();else if('nk'in s){const t=$('#n-k').value;document.activeElement?.blur();if(h.kam().setNick(t)){redraw();toast('Přezdívka uložená')}else $('#n-ke').textContent='Napiš si přezdívku.'}else if('prof'in s)h.profil();else return false;return true}
 function change(t){const q=t.dataset?.np;if(q){h.kam().setPriv(q,t.checked);return redraw()}const k=t.dataset?.nx;if(!k)return;put('telo-nastaveni','x_'+k,t.checked?null:1);h.changed()}
-return{ik:k=>icon(ofTab(k)||IC[k],'hi '),screen,redraw,click,change,busy:()=>!!document.activeElement?.id?.startsWith('n-')};
+return{prof:()=>{tab='p'},ik:k=>icon(ofTab(k)||IC[k],'hi '),screen,redraw,click,change,busy:()=>!!document.activeElement?.id?.startsWith('n-')};
 };
