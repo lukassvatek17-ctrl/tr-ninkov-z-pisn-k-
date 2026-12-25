@@ -82,9 +82,9 @@ function body(){
   const c=cache(),mine={uid:j.uid,n:j.n,d:card(j),me:1},fr=c.l.filter(x=>x.ok),ask=c.l.filter(x=>!x.ok&&!x.moje),sent=c.l.filter(x=>!x.ok&&x.moje),all=[mine,...fr].sort((a,b)=>week(b).wx-week(a).wx||week(b).wt-week(a).wt||a.n.localeCompare(b.n,'cs')),top=Math.max(1,...all.map(x=>week(x).wx)),sum=all.reduce((s,x)=>s+week(x).wt,0),goal=3*all.length;
   return`${err?`<p class="er" role="alert">${HL[err]||HL.jina}</p>`:''}
   ${ask.map(x=>`<section class="fbox ask"><h2>${esc(x.n)} si tě chce přidat</h2><p>Po potvrzení uvidíte navzájem svoje výsledky. Potvrď jen toho, koho znáš.</p><div class="two"><button class="go" data-k="yes" data-id="${x.id}">Potvrdit</button><button data-k="no" data-id="${x.id}">Odmítnout</button></div></section>`).join('')}
-  ${fr.length?`<h2>Žebříček týdne</h2><section class="fbox"><ol class="zeb">${all.map((x,i)=>{const w=week(x),pos=all.findIndex(y=>week(y).wx===w.wx)+1;return`<li class="${x.me?'ja':''}"><b class="num ps">${pos}.</b><div class="x"><b>${esc(x.n)}${x.me?' <small>ty</small>':''}</b><span class="xpb"><i style="width:${(w.wx/top*100).toFixed(0)}%"></i></span></div><b class="num">${f(w.wx)} XP</b></li>`}).join('')}</ol><p class="dim note">Počítají se XP za zápisy a tréninky od pondělí. Trénink nejvýš 5× týdně, takže odpočinek tě o výhru nepřipraví.</p></section>
+  ${fr.length?`<h2>Žebříček týdne</h2><section class="fbox"><ol class="zeb">${all.map((x,i)=>{const w=week(x),pos=all.findIndex(y=>week(y).wx===w.wx)+1;const t=x.me?'div':'button';return`<li class="${x.me?'ja':''}"><${t} class="zr" ${x.me?'':`data-k="kdo" data-id="${x.id}"`}><b class="num ps">${pos}.</b>${x.me?h.av(x.n):face(x.n)}<span class="x"><b>${esc(x.n)}${x.me?' <small>ty</small>':''}</b><span class="xpb"><i style="width:${(w.wx/top*100).toFixed(0)}%"></i></span></span><b class="num">${f(w.wx)} XP</b></${t}></li>`}).join('')}</ol><p class="dim note">Počítají se XP za zápisy a tréninky od pondělí. Trénink nejvýš 5× týdně, takže odpočinek tě o výhru nepřipraví.</p></section>
   <section class="fbox"><div class="row"><h2 class="x">Společná výzva</h2><b class="num">${f(Math.min(sum,goal))} z ${f(goal)}</b></div><p>${sum>=goal?'Splněno, dali jste to dohromady.':`Dejte tenhle týden dohromady ${pl(goal,'trénink','tréninky','tréninků')}.`}</p><span class="xpb"><i style="width:${Math.min(100,sum/goal*100).toFixed(0)}%"></i></span></section>
-  <h2>Kamarádi</h2>${fr.map(x=>{const d=x.d,r=recs(x),q=x.ja===today();return`<section class="fbox kam"><div class="row"><div class="x"><b>${esc(x.n)}</b><small>${d?`Level ${f(d.l)}, ${pl(live(x),'den','dny','dní')} v řadě, ${pl(d.t,'trénink','tréninky','tréninků')}`:'Výsledky teď nejsou k dispozici'}</small>${x.p===today()?'<small class="ok">💪 Dnes tě podporuje</small>':''}</div><button data-k="palec" data-id="${x.id}" ${q?'disabled':''} aria-label="Podpořit ${esc(x.n)}">💪${q?' ✓':''}</button></div>${r.length?`<ul class="rek">${r.map(y=>`<li><span>${esc(y[0].slice(0,40))}</span><b class="num">${Number.isFinite(y[1])&&y[1]?f(y[1])+' kg × ':''}${f(y[2])}${Number.isFinite(y[1])&&y[1]?'':' opak.'}</b></li>`).join('')}</ul>`:''}${conf===x.id?`<p>Opravdu odebrat? Přestanete vidět výsledky toho druhého.</p><div class="two"><button class="danger" data-k="no" data-id="${x.id}">Odebrat</button><button data-k="nech">Nechat</button></div>`:`<button class="bare" data-k="odeb" data-id="${x.id}">Odebrat</button>`}</section>`}).join('')}`:`<section class="fbox"><h2>Zatím tu nikdo není</h2><p>Pošli kamarádovi svůj kód, nebo zadej ten jeho. Druhý to pak potvrdí.</p></section>`}
+  <h2>Kamarádi</h2>${fr.map(x=>{const d=x.d,q=x.ja===today();return`<section class="fbox kam"><div class="row"><button class="kdo x" data-k="kdo" data-id="${x.id}">${face(x.n)}<span class="x"><b>${esc(x.n)}</b><small>${d?`Level ${f(d.l)}, ${pl(live(x),'den','dny','dní')} v řadě`:'Výsledky teď nejsou k dispozici'}</small>${x.p===today()?'<small class="ok">💪 Dnes tě podporuje</small>':''}<small class="lnk">Zobrazit profil</small></span></button><button data-k="palec" data-id="${x.id}" ${q?'disabled':''} aria-label="Podpořit ${esc(x.n)}">💪${q?' ✓':''}</button></div></section>`}).join('')}`:`<section class="fbox"><h2>Zatím tu nikdo není</h2><p>Pošli kamarádovi svůj kód, nebo zadej ten jeho. Druhý to pak potvrdí.</p></section>`}
   <h2>Přidat kamaráda</h2><section class="fbox"><small class="dim">Tvůj kód</small><div class="kod num">${pretty(j.kod)}</div><button class="go tsave" data-k="posli">Poslat pozvánku</button>
   <label class="f">Kód od kamaráda<input id="k-k" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXX-XXX-XXXX" value="${esc(draft)}"></label><button class="tsave" data-k="pridej" ${busy?'disabled':''}>Poslat žádost</button><p id="k-e" class="er" role="alert">${esc(msg)}</p>
   ${sent.map(x=>`<div class="row snt"><span class="x">${esc(x.n)}<small>Čeká na potvrzení</small></span><button class="bare" data-k="no" data-id="${x.id}">Zrušit</button></div>`).join('')}</section>
@@ -92,6 +92,18 @@ function body(){
   <button class="tsave" data-k="kod">Vyměnit kód za nový</button><p class="dim note">Starý kód přestane platit. Kamarádi zůstanou.</p>
   ${conf==='vse'?`<p>Smaže se profil, výsledky i všechna přátelství ve službě. Zápisy v telefonu zůstanou.</p><div class="two"><button class="danger" data-k="smaz">Smazat</button><button data-k="nech">Nechat</button></div>`:'<button class="tsave danger" data-k="vse">Vypnout a smazat ze služby</button>'}
   <p class="dim note">Přihlášení k profilu je součástí zálohy, na novém telefonu se obnoví. Zálohu proto nikomu neposílej.</p></details>`;
+}
+const face=n=>`<span class="av">${esc([...n][0]?.toUpperCase()||'?')}</span>`;
+// Profil kamaráda: jen to, co o sobě posílá, a srovnání se mnou
+function profile(id){
+  const x=cache().l.find(y=>y.id===id&&y.ok),g=$('#udlg'),j=ja();if(!x||!j)return;const d=x.d,r=recs(x),m=card(j),w=week(x),q=x.ja===today();
+  const line=(l,a,b,z=y=>y)=>`<tr><th scope="row">${l}</th><td class="num ${a>b?'win':''}">${f(z(a))}</td><td class="num ${b>a?'win':''}">${f(z(b))}</td></tr>`;
+  g.innerHTML=`<div class="det fri"><div class="ftop">${face(x.n)}<div class="x"><h2>${esc(x.n)}</h2>${d?`<p>Level ${f(d.l)}, ${h.rank(d.l)}</p>`:''}</div></div>${d?`
+  <table><thead><tr><td></td><th scope="col">Ty</th><th scope="col">${esc(x.n)}</th></tr></thead><tbody><tr class="gr"><th colspan="3">Tento týden</th></tr>${line('XP',m.wx,w.wx)}${line('Tréninky',m.wt,w.wt)}<tr class="gr"><th colspan="3">Celkem</th></tr>${line('Level',m.l,d.l)}${line('XP',m.x,d.x)}${line('Dní v řadě',m.s,live(x))}${line('Tréninky',m.t,d.t)}</tbody></table>
+  <h3>Poslední rekordy</h3>${r.length?`<ul class="rek">${r.map(y=>`<li><span>${esc(y[0].slice(0,40))}</span><b class="num">${Number.isFinite(y[1])&&y[1]?f(y[1])+' kg × ':''}${f(y[2])}${Number.isFinite(y[1])&&y[1]?'':' opak.'}</b></li>`).join('')}</ul>`:'<p class="dim">Zatím žádné, nebo je kamarád neukazuje.</p>'}`:'<p>Výsledky teď nejsou k dispozici.</p>'}
+  ${conf===id?`<p>Opravdu odebrat? Přestanete vidět výsledky toho druhého.</p><div class="two"><button class="danger" data-k="no" data-id="${id}">Odebrat</button><button data-k="nech">Nechat</button></div>`:`<button class="go" data-k="palec" data-id="${id}" ${q?'disabled':''}>${q?'Dnes podpořeno 💪':'Podpořit 💪'}</button><div class="two"><button data-k="odeb" data-id="${id}">Odebrat</button><button data-ux>Zavřít</button></div>`}</div>`;
+  g.onclick=e=>{const b=e.target.closest('button');if(e.target===g||b&&'ux'in b.dataset){conf='';return g.close()}if(!b)return;const k=b.dataset.k;if(k==='odeb'||k==='nech'){conf=k==='odeb'?id:'';profile(id)}else if(k){g.close();click(b)}};
+  if(!g.open)g.showModal();
 }
 function screen(){if(ja()&&Date.now()-at>60000&&!running&&!busy&&(err!=='sit'||Date.now()-tried>60000)){tried=Date.now();sync()}return body()}
 let tried=0;
@@ -116,7 +128,8 @@ async function wipe(){
 const link=()=>`${location.origin}${location.pathname}#pritel-${ja().kod}`;
 function click(b){
   const k=b.dataset.k,id=b.dataset.id;if(!k)return false;const read=()=>{if($('#k-n'))nm=$('#k-n').value;if($('#k-r'))rec=$('#k-r').checked;if($('#k-k'))draft=$('#k-k').value};read();
-  if(k==='start')act(start,'Kamarádi jsou zapnutí',1);
+  if(k==='kdo'){conf='';profile(id)}
+  else if(k==='start')act(start,'Kamarádi jsou zapnutí',1);
   else if(k==='posli'){const text=`Přidej si mě v Tréninkovém zápisníku. V Úspěchy > Kamarádi zadej kód ${pretty(ja().kod)}`;if(navigator.share)navigator.share({text,url:link()}).catch(()=>{});else navigator.clipboard?.writeText(text+' '+link()).then(()=>toast('Pozvánka je zkopírovaná'),()=>toast('Opiš kamarádovi kód'))}
   else if(k==='pridej')act(async()=>{await add();await refresh()},'Žádost odeslaná',1);
   else if(k==='yes')act(async()=>{await commit([up('pratele/'+id,{ok:true},['ok'])]);await refresh()},'Jste kamarádi');
@@ -125,7 +138,7 @@ function click(b){
   else if(k==='uloz')act(async()=>{const n=nick(nm);if(!n)throw say('Napiš si přezdívku.');save({...ja(),n,r:rec});await flush();nm='';await send(true)},'Uloženo');
   else if(k==='kod')act(async()=>{const j=ja(),kod=rnd(10,ABC);await commit([del('kody/'+j.kod),up('lide/'+j.uid,card({...j,kod})),up('kody/'+kod,{uid:j.uid,n:j.n})]);save({...j,kod});await flush()},'Máš nový kód');
   else if(k==='smaz')act(wipe,'Smazáno ze služby');
-  else{conf=k==='odeb'?id:k==='vse'?'vse':'';h.redraw(true)}
+  else{conf=k==='vse'?'vse':'';h.redraw(true)}
   return true;
 }
 // Pozvánka z odkazu: kód se jen předvyplní, žádost odešle až člověk

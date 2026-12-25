@@ -20,6 +20,7 @@ Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s mi
 | `figury.js` | kreslené ukázky cviků |
 | `uloziste.js` | ukládání do telefonu |
 | `prehled.js` | dlouhodobé grafy v Souhrnu tréninku |
+| `profil.js` | jméno a profilovka, ikona nebo vlastní fotka; zůstává jen v telefonu |
 | `uspechy.js` | série zapisování, XP, levely a odznaky, vše spočítané ze zápisů |
 | `kamaradi.js` | kamarádi: profil, kód, žebříček; jediná část, která něco posílá, a jen po zapnutí |
 | `firestore.rules` | pravidla ve Firebase, kdo co smí číst a měnit |
