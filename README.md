@@ -3,7 +3,7 @@
 Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulým tréninkem, vlastní sestavy a ranní váha.
 
 - Po otevření stránky v Chromu na Androidu ji jde nainstalovat na plochu. Pak běží i bez internetu.
-- V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu. Jen kdo si zapne kamarády, posílá do Firebase přezdívku, level, XP, sérii, počet tréninků a po povolení i rekordy, profilovku, cviky, váhu, jídlo nebo InBody. Vidí to jen potvrzení kamarádi.
+- V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu. Kdo si založí účet, tomu se kopírují i do Firebase, kde je přečte jen on a správce projektu. Kdo si zapne kamarády, posílá do Firebase přezdívku, level, XP, sérii, počet tréninků a po povolení i rekordy, profilovku, cviky, váhu, jídlo nebo InBody. Vidí to jen potvrzení kamarádi.
 - Záloha a obnovení: tlačítko **Záloha** na obrazovce Cviky. Soubor se zálohou ani fotky InBody sem nenahrávej, repozitář je veřejný.
 
 ## Pro úpravy
@@ -23,7 +23,9 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `profil.js` | jméno a profilovka, ikona nebo vlastní fotka; kamarádi ji vidí jen po povolení |
 | `uspechy.js` | série zapisování, XP, levely a odznaky, vše spočítané ze zápisů |
 | `nastaveni.js` | nastavení: profil, základní údaje, co je vidět |
-| `kamaradi.js` | kamarádi: profil, kód, žebříček; jediná část, která něco posílá, a jen po zapnutí |
+| `sluzba.js` | spojení s Firebase pro účet a kamarády |
+| `ucet.js` | dobrovolný účet: přihlášení a ukládání všech zápisů mimo telefon |
+| `kamaradi.js` | kamarádi: profil, kód, žebříček, jen po zapnutí |
 | `firestore.rules` | pravidla ve Firebase, kdo co smí číst a měnit |
 | `zaloha.js` | záloha a obnovení |
 | `sw.js` | běh bez internetu |

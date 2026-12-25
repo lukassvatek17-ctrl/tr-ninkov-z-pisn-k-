@@ -24,11 +24,11 @@ const say=n=>`${pl(n.c,'cvik','cviky','cviků')}, ${pl(n.t,'den s tréninkem','d
 const age=()=>{const t=store.get('zaloha',0);return t?Math.floor((Date.now()-t)/DAY):null};
 const ago=()=>{const a=age();return a===null?'Zatím jsi nezálohoval.':'Naposledy: '+(a<1?'za posledních 24 hodin.':`před ${a} ${a===1?'dnem':'dny'}.`)};
 // Upozorní po dvou týdnech od poslední zálohy, nebo od začátku používání
-function due(){let s=store.get('zaloha',0)||store.get('od',0);if(!s){s=Date.now();store.set('od',s)}return Date.now()-s>14*DAY}
+function due(){let s=store.get('zaloha',0)||store.get('od',0);if(!s){s=Date.now();store.set('od',s)}return!h.ucet().safe()&&Date.now()-s>14*DAY}
 const dl=$('#zdlg');
 async function open(){
   found=null;file=null;const n=count(await ULOZISTE.dump()),has=n.c||n.t||n.w;
-  dl.innerHTML=`<h2 style="margin-top:0">Záloha</h2>${has?`<p>Všechno je uložené jen v tomhle telefonu. Zálohu si pošli třeba na Disk nebo do e-mailu, ať o zápisy nepřijdeš, když telefon ztratíš.</p><p class="dim note">${ago()}</p>
+  dl.innerHTML=`<h2 style="margin-top:0">Záloha</h2>${has?`${h.ucet().me()?'<p>Zápisy se ukládají na účet. Záloha je pojistka navíc.</p>':'<p>Všechno je uložené jen v tomhle telefonu. Zálohu si pošli třeba na Disk nebo do e-mailu, ať o zápisy nepřijdeš, když telefon ztratíš. Nebo si v Nastavení založ účet a bude se to ukládat samo.</p>'}<p class="dim note">${ago()}</p>
   <button class="go tsave" data-z="share" hidden>Poslat zálohu</button><button class="tsave" data-z="down">Stáhnout do telefonu</button><h2>Obnovit ze zálohy</h2>`:'<p>Vyber soubor se zálohou a aplikace z něj načte cviky, tréninky i váhy.</p>'}
   <button class="${has?'':'go '}tsave" data-z="pick">Vybrat soubor se zálohou</button><input type="file" id="z-f" hidden>
   <details><summary>Soubor nejde vybrat?</summary><label class="f">Vlož sem celý text zálohy<textarea id="z-t" rows="3"></textarea></label><button class="tsave" data-z="text">Načíst vložený text</button></details>

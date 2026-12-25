@@ -1,5 +1,5 @@
 rules_version = '2';
-// Pravidla pro kamarády. Výsledky vidí jen jejich majitel a kamarádi, které si oba potvrdili.
+// Pravidla pro účet a kamarády. Zápisy na účtu čte jen jejich majitel. Výsledky vidí jen jejich majitel a kamarádi, které si oba potvrdili.
 service cloud.firestore {
   match /databases/{db}/documents {
     function me() { return request.auth.uid; }
@@ -10,6 +10,14 @@ service cloud.firestore {
     function nick(x) { return x is string && x.size() > 0 && x.size() <= 20; }
     function count(x) { return x is int && x >= 0 && x < 100000000; }
     function day(x) { return x is string && x.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$'); }
+
+    // Zápisy na účtu: jen jejich majitel
+    match /ucty/{v}/d/{x} {
+      allow read, delete: if inn() && me() == v;
+      allow create, update: if inn() && me() == v && request.resource.data.keys().hasOnly(['j', 't'])
+        && request.resource.data.j is string && request.resource.data.j.size() <= 900000
+        && request.resource.data.t == request.time;
+    }
 
     // Výsledky: jen přezdívka, level, XP, série, počet tréninků, součet týdne a povolené rekordy
     match /lide/{u} {
