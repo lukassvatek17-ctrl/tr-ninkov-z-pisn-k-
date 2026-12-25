@@ -41,11 +41,16 @@ const stop=()=>{worker?.terminate();worker=null};
 
 /* ---------- obraz ---------- */
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+// Screenshoty z Xiaomi mívají useknutý konec souboru. createImageBitmap je odmítne, obyčejný obrázek je otevře.
+async function loose(file){
+  const u=URL.createObjectURL(file),i=new Image();i.src=u;
+  try{await i.decode();const c=canvas(i.naturalWidth,i.naturalHeight);c.getContext('2d').drawImage(i,0,0);return{width:c.width,height:c.height,c,close(){}}}catch{throw'Tenhle soubor nejde otevřít jako obrázek.'}finally{URL.revokeObjectURL(u)}
+}
 async function picture(file){
-  let b;try{b=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{throw'Tenhle soubor nejde otevřít jako obrázek.'}
+  let b;try{b=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{b=await loose(file)}
   if(Math.min(b.width,b.height)<500)throw'Obrázek je moc malý, čísla by nešla přečíst. Pošli ho v původní velikosti.';
   const L=Math.max(b.width,b.height),k=L>2900?2900/L:L<2000?Math.min(2.5,2310/L):1,c=canvas(Math.round(b.width*k),Math.round(b.height*k)),x=c.getContext('2d',{willReadFrequently:true});
-  x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();
+  x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b.c||b,0,0,c.width,c.height);b.close();
   const d=x.getImageData(0,0,c.width,c.height).data,g=new Uint8Array(c.width*c.height);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
   return{w:c.width,h:c.height,g,c};
 }
@@ -158,5 +163,7 @@ function judge(R){
   for(const[a,b]of[['ruka_l_','ruka_p_'],['noha_l_','noha_p_']])for(const u of['kg','pct']){const x=v[a+u],y=v[b+u];if(x!=null&&y!=null&&Math.abs(x-y)/Math.max(x,y)>.15)sure[a+u]=sure[b+u]=false}
   delete v._bilk;delete v._min;return{v,sure};
 }
-return{scan,stop,MB};
+// Čtečku a práci s obrazem používá i čtení jídla (jidlo.js)
+const recognize=async(c,psm,chars='',o,say=()=>{})=>{prog=say;await worker.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:chars});const r=await worker.recognize(c,{},o);prog=()=>{};return r.data};
+return{scan,stop,MB,load,picture,paint,cut,recognize,top};
 })();
