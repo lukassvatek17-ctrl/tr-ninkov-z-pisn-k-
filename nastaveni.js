@@ -2,7 +2,7 @@
    Skrytí nic nemaže: v telo/nastaveni je jen značka x_<část> = 1 a po zapnutí se zápisy zase ukážou. */
 const NASTAVENI=h=>{
 const{$,esc,f,isN,toast,put,putAll,telo,store}=h;
-const TABS=[['tl','Cviky'],['tg','Tréninky'],['ts','Souhrn tréninku'],['tv','Tělo'],['tu','Úspěchy']];
+const TABS=[['tl','Cviky'],['tg','Tréninky'],['ts','Souhrn tréninku'],['tv','Tělo'],['tu','Úspěchy a kamarádi']];
 const CO=[['s','Spánek','hodiny spánku a týdenní průměr'],['j','Jídlo a kalorie','snědené jídlo, makra a týdenní rada'],['a','Aktivita','kroky a sporty'],['i','InBody','skeny, svaly a tuk']];
 let tab='p';
 // Stejné ikony a barvy jako na dolní liště a na kartách v Těle
@@ -43,10 +43,11 @@ function privacy(){
 const looks=()=>`<p class="dim tsub">Vypnuté se jen schová. Zápisy zůstanou a po zapnutí se vrátí.</p>
   <section class="fbox"><h2>Záložky dole</h2>${TABS.map(([k,l])=>sw(k,l)).join('')}</section>
   ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Cvicích</h2>${sw('m','Moje tréninky','uložené sestavy cviků')}</section>`}
+  ${telo.hid('tg')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tg'),'hi ')}V Trénincích</h2>${sw('kal','Kalendář','přehled měsíce a rozpis týdne','data-nx',undefined,ofTab('tg'))}</section>`}
   ${telo.hid('tv')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tv'),'hi ')}V Těle</h2>${CO.map(x=>sw(...x)).join('')}</section>`}`;
 function other(){
   const go=(a,t,s)=>`<li><button class="ex" ${a}><span class="x"><b>${t}</b><small>${s}</small></span><span class="dim">›</span></button></li>`;
-  return`<section class="fbox"><ul class="rows">${go('data-sdlg','Rozdělení tréninku','Push, Pull, Legs nebo jiné')}${go('data-zaloha','Záloha','uložit nebo obnovit zápisy')}</ul></section>`;
+  return`<section class="fbox"><ul class="rows">${go('data-sdlg','Rozdělení tréninku','Push, Pull, Legs nebo jiné')}${go('data-rzp','Rozpis týdne','co který den cvičíš a kdy máš volno')}${go('data-zaloha','Záloha','uložit nebo obnovit zápisy')}</ul></section>`;
 }
 function screen(){
   $('#app').innerHTML=`${h.nav('set')}<main class="in vaha nast"><h1 class="ih">${icon(ofTab('ns'),'hi ')}Nastavení</h1><div class="seg" role="group" aria-label="Nastavení">${[['p','Profil'],['z','Zobrazení'],...(h.kam().on()?[['s','Soukromí']]:[]),['d','Ostatní']].map(([k,l])=>`<button data-nt="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>${tab==='p'?profile():tab==='z'?looks():tab==='s'?privacy():other()}</main>`;
