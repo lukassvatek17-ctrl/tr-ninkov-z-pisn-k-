@@ -1,6 +1,6 @@
 // Ukládá aplikaci do telefonu, aby běžela bez internetu. VERZE se mění skriptem verze.mjs při každé úpravě.
-const VERZE='00777e3fb0';
-const SOUBORY=['./','figury.js','telo.js','inbody.js','jidlo.js','uloziste.js','zaloha.js','prehled.js','profil.js','uspechy.js','kamaradi.js','manifest.webmanifest','ikony/ikona-192.png','ikony/ikona-512.png','ikony/ikona-maska-512.png',
+const VERZE='6b46f05025';
+const SOUBORY=['./','figury.js','telo.js','inbody.js','jidlo.js','uloziste.js','zaloha.js','prehled.js','profil.js','nastaveni.js','uspechy.js','kamaradi.js','manifest.webmanifest','ikony/ikona-192.png','ikony/ikona-512.png','ikony/ikona-maska-512.png',
   ...['barlow-latin-400','barlow-latin-500','barlow-latin-600','barlow-latin-ext-400','barlow-latin-ext-500','barlow-latin-ext-600','barlow-semi-condensed-latin-600','barlow-semi-condensed-latin-700','barlow-semi-condensed-latin-ext-600','barlow-semi-condensed-latin-ext-700'].map(x=>`pisma/${x}-normal.woff2`)];
 const CACHE='zapisnik-'+VERZE;
 // Čtečka InBody je velká, proto se stahuje až při prvním použití a přežije i nové verze aplikace.
