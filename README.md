@@ -20,6 +20,7 @@ Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s mi
 | `figury.js` | kreslené ukázky cviků |
 | `uloziste.js` | ukládání do telefonu |
 | `prehled.js` | dlouhodobé grafy v Souhrnu |
+| `uspechy.js` | série zapisování, XP, levely a odznaky, vše spočítané ze zápisů |
 | `zaloha.js` | záloha a obnovení |
 | `sw.js` | běh bez internetu |
 
