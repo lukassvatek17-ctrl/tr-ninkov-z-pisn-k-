@@ -161,7 +161,7 @@ function usual(){
   const from=plus(today(),-27),ok=d=>d>=from&&d<=today(),a=acts().filter(x=>ok(x.d)&&massOn(x.d)),L=a.filter(x=>isN(x.v.kr)).map(x=>({t:!!x.v.a?.length,s:stepK(x.v,massOn(x.d)),k:trainK(x.v,massOn(x.d))}));
   const T=L.filter(x=>x.t),V=L.filter(x=>!x.t),n=L.length,avgS=n>2?mean(L.map(x=>x.s)):null;
   if(n<FULL||!V.length&&n<6)return{s:null,t:0,n,one:avgS,free:V.length>0};
-  const on=new Set([...h.trained().filter(ok),...a.filter(x=>x.v.a?.length).map(x=>x.d)]),known=new Set([...on,...L.length?a.filter(x=>x.v.a).map(x=>x.d):[],...log('rest').map(x=>x.d).filter(ok)]),share=!T.length?0:!V.length?1:on.size/known.size;
+  const on=new Set([...h.trained().filter(ok),...a.filter(x=>x.v.a?.length).map(x=>x.d)]),known=new Set([...on,...L.length?a.filter(x=>x.v.a).map(x=>x.d):[],...h.rests().filter(ok)]),share=!T.length?0:!V.length?1:on.size/known.size;
   return{s:share*(mean(T.map(x=>x.s))||0)+(1-share)*(mean(V.map(x=>x.s))||0),t:share*(mean(T.map(x=>x.k))||0),n,one:avgS,free:V.length>0};
 }
 // Kolik průměrně denně spálí: bazál, běžný den, kroky a aktivity. Vývoj váhy slouží jen ke kontrole.

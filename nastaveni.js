@@ -2,7 +2,7 @@
    Skrytí nic nemaže: v telo/nastaveni je jen značka x_<část> = 1 a po zapnutí se zápisy zase ukážou. */
 const NASTAVENI=h=>{
 const{$,esc,f,isN,toast,put,putAll,telo,store}=h;
-const TABS=[['tl','Cviky'],['tg','Tréninky'],['ts','Souhrn tréninku'],['tv','Tělo'],['tu','Úspěchy']];
+const TABS=[['tl','Cviky'],['tg','Tréninky'],['ts','Souhrn tréninku'],['tv','Tělo'],['tu','Úspěchy a kamarádi']];
 const CO=[['s','Spánek','hodiny spánku a týdenní průměr'],['j','Jídlo a kalorie','snědené jídlo, makra a týdenní rada'],['a','Aktivita','kroky a sporty'],['i','InBody','skeny, svaly a tuk']];
 let tab='p';
 // Stejné ikony a barvy jako na dolní liště a na kartách v Těle

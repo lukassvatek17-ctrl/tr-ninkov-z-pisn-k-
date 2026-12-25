@@ -149,7 +149,7 @@ function click(b){
   const k=b.dataset.k,id=b.dataset.id;if(!k)return false;const read=()=>{if($('#k-n'))nm=$('#k-n').value;if($('#k-r'))rec=$('#k-r').checked;if($('#k-k'))draft=$('#k-k').value;const c=document.querySelectorAll('#app [data-v]');if(c.length)vis=Object.fromEntries([...c].map(x=>[x.dataset.v,x.checked]))};read();
   if(k==='kdo'){conf='';profile(id)}
   else if(k==='start')act(start,'Kamarádi jsou zapnutí',1);
-  else if(k==='posli'){const text=`Přidej si mě v Tréninkovém zápisníku. V Úspěchy > Kamarádi zadej kód ${pretty(ja().kod)}`;if(navigator.share)navigator.share({text,url:link()}).catch(()=>{});else navigator.clipboard?.writeText(text+' '+link()).then(()=>toast('Pozvánka je zkopírovaná'),()=>toast('Opiš kamarádovi kód'))}
+  else if(k==='posli'){const text=`Přidej si mě v Tréninkovém zápisníku. V záložce Úspěchy a kamarádi dej Kamarádi a zadej kód ${pretty(ja().kod)}`;if(navigator.share)navigator.share({text,url:link()}).catch(()=>{});else navigator.clipboard?.writeText(text+' '+link()).then(()=>toast('Pozvánka je zkopírovaná'),()=>toast('Opiš kamarádovi kód'))}
   else if(k==='pridej')act(async()=>{await add();await refresh()},'Žádost odeslaná',1);
   else if(k==='yes')act(async()=>{await commit([up('pratele/'+id,{ok:true},['ok'])]);await refresh()},'Jste kamarádi');
   else if(k==='no')act(async()=>{conf='';await commit([del('pratele/'+id)]);await refresh()});
