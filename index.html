@@ -120,6 +120,7 @@ nav.main button{padding-inline:4px;flex:1 0 auto;white-space:nowrap}
 .pick{margin-top:14px;font-weight:600}#f-picb{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;padding:6px 14px 6px 6px;text-align:left;font-weight:500;line-height:1.25}#f-picb .x{flex:1}#f-picb b{color:var(--blue)}
 #pdlg{width:min(720px,calc(100vw - 12px));height:calc(100dvh - 24px);max-height:none;padding:0 14px 20px;overflow-y:auto}.ph{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:14px}.ph h2{margin:0}.ph input{margin-top:10px}#p-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}#p-l .empty{grid-column:1/-1}.pc{display:flex;flex-direction:column;width:100%;height:100%;padding:0 0 8px;border-radius:14px;overflow:hidden;font-size:14px;line-height:1.2;text-align:left}.pc.none{background:var(--g6,#39475f);--fig:#c3cad6;--fig2:#8d98ab;color:#fff}.pc .fig{height:92px;padding:4px 4px 0;margin-bottom:6px}.pc span{padding:0 8px;overflow-wrap:anywhere;hyphens:auto}.pc[aria-pressed=true]{box-shadow:0 0 0 4px var(--gold)}
 .wnav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}header .wnav button{background:none;min-width:44px;padding:0 6px;font-size:15px;font-weight:500;color:#d3d7e0}header .wnav button:first-child,header .wnav button:last-child{font-size:26px;line-height:1}.wnav+.week{margin-top:2px}.week .fut i{background:none;box-shadow:inset 0 0 0 2px var(--rest)}.cal .rest.fut,.days .rest.fut{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--rest)}
+.danger{background:var(--downbg);color:var(--down)}.danger+.bare{display:block}
 .adv{margin-bottom:0}.adv.ok{background:var(--upbg)}.adv.ok b{color:var(--up)}.adv.fast{background:var(--downbg)}.adv.fast b{color:var(--down)}.adv.slow,.adv.drop{background:light-dark(#ffe9d6,#3b2411)}.adv.slow b,.adv.drop b{color:light-dark(#9a4206,#ffb27d)}
 .tag.w-ok{background:var(--upbg);color:var(--up)}.tag.w-fast{background:var(--downbg);color:var(--down)}.tag.w-slow,.tag.w-drop{background:light-dark(#ffe9d6,#3b2411);color:light-dark(#9a4206,#ffb27d)}
 .read{margin-top:12px;font-weight:600;min-height:24px}.plot{touch-action:pan-y;min-height:60px}.plot svg{display:block}.plot text{fill:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.plot .v{fill:var(--ink);font-weight:600}.plot .gr{stroke:var(--line)}.plot .cr{stroke:var(--dim);stroke-dasharray:3 3}
@@ -150,7 +151,8 @@ details{border-bottom:1px solid var(--line);margin-top:12px;padding-bottom:12px}
 <div class="row"><label class="f x">Krok + a − (kg)<input id="f-step" inputmode="decimal"></label><label class="f x">Cíl v 1. sérii (opak.)<input id="f-goal" inputmode="numeric"></label></div>
 <label class="f">Nastavení stroje, poznámka<textarea id="f-note" rows="2" maxlength="500"></textarea></label>
 <label class="check" id="f-hidew"><input type="checkbox" id="f-hidden">Skrýt cvik ze seznamu</label>
-<div class="row" style="margin-top:18px"><button type="button" class="x" id="f-cancel">Zrušit</button><button class="go x">Uložit</button></div></form></dialog>
+<div class="row" style="margin-top:18px"><button type="button" class="x" id="f-cancel">Zrušit</button><button class="go x">Uložit</button></div><button type="button" class="bare rmday" id="f-del" style="margin-top:10px;color:var(--down)">Smazat cvik</button></form></dialog>
+<dialog id="ddlg" aria-labelledby="d-t"></dialog>
 <script src="figury.js"></script>
 <script src="inbody.js"></script>
 <script src="telo.js"></script>
@@ -555,7 +557,7 @@ function refresh(full){if(shown==='land')return landing()?0:render();const v=vie
 /* ---------- nový cvik / úprava ---------- */
 function dialog(ex,vals){
   editing=ex?ex.id:null;$('#dt').textContent=ex?'Upravit cvik':'Nový cvik';
-  $('#f-group').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');$('#f-hidew').hidden=!ex;
+  $('#f-group').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');$('#f-hidew').hidden=$('#f-del').hidden=!ex;
   const v=vals||{name:ex?.name||'',group:ex?.group||(GROUPS.includes(group)?group:'Záda'),step:str(ex?.step||2.5),goal:str(ex?.goal||12),note:ex?.note||'',hidden:!!ex?.hidden,pic:ex&&FIG.of(ex)||'-'};
   for(const k in v){const el=$('#f-'+k);if(k==='hidden')el.checked=v[k];else el.value=v[k]}
   showPic();$('#dlg').showModal();
@@ -579,6 +581,30 @@ $('#pdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.pg){pg=b.dataset.pg;$('#p-s').value='';const x=$('#p-g').scrollLeft;pics();$('#p-g').scrollLeft=x;$('#pdlg').scrollTop=0}
   else if(b.dataset.pk){$('#f-pic').value=b.dataset.pk;showPic();$('#pdlg').close();$('#f-picb').focus()}});
 const dlgVals=()=>({name:$('#f-name').value,group:$('#f-group').value,step:$('#f-step').value,goal:$('#f-goal').value,note:$('#f-note').value,pic:$('#f-pic').value,hidden:$('#f-hidden').checked});
+/* mazání cviku: po smazání zůstane jen značka {smazano}, aby ho nevrátila starší záloha */
+$('#f-del').onclick=()=>{
+  const ex=byId(editing);if(!ex)return;const n=entries(ex).filter(e=>e.d).length,inp=plans().filter(p=>p.x.includes(ex.id)).map(p=>p.n);
+  $('#ddlg').innerHTML=`<h2 id="d-t" style="margin-top:0">Smazat ${esc(ex.name)}?</h2><p>${n?`Zmizí i <b>${pl(n,'zapsaný trénink','zapsané tréninky','zapsaných tréninků')}</b> tohohle cviku, taky ze Souhrnu.`:'Tenhle cvik nemá žádný zapsaný trénink.'}${ex.base?' Smažou se i hodnoty z tabulky.':''}${inp.length?` Odebere se z ${inp.length===1?'tréninku':'tréninků'} ${esc(inp.join(', '))}.`:''}</p>
+  ${n&&!ex.hidden?'<p class="dim note">Když ho jen skryješ, zápisy zůstanou a kdykoli ho vrátíš zpátky.</p><button class="go tsave" data-d="hide">Jen skrýt</button>':''}<button class="tsave danger" data-d="del">Smazat ${n?'i se zápisy':'cvik'}</button><button class="bare" data-d="no">Nechat být</button>`;
+  $('#ddlg').showModal();
+};
+$('#ddlg').onclick=async e=>{const b=e.target.closest('[data-d]');if(!b)return;const ex=byId(editing),z=b.dataset.d;if(z==='no'||!ex)return $('#ddlg').close();
+  b.disabled=true;try{if(z==='hide'){await db.doc('cviky/'+ex.id).update({hidden:true});ex.hidden=true}else await removeEx(ex)}
+  catch{b.disabled=false;$('#ddlg').close();return toast('Nepovedlo se to. Zkontroluj, jestli je v telefonu volné místo.')}
+  $('#ddlg').close();$('#dlg').close();if(z==='hide'){go(backTo);setTimeout(()=>toast('Cvik skrytý, najdeš ho v partii Skryté',async()=>{await db.doc('cviky/'+ex.id).update({hidden:false});ex.hidden=false;refresh(true)}),60)}};
+async function removeEx(ex){
+  const{id,...full}=ex,log={...(ex.log||{}),...(pending[id]||{})},draft=drafts[id];
+  // Z tréninků zmizí i jako možnost u cviku, který se teprve vybírá
+  const cut=x=>x.filter(y=>y!==id).map(y=>typeof y==='string'||!y.c?y:{...y,c:y.c.filter(c=>c!==id)}).filter(y=>typeof y==='string'||!y.c||y.c.length);
+  const old=plans().map(p=>[p.id,clean(p)]).filter(([,p])=>JSON.stringify(cut(p.x))!==JSON.stringify(p.x)),oldE=E&&structuredClone(E);
+  await db.doc('cviky/'+id).set({smazano:today()});
+  delete pending[id];store.set('pending',pending);delete drafts[id];store.set('drafts',drafts);exs=exs.filter(e=>e.id!==id);
+  putAll(old.map(([k,p])=>['telo-treninky',k,{...p,x:cut(p.x)}]));if(E){E.x=cut(E.x);store.set('sestava',E)}
+  go(backTo);setTimeout(()=>toast('Cvik smazaný',async()=>{
+    try{await db.doc('cviky/'+id).set({...full,log})}catch{return toast('Vrácení se nepovedlo.')}
+    if(!byId(id))exs=[...exs,{id,...full,log}].sort((a,b)=>(a.order||0)-(b.order||0));if(draft){drafts[id]=draft;store.set('drafts',drafts)}
+    putAll(old.map(([k,p])=>['telo-treninky',k,p]));if(oldE&&E){E=oldE;store.set('sestava',E)}refresh(true)}),60);
+}
 $('#f-cancel').onclick=()=>$('#dlg').close();
 $('#frm').onsubmit=async ev=>{
   ev.preventDefault();const v=dlgVals(),id=editing,btn=$('#frm .go');
