@@ -81,8 +81,6 @@ const later=()=>{if(!me())return;gen++;store.set('ucet-ceka',1);clearTimeout(tm)
 const seen=()=>{const u=me();if(!u)return;if(document.hidden){if(store.get('ucet-ceka',0)){clearTimeout(tm);sync()}}else if(store.get('ucet-ceka',0)||Date.now()-store.get('ucet-ok',0)>6e4)sync()};
 document.addEventListener('visibilitychange',seen);addEventListener('online',()=>sync());
 setInterval(()=>{if(!document.hidden&&store.get('ucet-ceka',0)&&navigator.onLine)sync()},6e4);
-// Zálohu není třeba připomínat, když se na účet nedávno ukládalo
-const safe=()=>!!me()&&!me().x&&Date.now()-store.get('ucet-ok',0)<3*864e5;
 
 /* ---------- přihlášení ---------- */
 const MSG={sit:'Nejde to bez internetu. Zkus to, až budeš připojený.',plno:'Služba má dnes plno, zkus to později.',nesmi:'Účty zatím ve službě nejsou zapnuté. Zápisy zůstaly v telefonu.',znovu:'Přihlášení vypršelo. Přihlas se znovu.',telefon:'V telefonu se to nepovedlo uložit. Zkontroluj volné místo.',jina:'Něco se nepovedlo. Zkus to znovu.'};
@@ -155,5 +153,5 @@ function card(){
 function draw(){const e=$('#ust');if(e&&me()&&!me().x){const[c,t]=state();e.className=c;e.textContent=t}else h.redraw()}
 const start=k=>{if(k==='ted'){sync();return}typed='';form(k)};
 const hello=()=>{if(store.get('zprava',null)==='ucet'){store.set('zprava',null);toast('Přihlášeno, zápisy z účtu jsou v telefonu')}};
-return{on:SLUZBA.on,me,card,start,later,sync,safe,hello,merge};
+return{on:SLUZBA.on,me,card,start,later,sync,hello,merge};
 };

@@ -23,8 +23,6 @@ const count=d=>{const days=new Set();for(const v of Object.values(d.cviky))for(c
 const say=n=>`${pl(n.c,'cvik','cviky','cviků')}, ${pl(n.t,'den s tréninkem','dny s tréninkem','dnů s tréninkem')} a ${pl(n.w,'vážení','vážení','vážení')}`;
 const age=()=>{const t=store.get('zaloha',0);return t?Math.floor((Date.now()-t)/DAY):null};
 const ago=()=>{const a=age();return a===null?'Zatím jsi nezálohoval.':'Naposledy: '+(a<1?'za posledních 24 hodin.':`před ${a} ${a===1?'dnem':'dny'}.`)};
-// Upozorní po dvou týdnech od poslední zálohy, nebo od začátku používání
-function due(){let s=store.get('zaloha',0)||store.get('od',0);if(!s){s=Date.now();store.set('od',s)}return!h.ucet().safe()&&Date.now()-s>14*DAY}
 const dl=$('#zdlg');
 async function open(){
   found=null;file=null;const n=count(await ULOZISTE.dump()),has=n.c||n.t||n.w;
@@ -41,12 +39,6 @@ async function open(){
 const make=async()=>new File([await build()],`zapisnik-zaloha-${today()}.txt`,{type:'text/plain'});
 const done=()=>{store.set('zaloha',Date.now());h.redraw()};
 const save=f=>{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);done();toast('Záloha je ve Stažených souborech')};
-// Záloha na jedno klepnutí: rovnou nabídka sdílení, kde nejde, tak stažení
-async function quick(){
-  let f;try{f=await make()}catch{return toast('Zálohu se nepovedlo připravit.')}
-  if(!navigator.canShare?.({files:[f]}))return save(f);
-  try{await navigator.share({files:[f],title:'Záloha zápisníku'});done();toast('Záloha odeslána')}catch(x){if(x?.name!=='AbortError')save(f)}
-}
 async function check(text){
   const er=$('#z-err'),ok=$('#z-ok');er.textContent='';ok.innerHTML='';
   try{found=parse(text)}catch(e){found=null;er.textContent=typeof e==='string'?e:'Soubor nejde přečíst.';return}
@@ -72,5 +64,5 @@ dl.addEventListener('click',async e=>{const b=e.target.closest('[data-z]');if(!b
   if(z==='down'){save(file);dl.close()}
 });
 function hello(){if(store.get('zprava',null)==='obnoveno'){store.set('zprava',null);toast('Záloha načtena',async()=>{await ULOZISTE.undo();reload('')})}}
-return{open,quick,due,hello};
+return{open,hello};
 };
