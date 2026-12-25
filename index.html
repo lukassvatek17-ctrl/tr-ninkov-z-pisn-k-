@@ -90,6 +90,10 @@ header.exh{background:var(--tile)}header.exh .sub{color:#fff}.card .fig{height:1
 .jump{display:flex;align-items:center;gap:10px;min-height:32px;margin:8px 0}.jump .num{font-size:22px;font-weight:700}
 .per{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.per div{border-radius:10px;background:var(--soft);padding:8px 10px;line-height:1.25;font-size:14px}.per b{display:block;font-size:20px}.per .up{background:var(--upbg)}.per .down{background:var(--downbg)}.per .up span{color:var(--up);font-weight:600}.per .down span{color:var(--down);font-weight:600}
 .log li{display:flex;align-items:center;border-bottom:1px solid var(--line)}.log .ex{flex:1;border:0}.log .tag{display:inline-block;margin-top:6px}.log small{display:block}.rm{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;background:none;color:var(--dim)}.rmday{color:var(--down)}
+.wbars{display:flex;height:140px;margin-top:8px;touch-action:pan-y}.wbars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-inline:1px;height:100%}.wbars i{width:100%;max-width:24px;min-height:2px;border-radius:4px 4px 0 0;background:var(--c1);opacity:.55}.wbars .on i{opacity:1}.wbars small{height:22px;margin-top:4px;padding-top:2px;border-top:1px solid var(--line);width:calc(100% + 2px);display:flex;justify-content:center;white-space:nowrap;font-size:13px;color:var(--dim)}.wbars div>i{flex:none}
+.heat td{text-align:center;background:color-mix(in srgb,var(--c1) var(--p),transparent)}
+.faze p{margin-top:8px}.faze button{padding-inline:4px}.warn{margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#ffe9d6,#3b2411)}.parts.kcal{margin-top:10px}.parts.kcal div{grid-template-columns:78px 1fr 58px}.k1{background:var(--mute)}.k2{background:var(--c3)}.k3{background:var(--c1)}
+.mlead{margin:8px 0 16px;font-size:18px;line-height:1.4}.mrec{display:block;color:light-dark(#7a5b00,#ffd02b)!important;font-weight:600}
 .today{margin-top:16px}.today .nextx{margin:0}.zal{display:flex;align-items:center;gap:6px;margin-top:14px;padding:6px 4px 6px 14px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.3}.zal span{flex:1}.zal button{background:none;color:var(--blue);padding-inline:10px;min-height:44px}.zal .no{color:var(--dim);width:44px;padding:0}
 .plans{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.plans button{flex:none;text-align:left;min-width:112px;padding:10px 14px;border-radius:14px;border-left:5px solid var(--gold)}.plans b{display:block;font-size:18px;line-height:1.2}.plans small{color:var(--dim);font-size:14px;font-weight:400}.plans .ok{border-color:var(--up)}#plans h2{margin:14px 0 4px}#plans .bare{min-height:44px;margin-top:8px}
 .bar{display:flex;gap:4px;margin-top:12px}.bar i{flex:1;height:8px;border-radius:4px;background:#ffffff33}.bar .on{background:var(--gold)}
@@ -161,6 +165,7 @@ details{border-bottom:1px solid var(--line);margin-top:12px;padding-bottom:12px}
 <script src="telo.js"></script>
 <script src="uloziste.js"></script>
 <script src="zaloha.js"></script>
+<script src="prehled.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -447,7 +452,7 @@ function nextBar(on){const p=on&&backTo.startsWith('trenink-')&&planBy(backTo.sl
   if($('#nextx').dataset.h!==t){$('#nextx').dataset.h=t;$('#nextx').innerHTML=t}}
 
 /* ---------- souhrn ---------- */
-let period={p:['t','w','m'].includes(store.get('period','t'))?store.get('period','t'):'t',o:0};
+let period={p:['t','w','m','v'].includes(store.get('period','t'))?store.get('period','t'):'t',o:0};
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const shift=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 // Rozsah období: o = kolik období zpátky
@@ -464,27 +469,51 @@ function totals(ss,g){let sets=0,reps=0,kg=0;const days=ss.filter(x=>x.d>=g.a&&x
 // Každý cvik v období: poslední zápis proti poslednímu před obdobím, jinak proti prvnímu v období
 function gains(g){return exs.map(ex=>{const a=entries(ex),inn=a.filter(e=>e.d&&e.d>=g.a&&e.d<=g.b);if(!inn.length)return null;
   const cur=last(inn),prev=last(a.filter(e=>e.d<g.a))||(inn.length>1?inn[0]:null);return{ex,cur,prev,c:compare(prev,cur)}}).filter(Boolean)}
+// Měsíc: o kolik procent se cvik posunul vzhledem ke své váze, jen kvůli pořadí v seznamu
+const power=q=>(q.w||0)>0?q.w*(1+q.r/30):q.r;
+function jump({prev,cur}){const l=[0,1,2].map(i=>[prev.s[i],cur.s[i]]).filter(([a,b])=>a&&b&&isN(a.r)&&isN(b.r)&&power(a)>0&&!a.w===!b.w);return l.length?l.reduce((t,[a,b])=>t+power(b)/power(a)-1,0)/l.length:0}
+// Každý cvik je jen v jednom seznamu: zlepšené, jinak rekord, jinak stojí. Zbytek zůstane v seznamech níž.
+const FEW=4;
+function monthly(G,g){
+  const end=key(shift(asDate(g.b),1)),up=[],rec=[],stay=[],used=new Set();
+  for(const x of G){const a=entries(x.ex),inn=a.filter(e=>e.d&&e.d>=g.a&&e.d<=g.b),old=a.filter(e=>e.d<g.a),was=top_(old.length?old:inn.slice(0,1)),now=top_(inn);
+    const y={...x,rec:was&&now&&over(now,was)?now:null,st:!raise(x.ex,x.cur)&&!!stuck(x.ex,end)};
+    const to=x.c?.k==='up'?up:y.rec?rec:y.st?stay:null;if(to){to.push(y);used.add(x.ex.id)}}
+  up.sort((a,b)=>jump(b)-jump(a));return{up,rec,stay,used,recs:rec.length+up.filter(x=>x.rec).length};
+}
+const perSeg=p=>`<div class="seg" role="group" aria-label="Období">${[['t','Trénink'],['w','Týden'],['m','Měsíc'],['v','Vývoj']].map(([k,l])=>`<button data-per="${k}" aria-pressed="${k===p}">${l}</button>`).join('')}</div>`;
+function trendScreen(ss){
+  const x=ss.length?prehled.html(ss):null;
+  $('#app').innerHTML=`<header><div class="in"><h1>Jak ti to jde dlouhodobě</h1><p class="sub">${ss.length?'Od '+esc(day(last(ss).d,{day:'numeric',month:'long',year:'numeric'})):'Ulož první cvik a tady uvidíš vývoj.'}</p></div></header>${nav('sum')}<main class="in">${perSeg('v')}${x?x.o:'<p class="empty">Zapiš tři série u libovolného cviku a ulož je.</p>'}</main>`;x?.wire();
+}
 function sumScreen(){
-  const ss=sessions(),{p}=period;if(p==='t')period.o=Math.min(period.o,Math.max(0,ss.length-1));
+  const ss=sessions(),{p}=period;if(p==='v')return trendScreen(ss);if(p==='t')period.o=Math.min(period.o,Math.max(0,ss.length-1));
   const o=period.o,g=range(p,o,ss),T=g&&totals(ss,g),G=g?gains(g):[],n=k=>G.filter(x=>k?x.c?.k===k:!x.c).length;
   const up=n('up'),cmp=G.length-n(),older=p==='t'?o<ss.length-1:!!ss.length&&last(ss).d<g.a;
   const P=p!=='t'&&T?totals(ss,range(p,o+1,ss)):null,was=v=>P&&P.days.length?`<small>předtím ${v}</small>`:'';
-  const head=!T?.sets?(p==='t'?'Zatím žádný trénink':'V tomhle období není trénink'):!cmp?'Příště už uvidíš porovnání':up?`Zlepšení u ${up} z ${cviku2(cmp)}`:'Tentokrát bez zlepšení';
-  const row=x=>`<li><button class="ex" data-go="cvik-${esc(x.ex.id)}"><span class="mini ${gc(x.ex.group)}">${pic(x.ex,.8)}</span><span class="x"><b>${esc(x.ex.name)}</b><small class="num">${esc(x.c?setList(x.prev,x.cur)||'stejná váha i opakování':setsText(x.cur))}</small></span>${tag(x.c)}</button></li>`;
+  const M=p==='m'&&T?.sets?monthly(G,g):null,few=M&&T.days.length<FEW;
+  const head=!T?.sets?(p==='t'?'Zatím žádný trénink':'V tomhle období není trénink'):!cmp?'Příště už uvidíš porovnání':few&&!up?'Na hodnocení je brzo':up?`Zlepšení u ${up} z ${cviku2(cmp)}`:'Tentokrát bez zlepšení';
+  const row=x=>`<li><button class="ex" data-go="cvik-${esc(x.ex.id)}"><span class="mini ${gc(x.ex.group)}">${pic(x.ex,.8)}</span><span class="x"><b>${esc(x.ex.name)}</b><small class="num">${esc(x.c?setList(x.prev,x.cur)||'stejná váha i opakování':setsText(x.cur))}</small>${x.rec?`<small class="num mrec">★ Rekord ${esc(setT(x.rec))}</small>`:''}${x.st&&x.c?.k==='up'?'<small style="display:block">Teď třikrát bez zlepšení</small>':''}</span>${tag(x.c)}</button></li>`;
   const sec=(t,l)=>l.length?`<h2>${t}</h2><ul>${l.map(row).join('')}</ul>`:'';
-  const by=k=>G.filter(x=>k?x.c?.k===k:!x.c),mx=Math.max(1,...Object.values(T?.by||{}));
+  const month=()=>{const{up,rec,stay,recs}=M,TOPN=5,b=up[0];
+    const lead=few?`V tomhle měsíci ${word(T.days.length,'je','jsou','je')} jen ${pl(T.days.length,'trénink','tréninky','tréninků')}, na hodnocení je to málo.`
+      :[b&&`Nejvíc ses posunul u cviku ${b.ex.name} (${b.c.short}).`,recs&&`Máš ${pl(recs,'nový rekord','nové rekordy','nových rekordů')}.`,stay.length&&`${pl(stay.length,'cvik stojí','cviky stojí','cviků stojí')} na místě.`].filter(Boolean).join(' ');
+    return[lead?`<p class="mlead">${esc(lead)}</p>`:'',`${sec('Největší zlepšení',up.slice(0,TOPN))}${up.length>TOPN?`<details><summary>${pl(up.length-TOPN,'další zlepšený cvik','další zlepšené cviky','dalších zlepšených cviků')}</summary><ul>${up.slice(TOPN).map(row).join('')}</ul></details>`:''}${up.length>1?'<p class="dim note">Nahoře jsou cviky, které se posunuly nejvíc vzhledem ke své váze.</p>':''}
+    ${sec('Další rekordy',rec)}${stay.length?sec('Stojí na místě',stay)+'<p class="dim note">Třikrát po sobě bez zlepšení. Zkus lehčí trénink nebo na čas jiný cvik.</p>':''}`]};
+  const by=k=>G.filter(x=>(k?x.c?.k===k:!x.c)&&!M?.used.has(x.ex.id)),mx=Math.max(1,...Object.values(T?.by||{}));
   let cal='';
   const rs=new Set(rests(true)),rn=g?rests().filter(d=>d>=g.a&&d<=g.b).length:0;
   if(g?.from){const dn=new Map(T.days.map(x=>[x.d,x.items.length])),lead=(g.from.getDay()+6)%7,len=p==='w'?7:new Date(g.from.getFullYear(),g.from.getMonth()+1,0).getDate();
     if(p==='w')cal=`<h2>Kdy jsi cvičil</h2><ul class="days">${Array.from({length:7},(_,i)=>{const d=shift(g.from,i),k=key(d),x=T.days.find(y=>y.d===k),u=x?count(x.items,'up'):0;
       return`<li class="${x?'on':rs.has(k)?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}"><b>${cap(d.toLocaleDateString('cs-CZ',{weekday:'long'}))} <span class="num">${d.getDate()}. ${d.getMonth()+1}.</span></b><span>${x?named(x.items)+cviku(x.items.length)+(u?', zlepšení u '+u:''):`<button data-rest="${k}" aria-pressed="${rs.has(k)}">${k>today()?rs.has(k)?'Naplánovaný rest day, zrušit':'Naplánovat rest day':rs.has(k)?'Rest day, zrušit':'Označit rest day'}</button>`}</span></li>`}).join('')}</ul>`;
     else cal=`<h2>Kdy jsi cvičil</h2><div class="cal">${['Po','Út','St','Čt','Pá','So','Ne'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(lead)}${Array.from({length:len},(_,i)=>{const d=shift(g.from,i),k=key(d);const c=`num ${dn.has(k)?'on':rs.has(k)?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}`;return dn.has(k)?`<b class="${c}">${d.getDate()}</b>`:`<button class="${c}" data-rest="${k}" aria-pressed="${rs.has(k)}" aria-label="${d.getDate()}. ${d.getMonth()+1}. rest day">${d.getDate()}</button>`}).join('')}</div><div class="leg cl"><span><i class="on"></i>trénink</span><span><i class="rest"></i>rest day</span></div><p class="dim note">Klepnutím na den bez tréninku ho označíš jako rest day, dalším klepnutím to zrušíš. Jde to i dopředu, naplánovaný den má jen obrys.</p>`}
+  const ML=M&&month();
   $('#app').innerHTML=`<header><div class="in"><h1>${esc(head)}</h1><p class="sub">${esc(g?(q=>q?q+g.name[0].toLowerCase()+g.name.slice(1):cap(g.name))(p==='t'&&T.days[0]?named(T.days[0].items):''):'Ulož první cvik a tady uvidíš shrnutí.')}</p></div></header>${nav('sum')}
-  <main class="in"><div class="seg" role="group" aria-label="Období">${[['t','Trénink'],['w','Týden'],['m','Měsíc']].map(([k,l])=>`<button data-per="${k}" aria-pressed="${k===p}">${l}</button>`).join('')}</div>
+  <main class="in">${perSeg(p)}
   <div class="row pn"><button data-step="1" ${older?'':'disabled'}>‹ Starší</button><span class="x"></span><button data-step="-1" ${o?'':'disabled'}>Novější ›</button></div>
-  ${T?.sets?`${cmp?`<div class="mix" role="img" aria-label="Lepší ${up}, stejně ${n('same')}, slabší ${n('down')}">${[['up','lepší'],['same','stejně'],['down','slabší']].filter(([k])=>n(k)).map(([k,l])=>`<div class="${k}" style="flex-grow:${n(k)}"><b class="num">${n(k)}</b>${l}</div>`).join('')}</div>`:''}
+  ${T?.sets?`${ML?ML[0]:''}${cmp?`<div class="mix" role="img" aria-label="Lepší ${up}, stejně ${n('same')}, slabší ${n('down')}">${[['up','lepší'],['same','stejně'],['down','slabší']].filter(([k])=>n(k)).map(([k,l])=>`<div class="${k}" style="flex-grow:${n(k)}"><b class="num">${n(k)}</b>${l}</div>`).join('')}</div>`:''}
   <div class="facts">${(p==='t'?[[f(G.length),word(G.length,'cvik','cviky','cviků'),''],[f(T.sets),word(T.sets,'série','série','sérií'),''],[f(T.reps),'opakování',''],[f(T.kg)+' kg','zvednuto celkem','']]:[[f(T.days.length),word(T.days.length,'trénink','tréninky','tréninků'),was(P?.days.length)],[f(T.sets),word(T.sets,'série','série','sérií'),was(f(P?.sets))],[f(T.reps),'opakování',was(f(P?.reps))],[f(T.kg)+' kg','zvednuto celkem',was(f(P?.kg)+' kg')]]).map(([v,l,w])=>`<div><b class="num">${v}</b>${l}${w}</div>`).join('')}</div>
-  ${sec('Kde ses zlepšil',by('up'))}${cal}
+  ${M?ML[1]:sec('Kde ses zlepšil',by('up'))}${cal}
   ${p==='t'?'':`<h2>Rozdělení dnů</h2><div class="ppl">${Object.keys(SPLIT).map(k=>`<div><b class="num">${T.days.filter(x=>dayName(x.items).split(' + ').includes(k)).length}×</b>${k}</div>`).join('')}<div><b class="num">${rn}×</b>Rest</div></div>`}<h2>Série podle partií</h2><div class="parts">${GROUPS.filter(x=>T.by[x]).sort((a,b)=>T.by[b]-T.by[a]).map(x=>`<div><span>${x}</span><i class="${gc(x)}" style="width:${T.by[x]/mx*100}%"></i><b class="num">${T.by[x]}</b></div>`).join('')}</div>
   ${sec('Stejné jako předtím',by('same'))}${sec('Slabší než předtím',by('down'))}${sec('Zatím bez porovnání',by(''))}
   <p class="dim" style="margin-top:20px">Zvednuto celkem je váha krát opakování tak, jak je zapisuješ. U cviků počítaných na jednu ruku nebo nohu je to jen jedna strana.${p!=='t'?' Porovnává se poslední zápis cviku v období s posledním před ním.':''}</p>`
@@ -690,6 +719,7 @@ $('#app').addEventListener('click',ev=>{
   if(planClick(s))return;
   if(s.go)return go(s.go);
   if('back'in s)return go(backTo);
+  if(s.max){prehled.pick(s.max);const y=scrollY,x=$('.chips')?.scrollLeft;sumScreen();scrollTo(0,y);if($('.chips'))$('.chips').scrollLeft=x;return}
   if(s.per){period={p:s.per,o:0};store.set('period',s.per);return sumScreen()}
   if(s.step){period.o=Math.max(0,period.o+ +s.step);return sumScreen()}
   if('zaloha'in s)return zaloha.open();
@@ -734,6 +764,7 @@ addEventListener('hashchange',render);
 
 const telo=TELO({$,esc,f,isN,num,pad,today,asDate,key,shift,cap,store,nav,put,toast,pending:()=>pending});
 
+const prehled=PREHLED({$,esc,f,isN,pl,word,today,asDate,key,shift,store,telo,GROUPS,gc,pic,record,totals,entries,exs:()=>exs});
 const zaloha=ZALOHA({$,esc,store,toast,today,pl,flush,pending:()=>pending,redraw:()=>refresh(true)});
 /* ---------- instalace ---------- */
 // Kdo přijde z odkazu a nic tu nemá, uvidí nejdřív výzvu k instalaci. Nainstalované aplikace se to netýká.
