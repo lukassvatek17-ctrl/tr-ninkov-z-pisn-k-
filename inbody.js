@@ -14,9 +14,14 @@ const Z={
   ruka_l_kg:[132,1387,246,1418,2,.3,15],ruka_l_pct:[130,1428,242,1458,1,30,250],ruka_p_kg:[360,1387,474,1418,2,.3,15],ruka_p_pct:[358,1428,470,1458,1,30,250],
   trup_kg:[242,1507,348,1538,1,5,80],trup_pct:[240,1547,350,1577,1,30,250],
   noha_l_kg:[128,1628,244,1658,2,2,35],noha_l_pct:[128,1668,240,1698,1,30,250],noha_p_kg:[356,1628,472,1658,2,2,35],noha_p_pct:[356,1668,468,1698,1,30,250],
-  _bilk:[735,398,830,434,1,2,60],_min:[735,450,830,486,2,.5,20]};
+  bilkoviny_kg:[735,398,830,434,1,2,60],mineraly_kg:[735,450,830,486,2,.5,20],
+  faze:[1295,548,1357,582,1,1,20],cil_kg:[1290,733,1354,765,1,25,250],zmena_vaha:[1311,767,1354,799,1,0,150],zmena_tuk:[1311,801,1354,833,1,0,150],zmena_svaly:[1311,835,1354,867,1,0,80],
+  obezita_pct:[1290,1206,1357,1238,0,50,350],smi:[1300,1244,1357,1276,1,3,20],prijem_kcal:[1278,1283,1357,1315,0,800,9000],
+  tuk_ruka_l_kg:[626,1387,740,1418,1,.1,25],tuk_ruka_l_pct:[624,1428,736,1458,1,5,900],tuk_ruka_p_kg:[854,1387,968,1418,1,.1,25],tuk_ruka_p_pct:[852,1428,964,1458,1,5,900],
+  tuk_trup_kg:[736,1507,842,1538,1,.1,90],tuk_trup_pct:[734,1547,844,1577,1,5,900],
+  tuk_noha_l_kg:[622,1628,738,1658,1,.1,40],tuk_noha_l_pct:[622,1668,734,1698,1,5,900],tuk_noha_p_kg:[850,1628,966,1658,1,.1,40],tuk_noha_p_pct:[850,1668,962,1698,1,5,900]};
 // Čísla na konci pruhů: [y pruhu, y0, y1, ...]; vodorovně se posouvají podle délky pruhu
-const BAR={vaha_kg:[787,774,812,1,25,300],svaly_kg:[853,841,877,1,5,120],tuk_kg:[919,907,943,1,1,200],tuk_pct:[1199,1186,1222,1,1,75]};
+const BAR={vaha_kg:[787,774,812,1,25,300],svaly_kg:[853,841,877,1,5,120],tuk_kg:[919,907,943,1,1,200],tuk_pct:[1199,1186,1222,1,1,75],bmi:[1134,1121,1157,1,10,80]};
 const DATE=[760,199,935,234];
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
 const wait=(p,m)=>p.catch(()=>{throw m});
@@ -150,18 +155,25 @@ function judge(R){
   const T={},v={},sure={};for(const k of new Set([...Object.keys(Z),...Object.keys(BAR)])){T[k]=top(R[k]);v[k]=T[k].v;sure[k]=T[k].n>=2&&T[k].n===T[k].all}
   const near=(a,b,t)=>a!=null&&b!=null&&Math.abs(a-b)<=t+1e-9;
   const rel=[[['vaha_kg','tuk_kg','bez_tuku_kg'],q=>near(q.vaha_kg-q.tuk_kg,q.bez_tuku_kg,.15)],[['vaha_kg','tuk_kg','tuk_pct'],q=>near(q.tuk_kg/q.vaha_kg*100,q.tuk_pct,.15)],
-    [['bez_tuku_kg','bmr_kcal'],q=>near(370+21.6*q.bez_tuku_kg,q.bmr_kcal,2.2)],[['voda_l','_bilk','_min','bez_tuku_kg'],q=>near(q.voda_l+q._bilk+q._min,q.bez_tuku_kg,.2)]];
+    [['bez_tuku_kg','bmr_kcal'],q=>near(370+21.6*q.bez_tuku_kg,q.bmr_kcal,2.2)],[['voda_l','bilkoviny_kg','mineraly_kg','bez_tuku_kg'],q=>near(q.voda_l+q.bilkoviny_kg+q.mineraly_kg,q.bez_tuku_kg,.2)]];
   const ok=q=>rel.map(([ks,f])=>ks.every(k=>q[k]!=null)?f(q):null);
   // Když se čtení neshodnou, vybere se kombinace, která vyhoví nejvíc vztahům
-  const ks=['vaha_kg','tuk_kg','bez_tuku_kg','tuk_pct','bmr_kcal','voda_l','_bilk','_min'].filter(k=>T[k].opts.length>1);let best={...v},bs=-1;
+  const ks=['vaha_kg','tuk_kg','bez_tuku_kg','tuk_pct','bmr_kcal','voda_l','bilkoviny_kg','mineraly_kg'].filter(k=>T[k].opts.length>1);let best={...v},bs=-1;
   const walk=(i,q,w)=>{if(i===ks.length){const s=ok(q).filter(x=>x===true).length*100+w;if(s>bs){bs=s;best=q}return}for(const o of T[ks[i]].opts.slice(0,4))walk(i+1,{...q,[ks[i]]:o},w+R[ks[i]].filter(x=>x===o).length)};walk(0,{...v},0);
   Object.assign(v,best);const res=ok(v);
   const good=new Set(),bad=new Set();rel.forEach(([ks],i)=>{if(res[i]!==null)ks.forEach(k=>(res[i]?good:bad).add(k))});
   for(const k in v){if(good.has(k)&&!bad.has(k))sure[k]=true;else if(bad.has(k)&&!good.has(k))sure[k]=false;if(v[k]==null)sure[k]=false}
   if(v.svaly_kg!=null&&v.bez_tuku_kg!=null&&(v.svaly_kg/v.bez_tuku_kg>.68||v.svaly_kg/v.bez_tuku_kg<.4))sure.svaly_kg=false;
   // Levá a pravá strana se liší jen málo
-  for(const[a,b]of[['ruka_l_','ruka_p_'],['noha_l_','noha_p_']])for(const u of['kg','pct']){const x=v[a+u],y=v[b+u];if(x!=null&&y!=null&&Math.abs(x-y)/Math.max(x,y)>.15)sure[a+u]=sure[b+u]=false}
-  delete v._bilk;delete v._min;return{v,sure};
+  for(const[a,b]of[['ruka_l_','ruka_p_'],['noha_l_','noha_p_'],['tuk_noha_l_','tuk_noha_p_']])for(const u of['kg','pct']){const x=v[a+u],y=v[b+u];if(x!=null&&y!=null&&Math.abs(x-y)/Math.max(x,y)>.15)sure[a+u]=sure[b+u]=false}
+  // Stupeň obezity je BMI proti ideálu, 22 u mužů a 21,5 u žen
+  if(v.bmi!=null&&[22,21.5].some(i=>near(v.bmi/i*100,v.obezita_pct,.75)))sure.bmi=sure.obezita_pct=true;
+  // Doporučené změny mají na listu znaménko, které se čte špatně. Určí se výpočtem: cíl − váha = změna váhy = změna tuku + změna svalů, svaly se nikdy neubírají.
+  const a=v.zmena_vaha,z=v.cil_kg!=null&&v.vaha_kg!=null?Math.round((v.cil_kg-v.vaha_kg)*10)/10:null;
+  if(a!=null){if(near(Math.abs(z??NaN),a,.15)){v.zmena_vaha=z<0?-a:a;sure.zmena_vaha=sure.cil_kg=true}else{v.zmena_vaha=null;sure.zmena_vaha=sure.cil_kg=false}}
+  if(v.zmena_tuk!=null){const q=v.zmena_vaha!=null&&v.zmena_svaly!=null?v.zmena_vaha-v.zmena_svaly:NaN;
+    if(near(Math.abs(q),v.zmena_tuk,.15)){if(q<0)v.zmena_tuk=-v.zmena_tuk;sure.zmena_tuk=sure.zmena_svaly=true}else{v.zmena_tuk=null;sure.zmena_tuk=sure.zmena_svaly=false}}
+  return{v,sure};
 }
 // Čtečku a práci s obrazem používá i čtení jídla (jidlo.js)
 const recognize=async(c,psm,chars='',o,say=()=>{})=>{prog=say;await worker.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:chars});const r=await worker.recognize(c,{},o);prog=()=>{};return r.data};
