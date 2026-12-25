@@ -36,6 +36,14 @@ service cloud.firestore {
       allow create, update: if inn() && me() == v && foto(request.resource.data);
     }
 
+    // Podrobnosti, které člověk kamarádům povolí: cviky, váha, jídlo, InBody
+    match /sdilene/{v} {
+      allow get: if inn() && (me() == v || friends(v));
+      allow create, update: if inn() && me() == v && request.resource.data.keys().hasOnly(['d'])
+        && request.resource.data.d is string && request.resource.data.d.size() <= 200000;
+      allow delete: if inn() && me() == v;
+    }
+
     // Kód vede jen k přezdívce. Vypsat kódy nejde, musí ho člověk dostat.
     match /kody/{k} {
       allow get: if inn();
