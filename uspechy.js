@@ -13,6 +13,7 @@ function stats(){
   const body=k=>telo.log(k).filter(x=>x.d>='2000'&&x.d<=T),ss=[...h.sessions()].reverse().filter(x=>x.d<=T);
   for(const x of ss)day(x.d).train=x;
   for(const x of body('vaha'))if(isN(x.v))day(x.d).vaha=1;
+  for(const x of body('spanek'))if(isN(x.v))day(x.d).sleep=1;
   for(const x of body('strava'))if(isN(x.v?.kcal))day(x.d).food=x.v;
   for(const x of body('aktivita'))if(x.v&&typeof x.v==='object'){const v=telo.norm(x.v);if(isN(v.kr)||v.a)day(x.d).act=v}
   for(const x of body('inbody'))day(x.d).scan=1;
@@ -21,6 +22,7 @@ function stats(){
   for(const d of D){const x=days.get(d),w=monday(d),t=asDate(d),x0=xp;
     run=prev&&plus(prev,1)===d?run+1:1;prev=d;add('streak',d,run);x.run=run;
     if(x.vaha){xp+=XP.note;add('vazeni',d);wW[w]=(wW[w]||0)+1;if(wW[w]===7)add('tydenVah',d)}
+    if(x.sleep){xp+=XP.note;add('spanek',d)}
     if(x.scan){xp+=XP.scan;add('sken',d)}
     if(x.food){xp+=XP.note;add('jidlo',d);const g=telo.goalOn(d)?.v;if(g){if(isN(g.b)&&isN(x.food.b)&&x.food.b>=g.b*.9)add('bilk',d);if(Math.abs(x.food.kcal-g.kcal)<=g.kcal*.05)add('kcal',d)}}
     if(x.act){xp+=XP.note;add('aktiv',d);if(x.act.kr>=1e4)add('kroky',d);for(const a of x.act.a||[]){add('sp_'+a.dr,d);if(!sports.has(a.dr)){sports.add(a.dr);add('sporty',d)}}}
@@ -72,6 +74,7 @@ cat('Partie','body',[
   ['cviky',v=>`Zapiš ${pl(v,'různý cvik','různé cviky','různých cviků')}`,[[10,'Zvědavý'],[25,'Pestrý jídelníček'],[50,'Encyklopedie']]]]),
 cat('Váha a InBody','scale',[
   ['vazeni',v=>`Zapiš ranní váhu ${f(v)}×`,[[1,'Na váze'],[7,'Sedm rán'],[30,'Ranní rituál'],[100,'Stovka vážení'],[365,'Rok na váze']]],
+  ['spanek',v=>`Zapiš spánek ${f(v)}×`,[[1,'Dobrou noc'],[7,'Týden v posteli'],[30,'Dobře vyspaný'],[100,'Sto nocí']]],
   ['tydenVah',v=>`Važ se 7 dní v týdnu, ${f(v)}×`,[[1,'Úplný týden'],[4,'Úplný měsíc'],[12,'Přesný jako hodinky']]],
   ['sken',v=>`Ulož ${pl(v,'sken','skeny','skenů')} InBody`,[[1,'Pod lupou'],[5,'Pět skenů'],[12,'Archiv']]]]),
 cat('Jídlo','fork',[
@@ -90,7 +93,7 @@ cat('Tajné','quest',[
   ['novyrok',()=>'Trénuj na Nový rok',[[1,'Předsevzetí']]],
   ['patek13',()=>'Trénuj v pátek třináctého',[[1,'Nebojácný']]],
   ['prestup',()=>'Trénuj 29. února',[[1,'Jednou za čtyři roky']]]],1)];
-const ICO={flame:'<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.500 1 2 2 2 .5-3-.500-5 1-8z"/>',bar:'<path d="M3 12h18M6 8v8M18 8v8M9 6v12M15 6v12"/>',star:'<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>',plate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500"/><path d="M12 4v3M12 17v3"/>',body:'<circle cx="12" cy="5" r="2"/><path d="M5 9c3 1.500 11 1.500 14 0M9 10v5l-1 6M15 10v5l1 6M9 15h6"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.500 5.500 0 0 1 8 0M12 12l1.500-3"/>',fork:'<path d="M8 3v18M5 3v5a3 3 0 0 0 6 0V3M17 21v-8M17 13c-3 0-2-10 0-10z"/>',shoe:'<path d="M3 17h18v-2c0-2-4-2-6-4l-3-4-3 2-6-1zM3 14h9"/>',quest:'<path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .600-1.500 1.200-1.500 2.400M12 18v.500"/>'};
+const ICO={moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.500 0 1 0 10.5 10.500z"/>',flame:'<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.500 1 2 2 2 .5-3-.500-5 1-8z"/>',bar:'<path d="M3 12h18M6 8v8M18 8v8M9 6v12M15 6v12"/>',star:'<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>',plate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500"/><path d="M12 4v3M12 17v3"/>',body:'<circle cx="12" cy="5" r="2"/><path d="M5 9c3 1.500 11 1.500 14 0M9 10v5l-1 6M15 10v5l1 6M9 15h6"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.500 5.500 0 0 1 8 0M12 12l1.500-3"/>',fork:'<path d="M8 3v18M5 3v5a3 3 0 0 0 6 0V3M17 21v-8M17 13c-3 0-2-10 0-10z"/>',shoe:'<path d="M3 17h18v-2c0-2-4-2-6-4l-3-4-3 2-6-1zM3 14h9"/>',quest:'<path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .600-1.500 1.200-1.500 2.400M12 18v.500"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 const LIST=CATS.flatMap((c,ci)=>c.rows.flatMap(([k,d,l])=>l.map(([v,name],i)=>({id:k+'-'+v,c:ci,k,v,name,d:d(v),t:c.hid?2:l.length===1?1:Math.min(3,Math.floor(i/(l.length-1)*3.99))}))));
 
@@ -100,6 +103,8 @@ const rank=l=>RANK[Math.min(RANK.length-1,Math.floor(l/5))];
 function level(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return{l,in:xp,of:need(l),rank:rank(l)}}
 // Odznaky za váhu na čince jsou jen na ozdobu. Jeden těžký leg press by jinak dal naráz skoro 1000 XP.
 const gain=x=>x.k==='max'?0:XP.tier[x.t];
+// Odznaky ke skrytým částem se nenabízejí jako nejbližší cíl
+const HID={s:['spanek'],j:['jidlo','bilk','kcal','celyden'],a:['aktiv','kroky','sporty','celyden'],i:['sken']};
 let memo=null;
 function all(){
   if(memo&&memo.day===today())return memo;
@@ -128,7 +133,7 @@ const ring=(av,l,p)=>`<span class="ring"><svg viewBox="0 0 100 100" aria-hidden=
 function runs(a){
   const T=today(),run=(has,cur,step)=>{let n=0,d=has(cur)?cur:plus(cur,-step);while(has(d)){n++;d=plus(d,-step)}return n},top=(l,step)=>{let b=0,n=0,p='';for(const d of l){n=p&&plus(p,step)===d?n+1:1;p=d;b=Math.max(b,n)}return b};
   const w=Object.keys(a.wT).sort(),o=[['bar','Trénink',run(d=>!!a.wT[d],monday(T),7),top(w,7),x=>pl(x,'týden','týdny','týdnů'),!!a.wT[monday(T)]]];
-  for(const[i,l,k]of[['scale','Váha','vaha'],['fork','Jídlo','food'],['shoe','Aktivita','act']]){const has=d=>!!a.days.get(d)?.[k];o.push([i,l,run(has,T,1),top([...a.days.keys()].filter(has).sort(),1),dny,has(T)])}
+  for(const[i,l,k]of[['scale','Váha','vaha'],['moon','Spánek','sleep','s'],['fork','Jídlo','food','j'],['shoe','Aktivita','act','a']].filter(x=>!telo.hid(x[3]))){const has=d=>!!a.days.get(d)?.[k];o.push([i,l,run(has,T,1),top([...a.days.keys()].filter(has).sort(),1),dny,has(T)])}
   return o;
 }
 let tab='p';
@@ -146,14 +151,14 @@ function screen(){
   const kam=h.kam(),fr=kam.on()&&h.friends(),seg=`<div class="seg" role="group" aria-label="Úspěchy">${[['p','Přehled'],['o','Odznaky']].map(([k,l])=>`<button data-ut="${k}" aria-pressed="${!fr&&k===tab}">${l}</button>`).join('')}${kam.on()?`<button data-go="kamaradi" aria-pressed="${fr}">Kamarádi${kam.wait()?` <i class="dot">${kam.wait()}</i>`:''}</button>`:''}</div>`;
   if(fr){$('#app').innerHTML=`${h.head('ach')}<main class="in ach">${seg}${kam.screen()}</main>`;return}
   const a=all(),L=a.lv,T=today(),mo=monday(T),n=h.jmeno();
-  const near=a.left.filter(x=>!CATS[x.c].hid&&x.now>0&&x.v>1).sort((x,y)=>y.now/y.v-x.now/x.v).filter((x,i,l)=>l.findIndex(y=>y.k===x.k)===i).slice(0,3),last=[...a.got].sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:y.t-x.t).slice(0,3);
+  const near=a.left.filter(x=>!Object.entries(HID).some(([k,l])=>l.includes(x.k)&&telo.hid(k))&&!CATS[x.c].hid&&x.now>0&&x.v>1).sort((x,y)=>y.now/y.v-x.now/x.v).filter((x,i,l)=>l.findIndex(y=>y.k===x.k)===i).slice(0,3),last=[...a.got].sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:y.t-x.t).slice(0,3);
   const over=()=>`<section class="hero"><button data-jm aria-label="Upravit profil">${ring(h.av(),L.l,L.in/L.of*100)}</button><div class="x"><h2>${n?esc(n):`<button class="bare" data-jm>Přidej jméno</button>`}</h2><b>${L.rank}</b><p class="num">Ještě ${f(L.of-L.in)} XP do levelu ${L.l+1}</p></div></section>
   <div class="trio">${[[a.now,pl(a.now,'den v řadě','dny v řadě','dní v řadě')],[a.got.length,`z ${LIST.length} odznaků`],[a.M.trenink?.at(-1)[1]||0,pl(a.M.trenink?.at(-1)[1]||0,'trénink','tréninky','tréninků')]].map(([v,l],i)=>`<div class="${i?'':a.on?'fire':''}"><b class="num">${i?'':svg('flame')}${f(v)}</b><small>${l.replace(/^[\d\s\u00a0]+/,'')}</small></div>`).join('')}</div>
   <section class="fbox"><h2>Zápisy tento týden</h2><div class="wk7">${['Po','Út','St','Čt','Pá','So','Ne'].map((l,i)=>{const d=plus(mo,i),on=a.days.has(d);return`<span class="${on?'on':''} ${d===T?'now':''}"><i>${on?'✓':''}</i>${l}</span>`}).join('')}</div><p>${a.on?'Dnešek máš zapsaný.':a.now?'Dnes ještě nic. Stačí váha, trénink nebo rest day.':'Zapiš cokoliv a série začne.'} Nejdelší série: ${dny(a.best).replace(' ','\u00a0')}.</p></section>
   <section class="fbox"><h2>Série podle zápisů</h2><div class="srs">${runs(a).map(([i,l,n,b,w,on])=>{const[,q,u]=/^([\d\s\u00a0]+)(.*)$/.exec(w(n));return`<div class="${on?'on':''}">${svg(i)}<small>${l}</small><b class="num">${q.trim()}</b><small>${u}</small><small class="mx">nejvíc ${f(b)}</small></div>`}).join('')}</div><p class="dim note">Trénink se počítá po týdnech, ostatní po dnech. Žlutě je, co už máš zapsané teď.</p></section>
   ${near.length?`<h2>Nejblíž máš</h2><ul class="nrs">${near.map(near1).join('')}</ul>`:''}
   ${last.length?`<h2>Naposledy získané</h2><ul class="bgs">${last.map(bdg).join('')}</ul>`:''}
-  <details class="xpd"><summary>Za co jsou XP</summary><ul class="tips"><li>Trénink ${XP.train} XP, nejvýš 5× týdně, každý další ${XP.more} XP.</li><li>Zlepšení u cviku ${XP.up} XP, nejvýš 6 za den. Osobní rekord ${XP.rec} XP, nejvýš 2 za den.</li><li>Váha, jídlo, kroky a rest day po ${XP.note} XP za den. Sken InBody ${XP.scan} XP.</li><li>Odznak ${XP.tier.map((x,i)=>`${TN[i]} ${x}`).join(', ')} XP. Odznaky za kila v sérii jsou bez XP, aby to bylo fér.</li><li>Série se počítá po dnech, kdy cokoliv zapíšeš. Rest day do ní patří taky.</li></ul></details>`;
+  <details class="xpd"><summary>Za co jsou XP</summary><ul class="tips"><li>Trénink ${XP.train} XP, nejvýš 5× týdně, každý další ${XP.more} XP.</li><li>Zlepšení u cviku ${XP.up} XP, nejvýš 6 za den. Osobní rekord ${XP.rec} XP, nejvýš 2 za den.</li><li>Váha, spánek, jídlo, kroky a rest day po ${XP.note} XP za den. Sken InBody ${XP.scan} XP.</li><li>Odznak ${XP.tier.map((x,i)=>`${TN[i]} ${x}`).join(', ')} XP. Odznaky za kila v sérii jsou bez XP, aby to bylo fér.</li><li>Série se počítá po dnech, kdy cokoliv zapíšeš. Rest day do ní patří taky.</li></ul></details>`;
   const cats=()=>{const k=Math.min(CATS.length-1,Math.max(0,+store.get('uspechy-kat',0)||0)),by=new Map([...a.got,...a.left].map(x=>[x.id,x])),of=i=>LIST.filter(x=>x.c===i).map(x=>by.get(x.id)),cnt=i=>of(i).filter(x=>x.at).length;
     return`<p class="dim tsub">Máš ${f(a.got.length)} z ${f(LIST.length)} odznaků. Vyber skupinu.</p><div class="cats" role="group" aria-label="Skupiny odznaků">${CATS.map((c,i)=>`<button data-uk="${i}" aria-pressed="${i===k}">${svg(c.ico)}<b>${c.name}</b><small class="num">${cnt(i)} z ${of(i).length}</small></button>`).join('')}</div>
     <h2>${CATS[k].name}</h2><ul class="bgs">${of(k).map(bdg).join('')}</ul><p class="dim note mlg">Klepni na odznak a uvidíš, za co je.</p>`};
