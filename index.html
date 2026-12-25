@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system
 h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 h1{font-size:32px;line-height:1.05;margin:0;text-wrap:balance;overflow-wrap:break-word}h2{font-size:22px;line-height:1.15;margin:32px 0 10px}h3{font-size:18px;margin:0}p{margin:0}
 .in{max-width:720px;margin:auto;padding-inline:16px}
-header{background:var(--head);color:#fff;padding-block:18px 16px;border-bottom:6px solid var(--gold)}header.exh{border:0}
+header{background:var(--head);color:#fff;padding-block:8px 14px;border-bottom:6px solid var(--gold)}header.exh{border:0}
 header .sub{color:#d3d7e0;margin-top:6px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;border-radius:10px;background:var(--soft);padding:8px 14px;font-weight:600}
@@ -39,9 +39,16 @@ header button{background:#ffffff26;color:#fff}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
 .row{display:flex;gap:10px;align-items:center}.row>.x{flex:1}
-nav.main{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav.main .in{display:flex;gap:4px}nav.main button{flex:1;background:none;border-radius:0;border-bottom:4px solid transparent;color:var(--dim)}
-nav.main [aria-current=page]{color:var(--ink);border-color:light-dark(#23262e,#ffd02b)}
+nav.main{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.o-tr{--a:light-dark(#1546c8,#86a6ff)}.o-st{--a:light-dark(#0a6c80,#4fd0e6)}.o-us{--a:light-dark(#8a6500,#ffd02b)}
+body{--a:light-dark(#1546c8,#86a6ff)}body[data-o=st]{--a:light-dark(#0a6c80,#4fd0e6);--blue:light-dark(#0a6c80,#4fd0e6);--btn:light-dark(#0a6c80,#0c7488)}body[data-o=us]{--a:light-dark(#8a6500,#ffd02b);--blue:light-dark(#8a6500,#ffd02b)}
+body[data-o=us] .seg [aria-pressed=true]{background:var(--gold);color:#1d1800}
+#me{position:sticky;top:0;z-index:6;background:#000;color:#fff}#me .in{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}#me button{background:none;color:#fff;padding:4px 0;min-height:48px}#me .who{display:flex;align-items:center;gap:9px;flex:0 1 auto;overflow:hidden}#me .who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}#me .who .noj{white-space:normal;font-size:15px;line-height:1.1;text-align:left}.av{flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#1d1800;display:grid;place-items:center;font-weight:700;font-size:18px}
+main h2::before{content:'';display:inline-block;width:4px;height:.85em;margin-right:8px;border-radius:2px;background:var(--a);vertical-align:-.08em}
+.zap .row{gap:10px}.zap .row svg{flex:none;width:26px;height:26px;color:var(--a);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.zap h2::before{display:none}.zap .row b{font-size:20px}.zap p.dim{margin:8px 0 0;font-size:15px;line-height:1.4}.zap .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.zap .btns button{min-height:50px;padding-inline:6px}.zap button:not(.go):not(.bare){background:var(--bg)}.zap>.bare{padding:0;min-height:44px;margin-bottom:-10px}.krs{display:flex;align-items:center;gap:8px;margin-top:10px}.krs label{font-weight:600}.krs input{flex:1;width:0;min-height:50px;font-size:20px;text-align:center}.krs .go{min-height:50px}.zap .er{margin:8px 0 0}.zap .tsave{margin:10px 0 0;min-height:50px;font-size:16px}.akl{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}.akl button{display:flex;gap:10px;align-items:center;width:100%;text-align:left}.akl .x{flex:1}.akl b{font-size:16px!important}.mno{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px;line-height:1.45}.mno b{display:block}
+.vaha .wbox{background:var(--soft);box-shadow:inset 0 0 0 2px var(--a)}.vaha .wbox .wt button:not(.go){background:var(--bg)}.vaha .wbox .wt input{background:var(--bg);border-color:var(--line)}
+nav.main .in{display:flex;padding-inline:4px}nav.main button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border-radius:0;border-top:3px solid transparent;color:var(--dim);padding:6px 2px 5px;min-height:68px;font-size:13px;line-height:1.1;font-weight:500}nav.main svg{flex:none;width:27px;height:27px;fill:none;stroke:var(--a);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.75}nav.main .o-st,nav.main .o-us{border-left:1px solid var(--line)}
+nav.main [aria-current=page]{color:var(--ink);font-weight:700;border-top-color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent)}nav.main [aria-current=page] svg{opacity:1;stroke-width:2.4}nav.main~main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}.chips button{flex:none;border-radius:22px}.chips [aria-pressed=true]{background:var(--btn);color:#fff}
 ul{list-style:none;margin:0;padding:0}
 .ex{display:flex;width:100%;text-align:left;gap:12px;align-items:center;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:500}
@@ -85,7 +92,7 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:m
 .week{display:flex;gap:6px;margin-top:14px}.week span{flex:1;text-align:center;font-size:14px;color:#d3d7e0}.week i{display:block;height:10px;border-radius:5px;background:#ffffff33;margin-bottom:4px}.week small{font-size:13px;white-space:nowrap}.week .on i{background:var(--gold)}.week .now{color:#fff;font-weight:600}
 header.exh{background:var(--tile)}header.exh .sub{color:#fff}.card .fig{height:138px;padding:6px 6px 0;margin-bottom:8px}.stage{height:215px;margin:12px auto 0}.stage .fig{height:100%}.stage .two{display:grid;grid-template-columns:1fr 1fr;height:100%}
 .key{margin:10px 0 0;color:#fff}.key span{display:block}.key i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--fmus);margin-right:8px}.key .s{padding-left:21px}
-.tips{padding:0;margin:14px 0 0;display:grid;gap:6px}.tips li{padding-left:18px;position:relative}.tips li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--btn)}
+.tips{padding:0;margin:14px 0 0;display:grid;gap:6px}.tips li{padding-left:18px;position:relative}.tips li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--a)}
 .goal .opts{display:flex;flex-wrap:wrap;gap:8px}
 .jump{display:flex;align-items:center;gap:10px;min-height:32px;margin:8px 0}.jump .num{font-size:22px;font-weight:700}
 .per{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.per div{border-radius:10px;background:var(--soft);padding:8px 10px;line-height:1.25;font-size:14px}.per b{display:block;font-size:20px}.per .up{background:var(--upbg)}.per .down{background:var(--downbg)}.per .up span{color:var(--up);font-weight:600}.per .down span{color:var(--down);font-weight:600}
@@ -111,12 +118,15 @@ header.exh{background:var(--tile)}header.exh .sub{color:#fff}.card .fig{height:1
 .vaha .advl{background:var(--v)}.advl .x{flex:1}.dnav button:disabled{opacity:.3}.vaha .fbox table th:first-child{background:var(--soft)}.vaha .fbox>h2{margin-bottom:8px}.vaha .fbox .pn{margin-top:0}.vaha .fbox .rows li:first-child{padding-top:4px}
 .faze button{padding-inline:4px}
 .xpb,.pr{display:block;height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.xpb i,.pr i{display:block;height:100%;border-radius:4px;background:var(--gold)}.pr{height:5px;margin-top:4px;width:100%}
-header .lvb{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:6px 12px;text-align:left}.lvb>span{display:flex;align-items:center;gap:5px;white-space:nowrap}.lvb svg,.fl svg,.ic svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lvb svg{width:22px;height:22px;color:#b9bfcc}.lvb .on svg{color:var(--gold);fill:var(--gold)}.lvb .xpb{flex:1;display:block;background:#ffffff2e}
+#me .lvb{flex:none;display:flex;align-items:center;gap:14px;text-align:left}#me .lx{display:grid;gap:3px;width:92px;line-height:1.1}.lvb>span{display:flex;align-items:center;gap:5px;white-space:nowrap}.lvb svg,.fl svg,.ic svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lvb svg{width:22px;height:22px;color:#b9bfcc}.lvb .on svg{color:var(--gold);fill:var(--gold)}.lvb .xpb{height:6px;background:#ffffff3d}
 .ach .fbox,.lvc{margin:12px 0 0;padding:14px;border-radius:16px;background:var(--soft)}.ach h2{font-size:20px;margin:24px 0 10px}.lvc{display:flex;gap:14px;align-items:center;margin-top:16px}.lvc .x{flex:1}.lvc b{font-size:20px}.lvc .xpb{margin:6px 0 4px;height:10px}.lvc small,.stk small{display:block;color:var(--dim);font-size:14px}.lvn{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:72px;height:72px;border-radius:18px;background:var(--gold);color:#1d1800;font-size:34px;font-weight:700;line-height:1}.lvn small,.lvc .lvn small{font-size:13px;font-weight:600;color:inherit;line-height:1.2}
 .fl svg{display:block;width:44px;height:44px;color:var(--dim)}.stk.on .fl svg{color:#ff9a2e;fill:#ff9a2e}.stk b{font-size:22px;line-height:1.15;display:block}.bst{text-align:right}.wk7{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;text-align:center;font-size:14px;color:var(--dim)}.wk7 i{display:block;width:30px;height:30px;line-height:30px;margin:0 auto 2px;border-radius:50%;background:var(--bg);font-style:normal;font-weight:700}.wk7 .on i{background:var(--gold);color:#1d1800}.wk7 .now{color:var(--ink);font-weight:600}.wk7 .now i{box-shadow:0 0 0 2px var(--dim)}
 .bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 6px 10px;border-radius:14px;background:var(--soft);line-height:1.2}.bdg b{font-size:15px;margin-top:8px}.bdg small{font-size:13px;color:var(--dim);margin-top:3px}.bdg .ok{color:var(--up)}.bdg .pr{margin-top:auto;background:var(--bg)}.bdg small+.pr{margin-top:8px}.ic{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--bg);color:var(--dim)}.ic svg{width:28px;height:28px}.no .ic{border:2px dashed var(--line)}.no b{color:var(--dim)}
 .t0>.ic,.ic.t0{background:#b8703a;color:#fff}.t1>.ic,.ic.t1{background:#b4bccb;color:#1c2230}.t2>.ic,.ic.t2{background:var(--gold);color:#1d1800}.t3>.ic,.ic.t3{background:#59cfe4;color:#06262d}
 .ach .ct{border:0;margin-top:8px;padding:0;border-radius:16px;background:var(--soft)}.ct summary{display:flex;align-items:center;gap:12px;padding:10px 14px;list-style:none}.ct summary::-webkit-details-marker{display:none}.ct summary .x{flex:1}.ct summary .ic{width:40px;height:40px}.ct summary .ic svg{width:22px;height:22px}.ct .pr{background:var(--bg)}.ct .pr i{background:var(--gold)}.ct .bgs{padding:4px 10px 12px}.ct .bdg{background:var(--bg)}.ct .bdg .ic,.ct .bdg .pr{background-color:var(--soft)}.ct .t0>.ic{background:#b8703a}.ct .t1>.ic{background:#b4bccb}.ct .t2>.ic{background:var(--gold)}.ct .t3>.ic{background:#59cfe4}
+.tsub{margin:12px 0 0}header.top h1{font-size:25px}header.top{padding-block:4px 10px}header.top .sub{margin-top:0}header.top .wnav{margin-top:2px}header.top .row button{padding:6px 12px}.srol header.top{padding:0}.srol header.top .in{display:none}#me .sr{flex:none;width:36px;display:grid;place-items:center}.sr svg{width:24px;height:24px;fill:none;stroke:#d3d7e0;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#me .who{flex:1 1 0}
+header .week button.wd.sel{background:#ffffff2b;color:#fff;font-weight:600}header .week button:disabled{opacity:.45}body:not(.srol) .dnav>button{visibility:hidden}.th{margin:18px 0 4px}.th h2{margin:0;font-size:24px}.th p{margin-top:3px}
+.srs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.srs>div{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--bg);line-height:1.2}.srs .ic{width:40px;height:40px;background:var(--soft)}.srs .ic svg{width:23px;height:23px}.srs .on .ic{background:var(--gold);color:#1d1800}.srs small{display:block;font-size:13px;color:var(--dim)}.srs b{display:block;font-size:19px}
 #cheer{position:fixed;inset:12px 12px auto;margin:auto;max-width:460px;z-index:9}#cheer button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:16px;text-align:left;background:light-dark(#12151d,#2a2f3b);color:#fff;border:2px solid var(--gold);box-shadow:0 8px 28px #0008;animation:cheer .35s ease-out}#cheer b{display:block;font-size:19px}#cheer small{color:#d3d7e0;font-weight:400}#cheer .lvn{width:56px;height:56px;font-size:26px;border-radius:14px}#cheer .lvn small{color:inherit;font-size:12px}@keyframes cheer{from{transform:translateY(-24px);opacity:0}}@media(prefers-reduced-motion:reduce){#cheer button{animation:none}}.faze>.seg{margin:0;background:var(--bg)}.warn{margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#ffe9d6,#3b2411)}.parts.kcal{margin-top:10px}.parts.kcal div{grid-template-columns:78px 1fr max-content}.parts.kcal b{min-width:58px}.k1{background:var(--mute)}.k2{background:var(--c3)}.k3{background:var(--c1)}
 .mlead{margin:8px 0 16px;font-size:18px;line-height:1.4}.mrec{display:block;color:light-dark(#7a5b00,#ffd02b)!important;font-weight:600}
 .today{margin-top:16px}.today .nextx{margin:0}.zal{display:flex;align-items:center;gap:6px;margin-top:14px;padding:6px 4px 6px 14px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.3}.zal span{flex:1}.zal button{background:none;color:var(--blue);padding-inline:10px;min-height:44px}.zal .no{color:var(--dim);width:44px;padding:0}
@@ -144,7 +154,7 @@ header .lvb{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;
 .days li{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:10px;color:var(--dim);margin-bottom:4px;background:var(--soft)}.days b{font-weight:600}.days .on{background:var(--gold);color:#1d1800}.days .now{box-shadow:inset 0 0 0 2px var(--btn)}
 .parts{display:grid;gap:8px}.parts div{display:grid;grid-template-columns:78px 1fr 32px;gap:10px;align-items:center}.parts i{height:22px;border-radius:0 5px 5px 0}.parts b{text-align:right}
 :root{--c1:light-dark(#1546c8,#5b84f0);--c2:light-dark(#c2560c,#d9742c);--c3:light-dark(#0f9b8e,#3aa76a)}i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3)}
-nav.main button{padding-inline:3px;flex:1 0 auto;white-space:nowrap}@media(max-width:350px){nav.main button{font-size:14px;padding-inline:1px}}
+
 .four{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.tsave{width:100%;min-height:54px;font-size:18px;margin:14px 0 6px}.er,#g-err{color:var(--down);font-weight:600;margin-top:8px}.er:empty{display:none}.fbox{margin-top:12px;border-radius:16px;padding:14px 14px 8px;background:var(--soft)}.fbox h2{margin:0}.wbox input{background:light-dark(#fff,#1d1a0e);border-color:light-dark(#d9b52e,#7d6820)}
 .ocr{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)}.ocr button:not(.go){background:var(--bg)}.ocr button:disabled{opacity:.45}.ocrb{height:8px;margin-top:10px;border-radius:4px;background:var(--bg);overflow:hidden}.ocrb i{display:block;height:100%;width:0;background:var(--btn);transition:width .3s}.note.bad{color:var(--down);font-weight:600}.verdict.todo{background:light-dark(#ffe9d6,#3b2411)}.verdict.todo b,.hint{color:light-dark(#9a4206,#ffb27d)}input.chk{border:2px solid light-dark(#c2560c,#d9742c);background:light-dark(#fff4ea,#2c1d10)}.hint{display:block;font-size:14px;font-weight:600}.hint.old{color:var(--dim);font-weight:400}.four{align-items:start}
 .pick{margin-top:14px;font-weight:600}#f-picb{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;padding:6px 14px 6px 6px;text-align:left;font-weight:500;line-height:1.25}#f-picb .x{flex:1}#f-picb b{color:var(--blue)}
@@ -169,9 +179,11 @@ details{border-bottom:1px solid var(--line);margin-top:12px;padding-bottom:12px}
 .mini{flex:none;width:76px;height:62px;border-radius:12px;overflow:hidden}.mini .fig{height:100%}
 </style></head><body>
 <div id="state" role="status" hidden><div class="in"></div></div>
+<div id="me" hidden><div class="in"></div></div>
 <div id="app"><header><div class="in"><h1>Tréninkový zápisník</h1><p class="sub">Načítám cviky…</p></div></header></div>
 <div id="cheer" role="status" hidden></div>
 <div id="toast" role="status" hidden><span></span><button id="undo">Vrátit</button></div>
+<dialog id="jdlg" aria-label="Jméno"></dialog>
 <dialog id="tdlg" aria-label="Záznam"></dialog>
 <dialog id="pdlg" aria-label="Vybrat obrázek"><div class="ph"><div class="row"><h2 class="x">Vybrat obrázek</h2><button id="p-x">Zavřít</button></div><input id="p-s" type="search" placeholder="Hledat, třeba shyby" aria-label="Hledat obrázek"><div class="chips" id="p-g" role="group" aria-label="Partie"></div></div><ul id="p-l"></ul></dialog>
 <dialog id="sdlg" aria-labelledby="s-t"></dialog>
@@ -326,7 +338,7 @@ async function flush(){
   if(!bad&&Object.keys(pending).length)return flush();
   note(bad?'Zápis se nepodařilo uložit natrvalo, zkouším to znovu. Zkontroluj, jestli je v telefonu volné místo.':'');
 }
-function putAll(l){for(const[id,d,entry]of l)(pending[id]={...(pending[id]||{})})[d]=entry;store.set('pending',pending);uspechy.fresh();uspechy.cheer();flush()}
+function putAll(l){for(const[id,d,entry]of l)(pending[id]={...(pending[id]||{})})[d]=entry;store.set('pending',pending);uspechy.fresh();uspechy.cheer();if(shown!=='land'&&exs){bar();headFill()}flush()}
 const put=(id,d,entry)=>putAll([[id,d,entry]]);
 let msg='';
 function note(m){msg=m;const t=m||fatal||(slow?'Načítání trvá déle než obvykle.':'');$('#state').hidden=!t;$('#state .in').textContent=t}
@@ -336,15 +348,26 @@ let tt;function toast(m,undo,label='Vrátit'){const t=$('#toast');$('#undo').tex
 /* ---------- obrazovky ---------- */
 const view=()=>{const h=location.hash.slice(1);return h.startsWith('cvik-')?{v:'ex',id:h.slice(5)}:h.startsWith('trenink-')?{v:'plan',id:h.slice(8)}:{v:h==='treninky'?'log':h==='souhrn'?'sum':h==='uspechy'?'ach':h==='vaha'||h==='vaha-tyden'?'telo':'list'}};
 const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
-const nav=v=>`<nav class="main"><div class="in"><button data-go="cviky" ${v==='list'?'aria-current="page"':''}>Cviky</button><button data-go="treninky" ${v==='log'?'aria-current="page"':''}>Tréninky</button><button data-go="souhrn" ${v==='sum'?'aria-current="page"':''}>Souhrn</button><button data-go="vaha" ${v==='telo'?'aria-current="page"':''}>Váha</button><button data-go="uspechy" ${v==='ach'?'aria-current="page"':''}>Úspěchy</button></div></nav>`;
+const NAV=[['list','cviky','Cviky','tr','<rect x="5" y="5.5" width="4" height="13" rx="1.3"/><rect x="15" y="5.5" width="4" height="13" rx="1.3"/><path d="M9 12h6M2.2 9.5v5M21.8 9.5v5"/>'],['log','treninky','Tréninky','tr','<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4M9 15.5l2.2 2.2 4-4.2"/>'],['sum','souhrn','Souhrn tréninku','tr','<path d="M3.5 20.5h17M7 17v-4M12 17V5M17 17V9"/>'],['telo','vaha','Váha a strava','st','<path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-2.6 1-4 4-4 8v2h4"/>'],['ach','uspechy','Úspěchy','us','<path d="M7.5 3.5h9V10a4.5 4.5 0 0 1-9 0zM7.5 5.5H4c0 3 1.2 5 4 5.5M16.5 5.5H20c0 3-1.2 5-4 5.5M12 14.5V18M8 20.5h8M9.5 20.5c0-1.5 1-2.5 2.5-2.5s2.5 1 2.5 2.5"/>']];
+const nav=v=>`<nav class="main"><div class="in">${NAV.map(([k,h,l,o,i])=>`<button class="o-${o}" data-go="${h}" ${v===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${l}</span></button>`).join('')}</div></nav>`;
+// Pruh nahoře: jméno, level a série. Jméno je jen v telefonu (telo/profil).
+const jmeno=()=>{const x=telo.raw('profil').jmeno;return typeof x==='string'?x:''};
+function bar(){const v=view().v,el=$('#me');document.body.dataset.o=v==='telo'?'st':v==='ach'?'us':'tr';el.hidden=!exs||!teloIn;if(el.hidden)return;const n=jmeno();
+  el.firstChild.innerHTML=`<button class="who" data-jm aria-label="${n?'Změnit jméno: '+esc(n):'Přidat jméno'}"><span class="av">${n?esc([...n][0].toUpperCase()):'+'}</span><b class="${n?'':'noj'}">${n?esc(n):'Přidej jméno'}</b></button>${uspechy.chip()}${NAV.some(x=>x[0]===v)?`<button class="sr" data-sr aria-expanded="${!srol}" aria-label="${srol?'Rozbalit hlavičku':'Srolovat hlavičku'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${srol?'M5 9l7 7 7-7':'M5 15l7-7 7 7'}"/></svg></button>`:''}`}
+let srol=!!store.get('hlava',false);document.body.classList.toggle('srol',srol);
+$('#me').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)return go(b.dataset.go);
+  // Když je hlavička odjetá nahoře, šipka ji nejdřív ukáže
+  if('sr'in b.dataset){const up=!srol&&scrollY>120;if(!up){srol=!srol;store.set('hlava',srol);document.body.classList.toggle('srol',srol)}scrollTo(0,0);return bar()}
+  const d=$('#jdlg'),old=jmeno();d.innerHTML=`<form method="dialog"><h2 style="margin-top:0">Jak ti máme říkat?</h2><label class="f">Jméno<input id="j-n" maxlength="20" autocomplete="off" value="${esc(old)}"></label><p class="dim note">Zůstane jen v tomhle telefonu.</p><div class="row" style="margin-top:16px"><button type="submit" class="go x">Uložit</button><button type="button" data-gx>Zrušit</button></div></form>`;
+  d.onclick=x=>{if(x.target.closest('[data-gx]'))d.close()};d.firstChild.onsubmit=x=>{x.preventDefault();const n=$('#j-n').value.replace(/\s+/g,' ').trim();put('telo-profil','jmeno',n||null);d.close();bar();toast(n?'Jméno uloženo':'Jméno smazáno',()=>{put('telo-profil','jmeno',old||null);bar()})};d.showModal()});
 let scroll=0,shown='',backTo='cviky';
 function render(){
   if(!exs)return;
-  if(landing())return landScreen();
+  if(landing()){$('#me').hidden=true;return landScreen()}
   const v=view(),key=v.v+(v.id||'');
   if(shown==='list'&&key!=='list')scroll=scrollY;
   if(v.v!=='ex')backTo=location.hash.slice(1)||'cviky';
-  shown=key;$('#toast').hidden=true;
+  shown=key;$('#toast').hidden=true;bar();
   if(v.v==='ex'&&byId(v.id))exScreen(byId(v.id));else if(v.v==='log')logScreen();else if(v.v==='sum')sumScreen();else if(v.v==='telo')telo.screen();else if(v.v==='ach')uspechy.screen();else if(v.v==='plan'){pickAt=-1;planScreen(v.id)}else{shown='list';listScreen()}
   scrollTo(0,shown==='list'?scroll:0);
 }
@@ -366,16 +389,24 @@ function setRest(d,on){const say=v=>{put('telo-rest',d,v?true:null);refresh(true
   const n=d===today()?'Dnešek':day(d,{weekday:'long',day:'numeric',month:'numeric'});toast(on?`${cap(n)}: ${d>today()?'naplánovaný ':''}rest day`:`${cap(n)}: rest day zrušen`,()=>say(!on))}
 let wk=0;
 const weekName=()=>{const n=new Date(),a=shift(n,-(n.getDay()+6)%7+7*wk),b=shift(a,6),s=x=>x.getDate()+'. '+(x.getMonth()+1)+'.';return wk===0?'Tento týden':wk===1?'Příští týden':wk===-1?'Minulý týden':s(a)+' – '+s(b)};
-function week(){$('#wkn').textContent=weekName();const rs=new Set(rests(true));const n=new Date(),mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7+7*wk),on=new Map(sessions().map(x=>{const k=dayKind(x.items).l;return[x.d,k.length>1?'Mix':k[0]||'']}));
-  return['Po','Út','St','Čt','Pá','So','Ne'].map((l,i)=>{const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const q=rs.has(k),T=on.has(k)?'span':'button';return`<${T} ${T==='button'?`data-rest="${k}" aria-pressed="${q}" aria-label="Rest day ${d.getDate()}. ${d.getMonth()+1}."`:''} class="wd ${on.has(k)?'on':q?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}"><i></i>${l}<br><small>${d.getDate()}. ${d.getMonth()+1}.</small>${on.get(k)?`<br><small class="sp">${esc(on.get(k))}</small>`:q?'<br><small class="sp">Rest</small>':''}</${T}>`}).join('')}
+// Hlavička je stejná na všech záložkách, šipkou v horním pruhu jde srolovat
+let wasT=false;
+function headIn(v){
+  const t=today(),q=rests().includes(t),zd=zaloha.due(),d=v==='telo'?telo.sel():null;
+  if(d){if(!wasT||wasT!==d){const m=x=>shift(asDate(x),-(asDate(x).getDay()+6)%7);wk=Math.round((m(d)-m(t))/6048e5)}wasT=d}else if(wasT){wasT=false;wk=0}
+  return`<div class="in"><div class="row"><h1 class="x">Tréninkový zápisník</h1><button data-add ${v==='telo'||v==='ach'?'style="visibility:hidden"':''}>Nový cvik</button></div><p class="sub" id="sum">${daySum()}</p><div class="wnav"><button data-wk="-1" aria-label="Předchozí týden">‹</button><button data-wk="0" id="wkn">${weekName()}</button><button data-wk="1" aria-label="Další týden">›</button></div><div class="week" id="week" role="group" aria-labelledby="wkn">${week(v,d)}</div><div id="restb"><button class="restb ${zd?'due':''}" data-zaloha>${zd?'Zálohuj si zápisy':'Záloha'}</button>${sessions().some(x=>x.d===t)?'':`<button class="restb ${q?'yes':''}" aria-label="${q?'Zrušit dnešní rest day':'Označit dnešek jako rest day'}" data-rest="${t}" aria-pressed="${q}">${q?'Zrušit rest day':'+ Rest day'}</button>`}</div></div>`}
+const head=v=>`<header class="top">${headIn(v)}</header>${nav(v)}`,title=(t,x,id='')=>`<div class="th"><h2>${t}</h2><p class="dim" ${id?`id="${id}"`:''}>${x}</p></div>`;
+const headFill=()=>{const el=$('header.top');if(el)el.innerHTML=headIn(view().v)};
+function week(v,sel){const rs=new Set(rests(true));const n=new Date(),mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-(n.getDay()+6)%7+7*wk),on=new Map(sessions().map(x=>{const k=dayKind(x.items).l;return[x.d,k.length>1?'Mix':k[0]||'']}));
+  return['Po','Út','St','Čt','Pá','So','Ne'].map((l,i)=>{const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const q=rs.has(k),T='button',dm=`${d.getDate()}. ${d.getMonth()+1}.`;return`<${T} ${v==='telo'?`data-wday="${k}" aria-pressed="${k===sel}" aria-label="Otevřít ${dm}" ${k>today()?'disabled':''}`:on.has(k)?`data-jump="${k}" aria-label="Trénink ${dm}"`:`data-rest="${k}" aria-pressed="${q}" aria-label="Rest day ${dm}"`} class="wd ${k===sel?'sel':''} ${on.has(k)?'on':q?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}"><i></i>${l}<br><small>${d.getDate()}. ${d.getMonth()+1}.</small>${on.get(k)?`<br><small class="sp">${esc(on.get(k))}</small>`:q?'<br><small class="sp">Rest</small>':''}</${T}>`}).join('')}
 function listScreen(){
-  $('#app').innerHTML=`<header><div class="in"><div class="row"><h1 class="x">Tréninkový zápisník</h1><button data-add>Nový cvik</button></div><p class="sub" id="sum"></p><div id="lvl"></div><div class="wnav"><button data-wk="-1" aria-label="Předchozí týden">‹</button><button data-wk="0" id="wkn"></button><button data-wk="1" aria-label="Další týden">›</button></div><div class="week" id="week" role="group" aria-labelledby="wkn"></div><div id="restb"></div></div></header>${nav('list')}
+  $('#app').innerHTML=`${head('list')}
   <main class="in"><div id="inst" ${instal?'':'hidden'}><span>Přidej si zápisník na plochu telefonu.</span><button class="go" data-inst>Nainstalovat</button></div>${exs.length?'':'<div class="verdict"><b>Jak si dělíš tréninky?</b><div class="chips" id="first" role="group" aria-label="Rozdělení tréninku">'+firstSplit()+'</div><b style="margin-top:16px">Vyber si svoje cviky</b>Klepni na ty, které cvičíš, a přidej je najednou. Pak k nim zapisuj váhu a opakování a příště uvidíš, jestli ses zlepšil.<br><button class="go" data-add style="margin-top:12px">Vybrat cviky</button> <button class="bare" data-zaloha>Mám zálohu</button></div>'}<div id="rada"></div><div id="today"></div><div id="plans"></div><div class="seg" id="split" role="group" aria-label="Trénink"></div><div id="splitw" ${exs.length?'':'hidden'}></div><div class="tiles" id="chips" role="group" aria-label="Partie"></div><input id="q" type="search" placeholder="Hledat cvik" aria-label="Hledat cvik" value="${esc(q)}"><div id="items"></div></main>`;
   $('#q').oninput=e=>{q=e.target.value;items()};items();
 }
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function items(){
-  if(!q)$('#lvl').innerHTML=exs.length?uspechy.chip():'';$('#sum').textContent=daySum();$('#week').innerHTML=week();{const t=today(),q=rests().includes(t);const zd=zaloha.due();$('#restb').innerHTML=`<button class="restb ${zd?'due':''}" data-zaloha>${zd?'Zálohuj si zápisy':'Záloha'}</button>`+(sessions().some(x=>x.d===t)?'':`<button class="restb ${q?'yes':''}" aria-label="${q?'Zrušit dnešní rest day':'Označit dnešek jako rest day'}" data-rest="${t}" aria-pressed="${q}">${q?'Zrušit rest day':'+ Rest day'}</button>`)}
+  if(!q)headFill();
   const hid=exs.some(e=>e.hidden),K=kinds(),sg=K.length>1&&kindOf(split)?.g,gs=sg?['Vše',...sg]:['Vše',...GROUPS,...(hid?['Skryté']:[])];if(!gs.includes(group))group='Vše';
   if(!q)$('#rada').innerHTML=telo.notice();$('#rada').hidden=!!q;
   if(!q)$('#today').innerHTML=todayHtml();$('#today').hidden=!!q;
@@ -398,7 +429,7 @@ const firstSplit=()=>[...Object.entries(ALLS).map(([k,x])=>[k,x.n]),['own','Vlas
 let SD=null;
 function splitDlg(own){
   const d=$('#sdlg'),t=splitType();SD=null;if(own)return ownDlg();
-  d.innerHTML=`<h2 id="s-t" tabindex="-1" style="margin-top:0">Rozdělení tréninku</h2><p class="dim note">Podle něj se pojmenují dny a řídí se filtr, trénink na řadě i Souhrn. Zápisy ani cviky se nezmění.</p>
+  d.innerHTML=`<h2 id="s-t" tabindex="-1" style="margin-top:0">Rozdělení tréninku</h2><p class="dim note">Podle něj se pojmenují dny a řídí se filtr, trénink na řadě i Souhrn tréninku. Zápisy ani cviky se nezmění.</p>
   <div class="spl">${[...Object.entries(ALLS).map(([k,x])=>[k,x.n,k==='full'?'Všechny partie v jednom dni':x.d.map(y=>y.g.length===1&&y.g[0]===y.n?y.n:`${y.n}: ${y.g.join(', ').toLowerCase()}`).join('<br>')]),['own','Vlastní',ownDays().length?ownDays().map(x=>esc(x.n)).join(' / '):'Pojmenuješ si dny a vybereš partie']].map(([k,n,x])=>`<button data-s="${k}" aria-pressed="${k===t}"><b>${n}</b><small>${x}</small></button>`).join('')}</div>
   <div class="row" style="margin-top:14px"><button class="x" data-s="no">Zavřít</button></div>`;
   if(!d.open)d.showModal();$('#s-t').focus();d.scrollTop=0;
@@ -430,9 +461,8 @@ $('#sdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function logScreen(){
   const s=sessions(),rs=rests(true),from=new Date();from.setDate(from.getDate()-30);
   const it=s.filter(x=>asDate(x.d)>=from).flatMap(x=>x.items);
-  $('#app').innerHTML=`<header><div class="in"><h1>Tréninky</h1><p class="sub">${s.length?'Posledních 30 dní: '+pl(s.filter(x=>asDate(x.d)>=from).length,'trénink','tréninky','tréninků')+', '+cviku(it.length)+'.':'Tady uvidíš každý trénink a co se v něm zlepšilo.'}</p></div></header>${nav('log')}
-  <main class="in">${s.length||rs.length?(s.length?`<div class="stats"><div class="up"><b class="num">${count(it,'up')}</b>zlepšení</div><div><b class="num">${count(it,'same')}</b>stejně</div><div class="down"><b class="num">${count(it,'down')}</b>slabší</div></div>`:'')+
-  [...s,...rs.map(d=>({d,rest:1}))].sort((a,b)=>a.d<b.d?1:-1).slice(0,60).map(x=>x.rest?`<div class="restrow"><span class="x"><b>${x.d>today()?'Naplánovaný rest day':'Rest day'}</b><small>${esc(longDay(x.d))}</small></span><button data-rest="${x.d}" aria-pressed="true">Zrušit</button></div>`:`<h2>${dayName(x.items)?`${esc(dayName(x.items))}<small class="when">${esc(longDay(x.d))}</small>`:esc(longDay(x.d))}</h2><ul class="log">${x.items.map(({ex,e,c})=>`<li><button class="ex" data-go="cvik-${esc(ex.id)}"><span class="mini ${gc(ex.group)}">${pic(ex,.8)}</span><span class="x"><b>${esc(ex.name)}</b><small class="num">${esc(setsText(e))}</small>${tag(c)}${record(ex,e)?'<span class="tag rec">★ Rekord</span>':''}</span></button><button class="rm" data-rm="${esc(ex.id)}" data-day="${x.d}" aria-label="Smazat zápis: ${esc(ex.name)}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></li>`).join('')}</ul><button class="bare rmday" data-rmday="${x.d}">Smazat celý trénink</button>`).join(''):`<p class="empty">Zatím žádný trénink. Vyber cvik, zapiš tři série a ulož.</p><button class="go" data-go="cviky">Vybrat cvik</button>`}</main>`;
+  $('#app').innerHTML=`${head('log')}<main class="in">${title('Tréninky',s.length?'Posledních 30 dní: '+pl(s.filter(x=>asDate(x.d)>=from).length,'trénink','tréninky','tréninků')+', '+cviku(it.length)+'.':'Tady uvidíš každý trénink a co se v něm zlepšilo.')}${s.length||rs.length?(s.length?`<div class="stats"><div class="up"><b class="num">${count(it,'up')}</b>zlepšení</div><div><b class="num">${count(it,'same')}</b>stejně</div><div class="down"><b class="num">${count(it,'down')}</b>slabší</div></div>`:'')+
+  [...s,...rs.map(d=>({d,rest:1}))].sort((a,b)=>a.d<b.d?1:-1).slice(0,60).map(x=>x.rest?`<div class="restrow"><span class="x"><b>${x.d>today()?'Naplánovaný rest day':'Rest day'}</b><small>${esc(longDay(x.d))}</small></span><button data-rest="${x.d}" aria-pressed="true">Zrušit</button></div>`:`<h2 data-den="${x.d}">${dayName(x.items)?`${esc(dayName(x.items))}<small class="when">${esc(longDay(x.d))}</small>`:esc(longDay(x.d))}</h2><ul class="log">${x.items.map(({ex,e,c})=>`<li><button class="ex" data-go="cvik-${esc(ex.id)}"><span class="mini ${gc(ex.group)}">${pic(ex,.8)}</span><span class="x"><b>${esc(ex.name)}</b><small class="num">${esc(setsText(e))}</small>${tag(c)}${record(ex,e)?'<span class="tag rec">★ Rekord</span>':''}</span></button><button class="rm" data-rm="${esc(ex.id)}" data-day="${x.d}" aria-label="Smazat zápis: ${esc(ex.name)}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></li>`).join('')}</ul><button class="bare rmday" data-rmday="${x.d}">Smazat celý trénink</button>`).join(''):`<p class="empty">Zatím žádný trénink. Vyber cvik, zapiš tři série a ulož.</p><button class="go" data-go="cviky">Vybrat cvik</button>`}</main>`;
 }
 
 /* ---------- můj trénink ---------- */
@@ -584,7 +614,7 @@ function monthly(G,g){
 const perSeg=p=>`<div class="seg" role="group" aria-label="Období">${[['t','Trénink'],['w','Týden'],['m','Měsíc'],['v','Vývoj']].map(([k,l])=>`<button data-per="${k}" aria-pressed="${k===p}">${l}</button>`).join('')}</div>`;
 function trendScreen(ss){
   const x=ss.length?prehled.html(ss):null;
-  $('#app').innerHTML=`<header><div class="in"><h1>Jak ti to jde dlouhodobě</h1><p class="sub">${ss.length?'Od '+esc(day(last(ss).d,{day:'numeric',month:'long',year:'numeric'})):'Ulož první cvik a tady uvidíš vývoj.'}</p></div></header>${nav('sum')}<main class="in">${perSeg('v')}${x?x.o:'<p class="empty">Zapiš tři série u libovolného cviku a ulož je.</p>'}</main>`;x?.wire();
+  $('#app').innerHTML=`${head('sum')}<main class="in">${perSeg('v')}${title('Jak ti to jde dlouhodobě',ss.length?'Od '+esc(day(last(ss).d,{day:'numeric',month:'long',year:'numeric'})):'Ulož první cvik a tady uvidíš vývoj.')}${x?x.o:'<p class="empty">Zapiš tři série u libovolného cviku a ulož je.</p>'}</main>`;x?.wire();
 }
 function sumScreen(){
   const ss=sessions(),{p}=period;if(p==='v')return trendScreen(ss);if(p==='t')period.o=Math.min(period.o,Math.max(0,ss.length-1));
@@ -592,7 +622,7 @@ function sumScreen(){
   const up=n('up'),cmp=G.length-n(),older=p==='t'?o<ss.length-1:!!ss.length&&last(ss).d<g.a;
   const P=p!=='t'&&T?totals(ss,range(p,o+1,ss)):null,was=v=>P&&P.days.length?`<small>předtím ${v}</small>`:'';
   const M=p==='m'&&T?.sets?monthly(G,g):null,few=M&&T.days.length<FEW;
-  const head=!T?.sets?(p==='t'?'Zatím žádný trénink':'V tomhle období není trénink'):!cmp?'Příště už uvidíš porovnání':few&&!up?'Na hodnocení je brzo':up?`Zlepšení u ${up} z ${cviku2(cmp)}`:'Tentokrát bez zlepšení';
+  const hd=!T?.sets?(p==='t'?'Zatím žádný trénink':'V tomhle období není trénink'):!cmp?'Příště už uvidíš porovnání':few&&!up?'Na hodnocení je brzo':up?`Zlepšení u ${up} z ${cviku2(cmp)}`:'Tentokrát bez zlepšení';
   const row=x=>`<li><button class="ex" data-go="cvik-${esc(x.ex.id)}"><span class="mini ${gc(x.ex.group)}">${pic(x.ex,.8)}</span><span class="x"><b>${esc(x.ex.name)}</b><small class="num">${esc(x.c?setList(x.prev,x.cur)||'stejná váha i opakování':setsText(x.cur))}</small>${x.rec?`<small class="num mrec">★ Rekord ${esc(setT(x.rec))}</small>`:''}${x.st&&x.c?.k==='up'?'<small style="display:block">Teď třikrát bez zlepšení</small>':''}</span>${tag(x.c)}</button></li>`;
   const sec=(t,l)=>l.length?`<h2>${t}</h2><ul>${l.map(row).join('')}</ul>`:'';
   const month=()=>{const{up,rec,stay,recs}=M,TOPN=5,b=up[0];
@@ -608,8 +638,8 @@ function sumScreen(){
       return`<li class="${x?'on':rs.has(k)?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}"><b>${cap(d.toLocaleDateString('cs-CZ',{weekday:'long'}))} <span class="num">${d.getDate()}. ${d.getMonth()+1}.</span></b><span>${x?named(x.items)+cviku(x.items.length)+(u?', zlepšení u '+u:''):`<button data-rest="${k}" aria-pressed="${rs.has(k)}">${k>today()?rs.has(k)?'Naplánovaný rest day, zrušit':'Naplánovat rest day':rs.has(k)?'Rest day, zrušit':'Označit rest day'}</button>`}</span></li>`}).join('')}</ul>`;
     else cal=`<h2>Kdy jsi cvičil</h2><div class="cal">${['Po','Út','St','Čt','Pá','So','Ne'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(lead)}${Array.from({length:len},(_,i)=>{const d=shift(g.from,i),k=key(d);const c=`num ${dn.has(k)?'on':rs.has(k)?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}`;return dn.has(k)?`<b class="${c}">${d.getDate()}</b>`:`<button class="${c}" data-rest="${k}" aria-pressed="${rs.has(k)}" aria-label="${d.getDate()}. ${d.getMonth()+1}. rest day">${d.getDate()}</button>`}).join('')}</div><div class="leg cl"><span><i class="on"></i>trénink</span><span><i class="rest"></i>rest day</span></div><p class="dim note">Klepnutím na den bez tréninku ho označíš jako rest day, dalším klepnutím to zrušíš. Jde to i dopředu, naplánovaný den má jen obrys.</p>`}
   const ML=M&&month();
-  $('#app').innerHTML=`<header><div class="in"><h1>${esc(head)}</h1><p class="sub">${esc(g?(q=>q?q+g.name[0].toLowerCase()+g.name.slice(1):cap(g.name))(p==='t'&&T.days[0]?named(T.days[0].items):''):'Ulož první cvik a tady uvidíš shrnutí.')}</p></div></header>${nav('sum')}
-  <main class="in">${perSeg(p)}
+  $('#app').innerHTML=`${head('sum')}
+  <main class="in">${perSeg(p)}${title(esc(hd),esc(g?(q=>q?q+g.name[0].toLowerCase()+g.name.slice(1):cap(g.name))(p==='t'&&T.days[0]?named(T.days[0].items):''):'Ulož první cvik a tady uvidíš shrnutí.'))}
   <div class="row pn"><button data-step="1" ${older?'':'disabled'}>‹ Starší</button><span class="x"></span><button data-step="-1" ${o?'':'disabled'}>Novější ›</button></div>
   ${T?.sets?`${ML?ML[0]:''}${cmp?`<div class="mix" role="img" aria-label="Lepší ${up}, stejně ${n('same')}, slabší ${n('down')}">${[['up','lepší'],['same','stejně'],['down','slabší']].filter(([k])=>n(k)).map(([k,l])=>`<div class="${k}" style="flex-grow:${n(k)}"><b class="num">${n(k)}</b>${l}</div>`).join('')}</div>`:''}
   <div class="facts">${(p==='t'?[[f(G.length),word(G.length,'cvik','cviky','cviků'),''],[f(T.sets),word(T.sets,'série','série','sérií'),''],[f(T.reps),'opakování',''],[f(T.kg)+' kg','zvednuto celkem','']]:[[f(T.days.length),word(T.days.length,'trénink','tréninky','tréninků'),was(P?.days.length)],[f(T.sets),word(T.sets,'série','série','sérií'),was(f(P?.sets))],[f(T.reps),'opakování',was(f(P?.reps))],[f(T.kg)+' kg','zvednuto celkem',was(f(P?.kg)+' kg')]]).map(([v,l,w])=>`<div><b class="num">${v}</b>${l}${w}</div>`).join('')}</div>
@@ -712,7 +742,7 @@ function removeLogs(d,ids){
   putAll(old.map(([id])=>[id,d,null]));logScreen();scrollTo(0,y);
   toast(old.length===1?'Zápis smazán':'Trénink smazán',()=>{putAll(old.map(([id,e])=>[id,d,{s:e.s,n:e.n}]));refresh(true)});
 }
-function refresh(full){if(shown==='land')return landing()?0:render();const v=view();if(v.v==='ex'&&byId(v.id)){if(full)exScreen(byId(v.id));else{live();past()}}else if(v.v==='log'){if(full||!$('[data-sure]'))logScreen()}else if(v.v==='sum')sumScreen();else if(v.v==='telo')telo.body();else if(v.v==='ach')uspechy.screen();else if(v.v==='plan'){if(!E||E.id!==v.id){const y=scrollY;planScreen(v.id);scrollTo(0,y)}}else if($('#items'))items()}
+function refresh(full){if(shown==='land')return landing()?0:render();bar();headFill();const v=view();if(v.v==='ex'&&byId(v.id)){if(full)exScreen(byId(v.id));else{live();past()}}else if(v.v==='log'){if(full||!$('[data-sure]'))logScreen()}else if(v.v==='sum')sumScreen();else if(v.v==='telo')telo.body();else if(v.v==='ach')uspechy.screen();else if(v.v==='plan'){if(!E||E.id!==v.id){const y=scrollY;planScreen(v.id);scrollTo(0,y)}}else if($('#items'))items()}
 
 /* ---------- nový cvik / úprava ---------- */
 function dialog(ex,vals){
@@ -815,7 +845,7 @@ $('#frm').onsubmit=async ev=>{
 /* ---------- ovládání ---------- */
 $('#app').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const s=b.dataset;
-  if(view().v==='telo'&&telo.click(b))return;
+  if(view().v==='telo'&&telo.click(b)||view().v==='ach'&&uspechy.click(b))return;
   if(planClick(s))return;
   if(s.go)return go(s.go);
   if('back'in s)return go(backTo);
@@ -842,7 +872,9 @@ $('#app').addEventListener('click',ev=>{
   if(s.w){const i=+s.w,st=byId(X).step||2.5,n=Math.max(0,Math.round(((num(D.w[i])||0)+s.by*st)*100)/100);D.w[i]=str(n);if(D.same)D.w=D.w.map(()=>D.w[0]);syncW();return touch()}
   if(s.r){const i=+s.r,c=num(D.r[i]);const o=before(byId(X),dDate())?.s[i]?.r;D.r[i]=str(c===null?(isN(o)?o:10):Math.max(0,c+ +s.by));$('#r'+i).value=D.r[i];return touch()}
   if(s.ed){D=fromEntry(entries(byId(X)).find(e=>e.d===s.ed));exScreen(byId(X),true);touch();return scrollTo(0,0)}
-  if(s.wk){wk=+s.wk?Math.max(-52,Math.min(52,wk+ +s.wk)):0;$('#week').innerHTML=week();return}
+  if(s.wk){wk=+s.wk?Math.max(-52,Math.min(52,wk+ +s.wk)):0;headFill();return}
+  if(s.wday){telo.openDay(s.wday);return}
+  if(s.jump){if(view().v!=='log')go('treninky');setTimeout(()=>{const x=$(`[data-den="${s.jump}"]`);if(x)scrollTo(0,x.getBoundingClientRect().top+scrollY-64)},60);return}
   if(s.rest)return setRest(s.rest,b.getAttribute('aria-pressed')!=='true');
   if(s.rm)return removeLogs(s.day,[s.rm]);
   if(s.rmday){const ids=sessions().find(x=>x.d===s.rmday)?.items.map(x=>x.ex.id)||[];
@@ -865,10 +897,10 @@ $('#app').addEventListener('input',ev=>{
 });
 addEventListener('hashchange',render);
 
-const telo=TELO({$,esc,f,isN,num,pad,today,asDate,key,shift,cap,store,nav,put,toast,pending:()=>pending,trained:()=>exs?sessions().map(x=>x.d):[]});
+const telo=TELO({$,esc,f,isN,num,pad,today,asDate,key,shift,cap,store,head,put,toast,pending:()=>pending,trained:()=>exs?sessions().map(x=>x.d):[]});
 
 const prehled=PREHLED({$,esc,f,isN,pl,word,today,asDate,key,shift,store,telo,GROUPS,gc,pic,record,totals,entries,exs:()=>exs});
-const uspechy=USPECHY({$,esc,f,isN,pl,today,asDate,key,shift,store,telo,GROUPS,nav,sessions,rests:()=>rests(),kind:it=>dayKind(it).l,split:()=>[...new Set(kinds().map(k=>k.n))],best:e=>top_([e]),over});
+const uspechy=USPECHY({$,esc,f,isN,pl,today,asDate,key,shift,store,telo,GROUPS,head,sessions,rests:()=>rests(),kind:it=>dayKind(it).l,split:()=>[...new Set(kinds().map(k=>k.n))],best:e=>top_([e]),over});
 const zaloha=ZALOHA({$,esc,store,toast,today,pl,flush,pending:()=>pending,redraw:()=>refresh(true)});
 /* ---------- instalace ---------- */
 // Kdo přijde z odkazu a nic tu nemá, uvidí nejdřív výzvu k instalaci. Nainstalované aplikace se to netýká.
@@ -906,7 +938,7 @@ const timer=setTimeout(()=>{slow=true;note(msg);if(!exs)$('.sub').textContent='N
 const dead=()=>{clearTimeout(timer);slow=false;fatal='Úložiště v telefonu nejde otevřít. Zavři aplikaci a otevři ji znovu.';note(msg);if(!exs)$('.sub').textContent=fatal};
 db=ULOZISTE.db;
 db.collection('telo').onSnapshot(sn=>{
-  teloIn=true;uspechy.fresh();telo.set(Object.fromEntries(sn.docs.map(x=>[x.id,x.data()])));if(shown==='land')return;if(exs&&view().v==='telo'){if(document.activeElement?.id?.startsWith('t-'))telo.body();else telo.screen()}else if(exs&&view().v!=='ex')refresh();
+  teloIn=true;uspechy.fresh();telo.set(Object.fromEntries(sn.docs.map(x=>[x.id,x.data()])));if(shown==='land')return;if(exs)bar(),headFill();if(exs&&view().v==='telo'){if(document.activeElement?.id?.startsWith('t-'))telo.body();else telo.screen()}else if(exs&&view().v!=='ex')refresh();
 },dead);
 db.collection('cviky').onSnapshot(sn=>{
   clearTimeout(timer);slow=false;note(msg);

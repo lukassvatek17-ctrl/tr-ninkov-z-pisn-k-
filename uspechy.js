@@ -42,7 +42,7 @@ function stats(){
     if(x.vaha&&x.food&&x.act&&(x.train||x.rest))add('celyden',d);
   }
   const now=days.has(T)?days.get(T).run:days.get(plus(T,-1))?.run||0;
-  return{M,xp,days,now,best:M.streak?.at(-1)[1]||0,on:days.has(T)};
+  return{M,xp,wT,days,now,best:M.streak?.at(-1)[1]||0,on:days.has(T)};
 }
 
 /* ---------- odznaky ---------- */
@@ -107,23 +107,32 @@ function all(){
 /* ---------- obrazovka ---------- */
 const TN=['bronz','stříbro','zlato','diamant'];
 const badge=(x,big)=>{const c=CATS[x.c],hid=c.hid&&!x.at;return`<li class="bdg ${x.at?'t'+x.t:'no'}${big?' big':''}"><span class="ic">${svg(c.ico)}</span><b>${hid?'Tajný úspěch':esc(x.name)}</b><small>${hid?'Přijde sám':esc(x.d)}</small>${x.at?`<small class="ok">✓ ${dm(x.at)}</small>`:hid||x.v===1?'':`<span class="pr"><i style="width:${Math.min(100,x.now/x.v*100).toFixed(0)}%"></i></span><small class="num">${f(Math.floor(x.now))} z ${f(x.v)}</small>`}</li>`};
+// Série zvlášť podle druhu zápisu. Tréninky se počítají po týdnech, aby nikoho netlačily cvičit každý den.
+function runs(a){
+  const T=today(),run=(has,cur,step)=>{let n=0,d=has(cur)?cur:plus(cur,-step);while(has(d)){n++;d=plus(d,-step)}return n},top=(l,step)=>{let b=0,n=0,p='';for(const d of l){n=p&&plus(p,step)===d?n+1:1;p=d;b=Math.max(b,n)}return b};
+  const w=Object.keys(a.wT).sort(),o=[['bar','Trénink',run(d=>!!a.wT[d],monday(T),7),top(w,7),x=>pl(x,'týden','týdny','týdnů'),!!a.wT[monday(T)]]];
+  for(const[i,l,k]of[['scale','Váha','vaha'],['fork','Jídlo','food'],['shoe','Aktivita','act']]){const has=d=>!!a.days.get(d)?.[k];o.push([i,l,run(has,T,1),top([...a.days.keys()].filter(has).sort(),1),dny,has(T)])}
+  return o;
+}
+let tab='p';
+function click(b){if(!b.dataset.ut)return false;tab=b.dataset.ut;screen();return true}
 function screen(){
   const a=all(),L=a.lv,T=today(),mo=monday(T),open=new Set(store.get('uspechy-ot',[]));
   const near=a.left.filter(x=>!CATS[x.c].hid&&x.now>0&&x.v>1).sort((x,y)=>y.now/y.v-x.now/x.v).filter((x,i,l)=>l.findIndex(y=>y.k===x.k)===i).slice(0,3),last=[...a.got].sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:y.t-x.t).slice(0,3);
-  $('#app').innerHTML=`<header><div class="in"><h1>Úspěchy</h1><p class="sub">Máš ${f(a.got.length)} z ${f(LIST.length)}.</p></div></header>${h.nav('ach')}<main class="in ach">
+  $('#app').innerHTML=`${h.head('ach')}<main class="in vaha ach"><div class="seg" role="group" aria-label="Úspěchy">${[['p','Přehled'],['o','Odznaky']].map(([k,l])=>`<button data-ut="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div><p class="dim tsub">Máš ${f(a.got.length)} z ${f(LIST.length)} odznaků.</p>${tab==='p'?`
   <section class="lvc"><div class="lvn num"><small>Level</small>${L.l}</div><div class="x"><b>${L.rank}</b><div class="xpb" role="img" aria-label="${f(L.in)} z ${f(L.of)} XP do dalšího levelu"><i style="width:${(L.in/L.of*100).toFixed(1)}%"></i></div><small class="num">Ještě ${f(L.of-L.in)} XP do levelu ${L.l+1}</small></div></section>
   <section class="fbox stk ${a.on?'on':''}"><div class="row"><span class="fl">${svg('flame')}</span><div class="x"><b class="num">${dny(a.now)} v řadě</b><small>${a.on?'Dnešek máš zapsaný.':a.now?'Dnes ještě nic. Stačí váha, trénink nebo rest day.':'Zapiš cokoliv a série začne.'}</small></div><div class="bst"><b class="num">${f(a.best)}</b><small>nejdelší</small></div></div>
   <div class="wk7">${['Po','Út','St','Čt','Pá','So','Ne'].map((l,i)=>{const d=plus(mo,i),on=a.days.has(d);return`<span class="${on?'on':''} ${d===T?'now':''}"><i>${on?'✓':''}</i>${l}</span>`}).join('')}</div></section>
-  ${near.length?`<h2>Nejblíž máš</h2><ul class="bgs">${near.map(x=>badge(x)).join('')}</ul>`:''}
-  ${last.length?`<h2>Naposledy získané</h2><ul class="bgs">${last.map(x=>badge(x)).join('')}</ul>`:''}
-  <h2>Všechny úspěchy</h2>${CATS.map((c,i)=>{const l=[...a.got,...a.left].filter(x=>x.c===i),n=l.filter(x=>x.at).length,o=LIST.filter(x=>x.c===i).map(x=>l.find(y=>y.id===x.id));
-    return`<details class="ct" data-ct="${i}" ${open.has(i)?'open':''}><summary><span class="ic ${n?'t2':''}">${svg(c.ico)}</span><span class="x"><b>${c.name}</b><span class="pr"><i style="width:${(n/l.length*100).toFixed(0)}%"></i></span></span><span class="num">${n} z ${l.length}</span></summary><ul class="bgs">${o.map(x=>badge(x)).join('')}</ul></details>`}).join('')}
-  <details><summary>Za co jsou XP</summary><ul class="tips"><li>Trénink ${XP.train} XP, nejvýš 5× týdně, každý další ${XP.more} XP.</li><li>Zlepšení u cviku ${XP.up} XP, nejvýš 6 za den. Osobní rekord ${XP.rec} XP, nejvýš 2 za den.</li><li>Váha, jídlo, kroky a rest day po ${XP.note} XP za den. Sken InBody ${XP.scan} XP.</li><li>Úspěch ${XP.tier.map((x,i)=>`${TN[i]} ${x}`).join(', ')} XP.</li><li>Série se počítá po dnech, kdy cokoliv zapíšeš. Rest day do ní patří taky.</li></ul></details></main>`;
+  <section class="fbox"><h2>Série podle zápisů</h2><div class="srs">${runs(a).map(([i,l,n,b,w,on])=>`<div class="${on?'on':''}"><span class="ic">${svg(i)}</span><div><small>${l}</small><b class="num">${w(n)}</b><small>nejdéle ${f(b)}</small></div></div>`).join('')}</div><p class="dim note">Trénink se počítá po týdnech, stačí jeden za týden. Ostatní po dnech. Barevně je, co už máš zapsané teď.</p></section>
+  ${near.length?`<section class="fbox"><h2>Nejblíž máš</h2><ul class="bgs">${near.map(x=>badge(x)).join('')}</ul></section>`:''}
+  ${last.length?`<section class="fbox"><h2>Naposledy získané</h2><ul class="bgs">${last.map(x=>badge(x)).join('')}</ul></section>`:''}
+  <section class="fbox"><h2>Za co jsou XP</h2><ul class="tips"><li>Trénink ${XP.train} XP, nejvýš 5× týdně, každý další ${XP.more} XP.</li><li>Zlepšení u cviku ${XP.up} XP, nejvýš 6 za den. Osobní rekord ${XP.rec} XP, nejvýš 2 za den.</li><li>Váha, jídlo, kroky a rest day po ${XP.note} XP za den. Sken InBody ${XP.scan} XP.</li><li>Úspěch ${XP.tier.map((x,i)=>`${TN[i]} ${x}`).join(', ')} XP.</li><li>Série se počítá po dnech, kdy cokoliv zapíšeš. Rest day do ní patří taky.</li></ul></section>`:CATS.map((c,i)=>{const l=[...a.got,...a.left].filter(x=>x.c===i),n=l.filter(x=>x.at).length,o=LIST.filter(x=>x.c===i).map(x=>l.find(y=>y.id===x.id));
+    return`<details class="ct" data-ct="${i}" ${open.has(i)?'open':''}><summary><span class="ic ${n?'t2':''}">${svg(c.ico)}</span><span class="x"><b>${c.name}</b><span class="pr"><i style="width:${(n/l.length*100).toFixed(0)}%"></i></span></span><span class="num">${n} z ${l.length}</span></summary><ul class="bgs">${o.map(x=>badge(x)).join('')}</ul></details>`}).join('')}</main>`;
 }
 document.addEventListener('toggle',e=>{const c=e.target.dataset?.ct;if(c===undefined)return;const s=new Set(store.get('uspechy-ot',[]));e.target.open?s.add(+c):s.delete(+c);store.set('uspechy-ot',[...s])},true);
 
 /* ---------- úvodní obrazovka a oslava ---------- */
-const chip=()=>{const a=all();return`<button class="lvb" data-go="uspechy" aria-label="Série ${dny(a.now)}, level ${a.lv.l}"><span class="${a.on?'on':''}">${svg('flame')}<b class="num">${dny(a.now)}</b></span><span><b class="num">Level ${a.lv.l}</b></span><span class="xpb"><i style="width:${(a.lv.in/a.lv.of*100).toFixed(1)}%"></i></span></button>`};
+const chip=()=>{const a=all();return`<button class="lvb" data-go="uspechy" aria-label="Level ${a.lv.l}, série ${dny(a.now)}"><span class="lx"><b class="num">Level ${a.lv.l}</b><span class="xpb"><i style="width:${(a.lv.in/a.lv.of*100).toFixed(1)}%"></i></span></span><span class="${a.on?'on':''}">${svg('flame')}<b class="num">${f(a.now)}</b></span></button>`};
 let ct,hide;
 // Oslava jen toho, co přibylo od minula. Poprvé se dosavadní výsledky jen zapamatují.
 function cheer(){
@@ -134,5 +143,5 @@ function cheer(){
     const el=$('#cheer');el.innerHTML=`<button data-go="uspechy">${up?`<span class="lvn num"><small>Level</small>${a.lv.l}</span>`:`<span class="ic t${nw[0].t}">${svg(CATS[nw[0].c].ico)}</span>`}<span class="x"><b>${up?`Nový level: ${a.lv.rank}`:nw.length>1?`${pl(nw.length,'nový úspěch','nové úspěchy','nových úspěchů')}`:'Nový úspěch'}</b><small>${nw.length?esc(nw.slice(0,2).map(x=>x.name).join(', '))+(nw.length>2?' a další':''):'Jen tak dál'}</small></span></button>`;
     el.hidden=false;clearTimeout(hide);hide=setTimeout(()=>el.hidden=true,5000);
   },900)}
-return{screen,chip,cheer,all,fresh:()=>{memo=null},LIST};
+return{screen,click,chip,cheer,all,fresh:()=>{memo=null},LIST};
 };
