@@ -3,7 +3,7 @@
 const PROFIL=h=>{
 const{$,esc,putAll,toast,raw,redraw}=h;
 const IK={lev:['🦁','Lev'],vlk:['🐺','Vlk'],gorila:['🦍','Gorila'],medved:['🐻','Medvěd'],byk:['🐂','Býk'],orel:['🦅','Orel'],zralok:['🦈','Žralok'],tygr:['🐯','Tygr'],drak:['🐲','Drak'],liska:['🦊','Liška'],panda:['🐼','Panda'],kocka:['🐱','Kočka'],biceps:['💪','Biceps'],vzpirani:['🏋️','Vzpírání'],box:['🥊','Box'],beh:['🏃','Běh'],kolo:['🚴','Kolo'],plavani:['🏊','Plavání'],lezeni:['🧗','Lezení'],mic:['⚽','Míč'],ohen:['🔥','Oheň'],blesk:['⚡','Blesk'],koruna:['👑','Koruna'],pohar:['🏆','Pohár'],raketa:['🚀','Raketa'],diamant:['💎','Diamant'],terc:['🎯','Terč'],hvezda:['⭐','Hvězda'],robot:['🤖','Robot'],ufon:['👽','Ufon'],nindza:['🥷','Nindža'],lebka:['💀','Lebka']};
-const BG=[['#ffd02b','Žlutá'],['#86a6ff','Modrá'],['#4fd0e6','Tyrkysová'],['#5fd28f','Zelená'],['#ff8f6b','Oranžová'],['#dfe3ec','Světlá'],['#3a4152','Tmavá']];
+const BG=[['#ffd02b','Žlutá'],['#5fb4ff','Modrá'],['#4fd0e6','Tyrkysová'],['#5fd28f','Zelená'],['#ff8f6b','Oranžová'],['#dfe3ec','Světlá'],['#3a4152','Tmavá']];
 const jmeno=()=>{const x=raw().jmeno;return typeof x==='string'?x:''};
 // Záloha může přijít odkudkoliv, proto se bere jen známá ikona nebo opravdový malý obrázek
 const icon=x=>{const m=/^i:(\w+):(\d)$/.exec(x);return m&&Object.hasOwn(IK,m[1])&&BG[m[2]]?{k:m[1],b:+m[2]}:null};
