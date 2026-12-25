@@ -116,6 +116,7 @@ header.exh{background:var(--tile)}header.exh .sub{color:#fff}.card .fig{height:1
 :root{--c1:light-dark(#1546c8,#5b84f0);--c2:light-dark(#c2560c,#d9742c);--c3:light-dark(#0f9b8e,#3aa76a)}i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3)}
 nav.main button{padding-inline:4px;flex:1 0 auto;white-space:nowrap}
 .four{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.tsave{width:100%;min-height:54px;font-size:18px;margin:14px 0 6px}.er,#g-err{color:var(--down);font-weight:600;margin-top:8px}.er:empty{display:none}.fbox{margin-top:12px;border-radius:16px;padding:14px 14px 8px;background:var(--soft)}.fbox h2{margin:0}.wbox input{background:light-dark(#fff,#1d1a0e);border-color:light-dark(#d9b52e,#7d6820)}
+.ocr{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft)}.ocr button:not(.go){background:var(--bg)}.ocr button:disabled{opacity:.45}.ocrb{height:8px;margin-top:10px;border-radius:4px;background:var(--bg);overflow:hidden}.ocrb i{display:block;height:100%;width:0;background:var(--btn);transition:width .3s}.note.bad{color:var(--down);font-weight:600}.verdict.todo{background:light-dark(#ffe9d6,#3b2411)}.verdict.todo b,.hint{color:light-dark(#9a4206,#ffb27d)}input.chk{border:2px solid light-dark(#c2560c,#d9742c);background:light-dark(#fff4ea,#2c1d10)}.hint{display:block;font-size:14px;font-weight:600}.hint.old{color:var(--dim);font-weight:400}.four{align-items:start}
 .adv{margin-bottom:0}.adv.ok{background:var(--upbg)}.adv.ok b{color:var(--up)}.adv.fast{background:var(--downbg)}.adv.fast b{color:var(--down)}.adv.slow,.adv.drop{background:light-dark(#ffe9d6,#3b2411)}.adv.slow b,.adv.drop b{color:light-dark(#9a4206,#ffb27d)}
 .tag.w-ok{background:var(--upbg);color:var(--up)}.tag.w-fast{background:var(--downbg);color:var(--down)}.tag.w-slow,.tag.w-drop{background:light-dark(#ffe9d6,#3b2411);color:light-dark(#9a4206,#ffb27d)}
 .read{margin-top:12px;font-weight:600;min-height:24px}.plot{touch-action:pan-y;min-height:60px}.plot svg{display:block}.plot text{fill:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.plot .v{fill:var(--ink);font-weight:600}.plot .gr{stroke:var(--line)}.plot .cr{stroke:var(--dim);stroke-dasharray:3 3}
@@ -147,6 +148,7 @@ details{border-bottom:1px solid var(--line);margin-top:12px;padding-bottom:12px}
 <label class="check" id="f-hidew"><input type="checkbox" id="f-hidden">Skrýt cvik ze seznamu</label>
 <div class="row" style="margin-top:18px"><button type="button" class="x" id="f-cancel">Zrušit</button><button class="go x">Uložit</button></div></form></dialog>
 <script src="figury.js"></script>
+<script src="inbody.js"></script>
 <script src="telo.js"></script>
 <script src="uloziste.js"></script>
 <script src="zaloha.js"></script>
