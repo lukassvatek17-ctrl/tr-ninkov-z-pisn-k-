@@ -1,6 +1,6 @@
 # Tréninkový zápisník
 
-Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s minulým tréninkem, vlastní sestavy, odpočet pauzy a ranní váha.
+Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s minulým tréninkem, vlastní sestavy a ranní váha.
 
 - Po otevření stránky v Chromu na Androidu ji jde nainstalovat na plochu. Pak běží i bez internetu.
 - V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu a nikam se neodesílají.
