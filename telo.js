@@ -65,33 +65,44 @@ function advice(ws){
   const run=c?` Tento týden je zatím ${kg(c.avg)} kg${cp?` (${sg(r2(c.avg-cp.avg))} kg)`:''}.`:'';
   if(!g)return{k:'',t:'Nastav si denní makra',d:'Pak ti po každém týdnu spočítám, co přidat nebo ubrat.'};
   const ph=phaseOn(today()),P=PH[ph],from=phaseFrom(),week=d=>monday(d)===d?d:plus(monday(d),7),full=week(from>g.d?from:g.d),b=bmr();
-  const change=dk=>{const n=split(g.v,dk,ph),ds=n.s-g.v.s,only=n.b===g.v.b&&n.t===g.v.t&&isN(ds);return{g,n,t:only?label(ds):n.kcal===g.v.kcal?'Uprav poměr maker':`${n.kcal>g.v.kcal?'Přidej':'Uber'} ${f(Math.abs(n.kcal-g.v.kcal))} kcal denně`}};
-  const label=ds=>ds>0?`Přidej ${ds} g sacharidů denně`:`Uber ${-ds} g sacharidů denně`,keep=(t,d,k='',on=next)=>({k,t,d,g,on});
+  const change=dk=>{const n=split(g.v,dk,ph),ds=n.s-g.v.s,only=n.b===g.v.b&&n.t===g.v.t&&isN(ds);return{g,n,run,t:only?label(ds):n.kcal===g.v.kcal?'Uprav poměr maker':`${n.kcal>g.v.kcal?'Přidej':'Uber'} ${f(Math.abs(n.kcal-g.v.kcal))} kcal denně`}};
+  const label=ds=>ds>0?`Přidej ${ds} g sacharidů denně`:`Uber ${-ds} g sacharidů denně`,keep=(t,d,k='',on=next)=>({k,t,d,g,on,run});
   if(b&&g.v.kcal<b.v){return{k:'fast',d:`Teď máš nastaveno míň, než kolik tělo spálí v úplném klidu (${f(b.v)} kcal). To je na delší dobu moc málo.`,...change(Math.ceil((b.v-g.v.kcal)/20)*20)}}
   if(from>g.d&&full>plus(now,-7)){
     const e=upkeep(),on=dm(plus(full,7)),t=`${P.n} běží, makra jsou ještě ze staré fáze`;
-    if(!e)return keep(t,'Přesné číslo pro novou fázi spočítám, až budu mít dost vážení. Do té doby jez jako dosud.'+run,'',on);
+    if(!e)return keep(t,'Přesné číslo pro novou fázi spočítám, až budu mít dost vážení. Do té doby jez jako dosud.','',on);
     let dk=Math.round((e.m+P.eat-g.v.kcal)/20)*20;if(b)dk=Math.max(dk,Math.ceil((b.v-g.v.kcal)/20)*20);
-    if(Math.abs(dk)<100)return keep(`${P.n} běží, makra na něj sedí`,'Není potřeba je měnit.'+run,'ok',on);
+    if(Math.abs(dk)<100)return keep(`${P.n} běží, makra na něj sedí`,'Není potřeba je měnit.','ok',on);
     return{k:'slow',d:`${t}. Tohle číslo vychází z odhadu, kolik kalorií spálíš, pak ho budu ladit podle váhy.`,...change(dk)}}
-  if(full>plus(now,-7))return keep('Nech nová makra běžet',`Platí od ${dm(g.d)}, potřebují aspoň jeden celý týden.`+run,'',dm(plus(full,7)));
-  if(z===null)return keep('Kalorie zatím nech','Na porovnání potřebuju dva týdny po sobě aspoň se 4 váženími.'+run);
+  if(full>plus(now,-7))return keep('Nech nová makra běžet',`Platí od ${dm(g.d)}, potřebují aspoň jeden celý týden.`,'',dm(plus(full,7)));
+  if(z===null){const c=ws.find(x=>x.d===plus(now,w?-14:-7))?.n||0;return{...keep('',`${w?'Předminulý':'Minulý'} týden ${c?`máš jen ${c}× váženo`:'nemáš žádné vážení'}, na radu potřebuju dva týdny po sobě aspoň se 4 váženími. Zatím jez jako dosud.`),none:1}}
   const was=`Minulý týden ${kg(w.avg)} kg, změna ${sg(z)||'0'} kg.`;
-  if(z>=P.lo&&z<=P.hi)return keep('Jsi v cíli, nic neměň',was+run,'ok');
+  if(z>=P.lo&&z<=P.hi)return keep('Jsi v cíli, nic neměň',was,'ok');
   // Přidat při pomalém bulku radí hned, všechno ostatní až po dvou týdnech po sobě
   const lowZ=z<P.lo,two=z2!==null&&(lowZ?z2<P.lo:z2>P.hi)&&full<=plus(now,-14);
-  if(!(ph==='bulk'&&lowZ)&&!two)return keep('Kalorie zatím nech',was+` To je ${ph==='bulk'?'rychle':ph==='cut'?lowZ?'rychlý úbytek':z<0?'pomalý úbytek':'na cut málo':lowZ?'úbytek':'nárůst'}, ale zatím jen jeden týden.`+run);
+  if(!(ph==='bulk'&&lowZ)&&!two)return keep('Kalorie zatím nech',was+` To je ${ph==='bulk'?'rychle':ph==='cut'?lowZ?'rychlý úbytek':z<0?'pomalý úbytek':'na cut málo':lowZ?'úbytek':'nárůst'}, ale zatím jen jeden týden.`);
   const ds=lowZ?25:ph==='bulk'&&z>=.5?-35:-25;
-  if(ds<0&&b&&g.v.kcal+ds*4<b.v)return keep('Kalorie už dál neubírej',was+' S dalším ubráním bys byl pod bazálem. Radši přidej pohyb, nebo si dej na čas udržování.'+run,'fast');
+  if(ds<0&&b&&g.v.kcal+ds*4<b.v)return keep('Kalorie už dál neubírej',was+' S dalším ubráním bys byl pod bazálem. Radši přidej pohyb, nebo si dej na čas udržování.','fast');
   return{k:ds>0?'slow':'fast',d:was+(ph!=='bulk'?` Cíl fáze ${P.n} je ${P.r} za týden a už druhý týden to nesedí.`:(z<0?' Váha klesla.':ds>0?' To je pomalu, cíl je aspoň +0,15 kg.':' Už druhý týden je to rychle, cíl je nejvýš +0,3 kg.')+(ds>0?' Těch 25 g je zhruba jeden větší banán.':'')),...change(ds*4)};
 }
 // Jedno číslo, kolik teď jíst: nastavená makra, nebo návrh, když je čas je změnit. Rozmezí z odhadu spotřeby je jen pro informaci.
+const ICO={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',none:'<path d="M12 7v6M12 17v.5"/>'};
+// Verdikt jedním pohledem: nech, přidej, uber, nebo zatím bez rady
+function verdict(a){const c=a.n?a.n.kcal-a.g.v.kcal:0;return!a.g||a.none?{c:'none',t:a.g?'Zatím bez rady':a.t}:!a.n?{c:'ok',t:'Kalorie nech'}:c?{c:c>0?'up':'down',t:`${c>0?'Přidej':'Uber'} ${f(Math.abs(c))} kcal`}:{c:'up',t:'Uprav poměr maker'}}
+const weekSpan=()=>{const m=monday(today());return`${dm(m)} až ${dm(plus(m,6))}`};
 function eatHtml(a){
-  if(!a)return'';if(!a.g)return`<div class="verdict adv ${a.k}"><b>${a.t}</b>${a.d}</div>`;
+  if(!a)return'';const v=verdict(a),head=`<div class="advh"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[v.c]}</svg><div><small>Rada na týden ${weekSpan()}</small><b>${v.t}</b></div></div>`;
+  if(!a.g)return`<section class="adv v-${v.c}">${head}<div class="advb"><p>${a.d}</p></div></section>`;
   const P=PH[phaseOn(today())],e=upkeep(),k=(a.n||a.g.v).kcal,b=bmr(),lim=x=>f(Math.max(b?Math.ceil(b.v/50)*50:0,x)),lo=e&&e.m+P.r1,hi=e&&e.m+P.r2;
-  return`<div class="verdict adv ${a.k}"><h2>Teď jez denně</h2><p class="kc num"><strong>${f(k)}</strong> kcal</p>${a.n?'':`<p class="num mline">${NAMES.slice(0,3).filter(x=>isN(a.g.v[x[0]])).map(([k,l])=>`${l} <strong>${f(a.g.v[k])} g</strong>`).join(', ')}</p>`}<b>${a.t}</b>${a.d}${offer(a)}
-  <p class="note">${a.n?'Než je nastavíš, platí dosavadní makra. Nová pak nech běžet aspoň celý týden.':`Znovu to přepočítám <strong>v pondělí ${a.on}</strong>${/\.$/.test(a.on)?'':'.'}`}</p>
-  <details><summary>Jak to počítám</summary>${a.n?'':why(a)}<p>Rozhoduje, co dělá průměrná váha za celý týden, ne jeden den. Proto se číslo mění nejvýš jednou týdně, nebo když změníš fázi či makra. Průměry a texty se přepočítají po každém vážení.</p>${e?`<p>Pro kontrolu: podle odhadu spotřeby by na fázi ${P.n} vycházelo zhruba ${lim(lo)} až ${lim(hi)} kcal. Ten odhad má přesnost jen ±${f(e.half)} kcal, proto má přednost skutečná váha.</p>`:''}</details></div>`;
+  return`<section class="adv v-${v.c}">${head}<div class="advb"><p class="dim">Teď jez denně</p><p class="kc num"><strong>${f(k)}</strong> kcal</p>${a.n?offer(a):`<div class="six">${NAMES.slice(0,3).filter(x=>isN(a.g.v[x[0]])).map(([k,l])=>`<div class="big"><b class="num">${f(a.g.v[k])} g</b>${l}<small>beze změny</small></div>`).join('')}</div>`}
+  <p class="whyl">${a.t&&(a.n?a.n.kcal!==a.g.v.kcal:a.t!=='Kalorie zatím nech')?`<strong>${a.t}.</strong> `:''}${a.d}</p>
+  <details><summary>Proč a co bude dál</summary><p>${a.n?'Než nová makra nastavíš, platí dosavadní. Pak je nech běžet aspoň celý týden.':`Další rada přijde v pondělí ${a.on}${/\.$/.test(a.on)?'':'.'}`}${a.run}</p>${why(a)}<p>Rozhoduje, co dělá průměrná váha za celý týden, ne jeden den. Proto se rada mění jednou týdně, nebo když změníš fázi či makra.</p>${e?`<p>Pro kontrolu: podle odhadu spotřeby by na fázi ${P.n} vycházelo zhruba ${lim(lo)} až ${lim(hi)} kcal. Ten odhad má přesnost jen ±${f(e.half)} kcal, proto má přednost skutečná váha.</p>`:''}</details></div></section>`;
+}
+// Krátké upozornění v Cvicích: jednou za týden, zmizí po zavření nebo po otevření Váhy
+const seenAdv=()=>store.set('rada',monday(today()));
+function notice(){
+  if(store.get('rada','')===monday(today())||!weights().length&&!log('cile').length)return'';const a=advice(weeks());if(!a)return'';const v=verdict(a);
+  return`<div class="radan v-${v.c}"><button data-go="vaha"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[v.c]}</svg><span><small>Rada na týden ${weekSpan()}</small><b>${v.t}</b>${a.g?`<small>${a.none?'Málo vážení, jez dál':'Jez'} ${f((a.n||a.g.v).kcal)} kcal denně</small>`:''}</span></button><button class="no" data-radano aria-label="Zavřít radu">✕</button></div>`;
 }
 // Bazál z posledního InBody, nebo ručně zadaný, podle toho, co je novější
 function bmr(){const i=log('inbody').filter(x=>x.d!==H0&&isN(x.v.bmr_kcal)).pop(),m=log('bmr').filter(x=>isN(x.v)).pop();return m&&(!i||m.d>=i.d)?{v:m.v,d:m.d,own:1}:i?{v:i.v.bmr_kcal,d:i.d}:null}
@@ -111,28 +122,29 @@ function trend(ws){const now=monday(today()),from=phaseFrom(),a=ws.filter(x=>x.n
 function phaseHtml(ws){
   const ph=phaseOn(today()),P=PH[ph],t=trend(ws),g=t&&grade(t.z,ph),real=t&&(t.z>=PH.bulk.lo?'bulk':t.z<=-.15?'cut':'udrz'),from=phaseFrom();
   // Když poslední týden už fázi odpovídá, nevaruj, jen řekni, že to kolísá
-  const turn=t&&real!==ph&&t.q.k==='ok'||t&&ph==='bulk'&&real!==ph&&t.q.z>P.hi||t&&ph==='cut'&&real!==ph&&t.q.z!==null&&t.q.z<P.lo,off=t&&t.n>2&&real!==ph&&!turn,txt=!t?'Skutečný vývoj ukážu po dvou skončených týdnech aspoň se 4 váženími.':`Skutečně: průměrně <b class="num">${sg(t.z)||'0'} kg</b> týdně za ${t.w===1?'poslední týden':`poslední ${t.w} ${t.w<5?'týdny':'týdnů'}`}. ${off?'':turn?`Poslední týden ale ${sg(t.q.z)} kg, takže to zatím kolísá.`:g.k==='ok'?'To sedí.':t.n>2?`To je ${ph==='cut'&&t.z<P.lo?'rychleji':ph==='cut'||t.z<P.lo?'pomaleji':'rychleji'}, než je cíl.`:'Je to zatím krátká doba.'}`;
+  const turn=t&&real!==ph&&t.q.k==='ok'||t&&ph==='bulk'&&real!==ph&&t.q.z>P.hi||t&&ph==='cut'&&real!==ph&&t.q.z!==null&&t.q.z<P.lo,off=t&&t.n>2&&real!==ph&&!turn,txt=!t?'Skutečný vývoj ukážu po dvou skončených týdnech aspoň se 4 váženími.':`Skutečně: <b class="num">${sg(t.z)||'0'} kg</b> (průměr za ${t.w===1?'poslední týden':`${t.w} ${t.w<5?'týdny':'týdnů'}`})${turn?`, minulý týden ale ${sg(t.q.z)} kg. Zatím to kolísá.`:off||t.n<3&&g.k!=='ok'?'.':g.k==='ok'?', to sedí.':`, to je ${ph==='cut'&&t.z<P.lo||ph!=='cut'&&t.z>=P.lo?'rychleji':'pomaleji'} než cíl.`}`;
   return`<section class="fbox faze"><h2>Fáze</h2><div class="seg" role="group" aria-label="Fáze">${Object.entries(PH).map(([k,x])=>`<button data-ph="${k}" aria-pressed="${k===ph}">${x.n}</button>`).join('')}</div>
   <p>Cíl: ${P.r} za týden${from?`, od ${dm(from)}`:''}.</p><p>${txt}</p>${off?`<p class="warn"><b>Nesedí to s fází.</b> Máš nastaveno ${P.n}, ale váha ${real==='bulk'?'roste':real==='cut'?'klesá':'stojí'}.</p>`:''}</section>`;
 }
 function energyHtml(g){
-  const b=bmr(),e=upkeep(),inn=g?.v.kcal,mx=Math.max(b?.v||0,inn||0,e?e.m+e.half:0),bar=(l,v,c,t)=>`<div><span>${l}</span><i class="${c}" style="width:${v/mx*100}%"></i><b class="num">${t}</b></div>`;
-  const d=b&&inn?inn-b.v:null,z=e&&inn?inn-e.m:null;
-  return`<h2>Kalorie proti bazálu</h2>${d!==null?`<p class="kc num"><b>${d===0?'0':sg(d,0)}</b> kcal ${d<0?'pod bazálem':'nad bazálem'}</p>`:''}
-  ${b||inn?`<div class="parts kcal">${b?bar('Bazál',b.v,'k1',f(b.v)):''}${e?bar('Udržovací',e.m,'k2','~'+f(e.m)):''}${inn?bar('Příjem',inn,'k3',f(inn)):''}</div>`:''}
-  ${d!==null&&d<0?'<p class="warn"><b>Jíš pod bazálem.</b> To je na delší dobu moc málo.</p>':''}
-  ${z!==null?`<p style="margin-top:12px">${Math.abs(z)<=e.half?`Proti udržovacím kaloriím jsi zhruba na nule (${sg(z,0)||'0'} kcal), rozdíl je menší než přesnost odhadu.`:`Proti udržovacím kaloriím máš ${z>0?'přebytek':'schodek'} zhruba <b class="num">${f(Math.abs(z))} kcal</b> denně.`}</p>`:''}
-  <p class="dim note">${e?`Udržovací kalorie jsou odhad z ${e.n} vážení za ${e.days} dní, skutečnost bývá mezi ${f(e.m-e.half)} a ${f(e.m+e.half)}. Počítá s tím, že nastavená makra opravdu jíš.`:inn?'Udržovací kalorie odhadnu, až budeš mít aspoň 10 vážení za 2 týdny a váha nebude moc skákat.':'Nastav si denní makra, pak spočítám rozdíl.'}</p>
-  <p class="dim note">${b?`Bazál je ${b.own?'zadaný ručně':'z InBody'} ${dmy(b.d)}. Je to jen to, co tělo spálí v úplném klidu, proto máš být nad ním i v cutu.`:'Bazál je v InBody skenu, nebo ho zadej ručně.'}</p><p><button class="bare" data-tdlg="bmr">${b?'Změnit bazál':'Zadat bazál'}</button></p>`;
+  const b=bmr(),e=upkeep(),inn=g?.v.kcal,mx=Math.max(b?.v||0,inn||0,e?e.m:0),bar=(l,v,c,t)=>`<div><span>${l}</span><i class="${c}" style="width:${v/mx*100}%"></i><b class="num">${t}</b></div>`;
+  const d=b&&inn?inn-b.v:null,z=e&&inn?inn-e.m:null,near=z!==null&&Math.abs(z)<=e.half;
+  return`<h2>Jíš víc, nebo míň, než spálíš?</h2>${z!==null?`<p class="kc num"><b>${near?'Skoro stejně':`O ${f(Math.abs(z))} kcal ${z>0?'víc':'míň'}`}</b></p>
+  <p>Denně jíš ${f(inn)} kcal a spálíš asi ${f(e.m)} kcal. ${near?'Tak malý rozdíl odhad nepozná.':z>0?'Z toho, co zbývá, se přibírá.':'Co chybí, bere tělo ze zásob, proto se hubne.'} Řiď se radou nahoře, ta vychází z tvojí váhy.</p>`:`<p class="dim">${inn?'Kolik denně spálíš, odhadnu, až budeš mít aspoň 10 vážení za 2 týdny a váha nebude moc skákat.':'Nastav si denní makra, pak to spočítám.'}</p>`}
+  ${b||inn?`<div class="parts kcal">${inn?bar('Jíš',inn,'k3',f(inn)):''}${e?bar('Spálíš',e.m,'k2','~'+f(e.m)):''}${b?bar('Bazál',b.v,'k1',f(b.v)):''}</div>`:''}
+  ${d!==null&&d<0?`<p class="warn"><b>Jíš o ${f(-d)} kcal míň, než je bazál.</b> To je na delší dobu moc málo.</p>`:''}
+  <p class="dim note">${b?`<strong>Bazál</strong> je jen to, co bys spálil, kdybys celý den ležel.${d>0?` Jíš o ${f(d)} kcal víc, ale není to přebytek. Většinu spotřebuješ pohybem a tréninkem.`:''}`:'Bazál je to, co tělo spálí v úplném klidu. Je v InBody skenu, nebo ho zadej ručně.'}</p>
+  <details><summary>Odkud ta čísla jsou</summary>${e?`<p>Kolik spálíš, je odhad z ${e.n} vážení za ${e.days} dní. Skutečnost bývá mezi ${f(e.m-e.half)} a ${f(e.m+e.half)} kcal. Počítá s tím, že nastavená makra opravdu jíš.</p>`:''}<p>${b?`Bazál je ${b.own?'zadaný ručně':'z InBody'} ${dmy(b.d)}.`:'Bazál zatím chybí.'}</p><button class="bare" data-tdlg="bmr" style="padding-inline:0">${b?'Změnit bazál':'Zadat bazál'}</button></details>`;
 }
 const NAMES=[['b','Bílkoviny'],['s','Sacharidy'],['t','Tuky'],['kcal','Kalorie']];
-const offer=a=>a.n?`<div class="tw plan"><table><thead><tr><th></th><th>teď</th><th>nově</th><th></th></tr></thead><tbody>${NAMES.filter(x=>isN(a.g.v[x[0]])).map(([k,l])=>{const o=a.g.v[k],v=a.n[k],u=k==='kcal'?'':' g';return`<tr class="${o===v?'':'chg'}"><th>${l}</th><td class="num">${f(o)}${u}</td><td class="num"><b>${f(v)}${u}</b></td><td class="num">${o===v?'stejně':sg(v-o)+u}</td></tr>`}).join('')}</tbody></table></div>${why(a)}<button class="go tsave" data-accept>Nastavit nová makra</button><p class="note">Nová čísla si pak přepiš i do kalorické aplikace.</p>`:'';
+const offer=a=>a.n?`<div class="tw plan"><table><thead><tr><th></th><th>teď</th><th>nově</th><th></th></tr></thead><tbody>${NAMES.filter(x=>isN(a.g.v[x[0]])).map(([k,l])=>{const o=a.g.v[k],v=a.n[k],u=k==='kcal'?'':' g';return`<tr class="${o===v?'':'chg'}"><th>${l}</th><td class="num">${f(o)}${u}</td><td class="num"><b>${f(v)}${u}</b></td><td class="num">${o===v?'stejně':sg(v-o)+u}</td></tr>`}).join('')}</tbody></table></div><button class="go tsave" data-accept>Nastavit nová makra</button><p class="note">Nová čísla si pak přepiš i do kalorické aplikace.</p>`:'';
 
 function screen(){
+  if(data.vaha||data.cile)seenAdv();
   B=B||store.get('telo-form',null)||form(today());if(!B.dw&&!B.df&&B.auto&&B.auto!==today())B=form(today());if(B.d===today())B.auto=today();
   const F=(id,l,ph='')=>`<label class="f">${l}<input id="t-${id}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${esc(B[id])}"></label>`;
   $('#app').innerHTML=`<header><div class="in"><h1>Váha</h1><p class="sub" id="t-sub"></p></div></header>${nav('telo')}
-  <main class="in"><section class="wbox"><div class="row"><h2 class="x">Ranní váha</h2><input id="t-d" type="date" max="${today()}" value="${B.d}" aria-label="Datum" style="width:auto"></div>
+  <main class="in"><div id="t-adv"></div><section class="wbox"><div class="row"><h2 class="x">Ranní váha</h2><input id="t-d" type="date" max="${today()}" value="${B.d}" aria-label="Datum" style="width:auto"></div>
   <div class="wt"><button data-tw="-0.1" aria-label="Ubrat 0,1 kg">−</button><input id="t-w" aria-label="Ranní váha v kg" enterkeyhint="done" inputmode="decimal" autocomplete="off" placeholder="${s(weights().pop()?.v)}" value="${esc(B.w)}"><button data-tw="0.1" aria-label="Přidat 0,1 kg">+</button></div>
   <p id="e-w" class="er" role="alert"></p><button class="go tsave" data-tsave="w">${B.wasw?'Uložit změnu':'Uložit váhu'}</button></section>
   ${STRAVA?`<section class="fbox"><h2>Strava ${B.d===today()?'dnes':dm(B.d)}</h2><div class="four">${F('kcal','Kalorie (kcal)')}${F('b','Bílkoviny (g)')}${F('s','Sacharidy (g)')}${F('t','Tuky (g)')}</div>
@@ -149,8 +161,9 @@ function body(){
   const mac=st[st.length-1],mm=mac?[['Bílkoviny',mac.v.b,4],['Sacharidy',mac.v.s,4],['Tuky',mac.v.t,9]]:[],full=mm.length&&mm.every(x=>isN(x[1])),sum=mm.reduce((a,x)=>a+x[1]*x[2],0);
   const seg=['ruka_l_pct','ruka_p_pct','trup_pct','noha_l_pct','noha_p_pct'],c=(v,x)=>`<td>${isN(v[x])?f(v[x]):typeof v[x]==='string'?esc(v[x]):'–'}</td>`;
   const table=(cols)=>`<div class="tw"><table><thead><tr><th>Sken</th>${cols.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${[...ib].reverse().map(x=>`<tr><th>${dmy(x.d)}</th>${cols.map(q=>c(x.v,q[0])).join('')}</tr>`).join('')}</tbody></table></div>`;
-  el.innerHTML=`${phaseHtml(ws)}${eatHtml(adv)}
-  <section class="fbox makra"><div class="row"><h2 class="x">Denní makra</h2><button data-tdlg="cile" ${at('cile',today())?`data-id="${today()}"`:''}>${g?'Změnit':'Nastavit'}</button></div>${g?`<p class="kc num"><b>${f(g.v.kcal)}</b> kcal</p><div class="six">${GM.map(([k,l],i)=>`<div class="${i<3?'big':''}"><b class="num">${isN(g.v[k])?f(g.v[k])+' g':'–'}</b>${l.replace(' (g)','')}</div>`).join('')}</div><p class="dim note">Platí pro každý den od ${dmy(g.d)}, dokud je nezměníš.</p>`:'<p class="dim note">Nastav je jednou a platí každý den, dokud je nezměníš.</p>'}</section>
+  $('#t-adv').innerHTML=eatHtml(adv);
+  el.innerHTML=`${phaseHtml(ws)}
+  <section class="fbox makra"><div class="row"><h2 class="x">Denní makra</h2><button data-tdlg="cile" ${at('cile',today())?`data-id="${today()}"`:''}>${g?'Změnit':'Nastavit'}</button></div>${g?`<p class="dim note">${f(g.v.kcal)} kcal, platí od ${dmy(g.d)}.</p><div class="six">${GM.map(([k,l],i)=>`<div class="${i<3?'big':''}"><b class="num">${isN(g.v[k])?f(g.v[k])+' g':'–'}</b>${l.replace(' (g)','')}</div>`).join('')}</div>`:'<p class="dim note">Nastav je jednou a platí každý den, dokud je nezměníš.</p>'}</section>
   ${energyHtml(g)}
   <div class="facts three">${card(lk?kg(lk.avg)+' kg':'–','průměr týdne',lk?`od ${dm(lk.d)}${lk.z===null?'':', změna '+sg(lk.z)+' kg'}`:'až po 4 váženích')}${li&&isN(li.v.tuk_pct)?card(f(li.v.tuk_pct)+' %','tělesný tuk','InBody '+dmy(li.d)):''}${li&&isN(li.v.svaly_kg)?card(f(li.v.svaly_kg)+' kg','svaly','InBody '+dmy(li.d)):''}</div>
   <h2>Vývoj váhy</h2><div class="seg" role="group" aria-label="Období grafu">${[['1','Měsíc'],['3','3 měsíce'],['0','Vše']].map(([k,l])=>`<button data-span="${k}" aria-pressed="${k===span}">${l}</button>`).join('')}</div>
@@ -277,5 +290,5 @@ function click(b){const q=b.dataset;
 function input(t){const k=/^t-(w|kcal|b|s|t|d)$/.exec(t.id)?.[1];if(!k)return false;
   if(k==='d'){if(!t.value||t.value>today())return true;const n=form(t.value);if(B.dw&&!n.w){n.w=B.w;n.dw=1}if(B.df&&!n.wasf){for(const x of['kcal','b','s','t'])n[x]=B[x];n.df=1}B=n;keep();screen();return true}
   B[k]=t.value;B[k==='w'?'dw':'df']=1;keep();return true}
-return{log,plot,day,raw:k=>({...(data[k]?.log||{}),...(h.pending()['telo-'+k]||{})}),screen,body,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
+return{log,plot,day,raw:k=>({...(data[k]?.log||{}),...(h.pending()['telo-'+k]||{})}),screen,body,notice,seenAdv,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
 };
