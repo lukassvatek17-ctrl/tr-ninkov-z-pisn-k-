@@ -92,7 +92,9 @@ header.exh{background:var(--tile)}header.exh .sub{color:#fff}.card .fig{height:1
 .log li{display:flex;align-items:center;border-bottom:1px solid var(--line)}.log .ex{flex:1;border:0}.log .tag{display:inline-block;margin-top:6px}.log small{display:block}.rm{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;background:none;color:var(--dim)}.rmday{color:var(--down)}
 .plans{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.plans button{flex:none;text-align:left;min-width:112px;padding:10px 14px;border-radius:14px;border-left:5px solid var(--gold)}.plans b{display:block;font-size:18px;line-height:1.2}.plans small{color:var(--dim);font-size:14px;font-weight:400}.plans .ok{border-color:var(--up)}#plans h2{margin:14px 0 4px}#plans .bare{min-height:44px;margin-top:8px}
 .bar{display:flex;gap:4px;margin-top:12px}.bar i{flex:1;height:8px;border-radius:4px;background:#ffffff33}.bar .on{background:var(--gold)}
-.plan-l .ex small{display:block}.plan-l .ok b{color:var(--dim)}.tick{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700}.ok .tick{background:var(--up);border-color:var(--up);color:var(--bg)}.nx .tick{border-color:var(--gold)}.nx small{color:light-dark(#7a5b00,#ffd02b)!important;font-weight:600}.mini.q{display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:24px;color:var(--dim)}
+.plan-l .ex small{display:block}.plan-l .ok b{color:var(--dim)}.tick{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700}.ok .tick{background:var(--up);border-color:var(--up);color:var(--bg)}.nx .tick{border-color:var(--gold)}.nx small:not(.dim){color:light-dark(#7a5b00,#ffd02b)!important;font-weight:600}.mini.q{display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:24px;color:var(--dim)}
+.plan-l li:has(.swap){display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}.plan-l li:has(.swap) .ex{border-bottom:0}.plan-l li:has(.swap) .ex{flex:1;min-width:0}.swap{flex:none;width:44px;height:48px;padding:0;margin-right:-6px;background:none;color:var(--dim);display:grid;place-items:center}.swap svg{width:24px;height:24px}.plan-l .skip .mini{opacity:.4}.plan-l .skip b{color:var(--dim);text-decoration:line-through}
+#wdlg{max-height:calc(100dvh - 24px);overflow-y:auto}#wdlg h2{margin-top:0}#wdlg h3{margin:16px 0 0;font-size:16px}
 .cand{display:grid;gap:6px;padding:10px 0}.cand button{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 12px 6px 6px;font-weight:500;line-height:1.25}.cand button:not(:has(.mini)){padding-left:12px;background:none;color:var(--blue)}.cand .mini{width:56px}
 .edit{margin-top:14px}.edit li{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.edit .mini{width:48px}.edit .x{flex:1;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.edit button{flex:none;width:44px;padding:0}.edit button:disabled{opacity:.3}
 .nextx{display:flex;width:100%;align-items:center;gap:12px;text-align:left;margin-top:14px;padding:10px 14px;border:2px solid var(--gold)}.nextx .x{flex:1}.nextx b,.nextx small{display:block;line-height:1.2}.nextx small{color:var(--dim);font-weight:400}.nextx>span:last-child{font-size:24px}
@@ -120,6 +122,7 @@ nav.main button{padding-inline:4px;flex:1 0 auto;white-space:nowrap}
 .pick{margin-top:14px;font-weight:600}#f-picb{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;padding:6px 14px 6px 6px;text-align:left;font-weight:500;line-height:1.25}#f-picb .x{flex:1}#f-picb b{color:var(--blue)}
 #pdlg{width:min(720px,calc(100vw - 12px));height:calc(100dvh - 24px);max-height:none;padding:0 14px 20px;overflow-y:auto}.ph{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:14px}.ph h2{margin:0}.ph input{margin-top:10px}#p-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}#p-l .empty{grid-column:1/-1}.pc{display:flex;flex-direction:column;width:100%;height:100%;padding:0 0 8px;border-radius:14px;overflow:hidden;font-size:14px;line-height:1.2;text-align:left}.pc.none{background:var(--g6,#39475f);--fig:#c3cad6;--fig2:#8d98ab;color:#fff}.pc .fig{height:92px;padding:4px 4px 0;margin-bottom:6px}.pc span{padding:0 8px;overflow-wrap:anywhere;hyphens:auto}.pc[aria-pressed=true]{box-shadow:0 0 0 4px var(--gold)}
 .wnav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}header .wnav button{background:none;min-width:44px;padding:0 6px;font-size:15px;font-weight:500;color:#d3d7e0}header .wnav button:first-child,header .wnav button:last-child{font-size:26px;line-height:1}.wnav+.week{margin-top:2px}.week .fut i{background:none;box-shadow:inset 0 0 0 2px var(--rest)}.cal .rest.fut,.days .rest.fut{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--rest)}
+.danger{background:var(--downbg);color:var(--down)}.danger+.bare{display:block}
 .adv{margin-bottom:0}.adv.ok{background:var(--upbg)}.adv.ok b{color:var(--up)}.adv.fast{background:var(--downbg)}.adv.fast b{color:var(--down)}.adv.slow,.adv.drop{background:light-dark(#ffe9d6,#3b2411)}.adv.slow b,.adv.drop b{color:light-dark(#9a4206,#ffb27d)}
 .tag.w-ok{background:var(--upbg);color:var(--up)}.tag.w-fast{background:var(--downbg);color:var(--down)}.tag.w-slow,.tag.w-drop{background:light-dark(#ffe9d6,#3b2411);color:light-dark(#9a4206,#ffb27d)}
 .read{margin-top:12px;font-weight:600;min-height:24px}.plot{touch-action:pan-y;min-height:60px}.plot svg{display:block}.plot text{fill:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.plot .v{fill:var(--ink);font-weight:600}.plot .gr{stroke:var(--line)}.plot .cr{stroke:var(--dim);stroke-dasharray:3 3}
@@ -150,7 +153,9 @@ details{border-bottom:1px solid var(--line);margin-top:12px;padding-bottom:12px}
 <div class="row"><label class="f x">Krok + a − (kg)<input id="f-step" inputmode="decimal"></label><label class="f x">Cíl v 1. sérii (opak.)<input id="f-goal" inputmode="numeric"></label></div>
 <label class="f">Nastavení stroje, poznámka<textarea id="f-note" rows="2" maxlength="500"></textarea></label>
 <label class="check" id="f-hidew"><input type="checkbox" id="f-hidden">Skrýt cvik ze seznamu</label>
-<div class="row" style="margin-top:18px"><button type="button" class="x" id="f-cancel">Zrušit</button><button class="go x">Uložit</button></div></form></dialog>
+<div class="row" style="margin-top:18px"><button type="button" class="x" id="f-cancel">Zrušit</button><button class="go x">Uložit</button></div><button type="button" class="bare rmday" id="f-del" style="margin-top:10px;color:var(--down)">Smazat cvik</button></form></dialog>
+<dialog id="ddlg" aria-labelledby="d-t"></dialog>
+<dialog id="wdlg" aria-labelledby="w-t"></dialog>
 <script src="figury.js"></script>
 <script src="inbody.js"></script>
 <script src="telo.js"></script>
@@ -342,22 +347,50 @@ const plans=()=>Object.entries(telo.raw('treninky')).filter(x=>x[1]&&Array.isArr
 const planBy=id=>plans().find(x=>x.id===id);
 const clean=p=>({n:p.n,o:p.o||0,x:p.x});
 const doneT=ex=>entries(ex).some(e=>e.d===today());
-const exOf=p=>p.x.filter(x=>typeof x==='string').map(byId).filter(Boolean);
-const planSplit=p=>dayName(exOf(p).map(ex=>({ex})));
+// Výměna jen na dnešek, v telefonu: {d:den, m:{id tréninku:{id cviku: id náhrady nebo 0 = vynechat}}}. Trénink sám se nemění.
+const swaps=()=>{const t=store.get('dnes',null);return t?.d===today()?t.m:{}};
+const swapOf=(p,x)=>{const w=swaps()[p.id]?.[x];return w===0||w&&byId(w)?w:undefined};
+function setSwap(pid,x,w){const m=swaps();m[pid]={...m[pid]};if(w===undefined)delete m[pid][x];else m[pid][x]=w;store.set('dnes',{d:today(),m})}
+const todayX=p=>p.x.filter(x=>typeof x!=='string'||swapOf(p,x)!==0).map(x=>typeof x==='string'?swapOf(p,x)||x:x);
+const idsEx=x=>x.filter(y=>typeof y==='string').map(byId).filter(Boolean);
+const exOf=p=>idsEx(todayX(p));
+const planSplit=p=>dayName(idsEx(p.x).map(ex=>({ex})));
 function plansHtml(){const l=plans().filter(p=>!SPLIT[split]||!planSplit(p)||planSplit(p).includes(split));
-  return`<div class="row"><h2 class="x">Moje tréninky</h2><button class="bare" data-pnew>Nový</button></div>${l.length?`<div class="plans">${l.map(p=>{const a=exOf(p),n=a.filter(doneT).length;return`<button data-go="trenink-${esc(p.id)}" class="${n&&n===p.x.length?'ok':''}"><b>${esc(p.n)}</b><small>${n?`${n} z ${p.x.length} hotovo`:cviku(p.x.length)}</small></button>`}).join('')}</div>`:'<p class="dim">Ulož si cviky, které jezdíš spolu, a pak je jen odškrtávej.</p>'}`}
+  return`<div class="row"><h2 class="x">Moje tréninky</h2><button class="bare" data-pnew>Nový</button></div>${l.length?`<div class="plans">${l.map(p=>{const a=exOf(p),n=a.filter(doneT).length,c=todayX(p).length;return`<button data-go="trenink-${esc(p.id)}" class="${n&&n===c?'ok':''}"><b>${esc(p.n)}</b><small>${n?`${n} z ${c} hotovo`:cviku(p.x.length)}</small></button>`}).join('')}</div>`:'<p class="dim">Ulož si cviky, které jezdíš spolu, a pak je jen odškrtávej.</p>'}`}
 const mini=ex=>`<span class="mini ${gc(ex.group)}">${pic(ex,.8)}</span>`;
 function planScreen(id){
   if(E&&E.id===id)return editScreen();
   const p=planBy(id);if(!p&&!teloIn){$('#app').innerHTML='<header><div class="in"><h1>Můj trénink</h1><p class="sub">Načítám…</p></div></header>';return}if(!p)return go('cviky');
-  const a=exOf(p),n=a.filter(doneT).length,nx=a.find(ex=>!doneT(ex));
-  $('#app').innerHTML=`<header><div class="in"><div class="row" style="margin-bottom:12px"><button data-go="cviky">‹ Zpět</button><span class="x"></span><button data-pedit>Upravit</button></div><h1>${esc(p.n)}</h1><p class="sub">${!p.x.length?'Zatím bez cviků.':n===p.x.length?'Hotovo, máš odcvičeno všechno.':`Dnes hotovo ${n} z ${p.x.length}`}</p><div class="bar">${p.x.map(x=>`<i class="${typeof x==='string'&&byId(x)&&doneT(byId(x))?'on':''}"></i>`).join('')}</div></div></header>
+  const a=exOf(p),n=a.filter(doneT).length,nx=a.find(ex=>!doneT(ex)),tx=todayX(p);
+  $('#app').innerHTML=`<header><div class="in"><div class="row" style="margin-bottom:12px"><button data-go="cviky">‹ Zpět</button><span class="x"></span><button data-pedit>Upravit</button></div><h1>${esc(p.n)}</h1><p class="sub">${!p.x.length?'Zatím bez cviků.':!tx.length?'Dnes vynecháváš všechno.':n===tx.length?'Hotovo, máš odcvičeno všechno.':`Dnes hotovo ${n} z ${tx.length}`}</p><div class="bar">${tx.map(x=>`<i class="${typeof x==='string'&&byId(x)&&doneT(byId(x))?'on':''}"></i>`).join('')}</div></div></header>
   <main class="in"><ul class="plan-l">${p.x.map((x,i)=>{
     if(typeof x!=='string')return`<li class="ask"><button class="ex" data-pick="${i}" aria-expanded="${pickAt===i}"><span class="mini q">?</span><span class="x"><b>${esc(x.t)}</b><small>Vyber, který cvik to je</small></span></button>${pickAt===i?`<div class="cand">${x.c.map(byId).filter(Boolean).map(ex=>`<button data-pset="${esc(ex.id)}">${mini(ex)}<span>${esc(ex.name)}</span></button>`).join('')}<button data-pset="">Tenhle cvik vynechat</button></div>`:''}</li>`;
-    const ex=byId(x);if(!ex)return'';const d=doneT(ex);
-    return`<li class="${d?'ok':ex===nx?'nx':''}"><button class="ex" data-go="cvik-${esc(ex.id)}">${mini(ex)}<span class="x"><b>${esc(ex.name)}</b>${d?'<small>Hotovo</small>':drafts[ex.id]?'<small>Rozepsáno</small>':ex===nx?'<small>Teď na řadě</small>':''}</span><span class="tick" aria-hidden="true">${d?'✓':''}</span></button></li>`}).join('')}</ul>
-  ${p.x.length?'<p class="dim note">Cvik se odškrtne sám, když ho dnes uložíš. Další den začínáš znovu.</p>':'<button class="go" data-pedit>Přidat cviky</button>'}</main>`;
+    const o=byId(x);if(!o)return'';const w=swapOf(p,x),ex=w?byId(w):o,sw=`<button class="swap" data-swap="${esc(x)}" aria-label="Dnes vyměnit nebo vynechat: ${esc(ex.name)}">${SWAP}</button>`;
+    if(w===0)return`<li class="skip"><button class="ex" data-swap="${esc(x)}">${mini(o)}<span class="x"><b>${esc(o.name)}</b><small>Dnes vynecháno</small></span></button>${sw}</li>`;
+    const d=doneT(ex);
+    return`<li class="${d?'ok':ex===nx?'nx':''}"><button class="ex" data-go="cvik-${esc(ex.id)}">${mini(ex)}<span class="x"><b>${esc(ex.name)}</b>${d?'<small>Hotovo</small>':drafts[ex.id]?'<small>Rozepsáno</small>':ex===nx?'<small>Teď na řadě</small>':''}${w?`<small class="dim">Dnes místo: ${esc(o.name)}</small>`:''}</span><span class="tick" aria-hidden="true">${d?'✓':''}</span></button>${d?'<span class="swap"></span>':sw}</li>`}).join('')}</ul>
+  ${p.x.length?'<p class="dim note">Cvik se odškrtne sám, když ho dnes uložíš. Další den začínáš znovu. Je stroj obsazený? Tlačítkem se šipkami vyměníš cvik jen pro dnešek.</p>':'<button class="go" data-pedit>Přidat cviky</button>'}</main>`;
 }
+const SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg>';
+let swapP='',swapX='';
+function swapDlg(pid,x){
+  const p=planBy(pid),o=byId(x),w=swapOf(p,x);swapP=pid;swapX=x;
+  $('#wdlg').innerHTML=`<h2 id="w-t">Dnes místo ${esc(o.name)}</h2><p class="dim note">Platí jen pro dnešek. Trénink ${esc(p.n)} zůstane, jak je.</p>
+  ${w!==undefined?`<button class="go tsave" data-w="back">Vrátit ${esc(o.name)}</button>`:''}
+  <div class="row" style="margin-top:12px"><button class="x" data-w="no">Zavřít</button>${w===0?'':'<button class="x" data-w="skip">Dnes vynechat</button>'}</div>
+  <h3>Vyber náhradu</h3><input id="w-q" type="search" placeholder="Hledat jiný cvik" aria-label="Hledat jiný cvik" style="margin-top:8px"><div id="w-l"></div>`;
+  swapList();$('#wdlg').showModal();$('#w-t').tabIndex=-1;$('#w-t').focus();$('#wdlg').scrollTop=0;
+}
+// Nahoře cviky na stejný hlavní sval, pak zbytek partie; jiné partie jdou najít hledáním
+function swapList(){
+  const p=planBy(swapP),o=byId(swapX),used=[...p.x,...todayX(p)],q=plain($('#w-q').value).split(/\s+/).filter(Boolean),mus=e=>FIG.U[FIG.of(e)]?.[0]||[],same=e=>mus(e).filter(m=>mus(o).includes(m)).length;
+  const l=visible().filter(e=>!used.includes(e.id)&&(q.length?q.every(w=>plain(e.name+' '+e.group).includes(w)):e.group===o.group)).sort((a,b)=>same(b)-same(a));
+  $('#w-l').innerHTML=l.length?`<div class="cand">${l.map(e=>`<button data-w="${esc(e.id)}">${mini(e)}<span>${esc(e.name)}</span></button>`).join('')}</div>`:'<p class="dim note">Nic takového tu není, nebo už to v tréninku máš.</p>';
+}
+$('#wdlg').addEventListener('input',e=>{if(e.target.id==='w-q')swapList()});
+$('#wdlg').addEventListener('click',e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(!w)return;$('#wdlg').close();if(w==='no')return;
+  const pid=swapP,x=swapX,old=swapOf(planBy(pid),x);setSwap(pid,x,w==='back'?undefined:w==='skip'?0:w);refresh(true);
+  toast(w==='back'?'Vráceno':w==='skip'?'Dnes vynecháno':'Dnes vyměněno',()=>{setSwap(pid,x,old);refresh(true)})});
 function editScreen(){
   const keep=()=>store.set('sestava',E);keep();
   $('#app').innerHTML=`<header><div class="in"><h1>${planBy(E.id)?'Upravit trénink':'Nový trénink'}</h1></div></header>
@@ -376,6 +409,7 @@ function planClick(s){
   if('pnew'in s){const id='t'+Date.now().toString(36);E={id,n:'',o:Math.max(0,...plans().map(x=>x.o||0))+10,x:[]};eq='';go('trenink-'+id);return true}
   if(v.v!=='plan')return false;
   if('pedit'in s){E={id:p.id,...structuredClone(clean(p))};eq='';editScreen();scrollTo(0,0);return true}
+  if(s.swap){swapDlg(p.id,s.swap);return true}
   if(s.pick){pickAt=pickAt===+s.pick?-1:+s.pick;redraw();return true}
   if('pset'in s){const x=[...p.x];if(s.pset&&!x.includes(s.pset))x[pickAt]=s.pset;else x.splice(pickAt,1);pickAt=-1;const old=clean(p);putPlan(p.id,{...clean(p),x});redraw();toast(s.pset?'Cvik doplněn':'Cvik vynechán',()=>{putPlan(p.id,old);refresh(true)});return true}
   if(s.pmv){const i=+s.pmv,j=i+ +s.by;[E.x[i],E.x[j]]=[E.x[j],E.x[i]];const y=scrollY;editScreen();scrollTo(0,y);return true}
@@ -555,7 +589,7 @@ function refresh(full){if(shown==='land')return landing()?0:render();const v=vie
 /* ---------- nový cvik / úprava ---------- */
 function dialog(ex,vals){
   editing=ex?ex.id:null;$('#dt').textContent=ex?'Upravit cvik':'Nový cvik';
-  $('#f-group').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');$('#f-hidew').hidden=!ex;
+  $('#f-group').innerHTML=GROUPS.map(g=>`<option>${g}</option>`).join('');$('#f-hidew').hidden=$('#f-del').hidden=!ex;
   const v=vals||{name:ex?.name||'',group:ex?.group||(GROUPS.includes(group)?group:'Záda'),step:str(ex?.step||2.5),goal:str(ex?.goal||12),note:ex?.note||'',hidden:!!ex?.hidden,pic:ex&&FIG.of(ex)||'-'};
   for(const k in v){const el=$('#f-'+k);if(k==='hidden')el.checked=v[k];else el.value=v[k]}
   showPic();$('#dlg').showModal();
@@ -579,6 +613,30 @@ $('#pdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.pg){pg=b.dataset.pg;$('#p-s').value='';const x=$('#p-g').scrollLeft;pics();$('#p-g').scrollLeft=x;$('#pdlg').scrollTop=0}
   else if(b.dataset.pk){$('#f-pic').value=b.dataset.pk;showPic();$('#pdlg').close();$('#f-picb').focus()}});
 const dlgVals=()=>({name:$('#f-name').value,group:$('#f-group').value,step:$('#f-step').value,goal:$('#f-goal').value,note:$('#f-note').value,pic:$('#f-pic').value,hidden:$('#f-hidden').checked});
+/* mazání cviku: po smazání zůstane jen značka {smazano}, aby ho nevrátila starší záloha */
+$('#f-del').onclick=()=>{
+  const ex=byId(editing);if(!ex)return;const n=entries(ex).filter(e=>e.d).length,inp=plans().filter(p=>p.x.includes(ex.id)).map(p=>p.n);
+  $('#ddlg').innerHTML=`<h2 id="d-t" style="margin-top:0">Smazat ${esc(ex.name)}?</h2><p>${n?`Zmizí i <b>${pl(n,'zapsaný trénink','zapsané tréninky','zapsaných tréninků')}</b> tohohle cviku, taky ze Souhrnu.`:'Tenhle cvik nemá žádný zapsaný trénink.'}${ex.base?' Smažou se i hodnoty z tabulky.':''}${inp.length?` Odebere se z ${inp.length===1?'tréninku':'tréninků'} ${esc(inp.join(', '))}.`:''}</p>
+  ${n&&!ex.hidden?'<p class="dim note">Když ho jen skryješ, zápisy zůstanou a kdykoli ho vrátíš zpátky.</p><button class="go tsave" data-d="hide">Jen skrýt</button>':''}<button class="tsave danger" data-d="del">Smazat ${n?'i se zápisy':'cvik'}</button><button class="bare" data-d="no">Nechat být</button>`;
+  $('#ddlg').showModal();
+};
+$('#ddlg').onclick=async e=>{const b=e.target.closest('[data-d]');if(!b)return;const ex=byId(editing),z=b.dataset.d;if(z==='no'||!ex)return $('#ddlg').close();
+  b.disabled=true;try{if(z==='hide'){await db.doc('cviky/'+ex.id).update({hidden:true});ex.hidden=true}else await removeEx(ex)}
+  catch{b.disabled=false;$('#ddlg').close();return toast('Nepovedlo se to. Zkontroluj, jestli je v telefonu volné místo.')}
+  $('#ddlg').close();$('#dlg').close();if(z==='hide'){go(backTo);setTimeout(()=>toast('Cvik skrytý, najdeš ho v partii Skryté',async()=>{await db.doc('cviky/'+ex.id).update({hidden:false});ex.hidden=false;refresh(true)}),60)}};
+async function removeEx(ex){
+  const{id,...full}=ex,log={...(ex.log||{}),...(pending[id]||{})},draft=drafts[id];
+  // Z tréninků zmizí i jako možnost u cviku, který se teprve vybírá
+  const cut=x=>x.filter(y=>y!==id).map(y=>typeof y==='string'||!y.c?y:{...y,c:y.c.filter(c=>c!==id)}).filter(y=>typeof y==='string'||!y.c||y.c.length);
+  const old=plans().map(p=>[p.id,clean(p)]).filter(([,p])=>JSON.stringify(cut(p.x))!==JSON.stringify(p.x)),oldE=E&&structuredClone(E);
+  await db.doc('cviky/'+id).set({smazano:today()});
+  delete pending[id];store.set('pending',pending);delete drafts[id];store.set('drafts',drafts);exs=exs.filter(e=>e.id!==id);
+  putAll(old.map(([k,p])=>['telo-treninky',k,{...p,x:cut(p.x)}]));if(E){E.x=cut(E.x);store.set('sestava',E)}
+  go(backTo);setTimeout(()=>toast('Cvik smazaný',async()=>{
+    try{await db.doc('cviky/'+id).set({...full,log})}catch{return toast('Vrácení se nepovedlo.')}
+    if(!byId(id))exs=[...exs,{id,...full,log}].sort((a,b)=>(a.order||0)-(b.order||0));if(draft){drafts[id]=draft;store.set('drafts',drafts)}
+    putAll(old.map(([k,p])=>['telo-treninky',k,p]));if(oldE&&E){E=oldE;store.set('sestava',E)}refresh(true)}),60);
+}
 $('#f-cancel').onclick=()=>$('#dlg').close();
 $('#frm').onsubmit=async ev=>{
   ev.preventDefault();const v=dlgVals(),id=editing,btn=$('#frm .go');

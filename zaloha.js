@@ -15,11 +15,11 @@ function parse(text){
   try{j=JSON.parse(text.slice(a,b+1))}catch{throw'Tohle není celá záloha zápisníku. Zkus vybrat jiný soubor.'}
   if(j?.aplikace!==APP||!obj(j.cviky)||!obj(j.telo))throw'Tohle není záloha Tréninkového zápisníku.';
   if(j.verze!==1)throw'Záloha je z novější verze. Zavři aplikaci, otevři ji znovu a zkus to ještě jednou.';
-  for(const c of['cviky','telo'])for(const[id,v]of Object.entries(j[c]))if(!/^[\w-]{1,64}$/.test(id)||!obj(v)||v.log!=null&&!obj(v.log)||c==='cviky'&&typeof v.name!=='string')throw'Záloha je poškozená, nic jsem nezměnil.';
+  for(const c of['cviky','telo'])for(const[id,v]of Object.entries(j[c]))if(!/^[\w-]{1,64}$/.test(id)||!obj(v)||v.log!=null&&!obj(v.log)||c==='cviky'&&typeof v.name!=='string'&&!v.smazano)throw'Záloha je poškozená, nic jsem nezměnil.';
   return j;
 }
 const count=d=>{const days=new Set();for(const v of Object.values(d.cviky))for(const[k,e]of Object.entries(v.log||{}))if(e)days.add(k);
-  return{c:Object.keys(d.cviky).length,t:days.size,w:Object.values(d.telo.vaha?.log||{}).filter(x=>typeof x==='number').length}};
+  return{c:Object.values(d.cviky).filter(v=>!v.smazano).length,t:days.size,w:Object.values(d.telo.vaha?.log||{}).filter(x=>typeof x==='number').length}};
 const say=n=>`${pl(n.c,'cvik','cviky','cviků')}, ${pl(n.t,'den s tréninkem','dny s tréninkem','dnů s tréninkem')} a ${pl(n.w,'vážení','vážení','vážení')}`;
 const age=()=>{const t=store.get('zaloha',0);return t?Math.floor((Date.now()-t)/DAY):null};
 const ago=()=>{const a=age();return a===null?'Zatím jsi nezálohoval.':'Naposledy: '+(a<1?'za posledních 24 hodin.':`před ${a} ${a===1?'dnem':'dny'}.`)};
@@ -41,9 +41,9 @@ async function open(){
 async function check(text){
   const er=$('#z-err'),ok=$('#z-ok');er.textContent='';ok.innerHTML='';
   try{found=parse(text)}catch(e){found=null;er.textContent=typeof e==='string'?e:'Soubor nejde přečíst.';return}
-  const now=count(await ULOZISTE.dump()),has=now.c||now.t||now.w,made=new Date(found.vytvoreno);
+  const cur=await ULOZISTE.dump(),back=Object.keys(cur.cviky).filter(id=>cur.cviky[id].smazano&&found.cviky[id]&&!found.cviky[id].smazano).length,now=count(cur),has=now.c||now.t||now.w,made=new Date(found.vytvoreno);
   ok.innerHTML=`<div class="verdict"><b>Záloha je v pořádku</b>${isNaN(made)?'':`Z ${esc(made.toLocaleDateString('cs-CZ'))}. `}Obsahuje ${say(count(found))}.</div>`+
-  (has?`<button class="go tsave" data-z="merge">Doplnit, co v telefonu chybí</button><p class="dim note">Zápisy v telefonu zůstanou, jak jsou.</p><button class="tsave" data-z="replace">Nahradit vším ze zálohy</button><p class="dim note">V telefonu máš teď ${say(now)}. Nahradí se.</p>`:'<button class="go tsave" data-z="replace">Načíst do telefonu</button>');
+  (has?`<button class="go tsave" data-z="merge">Doplnit, co v telefonu chybí</button><p class="dim note">Zápisy v telefonu zůstanou, jak jsou.</p><button class="tsave" data-z="replace">Nahradit vším ze zálohy</button><p class="dim note">V telefonu máš teď ${say(now)}. Nahradí se.${back?` Vrátí se i ${pl(back,'cvik, který jsi smazal','cviky, které jsi smazal','cviků, které jsi smazal')}.`:''}</p>`:'<button class="go tsave" data-z="replace">Načíst do telefonu</button>');
   ok.scrollIntoView({block:'nearest'});
 }
 const reload=m=>{store.set('zprava',m);location.hash='cviky';location.reload()};

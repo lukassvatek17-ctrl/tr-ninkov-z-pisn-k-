@@ -34,8 +34,8 @@ const db={doc:p=>ref(...p.split('/')),collection:c=>({
 const all=t=>Promise.all(COLS.map(c=>readCol(t,c))).then(a=>Object.fromEntries(COLS.map((c,i)=>[c,Object.fromEntries(a[i])])));
 const dump=()=>tx(COLS,'readonly',all);
 const fill=(t,data)=>Promise.all(COLS.flatMap(c=>{const s=t.objectStore(c);return[wait(s.clear()),...Object.entries(data[c]).map(([id,v])=>wait(s.put(v,id)))]}));
-// Co už v telefonu je, má přednost; ze zálohy se jen doplní, co chybí.
-function merge(now,add){const out={};for(const c of COLS){out[c]={...now[c]};for(const[id,v]of Object.entries(add[c])){const o=now[c][id];out[c][id]=o?{...v,...o,log:{...(v.log||{}),...(o.log||{})}}:v}}return out}
+// Co už v telefonu je, má přednost; ze zálohy se jen doplní, co chybí. Cvik smazaný v telefonu zůstane smazaný.
+function merge(now,add){const out={};for(const c of COLS){out[c]={...now[c]};for(const[id,v]of Object.entries(add[c])){const o=now[c][id];out[c][id]=o?o.smazano||v.smazano?o:{...v,...o,log:{...(v.log||{}),...(o.log||{})}}:v}}return out}
 // Před obnovou se odloží současný stav, aby šla vrátit zpět.
 const restore=(data,replace)=>tx([...COLS,'pojistka'],'readwrite',async t=>{const now=await all(t);await wait(t.objectStore('pojistka').put(now,'pred-obnovou'));await fill(t,replace?data:merge(now,data))});
 const undo=()=>tx([...COLS,'pojistka'],'readwrite',async t=>{const s=t.objectStore('pojistka'),old=await wait(s.get('pred-obnovou'));if(old){await fill(t,old);await wait(s.delete('pred-obnovou'))}});
