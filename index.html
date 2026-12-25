@@ -2,7 +2,7 @@
 <html lang="cs"><head><meta charset="utf-8">
 <title>Tréninkový zápisník</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src 'self';object-src 'none';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src 'self' https://identitytoolkit.googleapis.com https://firestore.googleapis.com;object-src 'none';base-uri 'none';form-action 'none'">
 <meta name="description" content="Zápis tréninků a ranní váhy. Data zůstávají v telefonu.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
@@ -127,6 +127,8 @@ header.exh{background:var(--tile)}header.exh .sub{color:#fff}.card .fig{height:1
 .tsub{margin:12px 0 0}header.top h1{font-size:25px}header.top{padding-block:4px 10px}header.top .sub{margin-top:0}header.top .wnav{margin-top:2px}header.top .row button{padding:6px 12px}.srol header.top{padding:0}.srol header.top .in{display:none}#me .sr{flex:none;width:36px;display:grid;place-items:center}.sr svg{width:24px;height:24px;fill:none;stroke:#d3d7e0;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#me .who{flex:1 1 0}
 header .week button.wd.sel{background:#ffffff2b;color:#fff;font-weight:600}header .week button:disabled{opacity:.45}body:not(.srol) .dnav>button{visibility:hidden}.th{margin:18px 0 4px}.th h2{margin:0;font-size:24px}.th p{margin-top:3px}
 .srs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.srs>div{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--bg);line-height:1.2}.srs .ic{width:40px;height:40px;background:var(--soft)}.srs .ic svg{width:23px;height:23px}.srs .on .ic{background:var(--gold);color:#1d1800}.srs small{display:block;font-size:13px;color:var(--dim)}.srs b{display:block;font-size:19px}
+nav.main span{position:relative}nav .dot{position:absolute;bottom:calc(100% + 14px);left:calc(50% + 6px)}nav .dot,.seg .dot{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--gold);color:#1d1800;font-style:normal;font-size:13px;font-weight:700;line-height:18px;text-align:center}
+.ach .fbox p{margin:8px 0;line-height:1.45}.ach .fbox .note{margin-bottom:0}.ach .fbox>h2,.ach .fbox .row h2{margin:0}.ach .row .x{flex:1;min-width:0}.ach .fbox button:not(.go):not(.bare):not(.danger){background:var(--bg)}.ask{border:2px solid var(--gold)}.ach .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.zeb{margin:0;padding:0;list-style:none;display:grid;gap:14px}.zeb li{display:flex;align-items:center;gap:12px}.zeb .x{flex:1;min-width:0}.zeb .x>b{overflow-wrap:anywhere}.zeb .ps{width:26px;font-size:20px}.zeb li.ja .ps{color:light-dark(#8a6500,var(--gold))}.zeb small,.kam small,.snt small{color:var(--dim);font-size:14px;font-weight:400}.kam small,.snt small{display:block}.kam .x>b{font-size:19px;overflow-wrap:anywhere}.kam .ok{color:var(--up)}.kam>.bare{min-height:44px;font-size:15px}.rek{margin:10px 0 0;padding:0;list-style:none;font-size:15px}.rek li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}.kod{font-size:28px;font-weight:700;letter-spacing:.04em}.ach .check{align-items:flex-start}.seg:has(.dot) button{flex:1 0 auto;white-space:nowrap;padding-inline:4px}.seg [aria-pressed=true] .dot{background:#1d1800;color:var(--gold)}body[data-o=us] .ach .go{background:var(--gold);color:#1d1800}body[data-o=us] .ach input{accent-color:var(--gold)}.ach .fbox .xpb{display:block;margin-top:6px}
 #cheer{position:fixed;inset:12px 12px auto;margin:auto;max-width:460px;z-index:9}#cheer button{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:16px;text-align:left;background:light-dark(#12151d,#2a2f3b);color:#fff;border:2px solid var(--gold);box-shadow:0 8px 28px #0008;animation:cheer .35s ease-out}#cheer b{display:block;font-size:19px}#cheer small{color:#d3d7e0;font-weight:400}#cheer .lvn{width:56px;height:56px;font-size:26px;border-radius:14px}#cheer .lvn small{color:inherit;font-size:12px}@keyframes cheer{from{transform:translateY(-24px);opacity:0}}@media(prefers-reduced-motion:reduce){#cheer button{animation:none}}.faze>.seg{margin:0;background:var(--bg)}.warn{margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#ffe9d6,#3b2411)}.parts.kcal{margin-top:10px}.parts.kcal div{grid-template-columns:78px 1fr max-content}.parts.kcal b{min-width:58px}.k1{background:var(--mute)}.k2{background:var(--c3)}.k3{background:var(--c1)}
 .mlead{margin:8px 0 16px;font-size:18px;line-height:1.4}.mrec{display:block;color:light-dark(#7a5b00,#ffd02b)!important;font-weight:600}
 .today{margin-top:16px}.today .nextx{margin:0}.zal{display:flex;align-items:center;gap:6px;margin-top:14px;padding:6px 4px 6px 14px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.3}.zal span{flex:1}.zal button{background:none;color:var(--blue);padding-inline:10px;min-height:44px}.zal .no{color:var(--dim);width:44px;padding:0}
@@ -211,6 +213,7 @@ if(navigator.serviceWorker?.controller)navigator.serviceWorker.addEventListener(
 <script src="zaloha.js"></script>
 <script src="prehled.js"></script>
 <script src="uspechy.js"></script>
+<script src="kamaradi.js"></script>
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -338,7 +341,7 @@ async function flush(){
   if(!bad&&Object.keys(pending).length)return flush();
   note(bad?'Zápis se nepodařilo uložit natrvalo, zkouším to znovu. Zkontroluj, jestli je v telefonu volné místo.':'');
 }
-function putAll(l){for(const[id,d,entry]of l)(pending[id]={...(pending[id]||{})})[d]=entry;store.set('pending',pending);uspechy.fresh();uspechy.cheer();if(shown!=='land'&&exs){bar();headFill()}flush()}
+function putAll(l){for(const[id,d,entry]of l)(pending[id]={...(pending[id]||{})})[d]=entry;store.set('pending',pending);uspechy.fresh();uspechy.cheer();kam.later();if(shown!=='land'&&exs){bar();headFill()}flush()}
 const put=(id,d,entry)=>putAll([[id,d,entry]]);
 let msg='';
 function note(m){msg=m;const t=m||fatal||(slow?'Načítání trvá déle než obvykle.':'');$('#state').hidden=!t;$('#state .in').textContent=t}
@@ -346,10 +349,10 @@ setInterval(()=>{if(Object.keys(pending).length)flush()},20000);
 let tt;function toast(m,undo,label='Vrátit'){const t=$('#toast');$('#undo').textContent=label;$('span',t).textContent=m;$('#undo').hidden=!undo;$('#undo').onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
 
 /* ---------- obrazovky ---------- */
-const view=()=>{const h=location.hash.slice(1);return h.startsWith('cvik-')?{v:'ex',id:h.slice(5)}:h.startsWith('trenink-')?{v:'plan',id:h.slice(8)}:{v:h==='treninky'?'log':h==='souhrn'?'sum':h==='uspechy'?'ach':h==='vaha'||h==='vaha-tyden'?'telo':'list'}};
+const view=()=>{const h=location.hash.slice(1);return h.startsWith('cvik-')?{v:'ex',id:h.slice(5)}:h.startsWith('trenink-')?{v:'plan',id:h.slice(8)}:{v:h==='treninky'?'log':h==='souhrn'?'sum':h==='uspechy'||h==='kamaradi'?'ach':h==='vaha'||h==='vaha-tyden'?'telo':'list'}};
 const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
 const NAV=[['list','cviky','Cviky','tr','<rect x="5" y="5.5" width="4" height="13" rx="1.3"/><rect x="15" y="5.5" width="4" height="13" rx="1.3"/><path d="M9 12h6M2.2 9.5v5M21.8 9.5v5"/>'],['log','treninky','Tréninky','tr','<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4M9 15.5l2.2 2.2 4-4.2"/>'],['sum','souhrn','Souhrn tréninku','tr','<path d="M3.5 20.5h17M7 17v-4M12 17V5M17 17V9"/>'],['telo','vaha','Váha a strava','st','<path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-2.6 1-4 4-4 8v2h4"/>'],['ach','uspechy','Úspěchy','us','<path d="M7.5 3.5h9V10a4.5 4.5 0 0 1-9 0zM7.5 5.5H4c0 3 1.2 5 4 5.5M16.5 5.5H20c0 3-1.2 5-4 5.5M12 14.5V18M8 20.5h8M9.5 20.5c0-1.5 1-2.5 2.5-2.5s2.5 1 2.5 2.5"/>']];
-const nav=v=>`<nav class="main"><div class="in">${NAV.map(([k,h,l,o,i])=>`<button class="o-${o}" data-go="${h}" ${v===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${l}</span></button>`).join('')}</div></nav>`;
+const nav=v=>`<nav class="main"><div class="in">${NAV.map(([k,h,l,o,i])=>`<button class="o-${o}" data-go="${h}" ${v===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg><span>${l}${k==='ach'&&kam.wait()?`<i class="dot">${kam.wait()}</i>`:''}</span></button>`).join('')}</div></nav>`;
 // Pruh nahoře: jméno, level a série. Jméno je jen v telefonu (telo/profil).
 const jmeno=()=>{const x=telo.raw('profil').jmeno;return typeof x==='string'?x:''};
 function bar(){const v=view().v,el=$('#me');document.body.dataset.o=v==='telo'?'st':v==='ach'?'us':'tr';el.hidden=!exs||!teloIn;if(el.hidden)return;const n=jmeno();
@@ -363,6 +366,7 @@ $('#me').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 let scroll=0,shown='',backTo='cviky';
 function render(){
   if(!exs)return;
+  if(location.hash.startsWith('#pritel-')){kam.invite(location.hash);history.replaceState(null,'','#kamaradi')}
   if(landing()){$('#me').hidden=true;return landScreen()}
   const v=view(),key=v.v+(v.id||'');
   if(shown==='list'&&key!=='list')scroll=scrollY;
@@ -847,6 +851,7 @@ $('#app').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const s=b.dataset;
   if(view().v==='telo'&&telo.click(b)||view().v==='ach'&&uspechy.click(b))return;
   if(planClick(s))return;
+  if(s.k&&friends()&&kam.click(b))return;
   if(s.go)return go(s.go);
   if('back'in s)return go(backTo);
   if(s.max){prehled.pick(s.max);const y=scrollY,x=$('.chips')?.scrollLeft;sumScreen();scrollTo(0,y);if($('.chips'))$('.chips').scrollLeft=x;return}
@@ -900,7 +905,9 @@ addEventListener('hashchange',render);
 const telo=TELO({$,esc,f,isN,num,pad,today,asDate,key,shift,cap,store,head,put,toast,pending:()=>pending,trained:()=>exs?sessions().map(x=>x.d):[]});
 
 const prehled=PREHLED({$,esc,f,isN,pl,word,today,asDate,key,shift,store,telo,GROUPS,gc,pic,record,totals,entries,exs:()=>exs});
-const uspechy=USPECHY({$,esc,f,isN,pl,today,asDate,key,shift,store,telo,GROUPS,head,sessions,rests:()=>rests(),kind:it=>dayKind(it).l,split:()=>[...new Set(kinds().map(k=>k.n))],best:e=>top_([e]),over});
+const kam=KAMARADI({jmeno,$,esc,f,pl,today,asDate,key,shift,store,telo,put,flush,toast,go:x=>go(x),me:()=>uspechy.me(),redraw:force=>{if(!exs||shown==='land'||view().v!=='ach'&&view().v!=='list'||$('dialog[open]')||!force&&kam.typing())return;if(friends()){const y=scrollY;uspechy.screen();scrollTo(0,y)}else{const n=$('nav.main');if(n)n.outerHTML=nav(view().v)}}});
+const friends=()=>location.hash==='#kamaradi';
+const uspechy=USPECHY({kam:()=>kam,friends,go:x=>go(x),$,esc,f,isN,pl,today,asDate,key,shift,store,telo,GROUPS,head,sessions,rests:()=>rests(),kind:it=>dayKind(it).l,split:()=>[...new Set(kinds().map(k=>k.n))],best:e=>top_([e]),over});
 const zaloha=ZALOHA({$,esc,store,toast,today,pl,flush,pending:()=>pending,redraw:()=>refresh(true)});
 /* ---------- instalace ---------- */
 // Kdo přijde z odkazu a nic tu nemá, uvidí nejdřív výzvu k instalaci. Nainstalované aplikace se to netýká.
@@ -926,6 +933,7 @@ function landScreen(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instal=e;if($('#inst'))$('#inst').hidden=false});
 addEventListener('appinstalled',()=>{instal=null;done=true;if(shown==='land')landScreen();if($('#inst'))$('#inst').hidden=true});
 
+$('#app').addEventListener('input',e=>kam.input(e.target));
 /* ---------- start ---------- */
 // Obrázky sdílené z jiné aplikace odložil sw.js. Smažou se, až se okno s nimi zavře, aby je nepřišlo vzít ani znovunačtení po nové verzi.
 async function shared(){
@@ -944,10 +952,10 @@ db.collection('cviky').onSnapshot(sn=>{
   clearTimeout(timer);slow=false;note(msg);
   const first=!exs;
   uspechy.fresh();exs=sn.docs.map(x=>({id:x.id,...x.data()})).filter(e=>typeof e.name==='string').map(e=>({...e,group:GROUPS.includes(e.group)?e.group:'Břicho'})).sort((a,b)=>(a.order||0)-(b.order||0));
-  if(first){render();zaloha.hello();shared();flush();uspechy.cheer();if(exs.length)navigator.storage?.persist?.().catch(()=>{})}else refresh();
+  if(first){render();zaloha.hello();shared();flush();uspechy.cheer();kam.sync();if(exs.length)navigator.storage?.persist?.().catch(()=>{})}else refresh();
 },dead);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Aplikace zůstává v telefonu otevřená přes noc: po návratu v nový den přepočítat, co závisí na dnešku
-let seen=today();document.addEventListener('visibilitychange',()=>{if(document.hidden||seen===today())return;seen=today();if(exs&&!$('dialog[open]')){if(view().v==='telo'&&!document.activeElement?.id?.startsWith('t-'))telo.screen();else refresh()}});
+let seen=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&exs)kam.back();if(document.hidden||seen===today())return;seen=today();if(exs&&!$('dialog[open]')){if(view().v==='telo'&&!document.activeElement?.id?.startsWith('t-'))telo.screen();else refresh()}});
 }
 </script></body></html>
