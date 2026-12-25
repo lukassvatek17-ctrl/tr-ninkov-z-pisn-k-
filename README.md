@@ -3,7 +3,7 @@
 Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s minulým tréninkem, vlastní sestavy a ranní váha.
 
 - Po otevření stránky v Chromu na Androidu ji jde nainstalovat na plochu. Pak běží i bez internetu.
-- V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu. Jen kdo si zapne kamarády, posílá do Firebase přezdívku, level, XP, sérii, počet tréninků a rekordy a profilovku, když je povolí.
+- V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu. Jen kdo si zapne kamarády, posílá do Firebase přezdívku, level, XP, sérii, počet tréninků a po povolení i rekordy, profilovku, cviky, váhu, jídlo nebo InBody. Vidí to jen potvrzení kamarádi.
 - Záloha a obnovení: tlačítko **Záloha** na obrazovce Cviky. Soubor se zálohou ani fotky InBody sem nenahrávej, repozitář je veřejný.
 
 ## Pro úpravy
