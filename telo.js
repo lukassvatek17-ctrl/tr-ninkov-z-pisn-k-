@@ -523,5 +523,5 @@ function input(t){if(t.id==='t-sp'){$('#e-sp').textContent='';return true}if(t.i
   if(k==='d'){if(!t.value||t.value>today())return true;openW=false;const n=form(t.value);if(B.dw&&!n.w){n.w=B.w;n.dw=1}if(B.df&&!n.wasf){for(const x of['kcal','b','s','t'])n[x]=B[x];n.df=1}B=n;keep();screen();return true}
   B[k]=t.value;B[k==='w'?'dw':'df']=1;keep();return true}
 const sel=()=>{if(tab!=='d')return null;B=B||store.get('telo-form',null)||form(today());return B.d},openDay=d=>{openS=false;tab='d';B=form(d);openW=false;keep();screen();scrollTo(0,0)};
-return{sel,openDay,goalOn,norm,food:l=>{tab='d';screen();foodScan(l,1)},log,plot,day,raw,hid,bmr,screen,body,notice,seenAdv,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
+return{sel,openDay,ZI,goalOn,norm,food:l=>{tab='d';screen();foodScan(l,1)},log,plot,day,raw,hid,bmr,screen,body,notice,seenAdv,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
 };
