@@ -177,5 +177,9 @@ function invite(c){c=clean(c);if(!CODE.test(c)||!on())return;if(ja())draft=c;els
 const input=t=>{if(t.id==='k-n')nm=t.value;else if(t.id==='k-k')draft=t.value;else if(t.id==='k-r')rec=t.checked;else if(t.dataset.v)vis={...(vis||ja()?.v||{}),[t.dataset.v]:t.checked}};
 const back=()=>{if(Date.now()-at>9e5)sync()};
 const share=()=>ja()?!!ja().f:null,setShare=v=>{save({...ja(),f:v});later()};
-return{share,setShare,on,screen,click,input,sync,back,later,wait,invite,typing:()=>/^k-[nk]$/.test(document.activeElement?.id||'')};
+// Totéž pro Nastavení: přepínače platí hned, ze služby se vypnuté smaže při nejbližším odeslání
+const priv=()=>{const j=ja();return j&&{n:j.n,r:!!j.r,f:!!j.f,...Object.fromEntries(SD.map(([k])=>[k,!!j.v?.[k]])),denied}};
+function setPriv(k,x){const j=ja();if(!j)return;vis=null;save(k==='r'||k==='f'?{...j,[k]:x}:{...j,v:{...(j.v||{}),[k]:x}});later()}
+function setNick(t){const n=nick(t),j=ja();if(!n||!j)return false;nm='';save({...j,n});later();return true}
+return{SD,priv,setPriv,setNick,share,setShare,on,screen,click,input,sync,back,later,wait,invite,typing:()=>/^k-[nk]$/.test(document.activeElement?.id||'')};
 };

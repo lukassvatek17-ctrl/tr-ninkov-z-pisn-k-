@@ -13,7 +13,7 @@ const dm=d=>{const x=asDate(d);return x.getDate()+'. '+(x.getMonth()+1)+'.'},dmy
 const s=x=>isN(x)?String(x).replace('.',','):'';
 // Uložené záznamy i to, co ještě čeká na odeslání
 const raw=k=>({...(data[k]?.log||{}),...(h.pending()['telo-'+k]||{})});
-// Co si člověk v Nastavení skryl: s spánek, j jídlo a kalorie, a aktivita, i InBody
+// Co si člověk v Nastavení skryl: s spánek, j jídlo a kalorie, a aktivita, i InBody, m Moje tréninky, tl tg ts tv tu záložky dole
 const hid=k=>raw('nastaveni')['x_'+k]===1;
 const log=k=>{const l={...(data[k]?.log||{}),...(h.pending()['telo-'+k]||{})};return Object.keys(l).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&l[d]!=null).sort().map(d=>({d,v:l[d]}))};
 const at=(k,d)=>log(k).find(x=>x.d===d)?.v;
@@ -117,7 +117,7 @@ function eatHtml(a){
 // Krátké upozornění v Cvicích: jednou za týden, zmizí po zavření nebo po otevření Váhy
 const seenAdv=()=>store.set('rada',monday(today()));
 function notice(){
-  if(hid('j')||store.get('rada','')===monday(today())||!weights().length&&!log('cile').length)return'';const a=advice(weeks());if(!a)return'';const v=verdict(a);
+  if(hid('j')||hid('tv')||store.get('rada','')===monday(today())||!weights().length&&!log('cile').length)return'';const a=advice(weeks());if(!a)return'';const v=verdict(a);
   return`<div class="radan v-${v.c}"><button data-go="vaha-tyden"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[v.c]}</svg><span><small>Rada na týden ${weekSpan()}</small><b>${v.t}</b>${a.g?`<small>${a.none?'Málo vážení, jez dál':'Jez'} ${f((a.n||a.g.v).kcal)} kcal denně</small>`:''}</span></button><button class="no" data-radano aria-label="Zavřít radu">✕</button></div>`;
 }
 // Bazál z posledního InBody, nebo ručně zadaný, podle toho, co je novější
