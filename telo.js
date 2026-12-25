@@ -138,14 +138,21 @@ function save(q){
 }
 const IB=[['vaha_kg','Váha (kg)'],['svaly_kg','Svaly (kg)'],['tuk_kg','Tuk (kg)'],['tuk_pct','Tuk (%)'],['bez_tuku_kg','Bez tuku (kg)'],['voda_l','Voda (l)'],['skore','Skóre'],['utrobni_tuk','Útrobní tuk'],['bmr_kcal','BMR (kcal)'],['pas_boky','Pas/boky'],['ruka_l_kg','Levá ruka (kg)'],['ruka_p_kg','Pravá ruka (kg)'],['trup_kg','Trup (kg)'],['noha_l_kg','Levá noha (kg)'],['noha_p_kg','Pravá noha (kg)'],['ruka_l_pct','Levá ruka (%)'],['ruka_p_pct','Pravá ruka (%)'],['trup_pct','Trup (%)'],['noha_l_pct','Levá noha (%)'],['noha_p_pct','Pravá noha (%)']];
 const GM=[['b','Bílkoviny (g)'],['s','Sacharidy (g)'],['t','Tuky (g)'],['vl','Vláknina (g)'],['cu','Cukry (g)'],['sul','Sůl (g)']];
-function dialog(kind,id){
-  editId=id||null;const ib=kind==='inbody',v=id?at(kind,id):ib?{}:{...(goalOn(today())?.v||{}),note:''},dl=$('#tdlg');dl.dataset.kind=kind;
-  dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">${ib?(id?'Upravit sken':'Nový sken InBody'):'Denní makra'}</h2><label class="f">${ib?'Datum':'Platí od'}<input type="date" id="g-d" required value="${id||today()}"></label>
-  ${ib?`<div class="four">${IB.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="decimal" autocomplete="off" value="${s(v[k])}"></label>`).join('')}</div><p class="dim note">Vyplň, co na papíře máš, zbytek nech prázdný.</p>`:`<div class="four">${GM.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="decimal" autocomplete="off" value="${s(v[k])}"></label>`).join('')}</div><label class="f">Kalorie za den (kcal)<input id="g-kcal" inputmode="numeric" autocomplete="off" value="${s(v.kcal)}"></label><p class="dim note">Kalorie se dopočítají, když změníš bílkoviny, sacharidy nebo tuky. Starší dny si nechají hodnoty, které tehdy platily.</p><label class="f">Poznámka<input id="g-note" maxlength="200" value="${esc(v.note||'')}"></label>`}
+// pre = čísla přečtená z obrázku: {v hodnoty, sure co je jisté, date, dateSure}
+function dialog(kind,id,pre){
+  editId=id||null;const ib=kind==='inbody',old=id?at(kind,id):null,v=old||(ib?{}:{...(goalOn(today())?.v||{}),note:''}),dl=$('#tdlg');dl.dataset.kind=kind;
+  const val=k=>s(pre?.v[k]??v[k]),miss=k=>pre&&pre.v[k]==null,chk=k=>pre&&(miss(k)?!isN(v[k]):!pre.sure[k]),was=k=>pre&&old&&!miss(k)&&(old[k]??null)!==pre.v[k];
+  const todo=pre?IB.filter(([k])=>chk(k)).length+(pre.dateSure?0:1):0,diff=pre&&old?IB.filter(([k])=>was(k)).length:0;
+  const hint=k=>chk(k)?`<small class="hint">${miss(k)?'nepřečteno, doplň':'zkontroluj'}</small>`:was(k)?`<small class="hint old">uloženo ${isN(old[k])?f(old[k]):'nic'}</small>`:'';
+  dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">${ib?(id?'Upravit sken':'Nový sken InBody'):'Denní makra'}</h2>${pre?`<div class="verdict ${todo?'todo':'up'}" role="status"><b>${todo?`Zkontroluj ${todo} ${todo===1?'pole':todo<5?'pole':'polí'}`:'Přečteno'}</b>${todo?'Oranžově označená čísla se nepodařilo přečíst jistě.':'Čísla porovnej s listem a ulož.'}${old?` Sken z ${dmy(id)} už máš uložený, ${diff?'uložením ho přepíšeš.':'čísla jsou stejná.'}`:''}</div>`:ib&&!id?`<div class="ocr" id="g-ocr"><div class="row"><button type="button" class="go x" data-gpic="g">Přidat obrázek</button><button type="button" class="x" data-gpic="c">Vyfotit</button></div>
+  <input type="file" accept="image/*" id="g-pg" hidden><input type="file" accept="image/*" capture="environment" id="g-pc" hidden><p class="dim note" id="g-say">Načte čísla z listu InBody 270. Obrázek zůstane v telefonu. Poprvé se stáhne čtečka, nejvýš ${INBODY.MB} MB, pak to jde i bez internetu.</p><div class="ocrb" id="g-bar" hidden><i></i></div></div>`:''}<label class="f">${ib?'Datum':'Platí od'}<input type="date" id="g-d" required value="${pre?pre.date||'':id||today()}" class="${pre&&!pre.dateSure?'chk':''}">${pre&&!pre.dateSure?`<small class="hint">${pre.date?'zkontroluj':'nepřečteno, doplň'}</small>`:''}</label>
+  ${ib?`<div class="four">${IB.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="decimal" autocomplete="off" class="${chk(k)?'chk':''}" value="${val(k)}">${hint(k)}</label>`).join('')}</div><p class="dim note">Vyplň, co na papíře máš, zbytek nech prázdný.</p>`:`<div class="four">${GM.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="decimal" autocomplete="off" value="${s(v[k])}"></label>`).join('')}</div><label class="f">Kalorie za den (kcal)<input id="g-kcal" inputmode="numeric" autocomplete="off" value="${s(v.kcal)}"></label><p class="dim note">Kalorie se dopočítají, když změníš bílkoviny, sacharidy nebo tuky. Starší dny si nechají hodnoty, které tehdy platily.</p><label class="f">Poznámka<input id="g-note" maxlength="200" value="${esc(v.note||'')}"></label>`}
   <p id="g-err" role="alert"></p><div class="row" style="margin-top:16px"><button type="submit" class="go x">Uložit</button><button type="button" data-gx>Zrušit</button></div>${id?'<button type="button" class="bare rmday" data-gdel>Smazat</button>':''}</form>`;
-  dl.showModal();
+  if(!dl.open)dl.showModal();dl.scrollTop=0;
+  for(const x of dl.querySelectorAll('.chk'))x.addEventListener('input',()=>{x.classList.remove('chk');x.parentNode.querySelector('.hint')?.remove()},{once:true});
+  for(const x of dl.querySelectorAll('#g-pg,#g-pc'))x.onchange=()=>{const p=x.files[0];x.value='';if(p)scan(p)};
   dl.oninput=ib?null:e=>{if(!/^g-[bst]$/.test(e.target.id))return;const[b,c,t]=['b','s','t'].map(k=>num($('#g-'+k).value));if(isN(b)&&isN(c)&&isN(t))$('#g-kcal').value=s(Math.round(4*b+4*c+9*t))};
-  dl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('gx'in b.dataset)dl.close();if('gdel'in b.dataset){dl.close();put('telo-'+kind,id,null);body();toast('Smazáno',()=>{put('telo-'+kind,id,v);body()})}};
+  dl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('gx'in b.dataset)dl.close();if(b.dataset.gpic)$('#g-p'+b.dataset.gpic).click();if('gdel'in b.dataset){dl.close();put('telo-'+kind,id,null);body();toast('Smazáno',()=>{put('telo-'+kind,id,v);body()})}};
   dl.firstChild.onsubmit=e=>{e.preventDefault();const d=$('#g-d').value,o={...v};let bad='';
     for(const k of ib?IB.map(x=>x[0]):['kcal',...GM.map(x=>x[0])]){const t=$('#g-'+k).value.trim();o[k]=t?num(t):null;if(t&&o[k]===null)bad=bad||k}
     if(!bad&&ib&&!isN(o.vaha_kg)&&!isN(o.svaly_kg))bad='vaha_kg';if(!bad&&!ib&&!(o.kcal>=500))bad='kcal';
@@ -153,6 +160,16 @@ function dialog(kind,id){
     if(bad){$('#g-err').textContent='Zkontroluj označené číslo.';return $('#g-'+bad).focus()}
     if(!ib)o.note=$('#g-note').value.trim();
     if(id&&d!==id)put('telo-'+kind,id,null);put('telo-'+kind,d,o);dl.close();body();toast('Uloženo')};
+}
+// Přečte list z obrázku a otevře předvyplněný formulář. Ukládá až tlačítko Uložit.
+let run=0;$('#tdlg').addEventListener('close',()=>{run++;INBODY.stop()});
+async function scan(file){
+  const me=++run,bar=$('#g-bar'),t=$('#g-say');for(const b of $('#tdlg').querySelectorAll('[data-gpic],[type=submit]'))b.disabled=true;
+  bar.hidden=false;t.classList.remove('bad');t.setAttribute('role','status');const say=(m,p)=>{if(me!==run)return;if(t.textContent!==m+'…')t.textContent=m+'…';bar.firstChild.style.width=Math.round(p*100)+'%'};
+  let r=null,er='';try{r=await INBODY.scan(file,say)}catch(e){er=typeof e==='string'?e:'Čtení se nepovedlo. Zkus to znovu, nebo čísla vyplň ručně.'}
+  if(me!==run)return;INBODY.stop();
+  if(r)return dialog('inbody',r.date&&at('inbody',r.date)?r.date:null,r);
+  bar.hidden=true;t.textContent=er;t.classList.add('bad');for(const b of $('#tdlg').querySelectorAll('[data-gpic],[type=submit]'))b.disabled=false;
 }
 function click(b){const q=b.dataset;
   if(q.tsave){save(q.tsave);return true}

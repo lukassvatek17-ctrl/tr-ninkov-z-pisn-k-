@@ -4,7 +4,7 @@ Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s mi
 
 - Po otevření stránky v Chromu na Androidu ji jde nainstalovat na plochu. Pak běží i bez internetu.
 - V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu a nikam se neodesílají.
-- Záloha a obnovení: tlačítko **Záloha** na obrazovce Cviky. Soubor se zálohou sem nenahrávej, repozitář je veřejný.
+- Záloha a obnovení: tlačítko **Záloha** na obrazovce Cviky. Soubor se zálohou ani fotky InBody sem nenahrávej, repozitář je veřejný.
 
 ## Pro úpravy
 
@@ -14,6 +14,8 @@ Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s mi
 | --- | --- |
 | `index.html` | vzhled, cviky, tréninky, souhrn |
 | `telo.js` | záložka Váha |
+| `inbody.js` | čtení listu InBody 270 z obrázku přímo v telefonu |
+| `cteni/v1/` | čtečka textu [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0) a český model, stahuje se až při prvním použití |
 | `figury.js` | kreslené ukázky cviků |
 | `uloziste.js` | ukládání do telefonu |
 | `zaloha.js` | záloha a obnovení |
