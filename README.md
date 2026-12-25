@@ -18,6 +18,7 @@ Aplikace do telefonu na zápis tréninků: tři série na cvik, porovnání s mi
 | `cteni/v1/` | čtečka textu [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0) a český model, stahuje se až při prvním použití |
 | `figury.js` | kreslené ukázky cviků |
 | `uloziste.js` | ukládání do telefonu |
+| `prehled.js` | dlouhodobé grafy v Souhrnu |
 | `zaloha.js` | záloha a obnovení |
 | `sw.js` | běh bez internetu |
 
