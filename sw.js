@@ -1,5 +1,5 @@
 // Ukládá aplikaci do telefonu, aby běžela bez internetu. VERZE se mění skriptem verze.mjs při každé úpravě.
-const VERZE='c7e3db5793';
+const VERZE='710a49d805';
 const SOUBORY=['./','figury.js','telo.js','inbody.js','uloziste.js','zaloha.js','manifest.webmanifest','ikony/ikona-192.png','ikony/ikona-512.png','ikony/ikona-maska-512.png',
   ...['barlow-latin-400','barlow-latin-500','barlow-latin-600','barlow-latin-ext-400','barlow-latin-ext-500','barlow-latin-ext-600','barlow-semi-condensed-latin-600','barlow-semi-condensed-latin-700','barlow-semi-condensed-latin-ext-600','barlow-semi-condensed-latin-ext-700'].map(x=>`pisma/${x}-normal.woff2`)];
 const CACHE='zapisnik-'+VERZE;

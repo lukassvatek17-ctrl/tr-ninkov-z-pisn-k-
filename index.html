@@ -595,13 +595,14 @@ function dialog(ex,vals){
 }
 /* katalog hotových cviků: jde jich označit víc najednou */
 const TOP='pulldown pullup row bent dead rowdb press pressdb lat reardb bench inclinedb fly crossmid pushup dipchest push pushrope skull curl curldb hammer preacher squat legpress rdl legext legcurl calf lunge thrust plank crunchf hangleg'.split(' ');
-const TOPS='Nejčastější',kName=k=>FIG.M[k].n.replace(/ \(.*\)$/,''),picked=new Set();let kg=TOPS;
+const TOPS='Nejčastější',KAT=new Map([...[...TOP,...Object.keys(FIG.M).filter(k=>!TOP.includes(k))].map(k=>[k,{p:k,n:FIG.M[k].n.replace(/ \(.*\)$/,''),e:FIG.M[k].e}]),...FIG.V.map(([p,n,e],i)=>['v'+i,{p,n,e,v:1}])].map(([k,x])=>[k,{...x,g:FIG.part(x.p),q:plain(x.n+' '+x.e+' '+FIG.part(x.p))}])),picked=new Set();let kg=TOPS;
 function katalog(){
-  const ws=plain($('#k-s').value).split(/\s+/).filter(Boolean),pics=new Set(exs.map(e=>FIG.of(e))),names=new Set(exs.map(e=>plain(e.name.trim())));
-  const have=k=>pics.has(k)||names.has(plain(kName(k)))||names.has(plain(FIG.M[k].e));
+  const ws=plain($('#k-s').value).split(/\s+/).filter(Boolean),names=new Set(exs.map(e=>plain(e.name.trim()))),vn=new Set(FIG.V.map(x=>plain(x[1])));
+  // Vlastní cvik se stejnou kresbou platí za základní cvik; varianty se poznají jen podle názvu
+  const pics=new Set(exs.filter(e=>!vn.has(plain(e.name.trim()))).map(e=>FIG.of(e))),have=x=>!x.v&&pics.has(x.p)||names.has(plain(x.n))||names.has(plain(x.e));
   $('#k-g').innerHTML=[TOPS,...GROUPS].map(g=>`<button data-kg="${g}" aria-pressed="${!ws.length&&g===kg}">${g}</button>`).join('');
-  const l=[...TOP,...Object.keys(FIG.M).filter(k=>!TOP.includes(k))].filter(k=>ws.length?ws.every(w=>plain(kName(k)+' '+FIG.M[k].e+' '+FIG.part(k)).includes(w)):kg===TOPS?TOP.includes(k):FIG.part(k)===kg);
-  $('#k-l').innerHTML=GROUPS.flatMap(g=>l.filter(k=>FIG.part(k)===g)).map(k=>{const h=have(k),n=kName(k),e=FIG.M[k].e;return`<li><button data-k="${k}" class="pc ${gc(FIG.part(k))}" ${h?'disabled':`aria-pressed="${picked.has(k)}"`}>${FIG.svg(k,.8)}<span>${esc(n)}</span>${e===n?'':`<small lang="en">${esc(e)}</small>`}${h?'<i>Už máš</i>':''}</button></li>`}).join('')||'<li class="empty">Nic takového tu není. Zkus jiné slovo, nebo si vytvoř vlastní cvik.</li>';
+  const l=[...KAT].filter(([k,x])=>ws.length?ws.every(w=>x.q.includes(w)):kg===TOPS?TOP.includes(k):x.g===kg);
+  $('#k-l').innerHTML=GROUPS.flatMap(g=>l.filter(([,x])=>x.g===g)).map(([k,x])=>{const h=have(x);return`<li><button data-k="${k}" class="pc ${gc(x.g)}" ${h?'disabled':`aria-pressed="${picked.has(k)}"`}>${FIG.svg(x.p,.8)}<span>${esc(x.n)}</span>${x.e===x.n?'':`<small lang="en">${esc(x.e)}</small>`}${h?'<i>Už máš</i>':''}</button></li>`}).join('')||'<li class="empty">Nic takového tu není. Zkus jiné slovo, nebo si vytvoř vlastní cvik.</li>';
 }
 const kBtn=()=>{const n=picked.size;$('#k-add').disabled=!n;$('#k-add').textContent=n?`Přidat ${cviku(n)}`:'Klepni na cviky, které chceš'};
 function openKatalog(){picked.clear();kg=GROUPS.includes(group)?group:TOPS;$('#k-s').value='';katalog();kBtn();$('#kdlg').showModal();$('#k-x').focus({preventScroll:true});$('#kdlg').scrollTop=0;$('#k-g [aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'})}
@@ -613,7 +614,7 @@ $('#kdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(b.dataset.k){const k=b.dataset.k,on=!picked.has(k);if(on)picked.add(k);else picked.delete(k);b.setAttribute('aria-pressed',on);kBtn()}});
 $('#k-add').onclick=async()=>{
   let o=Math.max(0,...exs.map(e=>e.order||0));
-  const l=GROUPS.flatMap(g=>[...picked].filter(k=>FIG.part(k)===g)).map(k=>[db.collection('cviky').doc().id,{name:kName(k),group:FIG.part(k),step:2.5,goal:12,note:'',pic:k,hidden:false,order:o+=10,log:{},base:null}]),ids=l.map(x=>x[0]);
+  const l=GROUPS.flatMap(g=>[...picked].map(k=>KAT.get(k)).filter(x=>x.g===g)).map(x=>[db.collection('cviky').doc().id,{name:x.n,group:x.g,step:2.5,goal:12,note:'',pic:x.p,hidden:false,order:o+=10,log:{},base:null}]),ids=l.map(x=>x[0]);
   $('#k-add').disabled=true;
   try{await ULOZISTE.many('cviky',l)}catch{kBtn();$('#kdlg').close();return toast('Uložení se nepovedlo. Zkontroluj, jestli je v telefonu volné místo.')}
   exs=[...exs.filter(e=>!ids.includes(e.id)),...l.map(([id,v])=>({id,...v}))];navigator.storage?.persist?.().catch(()=>{});
