@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <meta property="og:title" content="Tréninkový zápisník">
 <meta property="og:description" content="Aplikace do telefonu na zápis tréninků. Otevři a nainstaluj zdarma.">
-<meta property="og:image" content="https://lukassvatek17-ctrl.github.io/tr-ninkov-z-pisn-k-/ikony/ikona-512.png">
+<meta property="og:image" content="https://lukassvatek17-ctrl.github.io/tr-ninkov-z-pisn-k-/ikony/cinka-512.png">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="ikony/ikona-192.png"><link rel="apple-touch-icon" href="ikony/ikona-192.png">
+<link rel="icon" href="ikony/cinka-192.png"><link rel="apple-touch-icon" href="ikony/cinka-192.png">
 <style>
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(pisma/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20, U+A0, U+100-113, U+116-12B, U+12D-130, U+133-137, U+139-13E, U+140-148, U+14A-14D, U+14F-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1CE, U+1D4, U+1E5, U+1E7, U+1E9, U+1EF, U+1FF, U+218-21B, U+21F, U+228-229, U+237, U+259, U+292, U+2BC, U+2C7, U+2C9, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1EF2-1EF9, U+2020, U+20A3, U+20BA, U+20BD, U+2113}
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(pisma/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215}
@@ -1109,7 +1109,7 @@ function landScreen(){
     :IOS?how('Jak ho nainstalovat',[share,add])
     :`<button class="get" data-get>Nainstalovat</button>`+how(DROID?'Ještě dvě klepnutí':'Nainstaluj ho z prohlížeče',DROID?['Klepni v prohlížeči na nabídku <strong>⋮</strong>.','Vyber <strong>Přidat na plochu</strong> nebo <strong>Nainstalovat aplikaci</strong> a potvrď.']:['Otevři tuhle stránku v telefonu, nebo v nabídce Chromu vyber <strong>Nainstalovat</strong>.'],true);
   shown='land';$('#toast').hidden=true;
-  $('#app').innerHTML=`<main class="land"><div class="in"><img src="ikony/ikona-192.png" alt="" width="104" height="104"><h1>Tréninkový zápisník</h1><p class="lead">Zapisuj si série a uvidíš, kde ses od minula zlepšil. Zdarma, i bez přihlášení a bez internetu.</p>${body}<div class="skip">${done?'':'<button data-uc="mam">Mám účet</button><button data-skip>Jen vyzkoušet v prohlížeči</button>'}</div></div></main>`;
+  $('#app').innerHTML=`<main class="land"><div class="in"><img src="ikony/cinka-192.png" alt="" width="104" height="104"><h1>Tréninkový zápisník</h1><p class="lead">Zapisuj si série a uvidíš, kde ses od minula zlepšil. Zdarma, i bez přihlášení a bez internetu.</p>${body}<div class="skip">${done?'':'<button data-uc="mam">Mám účet</button><button data-skip>Jen vyzkoušet v prohlížeči</button>'}</div></div></main>`;
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instal=e;if($('#inst'))$('#inst').hidden=false});
 addEventListener('appinstalled',()=>{instal=null;done=true;if(shown==='land')landScreen();if($('#inst'))$('#inst').hidden=true});
