@@ -148,6 +148,18 @@ function poTreninku(e,d,prev){
   const v=prev&&nejl(e);if(!v||v.c!==e.id||v.d!==d||v.w<=prev.w)return null;
   const c=cile().find(y=>kl(y)===kl(v)&&y.s===d&&y.w>prev.w),za=predbehl(v,prev);for(const y of za)h.put('telo-predbeh',y.k,y.v);
   return{t:c?'🎯 Cíl splněný!':'Nový rekord!',n:v.n,w:kg(v.w),d:`O ${kg(Math.round((v.w-prev.w)*100)/100)} víc než tvoje PR. Je zapsaný i v Rekordech.`,s:h.pic(ex(v)),c:h.gc(v.g),za:za.map(y=>y.j),cil:!!c}}
+/* ---------- PR v detailu cviku ---------- */
+// Nejtěžší váha ze zápisů a kdy padla poprvé. Výchozí hodnoty cviku datum nemají, tam se na něj aplikace zeptá.
+function nejtezsi(e){let b=null;for(const y of h.entries(e)){if(y.d>today())continue;const w=Math.max(0,...y.s.map(q=>q&&q.r>0&&q.w>0?q.w:0));if(w&&w<=1000&&(!b||w>b.w))b={w,d:y.d}}return b}
+function uCviku(e){
+  if(h.hid('tp')||h.hid('rm'))return'';const p=nejl(e);
+  if(p)return`<button class="prb ma" data-pra="ma"><span class="x">🏆 PR <b class="num">${kg(p.w)}</b><small>${dm(p.d)}, vyšší váha se zapíše sama</small></span><span class="dim">Historie</span></button>`;
+  const b=nejtezsi(e);return b?`<button class="prb" data-pra="add">🏆 Přidat do PR<b class="num">${kg(b.w)}</b></button>`:'<p class="dim note">🏆 PR přidáš, až tu bude první váha.</p>'}
+function klikCvik(e,s){
+  if(s==='ma'){const k=kl({n:e.name,g:e.group,p:h.fig(e)});return detail(k)}
+  const b=nejtezsi(e),x={n:e.name.slice(0,60),g:e.group,p:h.fig(e)};if(!b||nejl(e))return;
+  if(!b.d)return dlg({...x,w:b.w});
+  const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);put(id,{...x,w:Math.round(b.w*100)/100,d:b.d});h.redraw();h.toast(`PR přidaný: ${kg(b.w)}, ${dm(b.d)}`,()=>{put(id,null);h.redraw()})}
 /* ---------- přidání a oprava ---------- */
 function dlg(o,old){ // o: {n,g,p,w,d}, old: upravovaný záznam
   const g=$('#ydlg');let x=o.n?{n:o.n,g:o.g,p:o.p}:null;
@@ -184,5 +196,5 @@ function click(b){const s=b.dataset;
   if('rvse'in s){vse=!vse;const y=scrollY;screen();if(vse)scrollTo(0,y);return true}
   if(s.rday||s.rmon){if(s.rday)on=s.rday;else{mon=Math.max(0,mon+ +s.rmon);on=''}const y=scrollY;screen();scrollTo(0,y);return true}
   return false}
-return{poTerminu,videno,smazCil,cilDlg,nejl,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
+return{poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
 };

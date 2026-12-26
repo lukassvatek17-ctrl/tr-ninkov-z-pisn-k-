@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'U každého cviku je tlačítko Přidat do PR. Vezme tvoji nejtěžší váhu ze zápisů a dál se PR přepisuje samo.',
+    'Nová výzva má na výběr pět druhů: zlepšení v procentech, nejvíc kg, zadaná váha, nejvíc opakování a nejvíc tréninků.',
     'V Kalendáři pod měsícem je seznam naplánovaných tréninků od nejbližšího. Tlačítkem Změnit den přeplánuješ.',
     'Pod kalendářem je vysvětlené, jak vypadá hotový a jak naplánovaný den.',
     'Pořadí změníš přetažením: podrž cvik, trénink nebo řádek a posuň ho. Funguje v otevřeném tréninku, při skládání, v Trénincích, v Moje cviky i u pořadí záložek.',
@@ -98,7 +100,7 @@ const L=[
     ['Dej <b>Přidat PR</b>.',()=>mob(2,[hl('Rekordy'),T(zl('Přidat PR')),seg(['S kamarády','Moje PR'],1)])],
     ['Vyber cvik, napiš <b>kila</b> a <b>den</b>.',()=>mob(-1,[hl('🏆 Nový PR'),rad('Bench press','›'),pole('kg','90'),pole('','12. 12.'),T(btn('Uložit'))])],
     ['Dál se hlídá <b>samo</b>. Zvedneš víc a PR se přepíše.',()=>mob(2,[z('mk-c g2 mk-pr',FIG.svg('bench',.8),'<b>Bench press</b>','<strong>92,5 kg</strong>','<small>📅 dnes</small>'),z('mk-l','▲ +2,5 kg')])]],[
-    'Stačí, když v tréninku zvedneš víc aspoň v jedné sérii. Platí to pro cviky, u kterých už nějaké PR máš, a pro tréninky od jeho data.',
+    'Stačí, když v tréninku zvedneš víc aspoň v jedné sérii. Platí to pro cviky, u kterých už nějaké PR máš, a pro tréninky od jeho data. PR založíš i přímo u cviku tlačítkem Přidat do PR.',
     'Klepnutím na kartu otevřeš historii. Starý rekord v ní zůstane.',
     'Když se spleteš a zápis opravíš nebo smažeš, PR se srovná samo.',
     'Pauzový, sumo, úzký nebo jinak odlišný cvik má svoje vlastní PR.',
@@ -111,7 +113,7 @@ const L=[
     'Co uvidí, vybíráš v Nastavení, Soukromí. Váha, jídlo, InBody, cviky, plán i rekordy jsou na začátku vypnuté.',
     'Kdo vede partu řadí podle XP a ukazuje i počet všech odjetých tréninků. Žebříček týdne začíná každé pondělí od nuly.',
     'Kamaráda jde pozvat na společný trénink. Oba pak máte v kalendáři srdíčko.',
-    'Ve výzvě vyhrává ten, kdo se víc zlepší v procentech, takže je fér i pro různě silné.']],
+    'U výzvy si vybereš, o co půjde: zlepšení v procentech (fér i pro různě silné), nejvíc kg, nejvíc opakování, nejvíc tréninků, nebo kamarádovi zadáš váhu, kterou má zvednout.','U výzev na kg se ukazuje váha. Vždycky to tam stojí dřív, než výzvu pošleš nebo přijmeš.']],
   ['🥇','Porovnej se s kamarády','rekordy',[
     ['V Rekordech dej <b>Ukázat kamarádům</b> a zapni svoje rekordy.',()=>mob(2,[seg(['S kamarády','Moje PR'],0),T(ob('Ukázat kamarádům'))])],
     ['Kamarád zapne to samé a jste na <b>stupních</b>.',()=>mob(2,[hl('Bench press'),z('mk-st','<span style="height:50px"><b>2.</b>Honza</span>','<span style="height:68px"><b>1.</b>Petra</span>','<span style="height:44px"><b>3.</b>Karel</span>')])],
