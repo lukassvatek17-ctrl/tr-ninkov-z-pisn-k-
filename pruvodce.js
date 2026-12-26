@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Tlačítko na přidání cviku už není v hlavičce. V Moje cviky je Přidat z knihovny a v Knihovně Vytvořit vlastní cvik.',
     'Pozvi kamaráda do aplikace: v Kamarádech nahoře dej Poslat pozvánku. Až se přidá a zapíše první trénink, dostaneš 100 XP a kamarád 50 XP.',
     'Podrž cvik a pusť: ukáže se nabídka. Upravíš ho, smažeš, skryješ, dáš do oblíbených, do PR nebo do tréninku. Když ho podržíš a táhneš, přesouvá se jako dřív.',
     'V Kalendáři jde Naplánované i Hotové sbalit šipkou.',
@@ -70,7 +71,7 @@ const L=[
     'Aplikace funguje i bez internetu. Zápisy jsou uložené v tvém telefonu.',
     'Cvik z knihovny se přidá do Moje cviky a v knihovně zůstane s označením ✓ Máš. Klepnutím na ✓ Máš ho zase odebereš. Zápisy se neztratí, po novém přidání se vrátí. Když je u štítku číslo, patří ke kartě víc tvých cviků a klepnutí odebere všechny. Klepnutím na + se všechny zase vrátí.',
     'Odebrané a skryté cviky najdeš v Moje cviky úplně dole pod tlačítkem Skryté cviky. U každého je Vrátit. Jen jeden cvik skryješ, když ho podržíš a dáš Skrýt cvik.',
-    'Když cvik v knihovně není, dole v ní je tlačítko Vytvořit vlastní cvik. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
+    'Když cvik v knihovně není, dej nahoře v ní Vytvořit vlastní cvik. Když ho hledáš a nic se nenajde, nabídne se rovnou i s názvem. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
     'V hledání můžeš psát česky i anglicky.']],
   ['📝','Zapiš cvik','cviky',[
     ['Klepni na cvik.',()=>mob(0,[hl('Moje cviky'),dva(T(cv('bench','Bench',2)),cv('fly','Motýlek',2)),dva(cv('press','Tlaky',1),cv('lat','Upažování',1))])],
