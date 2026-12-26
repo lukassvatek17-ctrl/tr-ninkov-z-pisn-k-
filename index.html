@@ -584,24 +584,33 @@ const ltSeg=()=>ltOn()?`<div class="seg" role="group" aria-label="Tréninky a cv
 let cvV=store.get('cvv','m'),lg='';
 const cvNow=()=>!exs.length||cvV==='o'&&telo.hid('ob')||!['m','o','k'].includes(cvV)?'m':cvV;
 const cvSeg=()=>exs.length?`<div class="seg cvs" role="group" aria-label="Které cviky">${[['m','Moje cviky'],['k','Knihovna'],...(telo.hid('ob')?[]:[['o','Oblíbené']])].map(([k,l])=>`<button data-cvv="${k}" aria-pressed="${k===cvNow()}">${k==='o'?HVZ:''}${l}</button>`).join('')}</div>`:'';
-// Můj cvik, který odpovídá cviku z knihovny (stejná pravidla jako haveF)
-function mujF(l=visible()){const vn=new Set(FIG.V.map(x=>plain(x[1]))),N=new Map(),P=new Map();for(const e of l){const n=plain(e.name.trim());if(!N.has(n))N.set(n,e);if(!vn.has(n)&&!P.has(FIG.of(e)))P.set(FIG.of(e),e)}return x=>N.get(plain(x.n))||N.get(plain(x.e))||!x.v&&P.get(x.p)||null}
+// Moje cviky, které odpovídají cviku z knihovny (stejná pravidla jako haveF). K jedné kartě jich může patřit víc, první je ten se stejným názvem.
+function mujeF(l=visible()){const vn=new Set(FIG.V.map(x=>plain(x[1]))),N=new Map(),P=new Map(),add=(m,k,e)=>m.set(k,[...(m.get(k)||[]),e]);for(const e of l){const n=plain(e.name.trim());add(N,n,e);if(!vn.has(n))add(P,FIG.of(e),e)}return x=>[...new Set([...(N.get(plain(x.n))||[]),...(N.get(plain(x.e))||[]),...(x.v?[]:P.get(x.p)||[])])]}
 // Vlastní cviky: názvem nejsou v katalogu. V Knihovně mají svoji část, vidí je jen majitel telefonu.
 const VLAST='Moje vlastní';let katN=null;
 const vlastni=()=>{katN??=new Set([...KAT.values()].flatMap(x=>[plain(x.n),plain(x.e)]));return exs.filter(e=>!e.hidden&&!katN.has(plain(e.name.trim())))};
 function knihovna(words){
   const own=vlastni().filter(e=>words.length?words.every(w=>plain(e.name+' '+e.group+' vlastni').includes(w)):lg===VLAST||e.group===lg),ownH=g=>own.filter(e=>e.group===g).map(e=>`<li><button class="pc ${gc(g)} mam vl" data-go="cvik-${esc(e.id)}" aria-label="${esc(e.name)}, tvůj vlastní cvik, otevřít">${pic(e,.8)}<span>${esc(e.name)}</span><i aria-hidden="true">Vlastní</i></button></li>`).join('');
-  const l=[...KAT].filter(([k,x])=>words.length?words.every(w=>x.q.includes(w)):lg===TOPS?TOP.includes(k):x.g===lg),muj=mujF(),je=g=>l.some(([,x])=>x.g===g)||own.some(e=>e.group===g);
-  return`<p class="dim lkn">${words.length?`Nalezeno: ${cviku(l.length+own.length)}.`:lg===VLAST?'Tvoje vlastní cviky. Vidíš je jen ty, kamarádi je v knihovně nemají.':`V knihovně je ${cviku(KAT.size)}.`}${!words.length&&lg===VLAST?'':' Klepni na <b>+</b> a cvik se přidá do Moje cviky. Klepnutím na <b>✓ Máš</b> ho zase odebereš, zápisy se neztratí.'}</p>${GROUPS.filter(je).map(g=>`<div class="row hsr"><h2 class="x">${esc(g)}</h2></div><ul class="knl">${l.filter(([,x])=>x.g===g).map(([k,x])=>{const e=muj(x);return`<li>${e?`<button class="mamb" data-krem="${esc(e.id)}" aria-label="Odebrat z Moje cviky: ${esc(e.name)}">✓ Máš</button>`:''}<button class="pc ${gc(g)} ${e?'mam':''}" ${e?`data-go="cvik-${esc(e.id)}" aria-label="${esc(x.n)}, už máš, otevřít"`:`data-kadd="${k}" aria-label="Přidat ${esc(x.n)}"`}>${FIG.svg(x.p,.8)}<span>${esc(x.n)}</span>${x.e===x.n?'':`<small lang="en">${esc(x.e)}</small>`}${e?'':'<i aria-hidden="true">+</i>'}</button></li>`}).join('')}${ownH(g)}</ul>`).join('')}${l.length||own.length?'':'<p class="empty">Nic takového tu není. Zkus jiné slovo.</p>'}<section class="fbox"><h2>Cvik tu není?</h2><p class="dim note">Vytvoř si vlastní. Uloží se do Moje cviky a ukáže se i tady v knihovně, v části Moje vlastní. Vidíš ho jen ty.</p><button class="tsave" data-own>Vytvořit vlastní cvik</button></section>`}
+  const l=[...KAT].filter(([k,x])=>words.length?words.every(w=>x.q.includes(w)):lg===TOPS?TOP.includes(k):x.g===lg),muj=mujeF(),je=g=>l.some(([,x])=>x.g===g)||own.some(e=>e.group===g);
+  return`<p class="dim lkn">${words.length?`Nalezeno: ${cviku(l.length+own.length)}.`:lg===VLAST?'Tvoje vlastní cviky. Vidíš je jen ty, kamarádi je v knihovně nemají.':`V knihovně je ${cviku(KAT.size)}.`}${!words.length&&lg===VLAST?'':' Klepni na <b>+</b> a cvik se přidá do Moje cviky. Klepnutím na <b>✓ Máš</b> ho zase odebereš, zápisy se neztratí. Číslo říká, kolik podobných cviků se odebere naráz.'}</p>${GROUPS.filter(je).map(g=>`<div class="row hsr"><h2 class="x">${esc(g)}</h2></div><ul class="knl">${l.filter(([,x])=>x.g===g).map(([k,x])=>{const m=muj(x),e=m[0];return`<li>${e?`<button class="mamb" data-krem="${k}" aria-label="Odebrat z Moje cviky: ${esc(m.map(y=>y.name).join(', '))}">✓ Máš${m.length>1?' '+m.length:''}</button>`:''}<button class="pc ${gc(g)} ${e?'mam':''}" ${e?`data-go="cvik-${esc(e.id)}" aria-label="${esc(x.n)}, už máš, otevřít"`:`data-kadd="${k}" aria-label="Přidat ${esc(x.n)}"`}>${FIG.svg(x.p,.8)}<span>${esc(x.n)}</span>${x.e===x.n?'':`<small lang="en">${esc(x.e)}</small>`}${e?'':'<i aria-hidden="true">+</i>'}</button></li>`}).join('')}${ownH(g)}</ul>`).join('')}${l.length||own.length?'':'<p class="empty">Nic takového tu není. Zkus jiné slovo.</p>'}<section class="fbox"><h2>Cvik tu není?</h2><p class="dim note">Vytvoř si vlastní. Uloží se do Moje cviky a ukáže se i tady v knihovně, v části Moje vlastní. Vidíš ho jen ty.</p><button class="tsave" data-own>Vytvořit vlastní cvik</button></section>${skrB()}`}
+// Cesta zpátky ke skrytým cvikům
+const skrB=()=>{const n=exs.filter(e=>e.hidden).length;return n?`<button class="tsave" data-skr>Skryté cviky (${n})</button>`:''};
+async function vrat(id){const e=byId(id);if(!e)return;try{await skryj(id,false)}catch{return toast(NOSPACE)}items();toast(`Zpátky v Moje cviky: ${e.name}`,async()=>{try{await skryj(id,true)}catch{return toast(NOSPACE)}if($('#items'))items();else render()})}
 // Odebrání jen skryje: zápisy zůstanou a nové přidání z knihovny cvik vrátí i s nimi
 async function skryj(id,on){await db.doc('cviky/'+id).update({hidden:on});const e=byId(id);if(e)e.hidden=on}
-async function knRem(id){
-  const e=byId(id);if(!e)return;const n=entries(e).length,pl_=plans().filter(p=>p.x.includes(id)).map(p=>p.n);
-  try{await skryj(id,true)}catch{return toast(NOSPACE)}
-  items();toast(`Odebráno: ${e.name}.${n?' Zápisy zůstaly schované.':''}${pl_.length?` V tréninku ${pl_.join(', ')} zůstává.`:''}`,async()=>{try{await skryj(id,false)}catch{return toast(NOSPACE)}if($('#items'))items();else render()})}
+async function skryjVse(l,on){const ok=[];try{for(const e of l){await skryj(e.id,on);ok.push(e)}}catch(x){for(const e of ok)await skryj(e.id,!on).catch(()=>{});throw x}}
+const jmena=l=>l.length>3?l.slice(0,2).map(e=>e.name).join(', ')+` a ${pl(l.length-2,'další','další','dalších')}`:l.map(e=>e.name).join(', ').replace(/, ([^,]*)$/,' a $1');
+// Ke kartě patří všechny moje cviky se stejným názvem nebo kresbou, odeberou se naráz. Zapamatují se (localStorage kn), ať + vrátí právě tyhle.
+const kSkryte=k=>{const l=mujeF(exs.filter(e=>e.hidden))(KAT.get(k)),z=store.get('kn',{})?.[k],m=Array.isArray(z)?l.filter(e=>z.includes(e.id)):[];return m.length?m:l};
+const zpetB=(l,on)=>async()=>{try{await skryjVse(l,on)}catch{return toast(NOSPACE)}if($('#items'))items();else render()};
+async function knRem(k){
+  const l=mujeF()(KAT.get(k));if(!l.length)return;const ids=l.map(e=>e.id),n=l.some(e=>entries(e).length),pl_=plans().filter(p=>p.x.some(x=>ids.includes(x))).map(p=>p.n);
+  try{await skryjVse(l,true)}catch{return toast(NOSPACE)}
+  store.set('kn',{...store.get('kn',{}),[k]:ids});items();
+  toast(`Odebráno: ${jmena(l)}.${n?' Zápisy zůstaly schované.':''}${pl_.length?` V ${pl_.length>1?'trénincích':'tréninku'} ${pl_.join(', ')} ${l.length>1?'zůstávají':'zůstává'}.`:''}`,zpetB(l,false))}
 async function knAdd(k){
-  const st=mujF(exs.filter(e=>e.hidden))(KAT.get(k));
-  if(st){try{await skryj(st.id,false)}catch{return toast(NOSPACE)}items();return toast(`Zpátky v Moje cviky: ${st.name}${entries(st).length?', i se zápisy':''}`,async()=>{try{await skryj(st.id,true)}catch{return toast(NOSPACE)}if($('#items'))items();else render()})}
+  const l=kSkryte(k);
+  if(l.length){try{await skryjVse(l,false)}catch{return toast(NOSPACE)}items();return toast(`Zpátky v Moje cviky: ${jmena(l)}${l.some(e=>entries(e).length)?', i se zápisy':''}`,zpetB(l,true))}
   let id;try{[id]=await addKat([k])}catch{return toast(NOSPACE)}
   items();$(`[data-go="cvik-${id}"]`)?.focus({preventScroll:true});
   toast(`Přidáno do Moje cviky: ${KAT.get(k).n}`,async()=>{const e=byId(id);if(!e||entries(e).length||pending[id]||drafts[id])return toast('Cvik už má zápis, zůstává.');try{await ULOZISTE.many('cviky',[[id,null]])}catch{return toast('Vrácení se nepovedlo.')}exs=exs.filter(x=>x.id!==id);if($('#items'))items();else render()})}
@@ -633,8 +642,9 @@ function items(){
   const BD={up:'▲ Lepší',down:'▼ Slabší',same:'= Stejně'};
   $('#items').innerHTML=l.length?[...new Set([...(cv==='m'&&sg||[]).filter(g=>l.some(e=>e.group===g)),...l.map(e=>e.group)])].map(g=>`<div class="row hsr"><h2 class="x">${esc(g)}</h2>${words.length?'':sr('cv-'+g,g)}</div>${!words.length&&zab('cv-'+g)?'':`<ul class="cards">${l.filter(e=>e.group===g).map(ex=>{const a=entries(ex),e=last(a),c=e?compare(a[a.length-2],e):null,done=e?.d===t;
     const bd=done?(den?'✓ Zapsáno':'✓ Dnes')+(c?' '+BD[c.k].slice(2).toLowerCase():''):drafts[ex.id]?'Rozepsáno':c?BD[c.k]:'';
-    return`<li><button class="card ${gc(g)}" data-go="cvik-${esc(ex.id)}">${pic(ex,.8)}<b>${esc(ex.name)}</b>${bd?`<span class="bd ${done?'done':''}">${bd}</span>`:''}</button>${hvz(ex)}${drafts[ex.id]?`<button class="back" data-reset="${esc(ex.id)}" aria-label="Vrátit zpět rozepsané: ${esc(ex.name)}">↶ Vrátit zpět</button>`:''}</li>`}).join('')}</ul>`}`).join('')
+    return`<li><button class="card ${gc(g)}" data-go="cvik-${esc(ex.id)}">${pic(ex,.8)}<b>${esc(ex.name)}</b>${bd?`<span class="bd ${done?'done':''}">${bd}</span>`:''}</button>${hvz(ex)}${ex.hidden?`<button class="back" data-vrat="${esc(ex.id)}" aria-label="Vrátit do Moje cviky: ${esc(ex.name)}">Vrátit</button>`:drafts[ex.id]?`<button class="back" data-reset="${esc(ex.id)}" aria-label="Vrátit zpět rozepsané: ${esc(ex.name)}">↶ Vrátit zpět</button>`:''}</li>`}).join('')}</ul>`}`).join('')
     :`<p class="empty">${exs.length?cv==='o'&&!words.length?'Zatím tu nic není. V Moje cviky klepni u cviku na hvězdičku a najdeš ho tady.':words.length?'Mezi tvými cviky to není. Zkus jiný název, nebo celou knihovnu.':'Tady zatím žádný cvik nemáš. Přidej si ho z knihovny.':'Zatím tu nejsou žádné cviky.'}</p>${exs.length&&(cv==='m'||words.length)?`<button class="tsave" data-cvv="k">${words.length?'Hledat v knihovně':'Otevřít knihovnu'}</button>`:''}`;
+  if(cv==='m'&&group!=='Skryté'&&!words.length)$('#items').insertAdjacentHTML('beforeend',skrB());
 }
 /* ---------- rozdělení tréninku ---------- */
 const putSplit=(k,v)=>put('telo-rozdeleni',k,v);
@@ -1113,8 +1123,8 @@ $('#kdlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 // Přidá cviky z katalogu mezi moje, vrátí jejich id
 async function addKat(keys){
   // Cvik, který byl dřív odebraný nebo skrytý, se jen vrátí i se zápisy
-  const zp=mujF(exs.filter(e=>e.hidden)),zpet=new Map(keys.map(k=>[k,zp(KAT.get(k))]).filter(x=>x[1]));for(const e of new Set(zpet.values()))await skryj(e.id,false);
-  if(zpet.size){const nove=keys.filter(k=>!zpet.has(k)),ids=nove.length?await addKat(nove):[];return keys.map(k=>zpet.get(k)?.id||ids[nove.indexOf(k)])}
+  const zpet=new Map(keys.map(k=>[k,kSkryte(k)]).filter(x=>x[1].length));for(const e of new Set([...zpet.values()].flat()))await skryj(e.id,false);
+  if(zpet.size){const nove=keys.filter(k=>!zpet.has(k)),ids=nove.length?await addKat(nove):[];return keys.map(k=>zpet.get(k)?.[0].id||ids[nove.indexOf(k)])}
   let o=Math.max(0,...exs.map(e=>e.order||0));
   const l=GROUPS.flatMap(g=>keys.map(k=>KAT.get(k)).filter(x=>x.g===g)).map(x=>[db.collection('cviky').doc().id,{name:x.n,group:x.g,step:2.5,goal:12,note:'',pic:x.p,hidden:false,order:o+=10,log:{},base:null}]),ids=l.map(x=>x[0]);
   await ULOZISTE.many('cviky',l);
@@ -1219,6 +1229,8 @@ $('#app').addEventListener('click',ev=>{
   if(s.cvv){if(s.cvv==='k'&&cvV!=='k')lg='';cvV=s.cvv;store.set('cvv',cvV);if(b.closest('.cvs')){q='';$('#q').value=''}$('#chips').scrollLeft=0;$('.cvs').outerHTML=cvSeg();items();return $(`.cvs [data-cvv=${cvV}]`)?.focus({preventScroll:true})}
   if(s.kadd)return knAdd(s.kadd);
   if(s.krem)return knRem(s.krem);
+  if(s.vrat)return vrat(s.vrat);
+  if('skr'in s){cvV='m';store.set('cvv',cvV);split='Vše';store.set('split',split);group='Skryté';q='';listScreen();return scrollTo(0,Math.max(0,$('#items').getBoundingClientRect().top+scrollY-260))}
   if('own'in s)return dialog(null);
   if(s.g){group=s.g;store.set('group',group);q='';$('#q').value='';return items()}
   if(s.ser)return series(+s.ser);
