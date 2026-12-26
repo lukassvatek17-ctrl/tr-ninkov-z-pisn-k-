@@ -50,7 +50,7 @@ const apply=()=>{const o=ulozene();store.set('barvy',o);nastav(o)};
 function zmen(o,text){const s=ulozene(),stare=Object.fromEntries(Object.keys(o).map(k=>[k,s[k]||null]));putAll(Object.entries(o).map(([k,x])=>['telo-barvy',k,x]));apply();
   if(text)toast(text,()=>{putAll(Object.entries(stare).map(([k,x])=>['telo-barvy',k,x]));apply();h.redraw()})}
 const KN=['Push','Pull','Legs','Upper','Lower','Hrudník','Záda','Ramena','Ruce'],KK=['k0','k1','k2','k3','k4','k5','k7','k6','k8'];
-const JMENA={...Object.fromEntries(KK.map((k,i)=>[k,KN[i]])),...Object.fromEntries(GROUPS.map((g,i)=>['g'+i,g])),bg:'Pozadí',head:'Záhlaví',gold:'Pruh, rámečky a zvýraznění',btn:'Tlačítka',dnes:'Karta Dnes je na řadě',lt:'Tréninky a cviky',tr:'Tréninky',pr:'Rekordy',st:'Tělo',us:'Úspěchy a kamarádi',ns:'Nastavení'};
+const JMENA={...Object.fromEntries(KK.map((k,i)=>[k,KN[i]])),...Object.fromEntries(GROUPS.map((g,i)=>['g'+i,g])),bg:'Pozadí',head:'Záhlaví',gold:'Pruh, rámečky a zvýraznění',btn:'Tlačítka',dnes:'Karta Dnes je na řadě',lt:'Cvičení',tr:'Kalendář',pr:'Rekordy',st:'Tělo',us:'Úspěchy a kamarádi',ns:'Nastavení'};
 const SEK=[['Vzhled aplikace',ZAKL],['Druhy tréninku',KK],['Partie',GROUPS.map((g,i)=>'g'+i)],['Záložky',ZALO]];
 const mob=o=>`<span class="bvm" aria-hidden="true" style="${Object.entries(vars(o)).map(([k,x])=>k+':'+x).join(';')}"><i class="bh"></i><i class="bs"></i><i class="bb"></i></span>`;
 const puvodni=()=>Object.fromEntries(VZH.map(k=>[k,VYCH[k]]));
