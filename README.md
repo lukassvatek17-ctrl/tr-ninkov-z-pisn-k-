@@ -35,7 +35,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `kamaradi.js` | kamarádi: profil, kód, žebříček, jen po zapnutí |
 | `rekordy.js` | osobní rekordy: cvik, kila a datum |
 | `hlasky.js` | velké hlášky za milníky a jejich kresby |
-| `vyzvy.js` | výzvy mezi dvěma kamarády v procentech |
+| `vyzvy.js` | výzvy mezi dvěma kamarády (procenta, váha, zadaná váha, opakování, tréninky) |
 | `upozorneni.js` | upozornění pod zvonečkem |
 | `firestore.rules` | pravidla ve Firebase, kdo co smí číst a měnit |
 | `zaloha.js` | záloha a obnovení |
