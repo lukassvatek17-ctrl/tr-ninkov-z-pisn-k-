@@ -49,6 +49,8 @@ function vyvoj(l){
 function karta(x){
   const T=x.k?'button':'div',c=x.k&&cile().find(y=>kl(y)===x.k&&!y.s),v=vyvoj(x.l),p=c?Math.max(0,Math.min(100,(x.b.w-(c.z||0))/(c.w-(c.z||0))*100)):0;
   return`<li ${x.k?`data-karta="pr:${esc(x.k)}"`:''}><${T} class="pk ${h.gc(x.b.g)}" ${x.k?`data-rk="${esc(x.k)}"`:''}><span class="pkh"><span class="x"><span class="rn">${esc(x.n)}</span><b class="num">${f(x.b.w)}<small>kg</small></b></span>${h.pic(ex(x.b))}</span><span class="pkc"><span class="num">📅 ${dm(x.b.d)}, ${pred(x.b.d)}</span>${x.z?`<span class="lep num">📈 +${f(x.z)} kg od ${kr(x.o)}</span>`:'<span>🌱 první PR</span>'}</span>${v}${c?`<span class="pkg"><span class="clb"><i style="width:${p.toFixed(0)}%"></i></span><small>🎯 cíl ${kg(c.w)} do ${kr(c.d)}, ${zbyva(c,x)}</small></span>`:''}</${T}></li>`}
+// Nová PR od daného dne: jen ta, která překonala předchozí, nebo první u cviku
+const nove=od=>groups().flatMap(x=>{let b=0;return x.l.filter(y=>{const o=b,lep=y.w>b;if(lep){b=y.w;y.z=o?Math.round((y.w-o)*100)/100:0}return lep&&y.d>=od})}).map(y=>({n:y.n,g:y.g,p:y.p,w:y.w,d:y.d,z:y.z}));
 let vse=false;
 /* ---------- kamarádi ---------- */
 // Co odejde, když to člověk povolí: [název, partie, kresba, [[kg, datum]…]]
@@ -213,5 +215,5 @@ function click(b){const s=b.dataset;
   if('rvse'in s){vse=!vse;const y=scrollY;screen();if(vse)scrollTo(0,y);return true}
   if(s.rday||s.rmon){if(s.rday)on=s.rday;else{mon=Math.max(0,mon+ +s.rmon);on=''}const y=scrollY;screen();scrollTo(0,y);return true}
   return false}
-return{maVykon,muj,zTreninku,zapis:(x,w,d)=>put('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{n:x.n,g:x.g,p:x.p,w,d}),klice:()=>groups().map(x=>x.k),poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,zMenu,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
+return{nove,maVykon,muj,zTreninku,zapis:(x,w,d)=>put('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{n:x.n,g:x.g,p:x.p,w,d}),klice:()=>groups().map(x=>x.k),poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,zMenu,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
 };

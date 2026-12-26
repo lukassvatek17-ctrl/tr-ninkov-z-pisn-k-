@@ -52,6 +52,7 @@ const K={
   'us:blizko':['','Odznaky, ke kterým ti chybí nejmíň. Klepni a uvidíš, co ještě udělat.','XP, levely a odznaky'],
   'us:posledni':['','Odznaky, které jsi dostal nedávno.','XP, levely a odznaky'],
   'us:xp':['Za co jsou XP','Přehled, kolik XP je za co. Klepnutím ho rozbalíš.','XP, levely a odznaky'],
+  'km:zed':['','Nová PR a vyhrané výzvy tvoje i kamarádů. Dáš reakci nebo napíšeš komentář. Svoji zeď si zapínáš sám.','Přidej kamaráda'],
   'km:zvi':['','Pošli kamarádovi odkaz na aplikaci. Až zapíše první trénink, dostanete oba XP.','Přidej kamaráda'],
   'km:parta':['','Kdo má z vaší party nejvíc XP. Klepni na hráče a uvidíš jeho profil.','Porovnej se s kamarády'],
   'km:kam':['','Tvoji kamarádi. Klepnutím otevřeš profil, tlačítky je podpoříš nebo vyzveš.','Přidej kamaráda'],

@@ -4,6 +4,38 @@ service cloud.firestore {
   match /databases/{db}/documents {
     function me() { return request.auth.uid; }
     function inn() { return request.auth != null; }
+    // >>> Zeď kamarádů a podněty. Místo TVURCE vloží aplikace označení tvůrce (adresa #tvurce).
+    // Nastavení zdi: jestli je zapnutá a kdo pod ni nesmí psát. Vidí ho jen majitel.
+    match /zed/{v} {
+      allow get, delete: if inn() && me() == v;
+      allow create, update: if inn() && me() == v && request.resource.data.keys().hasOnly(['ano', 'blok']) && request.resource.data.keys().hasAll(['ano', 'blok'])
+        && request.resource.data.ano is bool && request.resource.data.blok is list && request.resource.data.blok.size() <= 100;
+      // Reakce a komentáře: čtou je potvrzení kamarádi majitele, píšou jen pod zapnutou zeď a pod svou přezdívkou
+      match /k/{id} {
+        function vidi() { return me() == v || (friends(v) && get(path('zed', v)).data.ano == true); }
+        function smi() { return get(path('zed', v)).data.ano == true && !(me() in get(path('zed', v)).data.blok); }
+        function dobre(d) {
+          return d.keys().hasOnly(['od', 'n', 'p', 't', 'c']) && d.keys().hasAll(['od', 'n', 'p', 't', 'c'])
+            && d.od == me() && d.c == request.time && d.n == get(path('lide', me())).data.n
+            && d.p is string && d.p.matches('^[pv][A-Za-z0-9_-]{1,60}$') && d.t is string && d.t.size() > 0 && d.t.size() <= 200
+            && (id == 'r_' + me() + '_' + d.p ? d.t in ['💪', '🔥', '👏'] : id.matches('^k[a-z0-9]{8,30}$'));
+        }
+        allow read: if inn() && vidi();
+        allow create: if inn() && vidi() && smi() && dobre(request.resource.data);
+        allow update: if inn() && vidi() && smi() && resource.data.od == me() && id == 'r_' + me() + '_' + resource.data.p && dobre(request.resource.data);
+        allow delete: if inn() && (me() == v || resource.data.od == me());
+      }
+    }
+    // Podněty: poslat může každý přihlášený, číst a mazat jen tvůrce. Nejvýš deset nepřečtených od jednoho.
+    match /podnety/{id} {
+      allow read, delete: if inn() && me() == 'TVURCE';
+      allow create: if inn() && id.matches('^' + me() + '_[0-9]$')
+        && request.resource.data.keys().hasOnly(['k', 't', 'n', 'v', 'c']) && request.resource.data.keys().hasAll(['k', 't', 'n', 'v', 'c'])
+        && request.resource.data.k in ['n', 'c'] && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 1000
+        && request.resource.data.n is string && request.resource.data.n.size() <= 20 && request.resource.data.v is string && request.resource.data.v.size() <= 20
+        && request.resource.data.c == request.time;
+    }
+    // <<<
     function path(c, id) { return /databases/$(db)/documents/$(c)/$(id); }
     function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
     function friends(u) { return exists(path('pratele', pair(me(), u))) && get(path('pratele', pair(me(), u))).data.ok == true; }
