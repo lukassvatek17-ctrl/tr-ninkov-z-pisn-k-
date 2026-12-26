@@ -69,7 +69,7 @@ function news(old,l,known){
     if(x.z?.ok&&x.z.od!==x.uid&&o?.z&&!o.z.ok)ev.push({i:'srdce',n:`${x.n} s tebou jde cvičit`,s:`${x.z.n}, ${den(x.z.d)}`,g:'treninky'});
     if(x.ne&&!o?.ne)ev.push({i:'srdce',n:`Pozvánka odmítnutá: ${x.n}`,s:`${x.ne.n}, ${den(x.ne.d)}`,g:'kamaradi'});
     if(x.ok&&x.p===today()&&o?.p!==x.p)ev.push({i:'lide',n:`Podpora od: ${x.n} 💪`,g:'kamaradi'})}
-  if(ev.length)h.upo(...ev);
+  if(h.upoOff())return;if(ev.length)h.upo(...ev);
   const r=l.find(x=>!x.ok&&!x.moje&&!was(x.id));if(r)return toast(`${r.n} si tě chce přidat do kamarádů`,()=>h.go('kamaradi'),'Ukázat');
   const a=l.find(x=>x.ok&&x.moje&&was(x.id)&&!was(x.id).ok);if(a)return toast(`${a.n} tě má v kamarádech`,()=>h.go('kamaradi'),'Ukázat');
   const z=l.find(x=>ceka(x)&&!ceka(was(x.id)));if(z)return toast(`${z.n} tě zve na trénink`,()=>h.go('kamaradi'),'Ukázat');
