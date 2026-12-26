@@ -6,6 +6,9 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'U údajů InBody je malé i. Klepni na něj, nebo název podrž, a uvidíš, co znamená, jaké rozmezí je dobré pro tvůj věk a pohlaví a kde jsi ty.',
+    'Sken InBody jde vybrat z nabídky přímo u čísel i u postavy. Nejnovější je první a je u něj Aktuální.',
+    'Ukončit trénink je červené a Pozastavit oranžové.',
     'V InBody mají čísla i postava u nejnovějšího skenu štítek Aktuální. Od staršího se vrátíš tlačítkem Ukázat aktuální.',
     'Kamarádi jsou přehlednější. Nahoře je, co čeká na tvoji odpověď, pod tím kamarádi a co dnes cvičí. Zeď, Výzvy a Žebříček mají jeden přepínač a kamaráda přidáš tlačítkem Přidat.',
     'Když trénink běží, vidíš nahoře na každé záložce jeho název, čas a kruh, který se plní hotovými cviky. Klepnutím ho otevřeš, vedle ho jde pozastavit.',
@@ -201,7 +204,9 @@ const L=[
     ['V Těle otevři <b>Jídlo</b> a nastav si denní makra.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],2,2),rad('Bílkoviny','150 g'),rad('Sacharidy','300 g'),rad('Tuky','70 g')])],
     ['V <b>Dnes</b> nahraj screenshot z Kalorických tabulek.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],0),tx('Jídlo'),T(btn('Nahrát screenshot')),ob('Zapsat ručně')])],
     ['Máš InBody? Dej <b>Přidat nový sken</b> a zkontroluj čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),T(zl('Přidat nový sken')),rad('Svaly','35,0 kg'),rad('Tuk','15,0 %')])],
-    ['Klepni na <b>měření</b> v ose nebo v kalendáři a uvidíš jeho čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),hl('Kdy jsi byl na měření'),z('mk-q','<span>1</span>','<span>2</span>',T('<span>3</span>'),'<span>?</span>'),rad('Svaly','+0,5 kg'),rad('Tuk','−0,8 %')])]],[
+    ['Klepni na <b>měření</b> v ose nebo v kalendáři a uvidíš jeho čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),hl('Kdy jsi byl na měření'),z('mk-q','<span>1</span>','<span>2</span>',T('<span>3</span>'),'<span>?</span>'),rad('Svaly','+0,5 kg'),rad('Tuk','−0,8 %')])],
+    ['Nevíš, co číslo znamená? Klepni na <b>i</b>, nebo název podrž.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),T(rad('SMI ⓘ','8,4')),hl('Index svalů'),tx('Svaly rukou a nohou na výšku. Dobré je 7 a víc.')])]],[
+    'Rozmezí u údajů InBody se řídí věkem, pohlavím a výškou z Nastavení. U každého je napsaný zdroj. Kde spolehlivé rozmezí není, ukáže se jen vysvětlení. Je to orientační, ne lékařská rada.',
     'Další měření se počítá samo, 4 týdny po posledním skenu. Přes Změnit datum si dáš vlastní termín. Platí do dalšího skenu, pak se zase počítá samo.',
     'Špatné datum u skenu opravíš tak, že sken vybereš a dáš Upravit sken. Když v ten den už jiný sken je, nic se nepřepíše.',
     'Nahrané listy jsou jen v telefonu, v záloze ani na účtu nejsou. Když měníš telefon, ulož si je jinam přes Sdílet nebo uložit. Když ke staršímu skenu přidáš jeho list, doplní se z něj chybějící čísla a ostatní zůstanou.',
