@@ -40,7 +40,7 @@ function html(){
   <section class="fbox"><h2>Velikost písma</h2>${seg('pismo',PISMO)}<h2 style="margin-top:20px">Tvar karet a tlačítek</h2>${seg('tvar',TVAR)}</section>
   <section class="fbox"><h2>Ikony záložek</h2>${seg('ikony',[['','Čárové'],['k','Kreslené'],['e','Emoji']])}${D.ikony==='e'?`<p class="dim note">Klepni na záložku a vyber jí jiné emoji.</p>${emoRad('t',nav.map(x=>[x[0],zal(x[0]),x[2]]))}`:''}</section>
   <section class="fbox"><h2>Emoji u nadpisů</h2>${seg('em',[['','Zapnuté'],['n','Vypnuté']])}${D.em==='n'?'':`<p class="dim note">Klepni na nadpis a vyber mu jiné emoji.</p>${emoRad('h',Object.entries(NADP).map(([k,[e,n]])=>[k,emo(D['h_'+k])||e,n]))}`}</section>
-  <section class="fbox"><h2>Pořadí záložek dole</h2><ul class="rows rzp">${nav.map((x,i)=>`<li class="row"><b class="x">${esc(x[2])}${h.vidi(x)?'':' <small class="dim">vypnutá</small>'}</b><button data-rzm="${x[0]}" data-o="-1" ${i?'':'disabled'} aria-label="${esc(x[2])} doleva">↑</button><button data-rzm="${x[0]}" data-o="1" ${i<nav.length-1?'':'disabled'} aria-label="${esc(x[2])} doprava">↓</button></li>`).join('')}</ul><p class="dim note">Nahoře je záložka, která bude dole úplně vlevo.</p></section>
+  <section class="fbox"><h2>Pořadí záložek dole</h2><ul class="rows rzp">${nav.map((x,i)=>`<li class="row"><b class="x">${esc(x[2])}${h.vidi(x)?'':' <small class="dim">vypnutá</small>'}</b><button data-rzm="${x[0]}" data-o="-1" ${i?'':'disabled'} aria-label="${esc(x[2])} doleva">↑</button><button data-rzm="${x[0]}" data-o="1" ${i<nav.length-1?'':'disabled'} aria-label="${esc(x[2])} doprava">↓</button></li>`).join('')}</ul><p class="dim note">Nahoře je záložka, která bude dole úplně vlevo. Řádek můžeš i podržet a přetáhnout.</p></section>
   <section class="fbox"><h2>Co se otevře první</h2><div class="chips rzs" role="group" aria-label="První obrazovka">${st.map(([v,n])=>`<button data-rzk="start" data-v="${v}" aria-pressed="${(D.start||'')===v}">${esc(n)}</button>`).join('')}</div></section>
   <button class="tsave" data-rzr>Vrátit celé rozhraní na původní</button>`}
 function okno(k){
@@ -56,7 +56,9 @@ function click(b){const s=b.dataset;
     const q=o=>document.querySelector(`[data-rzm="${s.rzm}"][data-o="${o}"]:not(:disabled)`);(q(s.o)||q(-s.o))?.focus({preventScroll:true});return true}
   if('rzr'in s){const o=D,vr=h.barvy.vse();zmen(Object.fromEntries(Object.keys(o).map(k=>[k,null])));toast('Rozhraní je zase původní',()=>{vr();zmen(o)});return true}
   return h.barvy.click(b)}
-return{apply,html,click};
+// Přetažení v seznamu pořadí
+function presunZ(a,b){const v=presun(poradi(NAV).map(x=>x[0]),a,b).join();zmen({lista:v===NAV.map(x=>x[0]).join()?null:v})}
+return{apply,html,click,presun:presunZ};
 };
 return{make,EM,zal,kres,poradi,start:()=>typeof D.start==='string'&&/^[a-z]+$/.test(D.start)?D.start:''};
 })(),EM=ROZHRANI.EM;

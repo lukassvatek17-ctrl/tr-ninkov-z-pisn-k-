@@ -1,7 +1,7 @@
-/* Krátká animovaná ukázka, co aplikace umí. Sama se ukáže jednou, když novou aplikaci někdo poprvé otevře,
+/* Krátká animovaná ukázka, co aplikace umí. Nabídne ji úvod pro nové uživatele (uvod.js),
    potom je k přehrání v Nastavení > Průvodce aplikací. Data v obrázcích jsou vymyšlená. */
 const UKAZKA=h=>{
-const{$,store}=h,{T,z,hl,btn,ob,tx,seg,cv,dva,rad,mob}=h.obr,DOBA=4400;
+const{$}=h,{T,z,hl,btn,ob,tx,seg,cv,dva,rad,mob}=h.obr,DOBA=4400;
 // a(zpoždění, prvek): prvek přiletí až za chvíli
 const a=(d,x)=>`<span class="ua" style="--d:${d}s">${x}</span>`,po=(d,x)=>`<span class="uk" style="--d:${d}s">${x}</span>`;
 const S=[
@@ -33,10 +33,5 @@ function hraj(po){const g=d();i=0;stoj=false;g.innerHTML='<div class="uin"></div
   const skryt=()=>{if(document.hidden)pauza(true)};document.addEventListener('visibilitychange',skryt);
   g.onclose=()=>{g.onclose=null;clearTimeout(cas);cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',skryt);g.replaceChildren();po?.()};
   g.showModal();$('#uk-t').focus({preventScroll:true})}
-// Jednou a jen v prázdné aplikaci. Kdo už v ní něco má, tomu se nevnucuje.
-function poprve(){
-  if(store.get('ukazka',0))return;const v=h.stav();if(v==='ne')return store.set('ukazka',1);
-  if(v==='cekej'||document.querySelector('dialog[open]'))return;
-  store.set('ukazka',1);hraj()}
-return{hraj,poprve,pocet:S.length};
+return{hraj,pocet:S.length};
 };
