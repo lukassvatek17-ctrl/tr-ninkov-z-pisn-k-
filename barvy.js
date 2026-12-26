@@ -23,7 +23,7 @@ const ZALO=['lt','tr','pr','st','us','ns'];
 const druh=k=>/^k\d$/.test(k)?'k':/^g\d$/.test(k)?'g':ZALO.includes(k)?'o':k;
 const uprav=(k,x)=>HEX.test(x)?PRAV[druh(k)](x.toLowerCase()):null;
 const VYCH={k0:'#e8758f',k1:'#5bb385',k2:'#e18f47',k3:'#6aaee8',k4:'#afd872',k5:'#f4bab4',k6:'#ceb785',k7:'#86d4d8',k8:'#ab8066',
-  g0:'#2a62a0',g1:'#4d7a26',g2:'#b53d3d',g3:'#a06212',g4:'#0a8078',g5:'#8f3f74',g6:'#4a566b',bg:'#1e1f22',head:'#000000',gold:'#ffd02b',btn:'#2f7d1f',dnes:'#f7c72e',lt:'#7fd462',tr:'#7fd462',pr:'#ff9069',st:'#4fd0e6',us:'#ffd02b',ns:'#cdd5e3',sbg:'#ffffff',shead:'#ffffff'};
+  g0:'#2a62a0',g1:'#4d7a26',g2:'#b53d3d',g3:'#a06212',g4:'#0a8078',g5:'#7d4e3a',g6:'#4a566b',bg:'#1e1f22',head:'#000000',gold:'#ffd02b',btn:'#2f7d1f',dnes:'#f7c72e',lt:'#7fd462',tr:'#7fd462',pr:'#ff9069',st:'#4fd0e6',us:'#ffd02b',ns:'#cdd5e3',sbg:'#ffffff',shead:'#ffffff'};
 // Původní barvy, které jsou ve světlém režimu jiné
 const VYCHS={lt:'#2a7a12',tr:'#2a7a12',pr:'#b0431b',st:'#0a6c80',us:'#8a6500',ns:'#4b5669'},vy=k=>L&&VYCHS[k]||VYCH[k];
 // Proměnné stránky pro jednu barvu, u některých i odvozené odstíny
