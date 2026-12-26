@@ -4,7 +4,7 @@ const NABIDKA=h=>{
 const{$,esc,toast,byId,plans,planBy,clean,putPlan}=h;
 const I={up:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',ob:'<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.900-5.300-2.900-5.300 2.900 1.100-5.900-4.300-4.100 5.900-.8z"/>',pr:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500a4 4 0 0 0 4 4.500M17 5.500h3.500a4 4 0 0 1-4 4.500M12 14v4M8 20.500h8"/>',tr:'<path d="M4 6h10M4 12h10M4 18h6M18 11v8M14 15h8"/>',sw:'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',mi:'<circle cx="12" cy="12" r="8.500"/><path d="M8 12h8"/>',sk:'<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM4 4l16 16"/>',vr:'<path d="M4 9h10a5.500 5.500 0 0 1 0 11H8M8 5 4 9l4 4"/>',pl:'<path d="M12 5v14M5 12h14"/>',sm:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
 function najdi(t){
-  if(!t.closest?.('#app'))return null;const l=t.closest('.plan-l li');
+  if(!t.closest?.('#app'))return null;const l=t.closest('.plan-l li[data-i]');
   if(l){const p=planBy(h.view().id),i=+l.dataset.i,x=p?.x[i];if(x===undefined)return null;return{el:l,plan:p.id,i,x,id:typeof x==='string'?h.swapOf(p,x)||x:null}}
   const b=t.closest('#items .cards li,.knl li,[data-go^="cvik-"]');if(!b)return null;
   const k=b.querySelector('[data-krem]')?.dataset.krem||b.querySelector('[data-kadd]')?.dataset.kadd,ids=k?h.moje(k).map(e=>e.id):[];if(k)return ids.length===1?{el:b,id:ids[0]}:{el:b,k,ids};
@@ -18,14 +18,14 @@ function odebrat(c){const p=planBy(c.plan);if(!p||p.x[c.i]===undefined)return;co
 function otevri(c){
   const g=$('#ndlg'),e=c.id&&byId(c.id),kat=c.k&&h.kat(c.k),p=c.plan&&planBy(c.plan),a=[],add=(i,t,f,o={})=>a.push({i,t,f,...o});
   const vyber=dej=>{const l=plans().filter(q=>!e||!q.x.includes(e.id));obsah('Do kterého tréninku?',l.map(q=>({i:'tr',t:q.n,s:h.cviku(h.pocet(q)),f:()=>dej(q.id)})))};
-  if(p&&e)add('sw','Dnes vyměnit nebo vynechat',()=>h.swap(p.id,c.x));
+  if(p&&e){add('sw','Dnes vyměnit',()=>h.swap(p.id,c.x),{s:'Trénink zůstane, jak je'});if(h.swapOf(p,c.x)!==0)add('mi','Odebrat jen dnes',()=>h.dnesPryc(p.id,c.x))}
   if(e){
     add('up','Upravit cvik',()=>h.dialog(e));
     if(!h.hid('ob'))add('ob',h.fav(e.id)?'Odebrat z oblíbených':'Přidat do oblíbených',()=>h.obl(e.id));
     if(!h.hid('tp')&&!h.hid('rm')){const r=h.pr(e);add('pr',r?'Ukázat PR':'Přidat do PR',()=>h.klikPr(e),{s:r?`${h.f(r.w)} kg`:''})}
     if(!e.hidden&&plans().some(q=>!q.x.includes(e.id)))add('tr','Přidat do tréninku',()=>vyber(q=>doTreninku(q,e.id)),{dal:1});
   }
-  if(p)add('mi',`Odebrat z tréninku ${p.n}`,()=>odebrat(c),{s:e?'Cvik i zápisy zůstanou':''});
+  if(p)add('mi',`Odebrat natrvalo z tréninku ${p.n}`,()=>odebrat(c),{s:e?'Cvik i zápisy zůstanou':''});
   if(e){add(e.hidden?'vr':'sk',e.hidden?'Vrátit do Moje cviky':'Skrýt cvik',()=>skryt(e,!e.hidden),{s:e.hidden?'':'Zápisy zůstanou, kdykoliv ho vrátíš'});add('sm','Smazat cvik',()=>h.smaz(e),{z:1})}
   else if(kat&&c.ids.length){for(const id of c.ids)add('up',byId(id).name,()=>otevri({id}),{dal:1});add('sk','Odebrat všechny z Moje cviky',()=>h.knRem(c.k),{s:'Zápisy zůstanou schované'})}
   else if(kat){add('pl','Přidat do Moje cviky',()=>h.knAdd(c.k));if(plans().length)add('tr','Přidat do tréninku',()=>vyber(async q=>{let id;if(await pokus(async()=>{[id]=await h.addKat([c.k])})&&id)doTreninku(q,id)}),{s:'Přidá se i do Moje cviky',dal:1})}
