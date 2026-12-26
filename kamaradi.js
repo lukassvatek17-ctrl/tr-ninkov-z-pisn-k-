@@ -8,7 +8,8 @@
 const KAMARADI=h=>{
 const{DB,DOCS,Chyba,call,auth,encF,decF}=SLUZBA;
 const{$,esc,f,pl,today,asDate,key,shift,store,telo,put,flush,toast,me}=h;
-const on=SLUZBA.on,ja=()=>telo.raw('kamaradi').ja||null;
+// Kamarády jde schovat v Nastavení (x_ka): nic se nenačítá ani neposílá, přihlášení a data zůstanou
+const on=()=>SLUZBA.on()&&!telo.hid('ka'),ja=()=>telo.raw('kamaradi').ja||null;
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rnd=(n,abc)=>{let s='';while(s.length<n)for(const x of crypto.getRandomValues(new Uint8Array(n)))if(s.length<n&&x<256-256%abc.length)s+=abc[x%abc.length];return s};
 const CODE=/^[A-HJ-NP-Z2-9]{10}$/,clean=s=>String(s||'').toUpperCase().replace(/.*#PRITEL-/s,'').replace(/[^A-Z0-9]/g,''),pretty=c=>`${c.slice(0,3)}-${c.slice(3,6)}-${c.slice(6)}`;
 const monday=()=>{const x=asDate(today());return key(shift(x,-(x.getDay()+6)%7))},yest=()=>key(shift(asDate(today()),-1));
@@ -55,7 +56,9 @@ async function share2(j){
 let st,running=null,err='',busy=false,at=0;
 const cache=()=>{const c=store.get('kam',null);return c&&c.uid===ja()?.uid?c:{uid:ja()?.uid,l:[]}};
 function sync(force){
-  if(!on()||!ja()||busy)return Promise.resolve();
+  if(!SLUZBA.on()||!ja()||busy)return Promise.resolve();
+  // Schovaní kamarádi: dopošle se jen změna soukromí, která se nestihla odeslat
+  if(!on())return!store.get('kam-dluh',0)?Promise.resolve():running??=(async()=>{try{await send();if(!denied)store.set('kam-dluh',0)}catch{}finally{running=null}})();
   return running??=(async()=>{const uid=ja().uid;try{await send();
     const old=cache(),l=(await pairs()).map(p=>{const o=p.lide.find(x=>x!==uid);return{id:p.id,uid:o,n:p.n[o]||'?',ok:p.ok,moje:p.od===uid,p:p.p?.[o]||'',ja:p.p?.[uid]||''}});
     const V=[],R=[];await Promise.all(l.filter(x=>x.ok).map(async x=>{try{x.d=await get('lide/'+x.uid);x.n=x.d.n}catch(e){if(e.k!=='neni'&&e.k!=='nesmi')throw e;x.d=null}
@@ -65,11 +68,11 @@ function sync(force){
       let o;try{o={at:Date.now(),d:JSON.parse((await get('sdilene/'+x.uid)).d)||{}}}catch(e){if(e.k==='sit')throw e;o={at:Date.now(),d:null,e:e.k}}seen.set(x.uid,o);if(o.d||o.e==='neni'||o.e==='nesmi')x.zv=o.d?.z===1;else x.zv=!!old.l.find(y=>y.uid===x.uid)?.zv;
       // Co z podrobností zůstane v telefonu pro žebříčky a kartu: nejlepší PR, počet přátel, dnešní trénink
       const S=o.d||o.e==='neni'||o.e==='nesmi'?o.d||{}:null,p=old.l.find(y=>y.uid===x.uid)||{};if(S){x.o=Array.isArray(S.o)?h.rekordy.nej(S.o):null;x.pp=arr([S.f])[0]?.[0];x.dn=dnes_(S)}else{x.o=p.o;x.pp=p.pp;x.dn=p.dn}V.push({u:x.uid,n:x.n,v:o.d?o.d.v:[]});if(o.d||o.e==='neni'||o.e==='nesmi')R.push({u:x.uid,n:x.n,o:o.d?.o})}));
-    if(ja()?.uid===uid){odmitl(l);store.set('kam',{uid,l,at:Date.now()});at=Date.now();err='';try{await share2(ja())}catch(e){if(e.k==='plno')throw e}const vy=[...h.vyzvy().take(V),...h.rekordy.novinky(R)];news(old.l,l,!!old.at);if(vy.length&&!h.upoOff()){h.upo(...vy);toast(vy[0].n,()=>h.go('kamaradi'),'Ukázat')}}
+    if(ja()?.uid===uid){odmitl(l);store.set('kam',{uid,l,at:Date.now()});at=Date.now();err='';try{await share2(ja());if(!denied)store.set('kam-dluh',0)}catch(e){if(e.k==='plno')throw e}if(!on())return;const vy=[...h.vyzvy().take(V),...h.rekordy.novinky(R)];news(old.l,l,!!old.at);if(vy.length&&!h.upoOff()){h.upo(...vy);toast(vy[0].n,()=>h.go('kamaradi'),'Ukázat')}}
   }catch(e){err=e.k||'jina'}finally{running=null;h.redraw()}})();
 }
 // Po uložení zápisu se výsledky pošlou s malým zpožděním, ať se nevolá po každém klepnutí
-const later=()=>{if(!on()||!ja())return;clearTimeout(st);st=setTimeout(()=>sync(),6000)};
+const later=()=>{if(!ja()||!on()&&!store.get('kam-dluh',0))return;clearTimeout(st);st=setTimeout(()=>sync(),6000)};
 function news(old,l,known){
   if(!known)return;const was=id=>old.find(x=>x.id===id),ev=[];
   for(const x of l){const o=was(x.id);
@@ -247,7 +250,7 @@ function click(b){
   const k=b.dataset.k,id=b.dataset.id;if(!k)return false;const read=()=>{if($('#k-n'))nm=$('#k-n').value;if($('#k-r'))rec=$('#k-r').checked;if($('#k-k'))draft=$('#k-k').value;const c=document.querySelectorAll('#app [data-v]');if(c.length)vis=Object.fromEntries([...c].map(x=>[x.dataset.v,x.checked]))};read();
   if(k==='kdo'){conf='';profile(id)}
   else if(k==='start')act(start,'Kamarádi jsou zapnutí',1);
-  else if(k==='posli'){const text=`Přidej si mě v Tréninkovém zápisníku. V záložce Úspěchy a kamarádi dej Kamarádi a zadej kód ${pretty(ja().kod)}`;if(navigator.share)navigator.share({text,url:link()}).catch(()=>{});else navigator.clipboard?.writeText(text+' '+link()).then(()=>toast('Pozvánka je zkopírovaná'),()=>toast('Opiš kamarádovi kód'))}
+  else if(k==='posli'){const text=`Přidej si mě v Tréninkovém zápisníku. V aplikaci otevři Kamarádi a zadej kód ${pretty(ja().kod)}`;if(navigator.share)navigator.share({text,url:link()}).catch(()=>{});else navigator.clipboard?.writeText(text+' '+link()).then(()=>toast('Pozvánka je zkopírovaná'),()=>toast('Opiš kamarádovi kód'))}
   else if(k==='pridej')act(async()=>{await add();await refresh()},'Žádost odeslaná',1);
   // Přítel kamaráda: žádost jde přes jeho kód, který se na obrazovce neukáže
   else if(k==='pratel'){const kod=b.dataset.kod;act(async()=>{const o=draft;draft=kod;try{await add(id)}catch(e){if(e.k==='neni')throw say('Tahle žádost teď nejde poslat. Zkus to později.');throw e}finally{draft=o}await refresh()},'Žádost odeslaná')}
@@ -261,13 +264,14 @@ function click(b){
   return true;
 }
 // Pozvánka z odkazu: kód se jen předvyplní, žádost odešle až člověk
-function invite(c){c=clean(c);if(!CODE.test(c)||!on())return;if(ja())draft=c;else store.set('kam-pozvan',c)}
+function invite(c){c=clean(c);if(!CODE.test(c)||!SLUZBA.on())return;if(!on())setTimeout(()=>toast('Kamarády máš schované. Zapni je v Nastavení, Zobrazení a kód se předvyplní.'),400);if(ja())draft=c;else store.set('kam-pozvan',c)}
 const input=t=>{if(t.id==='k-n')nm=t.value;else if(t.id==='k-k')draft=t.value;else if(t.id==='k-r')rec=t.checked;else if(t.dataset.v)vis={...(vis||ja()?.v||{}),[t.dataset.v]:t.checked}};
 const back=()=>{if(Date.now()-at>9e5)sync()};
-const share=()=>ja()?!!ja().f:null,setShare=v=>{save({...ja(),f:v});later()};
+const zmena=()=>{store.set('kam-dluh',1);later()};
+const share=()=>ja()&&on()?!!ja().f:null,setShare=v=>{save({...ja(),f:v});zmena()};
 // Totéž pro Nastavení: přepínače platí hned, ze služby se vypnuté smaže při nejbližším odeslání
 const priv=()=>{const j=ja();return j&&{n:j.n,r:!!j.r,f:!!j.f,...Object.fromEntries(SD.map(([k])=>[k,!!j.v?.[k]])),denied}};
-function setPriv(k,x){const j=ja();if(!j)return;vis=null;save(k==='r'||k==='f'?{...j,[k]:x}:{...j,v:{...(j.v||{}),[k]:x}});later()}
+function setPriv(k,x){const j=ja();if(!j)return;vis=null;save(k==='r'||k==='f'?{...j,[k]:x}:{...j,v:{...(j.v||{}),[k]:x}});zmena()}
 function setNick(t){const n=nick(t),j=ja();if(!n||!j)return false;nm='';save({...j,n});later();return true}
-return{me:()=>ja()?.uid||'',friends:()=>ja()?cache().l.filter(x=>x.ok):[],posli:(t,undo)=>{h.redraw(true);act(async()=>{await send();if(denied)throw say('Služba to nepovolila. Zkus to znovu.')}).then(()=>{if(!msg)toast(t,undo)})},zadosti:()=>!on()||!ja()?'':zadosti(cache().l.filter(x=>!x.ok&&!x.moje)),cekaji:()=>!on()||!ja()?'':stavy(cache().l.filter(x=>plati(x))),zve:()=>zve()+(on()&&ja()?h.vyzvy().zvou():''),pozvat,odpoved,hrac,SD,priv,setPriv,setNick,share,setShare,on,screen,click,input,sync,back,later,wait,invite,typing:()=>/^k-[nk]$/.test(document.activeElement?.id||'')};
+return{me:()=>ja()?.uid||'',friends:()=>ja()&&on()?cache().l.filter(x=>x.ok):[],posli:(t,undo)=>{h.redraw(true);act(async()=>{await send();if(denied)throw say('Služba to nepovolila. Zkus to znovu.')}).then(()=>{if(!msg)toast(t,undo)})},zadosti:()=>!on()||!ja()?'':zadosti(cache().l.filter(x=>!x.ok&&!x.moje)),cekaji:()=>!on()||!ja()?'':stavy(cache().l.filter(x=>plati(x))),zve:()=>zve()+(on()&&ja()?h.vyzvy().zvou():''),pozvat,odpoved,hrac,SD,priv,setPriv,setNick,share,setShare,on,screen,click,input,sync,back,later,wait,invite,typing:()=>/^k-[nk]$/.test(document.activeElement?.id||'')};
 };

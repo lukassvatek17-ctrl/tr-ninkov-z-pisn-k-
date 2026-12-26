@@ -6,7 +6,10 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'V Nastavení, Zobrazení jde vypnout jen Kamarádi, nebo jen Úspěchy.',
+    'V Uživatelském rozhraní má vlastní barvu každá záložka dole a taky karta Dnes je na řadě.',
     'V Cvicích se přepíná Moje cviky, Knihovna všech cviků a Oblíbené.',
+    'Nahoře v průvodci je krátká animovaná ukázka, co aplikace umí. Nováčkům se ukáže sama při prvním otevření.',
     'V Knihovně cvik odebereš klepnutím na ✓ Máš. Zápisy zůstanou schované.',
     'Když ke kartě v Knihovně patří víc tvých cviků, ukáže štítek jejich počet, třeba ✓ Máš 3, a klepnutím se odeberou všechny naráz. Skryté cviky mají tlačítko Vrátit.',
     'Tvoje vlastní cviky najdeš i v Knihovně, v části Moje vlastní.',
@@ -129,13 +132,15 @@ const L=[
   ['🎛️','Schovej, co nechceš','',[
     ['Nahoře v Nastavení otevři <b>Zobrazení</b>.',()=>mob(5,[hl('Nastavení'),seg(['Profil','Zobrazení','Ostatní'],0,1)])],
     ['<b>Vypni</b>, co nepoužíváš.',()=>mob(5,[z('mk-r','<b>Rekordy</b>','<u class="on"></u>'),z('mk-r','<b>Tělo</b>',T('<u></u>')),z('mk-r','<b>Kalendář</b>','<u class="on"></u>')])]],[
-    'Zápisy zůstanou a po zapnutí se vrátí.','Šipkou u nadpisu část jen sbalíš.']],
+    'Zápisy zůstanou a po zapnutí se vrátí.',
+    'Úspěchy a Kamarády jde vypnout každé zvlášť. Bez kamarádů zmizí i Rekordy s kamarády, pozvánky a jejich upozornění.',
+    'Když kamarády vypneš, nic nového se jim neposílá, ale dál vidí, co viděli naposled. Úplně zmizíš v Kamarádech dole přes Vypnout a smazat ze služby.','Šipkou u nadpisu část jen sbalíš.']],
   ['🎨','Změň si vzhled aplikace','',[
     ['V Nastavení otevři <b>Uživatelské rozhraní</b> a vyber si <b>vzhled</b>.',()=>mob(5,[T(ob('Uživatelské rozhraní')),hl('🎨 Barvy'),z('mk-q','<span style="background:#0b1a26">Moře</span>','<span style="background:#2f7d4f">Les</span>','<span style="background:#b5402a">Oheň</span>')])],
     ['Nebo klepni na jednu barvu, třeba <b>Push</b>.',()=>mob(5,[tx('Druhy tréninku'),z('mk-q',T('<span class="k0">Push</span>'),'<span class="k1">Pull</span>','<span class="k2">Legs</span>'),tx('Partie'),z('mk-q','<span class="mk-c g0">Záda</span>','<span class="mk-c g1">Ramena</span>')])],
     ['Vyber <b>odstín</b>. Změní se hned všude.',()=>mob(-1,[hl('🎨 Push'),z('mk-q','<span style="background:#e8758f">&nbsp;</span>','<span style="background:#ffb95e">&nbsp;</span>',T('<span style="background:#4fd0e6">&nbsp;</span>'),'<span style="background:#afd872">&nbsp;</span>'),btn('Hotovo')])],
     ['Níž změníš <b>písmo</b>, <b>tvar</b>, <b>ikony</b> i pořadí záložek.',()=>mob(5,[tx('Velikost písma'),seg(['Malé','Běžné','Větší'],2,2),tx('Tvar karet'),seg(['Hranaté','Kulaté'],1),tx('Ikony záložek'),seg(['Kreslené','Emoji'],0)])]],[
-    'Změnit jde každý druh tréninku i partie, pozadí, záhlaví, žlutý pruh, tlačítka a záložky Rekordy a Tělo.',
+    'Změnit jde každý druh tréninku i partie, pozadí, záhlaví, tlačítka, karta Dnes je na řadě, žlutý pruh s rámečky a každá záložka dole.',
     'Barvy se mění jen u tebe. Kamarádi mají svoje.',
     'Moc světlý nebo tmavý odstín aplikace trochu upraví, aby se text dobře četl.',
     'K původní barvě se vrátíš u každé zvlášť. Úplně dole jde vrátit celé rozhraní na původní.',
@@ -154,9 +159,10 @@ function list(){
   const w=plain(q).split(/\s+/).filter(Boolean),l=L.map((x,i)=>[x,i]).filter(([x])=>w.every(y=>plain(x[1]+' '+x[3].map(k=>holy(k[0])).join(' ')+' '+x[4].join(' ')).includes(y)));
   return l.map(([x,k])=>navod(x,k,w.length>0&&l.length<4||open.has(k))).join('')||'<p class="dim">Nic takového tu není. Zkus jiné slovo.</p>'}
 const html=()=>`<h2 class="gti">Průvodce aplikací</h2><p class="dim tsub">Co chceš udělat? Klepni a obrázky ti ukážou kam.</p>
+  <button class="uhr" data-ukaz><i aria-hidden="true">▶</i><span class="x"><b>Přehrát krátkou ukázku</b><small>co aplikace umí, půl minuty</small></span></button>
   <input id="pv-q" type="search" placeholder="Hledat, třeba spánek" aria-label="Hledat v průvodci" autocomplete="off" value="${esc(q)}"><div id="pv-l">${list()}</div>
   <details class="fbox prv" id="pv-n" ${vic?'open':''}><summary><span aria-hidden="true">✨</span><b>Co je nového</b></summary>${NOVE.map(([d,l])=>`<h3>${d}</h3><ul class="tips">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`;
 document.addEventListener('input',e=>{if(e.target.id==='pv-q'){q=e.target.value;$('#pv-l').innerHTML=list()}});
 document.addEventListener('toggle',e=>{if(e.target.id==='pv-n')vic=e.target.open;const k=e.target.dataset?.pv;if(k===undefined||q.trim())return;open[e.target.open?'add':'delete'](+k)},true);
-return{html,reset:()=>{q='';vic=false;open.clear()}};
+return{obr:{T,z,hl,btn,ob,tx,seg,cv,dva,rad,mob},html,reset:()=>{q='';vic=false;open.clear()}};
 };

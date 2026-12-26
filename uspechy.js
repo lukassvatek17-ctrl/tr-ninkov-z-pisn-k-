@@ -117,7 +117,7 @@ function level(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return{l,in:xp,of:
 // Odznaky za váhu na čince jsou jen na ozdobu. Jeden těžký leg press by jinak dal naráz skoro 1000 XP.
 const gain=x=>x.k==='max'||x.k==='bench'||x.hl?0:XP.tier[x.t];
 // Odznaky ke skrytým částem se nenabízejí jako nejbližší cíl
-const HID={s:['spanek'],j:['jidlo','bilk','kcal','celyden'],a:['aktiv','kroky','sporty','celyden'],i:['sken']};
+const HID={s:['spanek'],j:['jidlo','bilk','kcal','celyden'],a:['aktiv','kroky','sporty','celyden'],i:['sken'],ka:['vyzva','vyhra']};
 let memo=null;
 function all(){
   if(memo&&memo.day===today())return memo;
@@ -161,7 +161,7 @@ function click(b){const s=b.dataset;
 // Souhrn pro kamarády: žádná váha, jídlo ani jednotlivé zápisy
 const me=()=>{const a=all();return{l:a.lv.l,x:a.xp,s:a.now,sd:a.last,t:a.M.trenink?.at(-1)[1]||0,wx:a.wx,wt:a.wt,r:a.R.slice(-3).reverse()}};
 function screen(){
-  const kam=h.kam(),fr=kam.on()&&h.friends(),seg=`${h.hd('tu','Úspěchy a kamarádi','pt')}<div class="seg" role="group" aria-label="Úspěchy a kamarádi">${[['p','Přehled'],['o','Odznaky']].map(([k,l])=>`<button data-ut="${k}" aria-pressed="${!fr&&k===tab}">${l}</button>`).join('')}${kam.on()?`<button data-go="kamaradi" aria-pressed="${fr}">Kamarádi${kam.wait()?` <i class="dot">${kam.wait()}</i>`:''}</button>`:''}</div>`;
+  const kam=h.kam(),fr=kam.on()&&h.friends(),nic=telo.hid('us'),ti=kam.on()?nic?'Kamarádi':'Úspěchy a kamarádi':'Úspěchy',seg=h.hd('tu',ti,'pt')+(nic?'':`<div class="seg" role="group" aria-label="${ti}">${[['p','Přehled'],['o','Odznaky']].map(([k,l])=>`<button data-ut="${k}" aria-pressed="${!fr&&k===tab}">${l}</button>`).join('')}${kam.on()?`<button data-go="kamaradi" aria-pressed="${fr}">Kamarádi${kam.wait()?` <i class="dot">${kam.wait()}</i>`:''}</button>`:''}</div>`);
   if(fr){$('#app').innerHTML=`${h.head('ach')}<main class="in ach">${seg}${kam.screen()}</main>`;return}
   const a=all(),L=a.lv,T=today(),mo=monday(T),n=h.jmeno();
   const near=a.left.filter(x=>!Object.entries(HID).some(([k,l])=>l.includes(x.k)&&telo.hid(k))&&!CATS[x.c].hid&&x.now>0&&x.v>1).sort((x,y)=>y.now/y.v-x.now/x.v).filter((x,i,l)=>l.findIndex(y=>y.k===x.k)===i).slice(0,3),last=[...a.got].sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:y.t-x.t).slice(0,3);
@@ -171,9 +171,9 @@ function screen(){
   <section class="fbox"><h2>Série podle zápisů</h2><div class="srs">${runs(a).map(([i,l,n,b,w,on])=>{const[,q,u]=/^([\d\s\u00a0]+)(.*)$/.exec(w(n));return`<div class="${on?'on':''}">${svg(i)}<small>${l}</small><b class="num">${q.trim()}</b><small>${u}</small><small class="mx">nejvíc ${f(b)}</small></div>`}).join('')}</div><p class="dim note">Trénink se počítá po týdnech, ostatní po dnech. Žlutě je, co už máš zapsané teď.</p></section>
   ${near.length?`<h2>Nejblíž máš</h2><ul class="nrs">${near.map(near1).join('')}</ul>`:''}
   ${last.length?`<h2>Naposledy získané</h2><ul class="bgs">${last.map(bdg).join('')}</ul>`:''}
-  <details class="xpd"><summary>Za co jsou XP</summary><ul class="tips"><li>Trénink ${XP.train} XP, nejvýš 5× týdně, každý další ${XP.more} XP.</li><li>Zlepšení u cviku ${XP.up} XP, nejvýš 6 za den. Osobní rekord ${XP.rec} XP, nejvýš 2 za den.</li><li>Překonaný PR v Rekordech ${XP.rec} XP, nejvýš jednou za den.</li><li>Váha, spánek, jídlo, kroky a rest day po ${XP.note} XP za den. Sken InBody ${XP.scan} XP.</li><li>Odznak ${XP.tier.map((x,i)=>`${TN[i]} ${x}`).join(', ')} XP. Odznaky za kila v sérii jsou bez XP, aby to bylo fér.</li><li>Dokončená výzva s kamarádem: výhra 100 XP, remíza 50, prohra 25, nejvýš 4 výzvy za měsíc.</li><li>Série se počítá po dnech, kdy cokoliv zapíšeš. Rest day do ní patří taky.</li></ul></details>`;
-  const cats=()=>{const k=Math.min(CATS.length-1,Math.max(0,+store.get('uspechy-kat',0)||0)),by=new Map([...a.got,...a.left].map(x=>[x.id,x])),of=i=>LIST.filter(x=>x.c===i).map(x=>by.get(x.id)),cnt=i=>of(i).filter(x=>x.at).length;
-    return`<p class="dim tsub">Máš ${f(a.got.length)} z ${f(LIST.length)} odznaků. Vyber skupinu.</p><div class="cats" role="group" aria-label="Skupiny odznaků">${CATS.map((c,i)=>`<button data-uk="${i}" aria-pressed="${i===k}">${svg(c.ico)}<b>${c.name}</b><small class="num">${cnt(i)} z ${of(i).length}</small></button>`).join('')}</div>
+  <details class="xpd"><summary>Za co jsou XP</summary><ul class="tips"><li>Trénink ${XP.train} XP, nejvýš 5× týdně, každý další ${XP.more} XP.</li><li>Zlepšení u cviku ${XP.up} XP, nejvýš 6 za den. Osobní rekord ${XP.rec} XP, nejvýš 2 za den.</li><li>Překonaný PR v Rekordech ${XP.rec} XP, nejvýš jednou za den.</li><li>Váha, spánek, jídlo, kroky a rest day po ${XP.note} XP za den. Sken InBody ${XP.scan} XP.</li><li>Odznak ${XP.tier.map((x,i)=>`${TN[i]} ${x}`).join(', ')} XP. Odznaky za kila v sérii jsou bez XP, aby to bylo fér.</li>${telo.hid('ka')?'':'<li>Dokončená výzva s kamarádem: výhra 100 XP, remíza 50, prohra 25, nejvýš 4 výzvy za měsíc.</li>'}<li>Série se počítá po dnech, kdy cokoliv zapíšeš. Rest day do ní patří taky.</li></ul></details>`;
+  const cats=()=>{const bez=i=>CATS[i].name==='Výzvy'&&telo.hid('ka'),k0=Math.min(CATS.length-1,Math.max(0,+store.get('uspechy-kat',0)||0)),k=bez(k0)?0:k0,by=new Map([...a.got,...a.left].map(x=>[x.id,x])),of=i=>LIST.filter(x=>x.c===i).map(x=>by.get(x.id)),cnt=i=>of(i).filter(x=>x.at).length;
+    return`<p class="dim tsub">Máš ${f(a.got.length)} z ${f(LIST.length)} odznaků. Vyber skupinu.</p><div class="cats" role="group" aria-label="Skupiny odznaků">${CATS.map((c,i)=>bez(i)?'':`<button data-uk="${i}" aria-pressed="${i===k}">${svg(c.ico)}<b>${c.name}</b><small class="num">${cnt(i)} z ${of(i).length}</small></button>`).join('')}</div>
     <h2>${CATS[k].name}</h2><ul class="bgs">${of(k).map(bdg).join('')}</ul><p class="dim note mlg">Klepni na odznak a uvidíš, za co je.</p>`};
   $('#app').innerHTML=`${h.head('ach')}<main class="in vaha ach">${seg}${tab==='p'?over():cats()}</main>`;
 }
@@ -185,7 +185,7 @@ let ct,hide;
 function cheer(){
   clearTimeout(ct);ct=setTimeout(()=>{
     if(document.querySelector('dialog[open]')||document.hidden)return cheer();
-    const a=all(),old=store.get('oslava',null),ids=a.got.map(x=>x.id);store.set('oslava',{l:Math.max(a.lv.l,old?.l||0),a:[...new Set([...(old?.a||[]),...ids])]});if(!old||telo.hid('tu'))return;
+    const a=all(),old=store.get('oslava',null),ids=a.got.map(x=>x.id);store.set('oslava',{l:Math.max(a.lv.l,old?.l||0),a:[...new Set([...(old?.a||[]),...ids])]});if(!old||telo.hid('us'))return;
     const nw=a.got.filter(x=>!x.hl&&!old.a.includes(x.id)).sort((x,y)=>y.t-x.t),up=a.lv.l>old.l;if(!nw.length&&!up)return;
     if(h.upoOff())return;
     h.upo(...(up?[{i:'level',n:`Nový level ${a.lv.l}: ${a.lv.rank}`,g:'uspechy'}]:[]),...nw.slice(0,8).map(x=>({i:'odznak',n:'Nový odznak: '+x.name,s:x.d,b:x.id})),...(nw.length>8?[{i:'odznak',n:`A ${pl(nw.length-8,'další odznak','další odznaky','dalších odznaků')}`,g:'uspechy'}]:[]));

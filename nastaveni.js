@@ -22,7 +22,7 @@ function profile(){
   const t=[[f(me.t),pl(me.t,'trénink','tréninky','tréninků').replace(/^\S+ /,'')],age&&['~'+f(age),pl(age,'rok','roky','let').replace(/^\S+ /,'')],isN(o.vyska)&&[f(o.vyska)+' cm','výška'],isN(w)&&[f(w)+' kg','váha']].filter(Boolean),li=(a,c)=>`<li><span>${a}</span><b>${c}</b></li>`;
   const sel=(id,l,x,list)=>`<label class="f">${l}<select id="${id}"><option value="">Nevybráno</option>${list.map(([k,t])=>`<option value="${k}" ${String(x)===String(k)?'selected':''}>${t}</option>`).join('')}</select></label>`;
   const facts=[s&&li('Cvičím',s),CIL[o.cil]&&li('Můj cíl',CIL[o.cil]),diff!==null&&li('Cílová váha',`${f(o.cilv)} kg, ${diff?`${diff>0?'přibrat':'zhubnout'} ${f(Math.abs(diff))} kg`:'splněno'}`),o.kde&&li('Kde cvičím',esc(String(o.kde))),top&&li('Nejtěžší série',`${esc(top.n)}, ${f(top.w)} kg × ${f(top.r)}`)].filter(Boolean).join('');
-  return`<section class="fbox mp"><div class="row"><button class="pav" data-prof aria-label="Upravit jméno a profilovku">${h.av()}</button><div class="x"><h2>${m?esc(m):'Můj profil'}</h2>${telo.hid('tu')?'':`<p class="dim">Level ${f(me.l)}, ${h.rank(me.l)}</p>`}</div></div>
+  return`<section class="fbox mp"><div class="row"><button class="pav" data-prof aria-label="Upravit jméno a profilovku">${h.av()}</button><div class="x"><h2>${m?esc(m):'Můj profil'}</h2>${telo.hid('us')?'':`<p class="dim">Level ${f(me.l)}, ${h.rank(me.l)}</p>`}</div></div>
   <div class="six st${t.length===4?' ctyri':''}">${t.map(([a,c])=>`<div><b class="num">${a}</b><small>${c}</small></div>`).join('')}</div>${facts?`<ul class="fakta">${facts}</ul>`:''}
   ${n?`<div class="tyd"><div class="row"><span class="x">Tréninky tento týden</span><b class="num">${f(me.wt)} z ${n}</b></div><span class="xpb"><i style="width:${Math.min(100,me.wt/n*100).toFixed(0)}%"></i></span></div>`:''}<button class="tsave" data-prof>Upravit jméno a fotku</button></section>
   <section class="fbox"><h2>Údaje o mně</h2><p class="dim note">Vyplň, co chceš. Kamarádi to neuvidí.</p>
@@ -42,13 +42,14 @@ function privacy(){
   <section class="fbox"><ul class="rows"><li><button class="ex" data-go="kamaradi"><span class="x"><b>Kamarádi</b><small>přidat, nový kód, vypnout a smazat ze služby</small></span><span class="dim">›</span></button></li></ul></section>`;
 }
 // Stejné přepínače jsou i dole v Upozornění
-const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('tu')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
+const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('us')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
 const looks=()=>`<p class="dim tsub">Co chceš vidět. Vypnuté se jen schová, zápisy zůstanou a po zapnutí se vrátí.</p>
   <section class="fbox"><h2>Záložky dole</h2>${TABS.map(([k,l])=>sw(k,l)).join('')}</section>
   ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Trénincích a cvicích</h2>${sw('dnes','Dnes je na řadě','karta s dnešním tréninkem','data-nx',undefined,ofTab('tg'))}${sw('m','Moje tréninky','uložené sestavy cviků')}${sw('cv','Cviky','seznam všech cviků','data-nx',undefined,ofTab('tl'))}${sw('ob','Oblíbené cviky','hvězdičky a část vedle Moje cviky','data-nx',undefined,IC.r)}</section>`}
-  ${telo.hid('tp')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tp'),'hi ')}V Rekordech</h2>${sw('rk','Rekordy s kamarády','stupně vítězů, kdo zvedne víc','data-nx',undefined,ofTab('tu'))}${sw('rm','Moje PR','karty s mými maximy, cíle a kalendář','data-nx',undefined,ofTab('tp'))}</section>`}
+  ${telo.hid('tp')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tp'),'hi ')}V Rekordech</h2>${telo.hid('ka')?'':sw('rk','Rekordy s kamarády','stupně vítězů, kdo zvedne víc','data-nx',undefined,ofTab('tu'))}${sw('rm','Moje PR','karty s mými maximy, cíle a kalendář','data-nx',undefined,ofTab('tp'))}</section>`}
   ${telo.hid('tg')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tg'),'hi ')}V Trénincích</h2>${sw('ts','Souhrn','zlepšení, rekordy a grafy')}${sw('kal','Kalendář','přehled měsíce a plán tréninků','data-nx',undefined,ofTab('tg'))}</section>`}
   ${telo.hid('tv')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tv'),'hi ')}V Těle</h2>${CO.map(x=>sw(...x)).join('')}</section>`}
+  ${telo.hid('tu')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tu'),'hi ')}V Úspěších a kamarádech</h2>${sw('us','Úspěchy','level, XP, série a odznaky','data-nx',undefined,IC.o)}${SLUZBA.on()?sw('ka','Kamarádi','žebříčky, pozvánky, výzvy a společné rekordy','data-nx',undefined,IC.z)+`<p class="dim note">${telo.hid('ka')?'Kamarádi jsou schovaní a nic nového se jim neposílá. Pořád ale vidí, co viděli naposled. Chceš zmizet úplně? Zapni je a v Kamarádech dole dej Vypnout a smazat ze služby.':'Když kamarády vypneš, jen se schovají a přestanou dostávat nové výsledky. O nikoho nepřijdeš, po zapnutí je všechno zpátky.'}</p>`:''}</section>`}
   ${upo().replace('Co ti má chodit','Upozornění')}`;
 function other(){
   const go=(a,t,s)=>`<li><button class="ex" ${a}><span class="x"><b>${t}</b><small>${s}</small></span><span class="dim">›</span></button></li>`;
@@ -69,6 +70,8 @@ function saveInfo(){
 }
 const redraw=()=>{if(!$(".nast"))return;const y=scrollY;screen();scrollTo(0,y)};
 function click(b){const s=b.dataset;if(h.rozhrani.click(b))return true;if(s.nt){if(tab!==s.nt)h.pruvodce.reset();tab=s.nt;screen()}else if('nu'in s)saveInfo();else if('nk'in s){const t=$('#n-k').value;document.activeElement?.blur();if(h.kam().setNick(t)){redraw();toast('Přezdívka uložená')}else $('#n-ke').textContent='Napiš si přezdívku.'}else if('prof'in s)h.profil();else return false;return true}
-function change(t){const q=t.dataset?.np;if(q){h.kam().setPriv(q,t.checked);return redraw()}const k=t.dataset?.nx;if(!k)return;put('telo-nastaveni','x_'+k,t.checked?null:1);h.changed()}
+function change(t){const q=t.dataset?.np;if(q){h.kam().setPriv(q,t.checked);return redraw()}const k=t.dataset?.nx;if(!k)return;
+  // Zapnutí celé záložky, kterou schovaly vypnuté obě půlky, zapne i je
+  const n=telo.raw('nastaveni'),l=k==='tu'&&t.checked&&n.x_us===1&&n.x_ka===1?['tu','us','ka']:[k];putAll(l.map(x=>['telo-nastaveni','x_'+x,t.checked?null:1]));h.changed();if(t.checked&&(k==='tu'||k==='ka'))h.kam().sync()}
 return{upo,prof:()=>{tab='p'},ik:k=>icon(ofTab(k)||IC[k],'hi '),screen,redraw,click,change,busy:()=>!!document.activeElement?.id?.startsWith('n-')};
 };
