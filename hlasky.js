@@ -46,6 +46,16 @@ const L=[
 ['spanmax',9,'Devět hodin spánku','Postel děkuje za projevenou důvěru.','postel','Spi 9 hodin'],
 ['vazeni',50,'Padesátkrát na váze','S váhou už si můžete tykat.','vaha','Zapiš ranní váhu 50×'],
 ['sken',4,'Čtvrtý InBody','Ten přístroj už tě pozná po chodidlech.','vaha','Ulož 4 skeny InBody'],
+['g_Záda',25,'Pětadvacet dnů zad','Dveře začínají chodit bokem.','dum','Zapiš 25 tréninků zad'],
+['g_Ramena',20,'Dvacet dnů ramen','Batoh si konečně sedl.','tasky','Zapiš 20 tréninků ramen'],
+['g_Triceps',20,'Dvacet dnů tricepsu','Biceps se ptá, proč nemá taky oslavu. Měl.','zrcadlo','Zapiš 20 tréninků tricepsu'],
+['nedele',25,'Pětadvacátá neděle','Gauč to vzdal a pořídil si rybičky.','gauc','Trénuj v neděli, 25×'],
+['trenink',150,'Sto padesát tréninků','Podlaha u stojanu má vyšlapanou cestičku.','bota','Zapiš 150 tréninků'],
+['streak',200,'Dvě stě dní v řadě','Kalendář si vzal dovolenou. Ty ne.','kalendar','Zapisuj 200 dní v řadě'],
+['zlep',200,'Dvě stě zlepšení','Tvoje minulé já žádá o soupeře ve své kategorii.','kral','Zlepši se 200×'],
+['kgden',15,'Patnáct tun za den','Kamion zatroubil na pozdrav.','stehovak','Zvedni za den 15 tun'],
+['kg',800,'Osm set tun celkem','To už je menší nádraží i s výpravčím.','slon','Zvedni dohromady 800 tun'],
+['opak',50,'Padesát opakování v sérii','Pan u vedlejšího stroje mezitím stihl celý trénink.','kalendar','Dej sérii s 50 opakováními'],
 ['vyhra',3,'Třetí vyhraná výzva','Kamarádi začínají mít na příště jiné plány.','pohar','Vyhraj 3 výzvy']
 ].map(([k,v,t,d,o,b])=>({id:'hl_'+k+'-'+v,k,v,t,d,o,b}));
 

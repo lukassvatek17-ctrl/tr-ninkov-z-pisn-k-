@@ -6,6 +6,11 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Pořadí změníš přetažením: podrž cvik, trénink nebo řádek a posuň ho. Funguje v otevřeném tréninku, při skládání, v Trénincích, v Moje cviky i u pořadí záložek.',
+    'V otevřeném tréninku je dole tlačítko Přidat cvik.',
+    'Kdo aplikaci otevře poprvé, toho provede úvod: účet, jméno, údaje a rozdělení tréninku. Znovu ho spustíš nahoře v Průvodci.',
+    'Tlačítka, přepínače, nadpisy a rozbalovací šipky vypadají na všech záložkách stejně.',
+    'A přibylo i něco, co tu napsané není. Hledej.',
     'Při tréninku nezhasne displej. Vypneš to v Nastavení, Zobrazení.',
     'Záložky dole mají nové názvy: Tréninky a cviky jsou teď Cvičení, Tréninky jsou Kalendář. Ikonky můžou být čárové, kreslené nebo emoji, vybereš si v Nastavení, Uživatelské rozhraní.',
     'Cvičení je přehlednější: nahoře je jeden přepínač Tréninky, Moje cviky, Knihovna. Oblíbené jsou na konci partií a Push, Pull, Legs pod tlačítkem Filtr.',
@@ -88,7 +93,7 @@ const L=[
     'V Kalendáři jsou zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy.']],
   ['🏆','Zadej svoje PR','rekordy',[
     ['Otevři <b>Rekordy</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],2)],
-    ['Dej <b>+ Přidat PR</b>.',()=>mob(2,[hl('Rekordy'),T(zl('+ Přidat PR')),seg(['S kamarády','Moje PR'],1)])],
+    ['Dej <b>Přidat PR</b>.',()=>mob(2,[hl('Rekordy'),T(zl('Přidat PR')),seg(['S kamarády','Moje PR'],1)])],
     ['Vyber cvik, napiš <b>kila</b> a <b>den</b>.',()=>mob(-1,[hl('🏆 Nový PR'),rad('Bench press','›'),pole('kg','90'),pole('','12. 12.'),T(btn('Uložit'))])],
     ['Dál se hlídá <b>samo</b>. Zvedneš víc a PR se přepíše.',()=>mob(2,[z('mk-c g2 mk-pr',FIG.svg('bench',.8),'<b>Bench press</b>','<strong>92,5 kg</strong>','<small>📅 dnes</small>'),z('mk-l','▲ +2,5 kg')])]],[
     'Stačí, když v tréninku zvedneš víc aspoň v jedné sérii. Platí to pro cviky, u kterých už nějaké PR máš, a pro tréninky od jeho data.',
@@ -149,6 +154,7 @@ const L=[
     'Barvy se mění jen u tebe. Kamarádi mají svoje.',
     'Moc světlý nebo tmavý odstín aplikace trochu upraví, aby se text dobře četl.',
     'K původní barvě se vrátíš u každé zvlášť. Úplně dole jde vrátit celé rozhraní na původní.',
+    'Ikonky záložek můžou být čárové, kreslené nebo emoji. U emoji klepni na záložku a vyber jiné.',
     'Vybereš i emoji u nadpisů, co se otevře první a v jakém pořadí jsou záložky dole.']],
   ['💾','Nepřijď o zápisy','',[
     ['V Nastavení, <b>Profil</b>, dej <b>Založit účet</b>.',()=>mob(5,[seg(['Profil','Zobrazení','Ostatní'],0),hl('Účet'),T(btn('Založit účet'))])],
@@ -165,6 +171,7 @@ function list(){
   return l.map(([x,k])=>navod(x,k,w.length>0&&l.length<4||open.has(k))).join('')||'<p class="dim">Nic takového tu není. Zkus jiné slovo.</p>'}
 const html=()=>`<h2 class="gti">Průvodce aplikací</h2><p class="dim tsub">Co chceš udělat? Klepni a obrázky ti ukážou kam.</p>
   <button class="uhr" data-ukaz><i aria-hidden="true">▶</i><span class="x"><b>Přehrát krátkou ukázku</b><small>co aplikace umí, půl minuty</small></span></button>
+  <button class="tsave" data-uvod style="margin:0 0 12px">Spustit úvodní nastavení znovu</button>
   <input id="pv-q" type="search" placeholder="Hledat, třeba spánek" aria-label="Hledat v průvodci" autocomplete="off" value="${esc(q)}"><div id="pv-l">${list()}</div>
   <details class="fbox prv" id="pv-n" ${vic?'open':''}><summary><span aria-hidden="true">✨</span><b>Co je nového</b></summary>${NOVE.map(([d,l])=>`<h3>${d}</h3><ul class="tips">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`;
 document.addEventListener('input',e=>{if(e.target.id==='pv-q'){q=e.target.value;$('#pv-l').innerHTML=list()}});
