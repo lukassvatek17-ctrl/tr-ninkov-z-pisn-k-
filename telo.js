@@ -388,6 +388,7 @@ function body(){
   <ul class="rows">${st.slice(-14).reverse().map(({d,v})=>{const q=goalOn(d);return`<li><button class="ex" data-day-open="${d}"><span class="x"><b class="num">${isN(v.kcal)?f(v.kcal)+' kcal':'kcal nezapsány'}</b><small>${dmy(d)}${isN(v.b)||isN(v.s)||isN(v.t)?`, B ${f(v.b)} · S ${f(v.s)} · T ${f(v.t)} g`:''}</small></span>${q&&isN(v.kcal)?`<span class="dim num">${v.kcal===q.v.kcal?'přesně cíl':sg(v.kcal-q.v.kcal)+' proti cíli'}</span>`:''}</button></li>`}).join('')}</ul>`:'<p class="dim">Zatím nic zapsaného.</p>'}`:''}`:tab==='v'?`${facts.v}${hid('j')?plainWeek(ws):''}
   <section class="fbox"><h2>Vývoj váhy</h2><div class="seg" role="group" aria-label="Období grafu">${[['1','Měsíc'],['3','3 měsíce'],['0','Vše']].map(([k,l])=>`<button data-span="${k}" aria-pressed="${k===span}">${l}</button>`).join('')}</div>
   <p class="read num" id="r-w"></p><div class="plot" id="p-w"></div><div class="leg"><span><i class="c1"></i>Ranní váha</span><span><i class="c2"></i>Průměr týdne</span></div><details><summary>Jak graf číst</summary><p>Každý pruh je jeden týden, dole je datum pondělí.${span==='1'?' Nahoře je průměr týdne a rozdíl proti minulému.':''}</p></details></section>
+  ${cilHtml(ws)}
   <section class="fbox"><h2>Kalendář vah</h2><div class="row pn" style="margin:0"><button data-mon="1" ${w[0]&&w[0].d<key(m0)?'':'disabled'}>‹ Starší</button><b class="x" style="text-align:center">${cap(m0.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}))}</b><button data-mon="-1" ${mon?'':'disabled'}>Novější ›</button></div>
   <div class="cal wcal">${['Po','Út','St','Čt','Pá','So','Ne','Týden'].map(x=>`<span>${x}</span>`).join('')}${Array.from({length:Math.ceil((lead+len)/7)},(_,r)=>{
     const q=ws.find(x=>x.d===key(shift(m0,r*7-lead)));
@@ -426,6 +427,22 @@ function plot(box,read,series,o){
   show(main[main.length-1],false);
   el.onpointermove=el.onpointerdown=e=>{const px=e.clientX-el.getBoundingClientRect().left;show(main.reduce((a,p)=>Math.abs(X(p.x)-px)<Math.abs(X(a.x)-px)?p:a),true)};
 }
+// Kdy bude na cílové váze (telo/profil.cilv): přímka přes týdenní průměry za posledních 6 týdnů
+let openC=false;
+function cilHtml(ws){
+  const c=raw('profil').cilv,T=today(),l=ws.filter(x=>x.n>=2&&x.d>=plus(monday(T),-42)),a=l.at(-1);
+  const form=`<div class="row cil"><input id="t-cil" class="x" inputmode="decimal" autocomplete="off" placeholder="Třeba 85" aria-label="Cílová váha v kg" value="${isN(c)?f(c):''}"><button class="go" data-cils>Uložit</button></div><p id="e-cil" class="er" role="alert"></p>`;
+  let o='';
+  if(isN(c)&&!openC){
+    if(!a||a.d<plus(monday(T),-14))o='<p>Zvaž se tenhle týden aspoň dvakrát a spočítám to.</p>';
+    else{const m=l.length,X=l.map(x=>(asDate(x.d)-asDate(l[0].d))/6048e5),mx=X.reduce((s,x)=>s+x,0)/m,my=l.reduce((s,x)=>s+x.avg,0)/m,q=X.reduce((s,x)=>s+(x-mx)**2,0),r=q?X.reduce((s,x,i)=>s+(x-mx)*(l[i].avg-my),0)/q:0,z=r2(c-a.avg),R=r2(r),t=R?z/r:0,when=asDate(plus(T,Math.max(0,Math.round(t*7))));
+      o=Math.abs(z)<=.2?'<p class="big">Jsi na cílové váze.</p>':m<2?'<p>Potřebuju ještě jeden týden vážení, pak spočítám tempo.</p>'
+        :!R||t<0?`<p>Zbývá <b class="num">${sg(z)} kg</b>, ale váha teď ${Math.abs(R)<.05?'stojí':'jde na druhou stranu'} (${R?sg(R):'0'} kg za týden).</p>`
+        :`<p class="big">${t>104?'Za víc než 2 roky':t<=8?'Kolem '+when.toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'}):cap(when.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}))}</p><p>Zbývá <b class="num">${sg(z)} kg</b> při tempu <b class="num">${sg(R)} kg</b> za týden.</p>`;
+      if(m>1)o+=`<p class="dim note">Počítám z ${m} týdenních průměrů. ${m<4?'Je to zatím hrubý odhad, zpřesní se s dalšími týdny.':'Je to odhad, změní se s tempem.'}</p>`}
+    o+='<button class="bare" data-cilo>Změnit cíl</button>'}
+  else o=(isN(c)?'':'<p>Napiš, kolik chceš vážit, a odhadnu, kdy tam budeš.</p>')+form;
+  return`<section class="fbox cilb"><h2>${isN(c)?`Kdy budeš na ${f(c)} kg`:'Cílová váha'}</h2>${o}</section>`}
 function draw(){
   const w=weights(),n=new Date(),from=span==='0'?'':monday(key(new Date(n.getFullYear(),n.getMonth()-+span,n.getDate()))),q=w.filter(x=>x.d>=from),ws=weeks();
   if(q.length){
@@ -523,6 +540,8 @@ function click(b){const q=b.dataset;
   if('wopen'in q){openW=!openW||!B.wasw;screen();$('#t-w')?.focus();return true}
   if('sp'in q){saveSp(q.sp);return true}
   if('spo'in q){saveSp($('#t-sp').value.trim()||'x');return true}
+  if('cilo'in q){openC=true;body();$('#t-cil')?.focus();return true}
+  if('cils'in q){const t=$('#t-cil').value.trim(),v=t?num(t):null,old=raw('profil').cilv??null;if(t&&!(v>=30&&v<=300)){$('#e-cil').textContent='Napiš kila, třeba 85.';return true}openC=false;document.activeElement?.blur();put('telo-profil','cilv',v===null?null:Math.round(v*10)/10);const y=scrollY;body();scrollTo(0,y);toast(v===null?'Cílová váha smazaná':'Cílová váha uložená',()=>{put('telo-profil','cilv',old);body()});return true}
   if('spe'in q){openS=true;body();return true}
   if(q.spd){tab='d';openS=true;openW=false;B=form(q.spd);keep();screen();$('.z-s')?.scrollIntoView({block:'center'});return true}
   if(q.krs){saveKr(q.krs);return true}

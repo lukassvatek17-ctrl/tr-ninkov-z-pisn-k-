@@ -35,7 +35,7 @@ function profile(){
 }
 function privacy(){
   const p=h.kam().priv();if(!p)return`<section class="fbox"><h2>Kamarádi jsou vypnutí</h2><p class="dim note">Nic se nikam neposílá. Když si je zapneš, vybereš si tady, co uvidí.</p><button class="go tsave" data-go="kamaradi">Zapnout kamarády</button></section>`;
-  const s=(k,l)=>sw(k,l,'','data-np',p[k],k==='c'?ofTab('tl'):IC[k]);
+  const s=(k,l)=>sw(k,l,'','data-np',p[k],k==='c'?ofTab('tl'):k==='p'?ofTab('tg'):IC[k]);
   return`<p class="dim tsub">Vidí to jen kamarádi, které máš potvrzené. Co vypneš, to se ze služby smaže.</p>
   <section class="fbox"><h2>Co uvidí kamarádi</h2>${s('f','Profilovka')}${s('r','Poslední osobní rekordy')}${h.kam().SD.map(([k,l])=>s(k,l)).join('')}${p.denied?'<p class="er">Podrobnosti služba zatím nepovoluje, ostatní funguje dál.</p>':''}<p class="dim note">Vždy vidí přezdívku, level, XP, sérii a počet tréninků.</p></section>
   <section class="fbox"><h2>Přezdívka</h2><div class="krs nk"><input id="n-k" maxlength="20" autocomplete="off" aria-label="Přezdívka" value="${esc(p.n)}"><button class="go" data-nk>Uložit</button></div><p id="n-ke" class="er" role="alert"></p></section>
@@ -45,7 +45,7 @@ function privacy(){
 const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('tu')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
 const looks=()=>`<p class="dim tsub">Vypnuté se jen schová. Zápisy zůstanou a po zapnutí se vrátí.</p>
   <section class="fbox"><h2>Záložky dole</h2>${TABS.map(([k,l])=>sw(k,l)).join('')}</section>
-  ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Cvicích</h2>${sw('m','Moje tréninky','uložené sestavy cviků')}</section>`}
+  ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Cvicích</h2>${sw('dnes','Dnes je na řadě','karta s dnešním tréninkem','data-nx',undefined,ofTab('tg'))}${sw('m','Moje tréninky','uložené sestavy cviků')}</section>`}
   ${telo.hid('tg')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tg'),'hi ')}V Trénincích</h2>${sw('ts','Souhrn','zlepšení, rekordy a grafy')}${sw('kal','Kalendář','přehled měsíce a plán tréninků','data-nx',undefined,ofTab('tg'))}</section>`}
   ${telo.hid('tv')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tv'),'hi ')}V Těle</h2>${CO.map(x=>sw(...x)).join('')}</section>`}
   ${upo().replace('Co ti má chodit','Upozornění')}`;
