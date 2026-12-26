@@ -254,10 +254,11 @@ function radaFaze(){
 function radaHtml(){
   const a=radaFaze(),go=a.need==='sken'?'<button class="tsave" data-tt="i">Otevřít InBody</button>':a.need==='profil'?'<button class="tsave" data-go="nastaveni">Otevřít Nastavení</button>':'';
   return`<section class="fbox rdf"><h2>Bulk, nebo cut?</h2>${a.k?`<p class="rdv">${a.k===a.ph?'Pokračuj, sedí ti':'Doporučuju'} <b>${PH[a.k].n}</b></p>`:''}<p>${a.d}</p>${go}${a.k?`<p class="dim note">Podle InBody z ${dmy(a.x.d)}. Je to orientační rada, ne lékařská, a InBody se může o pár procent splést.</p>`:''}</section>`}
-// Další měření: InBody doporučuje každé 2 až 4 týdny, beru 4, ať je změna větší než chyba měření
-function dalsi(d){
-  const n=plus(d,28),z=Math.round((asDate(n)-asDate(today()))/864e5);
-  return`<section class="fbox dls"><h2>Další měření</h2><p class="rdv">${z>0?`Kolem <b>${dmy(n)}</b>`:'<b>Je čas jít znovu</b>'}</p><p>${z>0?`Za ${word3(z,'1 den',`${z} dny`,`${z} dnů`)}, tedy 4 týdny od posledního. Dřív než po 2 týdnech se změna ztratí v nepřesnosti.`:`Od posledního skenu ${dmy(d)} uběhly 4 týdny nebo víc.`}</p><details><summary>Aby šlo skeny porovnat</summary><ul class="tips"><li>Choď ve stejnou denní dobu.</li><li>Aspoň 3 hodiny předtím nejez.</li><li>Ten den předtím necvič.</li><li>Pij jako obvykle a předtím si dojdi na záchod.</li><li>Sundej si šperky, těžké věci a ponožky.</li></ul></details></section>`}
+// Další měření: InBody doporučuje každé 2 až 4 týdny, beru 4, ať je změna větší než chyba měření.
+// Vlastní termín je v telo/profil.inbdal jako "datum posledního skenu|termín", takže po dalším skenu sám přestane platit
+const MERIT=28,vlastni=d=>{const[a,b]=String(raw('profil').inbdal||'').split('|');return a===d&&/^\d{4}-\d\d-\d\d$/.test(b||'')&&b>d?b:null},pristi=d=>vlastni(d)||plus(d,MERIT);
+const dnu=(a,b)=>Math.round((asDate(b)-asDate(a))/864e5),za=z=>z===0?'dnes':z===1?'zítra':`za ${word3(z,'1 den',`${z} dny`,`${z} dnů`)}`,pred=z=>z===0?'dnes':z===1?'včera':`před ${z} dny`;
+const rokd=d=>d.slice(0,4)===today().slice(0,4)?dm(d):dmy(d);
 function stateHtml(ws,g){
   const c=spend(),{b,u,k,avg}=c,eat=g&&ate([plus(today(),-14),g.d,phaseFrom()].sort().pop(),plus(today(),-1)),inn=eat?eat.avg:g?.v.kcal,ph=phaseOn(today()),P=PH[ph],from=phaseFrom(),z=avg!==null&&inn?inn-avg:null,q=z===null?null:band(z,ph),d=b&&inn?inn-b.v:null;
   const t=trend(ws),gr=t&&grade(t.z,ph),real=t&&(t.z>=PH.bulk.lo?'bulk':t.z<=-.15?'cut':'udrz');
@@ -404,10 +405,9 @@ function body(){
   const n=new Date(),m0=new Date(n.getFullYear(),n.getMonth()-mon,1),len=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),lead=(m0.getDay()+6)%7;
   const inM=w.filter(x=>x.d.slice(0,7)===key(m0).slice(0,7)),vals=inM.map(x=>x.v),lo=Math.min(...vals),hi=Math.max(...vals),by=new Map(w.map(x=>[x.d,x.v])),ate=new Set(STRAVA?st.map(x=>x.d):[]);
   const mac=st[st.length-1],mm=mac?[['Bílkoviny',mac.v.b,4],['Sacharidy',mac.v.s,4],['Tuky',mac.v.t,9]]:[],full=mm.length&&mm.every(x=>isN(x[1])),sum=mm.reduce((a,x)=>a+x[1]*x[2],0);
-  const seg=['ruka_l_pct','ruka_p_pct','trup_pct','noha_l_pct','noha_p_pct'],c=(v,x)=>`<td>${isN(v[x])?f(v[x]):typeof v[x]==='string'?esc(v[x]):'–'}</td>`;
-  const table=(cols)=>`<div class="tw"><table><thead><tr><th>Sken</th>${cols.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${[...ib].reverse().map(x=>`<tr><th>${dmy(x.d)}</th>${cols.map(q=>c(x.v,q[0])).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const facts={v:`<div class="six st hl">${card(lk?kg(lk.avg)+' kg':'–','průměr týdne',lk?`od ${dm(lk.d)}`:'až po 4 váženích')}${card(lk&&lk.z!==null?sg(lk.z)||'0':'–','změna (kg)','proti minulému',lk&&lk.z!==null?'w-'+lk.k:'')}${card(lw?kg(lw.v)+' kg':'–','naposledy',lw?dm(lw.d):'')}</div>`,
-    i:li?`<div class="six st">${card(isN(li.v.tuk_pct)?f(li.v.tuk_pct)+' %':'–','tělesný tuk','InBody '+dm(li.d))}${card(isN(li.v.svaly_kg)?f(li.v.svaly_kg)+' kg':'–','kosterní svaly','InBody '+dm(li.d))}${card(isN(li.v.bmr_kcal)?f(li.v.bmr_kcal):'–','bazál (kcal)','InBody '+dm(li.d))}</div>`:''};
+  const c=(v,x)=>`<td>${isN(v[x])?f(v[x]):typeof v[x]==='string'?esc(v[x]):'–'}</td>`;
+  const table=(cols)=>`<div class="tw"><table><thead><tr><th>Sken</th>${cols.map(x=>`<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${[...ib].reverse().map(x=>`<tr><th><button class="bare" data-ibs="${x.d}">${dmy(x.d)}</button></th>${cols.map(q=>c(x.v,q[0])).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const facts={v:`<div class="six st hl">${card(lk?kg(lk.avg)+' kg':'–','průměr týdne',lk?`od ${dm(lk.d)}`:'až po 4 váženích')}${card(lk&&lk.z!==null?sg(lk.z)||'0':'–','změna (kg)','proti minulému',lk&&lk.z!==null?'w-'+lk.k:'')}${card(lw?kg(lw.v)+' kg':'–','naposledy',lw?dm(lw.d):'')}</div>`};
   const tips=()=>`${KARTA('tj:makra',`<details><summary>Jak se makra měnila</summary><ul class="rows">${[...cl].reverse().map(({d,v})=>`<li><button class="ex" data-tdlg="cile" data-id="${d}"><span class="x"><b class="num">${f(v.kcal)} kcal</b><small>${mk(v)?mk(v)+'<br>':''}od ${dmy(d)}${v.note?', '+esc(v.note):''}</small></span></button></li>`).join('')}</ul></details>`)}
   ${KARTA('tj:kdy',`<details><summary>Kdy kalorie měnit</summary><ul class="tips"><li>Važ se každé ráno po záchodě, rozhoduje průměr týdne, ne jeden den.</li>${pn===PH.bulk?'<li>Cíl je růst o 0,15 až 0,3 kg za týden.</li><li>Když průměr nevyroste aspoň o 0,15 kg, přidej 100 kcal, to je 25 g sacharidů.</li><li>Když roste dva týdny po sobě o víc než 0,3 kg, uber 100 až 150 kcal, taky ze sacharidů.</li>':pn===PH.cut?'<li>Cíl je pokles o 0,3 až 0,7 kg za týden. První týden často zmizí víc, je to hlavně voda.</li><li>Když dva týdny po sobě klesá míň než o 0,3 kg, uber 100 kcal, to je 25 g sacharidů.</li><li>Když dva týdny po sobě klesá o víc než 0,7 kg, přidej 100 kcal, ať neztrácíš svaly.</li><li>Pod bazál nechoď.</li>':'<li>Cíl je, aby se průměr nehýbal o víc než 0,15 kg za týden.</li><li>Když dva týdny po sobě roste víc, uber 100 kcal, to je 25 g sacharidů.</li><li>Když dva týdny po sobě klesá víc, přidej 100 kcal.</li>'}<li>Měň jednu věc najednou a nech ji běžet aspoň 1 až 2 týdny.</li></ul></details>`)}
   ${(data.plan?.sections||[]).map((x,i)=>KARTA('tj:plan'+i,`<details><summary>${esc(x.h)}</summary><ul class="tips">${x.items.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></details>`)).join('')}`;
@@ -429,13 +429,8 @@ function body(){
   <div class="leg"><span class="scale">nižší <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i> vyšší váha</span></div>
   <details><summary>Co znamenají barvy</summary><p>Vpravo je průměr týdne a o kolik kg je to víc nebo míň než minulý týden. <b class="t-ok">Zelená</b> je v cíli fáze, oranžová a červená mimo něj. Teď je cíl ${pn.r}. Klepnutím na den ho otevřeš a opravíš.</p></details></section>`,cap(m0.toLocaleDateString('cs-CZ',{month:'long'})))}
   ${KARTA('tv:tydny',ws.length?`<section class="fbox"><h2>Průměry po týdnech</h2><ul class="rows">${ws.slice(-8).reverse().map(x=>`<li><span class="x"><b class="num">${kg(x.avg)} kg</b><small>${dm(x.d)} – ${dm(key(shift(asDate(x.d),6)))}, ${x.n}× váženo</small></span><span class="num">${x.z===null?'':sg(x.z)+' kg'}</span><span class="tag w-${x.k}">${x.l}</span></li>`).join('')}</ul></section>`:'',ws.length?kg(ws.at(-1).avg)+' kg':'')}
-`:`<div class="row inb">${h.hd('i','InBody','x')}<button class="ybtn" data-tdlg="inbody">Přidat nový sken</button></div>${KARTA('ti:cisla',facts.i)}${KARTA('ti:dalsi',li?dalsi(li.d):'')}${KARTA('ti:posl',li?lastHtml(ib.filter(x=>x.d!==H0)):'')}
-  ${ib.length?`${KARTA('ti:svaly',`<section class="fbox"><h2>Kosterní svaly</h2><p class="dim note">Hmotnost kosterních svalů v kg. Jsou to svaly, které zatěžuješ tréninkem, bez srdce a vnitřních orgánů.</p><p class="read num" id="r-i"></p><div class="plot" id="p-i"></div></section>`,li&&isN(li.v.svaly_kg)?f(li.v.svaly_kg)+' kg':'')}${KARTA('ti:tuk',`<section class="fbox"><h2>Tělesný tuk</h2><p class="dim note">Kolik procent tvé váhy je tuk.</p><p class="read num" id="r-t"></p><div class="plot" id="p-t"></div></section>`,li&&isN(li.v.tuk_pct)?f(li.v.tuk_pct)+' %':'')}${KARTA('ti:skeny',`<section class="fbox"><h2>Všechny skeny</h2>
-  ${table([['vaha_kg','Váha'],['svaly_kg','Kosterní svaly'],['tuk_kg','Tuk kg'],['tuk_pct','Tuk %'],['bez_tuku_kg','Bez tuku'],['voda_l','Voda l'],['skore','Skóre'],['utrobni_tuk','Útrobní'],['bmr_kcal','BMR'],['pas_boky','Pas/boky'],...[['bilkoviny_kg','Bílkoviny'],['mineraly_kg','Minerály'],['bmi','BMI'],['smi','SMI'],['obezita_pct','Obezita %'],['faze','Fáze °'],['prijem_kcal','Příjem'],['cil_kg','Cíl kg']].filter(([k])=>ib.some(x=>isN(x.v[k])))])}
-</section>`)}${KARTA('ti:casti',`<section class="fbox"><h2>Svaly po částech těla</h2><p class="dim note">V procentech normy</p>${table([[seg[0],'Levá ruka'],[seg[1],'Pravá ruka'],[seg[2],'Trup'],[seg[3],'Levá noha'],[seg[4],'Pravá noha']])}
-<p class="dim note">V kilogramech</p>${table([['ruka_l_kg','Levá ruka'],['ruka_p_kg','Pravá ruka'],['trup_kg','Trup'],['noha_l_kg','Levá noha'],['noha_p_kg','Pravá noha']])}
-  <p class="row" style="flex-wrap:wrap;margin-top:12px">${ib.filter(x=>x.d!==H0).reverse().map(x=>`<button data-tdlg="inbody" data-id="${x.d}">Upravit ${dmy(x.d)}</button>`).join('')}</p></section>`)}`:KARTA('ti:nic','<section class="fbox"><p class="dim">Zatím žádný sken. Přidej ho z fotky listu InBody, nebo hodnoty napiš ručně.</p></section>')}
-  ${KARTA('ti:bazal',`<section class="fbox"><h2>Bazál</h2>${bmrHtml(bmr())}</section>`,bmr()?f(bmr().v)+' kcal':'')}`;
+`:ibHtml(ib,li,table);
+  $('.osa [aria-pressed=true]')&&(o=>{const p=o.querySelector('[aria-pressed=true]');o.scrollLeft=p.dataset.ibs===li?.d?1e4:p.offsetLeft-o.clientWidth/2+p.offsetWidth/2})($('.osa'));
   draw();
 }
 /* ---------- grafy ---------- */
@@ -452,7 +447,7 @@ function plot(box,read,series,o){
   const lab=x=>{const d=new Date(x*864e5+432e5);return o.my?(d.getUTCMonth()+1)+'/'+d.getUTCFullYear():d.getUTCDate()+'. '+(d.getUTCMonth()+1)+'.'};
   if(!o.weeks)T.forEach((x,i)=>{g+=`<text x="${X(x)}" y="${HH-6}" text-anchor="${T.length>1&&i===0?'start':T.length>1&&i===T.length-1?'end':'middle'}">${lab(x)}</text>`});
   for(const q of series){if(q.bars)for(const s of q.pts)g+=`<line x1="${X(Math.max(s.x,x0))}" x2="${X(Math.min(s.e,x1))+(s.e>s.x?0:4)}" y1="${Y(s.y)}" y2="${Y(s.y)}" stroke="var(--${q.c})" stroke-width="4" stroke-linecap="round"/>`;
-    else{g+=`<polyline points="${q.pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')}" fill="none" stroke="var(--${q.c})" stroke-width="2" stroke-linejoin="round"/>`+q.pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="var(--${q.c})"/>`+(o.labels?`<text class="v" x="${X(p.x)}" y="${Y(p.y)-10}" text-anchor="${p.x===x0?'start':p.x===x1?'end':'middle'}">${f(p.y)}</text>`:'')).join('')}}
+    else{if(q.plocha&&q.pts.length>1)g+=`<polygon points="${X(q.pts[0].x)},${HH-b} ${q.pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')} ${X(q.pts.at(-1).x)},${HH-b}" fill="var(--${q.c})" opacity=".16"/>`;g+=`<polyline points="${q.pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')}" fill="none" stroke="var(--${q.c})" stroke-width="2" stroke-linejoin="round"/>`+q.pts.map((p,i,l)=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="var(--${q.c})"/>`+(o.labels&&(l.length<7||i%Math.ceil(l.length/5)===(l.length-1)%Math.ceil(l.length/5))?`<text class="v" x="${X(p.x)}" y="${Y(p.y)-10}" text-anchor="${p.x===x0?'start':p.x===x1?'end':'middle'}">${f(p.y)}</text>`:'')).join('')}}
   el.innerHTML=`<svg width="${W}" height="${HH}" role="img" aria-label="${esc(o.label)}">${g}<line class="cr" y1="${t}" y2="${HH-b}" hidden/></svg>`;
   const main=series.find(q=>!q.bars).pts,cr=el.querySelector('.cr'),show=(p,on)=>{$(read).textContent=o.read(p);cr.toggleAttribute('hidden',!on);cr.setAttribute('x1',X(p.x));cr.setAttribute('x2',X(p.x))};
   show(main[main.length-1],false);
@@ -482,10 +477,9 @@ function draw(){
     const a=day(wl[0].d);
     plot('#p-w','#r-w',[{c:'c1',pts:q.map(x=>({x:day(x.d),y:x.v,d:x.d}))},{c:'c2',bars:1,pts:wl.filter(x=>x.avg).map(x=>({x:day(x.d),e:day(x.d)+6,y:x.avg}))}],{weeks:wl,x0:a,x1:a+wl.length*7-1,label:'Graf ranní váhy a týdenních průměrů, rozdělený po týdnech',read:p=>{const k=ws.find(x=>x.d===monday(p.d));return`${dmy(p.d)}: ${kg(p.y)} kg${k?', průměr týdne '+kg(k.avg)+' kg':''}`}})}
   else if($('#p-w'))$('#p-w').textContent='V tomhle období není žádná váha.';
-  // Kilogramy svalů a procenta tuku mají každé svůj graf, na jedné ose by se nedaly porovnat
-  for(const[k,id,c,label,read]of[['svaly_kg','i','c1','Graf kosterních svalů v kg podle InBody',v=>`${f(v)} kg svalů`],['tuk_pct','t','c2','Graf tělesného tuku v procentech podle InBody',v=>`${f(v)} % tuku`]]){
-    const l=log('inbody').filter(x=>x.d!==H0&&isN(x.v[k])),y=l.map(x=>x.v[k]),z=Math.max(...y)-Math.min(...y);
-    plot('#p-'+id,'#r-'+id,[{c,pts:l.map(x=>({x:day(x.d),y:x.v[k],d:x.d}))}],{h:180,step:z>10?5:z>4?2:1,my:1,labels:1,ticks:l.length>1?[day(l[0].d),day(l.at(-1).d)]:l.map(x=>day(x.d)),label,read:p=>`${dmy(p.d)}: ${read(p.y)}`})}
+  // Každé číslo má svůj graf, na jedné ose by se nedalo porovnat
+  if($('#p-i')){const g=GRAF.find(q=>q[0]===ibGraf),l=log('inbody').filter(x=>x.d!==H0&&isN(x.v[ibGraf])),y=l.map(x=>x.v[ibGraf]),z=Math.max(...y)-Math.min(...y);
+    plot('#p-i','#r-i',[{c:{svaly_kg:'c1',tuk_pct:'c2',vaha_kg:'c3'}[ibGraf],plocha:1,pts:l.map(x=>({x:day(x.d),y:x.v[ibGraf],d:x.d}))}],{h:190,step:z>10?5:z>4?2:1,labels:1,my:l.length&&l[0].d.slice(0,4)!==l.at(-1).d.slice(0,4),ticks:l.length>1?[day(l[0].d),day(l.at(-1).d)]:l.map(x=>day(x.d)),label:`Graf: ${g[1]} podle InBody`,read:p=>`${dmy(p.d)}: ${f(p.y)} ${g[2]}`})}
 }
 document.addEventListener('toggle',e=>{if(e.target.dataset?.keep)store.set('telo-'+e.target.dataset.keep,e.target.open)},true);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#p-w'))draw()},150)});
@@ -505,21 +499,61 @@ const IB=[['vaha_kg','Váha (kg)'],['svaly_kg','Kosterní svaly (kg)'],['tuk_kg'
   ['bilkoviny_kg','Bílkoviny (kg)'],['mineraly_kg','Minerály (kg)'],['bmi','BMI'],['smi','Index svalů SMI'],['obezita_pct','Stupeň obezity (%)'],['faze','Fázový úhel (°)'],['prijem_kcal','Doporučený příjem (kcal)'],
   ['cil_kg','Cílová váha (kg)'],['zmena_vaha','Doporučená změna váhy (kg)'],['zmena_tuk','Doporučená změna tuku (kg)'],['zmena_svaly','Doporučená změna svalů (kg)'],
   ...['kg','pct'].flatMap(u=>[['ruka_l','levá ruka'],['ruka_p','pravá ruka'],['trup','trup'],['noha_l','levá noha'],['noha_p','pravá noha']].map(([k,n])=>[`tuk_${k}_${u}`,`Tuk ${n} (${u==='kg'?'kg':'%'})`]))];
+// Formulář po skupinách, první je otevřená vždycky
+const SKUP=[['Hlavní čísla',k=>['vaha_kg','svaly_kg','tuk_kg','tuk_pct','skore','bmr_kcal'].includes(k)],['Svaly po částech těla',k=>/^(ruka|noha|trup)/.test(k)],['Tuk po částech těla',k=>/^tuk_(ruka|noha|trup)/.test(k)],['Ostatní čísla z listu',()=>true]];
 // Tyhle dvě hodnoty můžou být záporné
 const MINUS=['zmena_vaha','zmena_tuk'],znum=t=>{const m=/^([+\-−–]?)\s*(.+)$/.exec(t),v=m?num(m[2]):null;return v===null?null:m[1]&&m[1]!=='+'?-v:v};
 // Přehled posledního skenu: [klíč, název, jednotka, 1 = víc je líp, -1 = míň je líp]
 const LAST=[['Složení těla',[['vaha_kg','Váha','kg'],['svaly_kg','Kosterní svaly','kg',1],['tuk_kg','Tuk','kg',-1],['tuk_pct','Tuk','%',-1],['bez_tuku_kg','Hmota bez tuku','kg',1],['voda_l','Voda v těle','l'],['bilkoviny_kg','Bílkoviny','kg',1],['mineraly_kg','Minerály','kg']]],
   ['Hodnocení',[['skore','Skóre InBody','bodů',1],['bmi','BMI',''],['smi','Index svalů (SMI)','kg/m²',1],['utrobni_tuk','Útrobní tuk','úroveň',-1],['pas_boky','Poměr pas a boky','',-1],['obezita_pct','Stupeň obezity','%'],['faze','Fázový úhel','°',1]]],
   ['Energie a doporučení z listu',[['bmr_kcal','Bazál','kcal'],['prijem_kcal','Doporučený příjem','kcal'],['cil_kg','Cílová váha','kg'],['zmena_vaha','Změna váhy','kg'],['zmena_tuk','Změna tuku','kg'],['zmena_svaly','Změna svalů','kg']]]];
-function lastHtml(ib){
-  const li=ib.at(-1),v=li.v,wish=k=>k.startsWith('zmena_'),prev=k=>ib.slice(0,-1).reverse().find(x=>isN(x.v[k])),miss=IB.filter(([k])=>!isN(v[k])).length;
-  const row=([k,n,u,g])=>{if(!isN(v[k]))return'';const p=wish(k)?null:prev(k),z=p?r2(v[k]-p.v[k]):null;
-    return`<li><span class="x">${n}</span><b class="num">${wish(k)?sg(v[k])||'0':f(v[k])}${u?(u==='°'?'':' ')+u:''}</b><small class="num ${z&&g?z*g>0?'up':'dn':''}">${z===null?'':z?sg(z):'beze změny'}</small></li>`};
-  const part=(t,p,note)=>{const l=[['ruka_l','Levá ruka'],['ruka_p','Pravá ruka'],['trup','Trup'],['noha_l','Levá noha'],['noha_p','Pravá noha']].filter(([k])=>isN(v[p+k+'_kg'])||isN(v[p+k+'_pct']));
-    return l.length?`<h3>${t}</h3><ul class="ibl">${l.map(([k,n])=>`<li><span class="x">${n}</span><b class="num">${isN(v[p+k+'_kg'])?f(v[p+k+'_kg'])+' kg':'–'}</b><small class="num">${isN(v[p+k+'_pct'])?f(v[p+k+'_pct'])+' %':''}</small></li>`).join('')}</ul><p class="dim note">${note}</p>`:''};
-  return`<section class="fbox"><h2>Poslední sken ${dmy(li.d)}</h2>${ib.length>1?'<p class="dim note">Vpravo je změna proti předchozímu skenu.</p>':''}${LAST.map(([t,l])=>{const h=l.map(row).join('');return h?`<h3>${t}</h3><ul class="ibl">${h}</ul>`:''}).join('')}
-  ${part('Svaly po částech těla','','Procenta jsou proti normě, 100 % je běžná hodnota.')}${part('Tuk po částech těla','tuk_','Procenta jsou proti normě, 100 % je běžná hodnota.')}
-  ${miss?`<p class="dim note">Z listu tu ještě ${miss===1?'chybí 1 údaj':miss<5?`chybí ${miss} údaje`:`chybí ${miss} údajů`}. Nahraj fotku tohohle listu znovu a doplní se.</p>`:''}<button data-tdlg="inbody" data-id="${li.d}">Upravit tenhle sken</button></section>`}
+// Obrazovka InBody: vybraný sken (null = poslední), měsíc kalendáře (null = podle skenu), co je v grafu a u postavy
+let ibSel=null,ibMes=null,ibGraf='svaly_kg',ibCast='';
+const GRAF=[['svaly_kg','Svaly','kg','Hmotnost kosterních svalů v kg. Jsou to svaly, které zatěžuješ tréninkem, bez srdce a vnitřních orgánů.','svalů',1],['tuk_pct','Tuk','%','Kolik procent tvé váhy je tuk.','tuku',-1],['vaha_kg','Váha','kg','Váha, kterou změřil přístroj InBody.','váhy',0]];
+const mesic=(d,o=0)=>{const x=asDate(d);return key(new Date(x.getFullYear(),x.getMonth()+o,1)).slice(0,7)};
+function vyberSken(d){ibSel=d;ibMes=null;h.rozbal('k:ti:kdy',0);body();const c=$('[data-karta="ti:posl"]');c?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function kdyHtml(ib,x,li){
+  if(!li)return`<section class="fbox ibk"><h2>Kdy jsi byl na měření</h2><p class="cekam">Sken nemá datum, proto nejde říct, kdy jít znovu.</p><button class="tsave cekam" data-tdlg="inbody" data-id="${x.d}">Doplnit datum</button></section>`;
+  const T=today(),n=pristi(li.d),z=dnu(T,n),bl=n<=T,m=ibMes||mesic(x.d===H0?li.d:x.d),a=asDate(m+'-01'),len=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),dny=new Set(ib.map(q=>q.d)),
+    od=mesic((ib.find(q=>q.d!==H0)).d),ke=[mesic(n),mesic(T),mesic(li.d)].sort().pop();
+  const den=(_,i)=>{const d=m+'-'+pad(i+1),s=dny.has(d),dal=d===n&&!s,c=`num ${s?'sk':dal?'dl':''} ${d===T?'now':''}`;
+    return s?`<button class="${c}" data-ibs="${d}" aria-pressed="${d===x.d}" aria-label="Sken ${dmy(d)}">${i+1}<small>sken</small></button>`:dal?`<button class="${c}" data-tdlg="dalsi" aria-label="Další měření ${dmy(d)}, změnit datum">${i+1}<small>další</small></button>`:`<b class="${c}">${i+1}</b>`};
+  return`<section class="fbox ibk"><h2>Kdy jsi byl na měření</h2>
+  <div class="dva cekam"><div><small>Poslední</small><b class="num">${rokd(li.d)}</b><small>${pred(dnu(li.d,T))}</small></div><button class="dlx${bl?' ted':''}" data-tdlg="dalsi"><small>Další</small><b class="num">${rokd(n)}</b><small>${bl?'je čas jít znovu':za(z)}</small><u>Změnit datum</u></button></div>
+  <div class="osa cekam" role="group" aria-label="Měření po sobě">${ib.map((q,i)=>`<button data-ibs="${q.d}" aria-pressed="${q.d===x.d}" aria-label="Sken ${dmy(q.d)}"><i class="num">${i+1}</i><span class="num">${q.d===H0?'bez data':rokd(q.d)}</span></button>`).join('')}<button class="bu" data-tdlg="dalsi" aria-label="Další měření ${dmy(n)}, změnit datum"><i></i><span class="num">${rokd(n)}</span></button></div>
+  <p class="dim note cekam">Klepni na měření a uvidíš jeho čísla.</p>
+  <div class="row pn"><button data-ibm="${mesic(m+'-01',-1)}" ${m>od?'':'disabled'} aria-label="Předchozí měsíc">‹</button><b class="x">${cap(a.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}))}</b><button data-ibm="${mesic(m+'-01',1)}" ${m<ke?'':'disabled'} aria-label="Další měsíc">›</button></div>
+  <div class="cal">${['Po','Út','St','Čt','Pá','So','Ne'].map(q=>`<span>${q}</span>`).join('')}${'<i></i>'.repeat((a.getDay()+6)%7)}${Array.from({length:len},den).join('')}</div>
+  <div class="leg"><span><i class="sk"></i>Sken</span><span><i class="dl"></i>Další měření</span></div></section>`}
+function skenHtml(ib,x){
+  const v=x.v,p0=ib.filter(q=>q.d!==H0&&q.d<x.d),pr=p0.at(-1),wish=k=>k.startsWith('zmena_'),prev=k=>[...p0].reverse().find(q=>isN(q.v[k])),miss=IB.filter(([k])=>!isN(v[k])).length;
+  const zm=(k,g)=>{const p=wish(k)||!isN(v[k])?null:prev(k);if(!p)return null;const z=r2(v[k]-p.v[k]);return{z,c:z&&g?z*g>0?'up':'dn':''}};
+  const row=([k,n,u,g])=>{if(!isN(v[k]))return'';const z=zm(k,g);
+    return`<li><span class="x">${n}</span><b class="num">${wish(k)?sg(v[k])||'0':f(v[k])}${u?(u==='°'?'':' ')+u:''}</b><small class="num ${z?.c||''}">${z===null?'':z.z?sg(z.z):'beze změny'}</small></li>`};
+  const hl=([k,n,u,g,c])=>{const z=zm(k,g);return`<div style="--q:var(--${c})"><small>${n}</small><b class="num">${isN(v[k])?f(v[k])+`<i>${u}</i>`:'–'}</b>${z?`<span class="z num ${z.c}">${z.z?`${z.z>0?'▲':'▼'} ${sg(z.z)} ${u}`:'beze změny'}</span>`:''}</div>`};
+  const cisla=LAST.map(([t,l])=>{const o=l.map(row).join('');return o?`<h3>${t}</h3><ul class="ibl">${o}</ul>`:''}).join('');
+  return`<section class="fbox ibs"><h2>Sken ${dmy(x.d)}</h2><p class="dim note cekam">${x.d===H0?'Doplň datum v Upravit sken, ať jde porovnat s ostatními.':pr?`Změna je proti předchozímu skenu, ${rokd(pr.d)}`:'Tohle je první sken, změnu uvidíš od druhého.'}</p>
+  <div class="hlc cekam">${[['svaly_kg','Kosterní svaly','kg',1,'c1'],['tuk_pct','Tělesný tuk','%',-1,'c2'],['vaha_kg','Váha','kg',0,'c3'],['bmr_kcal','Bazál','kcal',0,'gold']].map(hl).join('')}</div>
+  ${cisla}${miss?`<p class="dim note">Z listu tu ještě ${miss===1?'chybí 1 údaj':miss<5?`chybí ${miss} údaje`:`chybí ${miss} údajů`}. Nahraj fotku tohohle listu znovu a doplní se.</p>`:''}
+  <div class="ibb cekam"><button data-ibv><span class="mv">Všechna čísla</span><span class="mm">Méně čísel</span></button><button data-tdlg="inbody" data-id="${x.d}">Upravit sken</button></div></section>`}
+const CASTI=[['ruka_l','Levá ruka'],['ruka_p','Pravá ruka'],['trup','Trup'],['noha_l','Levá noha'],['noha_p','Pravá noha']];
+function castiHtml(x,table){
+  const v=x.v,ma=p=>CASTI.some(([k])=>isN(v[p+k+'_kg'])||isN(v[p+k+'_pct'])),p=ibCast,kg_=k=>v[p+k+'_kg'],pc=k=>v[p+k+'_pct'];
+  const bub=([k,n])=>`<div><b class="num">${isN(kg_(k))?f(kg_(k))+' kg':'–'}</b><small>${n}${isN(pc(k))?`<br><span class="num">${f(pc(k))} %</span>`:''}</small></div>`,syt=k=>isN(pc(k))?Math.min(1,Math.max(.3,.65+(pc(k)-100)/100)).toFixed(2):.3;
+  const[lr,pr,tr,ln,pn]=CASTI;
+  return`<section class="fbox ibc"><h2>Po částech těla</h2><p class="dim note">Sken ${dmy(x.d)}</p><div class="seg" role="group" aria-label="Co ukázat na postavě"><button data-ibc="" aria-pressed="${!p}">Svaly</button><button data-ibc="tuk_" aria-pressed="${!!p}">Tuk</button></div>
+  ${ma(p)?`<div class="tel" style="--q:var(--${p?'c2':'c1'})"><div class="tc">${bub(lr)}${bub(ln)}</div><div class="tr"><svg viewBox="0 0 128 224" aria-hidden="true"><circle cx="64" cy="18" r="15" class="hl"/><path opacity="${syt('trup')}" d="M36 38h56q9 0 8 9l-9 60H37l-9-60q-1-9 8-9z"/><path opacity="${syt('ruka_l')}" d="M23 41q-10 3-12 16L4 109q-1 7 5 8t8-6l12-48z"/><path opacity="${syt('ruka_p')}" d="M105 41q10 3 12 16l7 52q1 7-5 8t-8-6L99 63z"/><path opacity="${syt('noha_l')}" d="M38 112h24l-4 102q0 6-8 6t-8-6z"/><path opacity="${syt('noha_p')}" d="M90 112H66l4 102q0 6 8 6t8-6z"/></svg>${bub(tr)}</div><div class="tc">${bub(pr)}${bub(pn)}</div></div>
+  <p class="dim note">Procenta jsou proti normě, 100 % je běžná hodnota. Čím sytější barva, tím vyšší procento.</p>`:`<p class="dim">V tomhle skenu čísla ${p?'tuku':'svalů'} po částech těla nejsou.</p>`}
+  <details data-keep="ibc" ${store.get('telo-ibc',false)?'open':''}><summary>Porovnat skeny</summary><p class="dim note">${p?'Tuk':'Svaly'} v procentech normy</p>${table(CASTI.map(([k,n])=>[p+k+'_pct',n]))}<p class="dim note">V kilogramech</p>${table(CASTI.map(([k,n])=>[p+k+'_kg',n]))}</details></section>`}
+const grafHtml=()=>{const g=GRAF.find(q=>q[0]===ibGraf);return`<section class="fbox"><h2>Jak se to mění</h2><div class="seg" role="group" aria-label="Co je v grafu">${GRAF.map(([k,n])=>`<button data-ibg="${k}" aria-pressed="${k===ibGraf}">${n}</button>`).join('')}</div><p class="dim note">${g[3]}</p><p class="read num" id="r-i"></p><div class="plot" id="p-i"></div>${(l=>{if(l.length<2)return'';const z=r2(l.at(-1).v[ibGraf]-l[0].v[ibGraf]);return`<p class="note"><b class="num ${z&&g[5]?z*g[5]>0?'t-up':'t-dn':''}">${z?sg(z)+' '+g[2]:'Beze změny'}</b> ${z?g[4]+' ':''}od prvního skenu, ${dmy(l[0].d)}.</p>`})(log('inbody').filter(q=>q.d!==H0&&isN(q.v[ibGraf])))}</section>`};
+const RADY='<details class="fbox ibr"><summary>Aby šlo skeny porovnat</summary><p>Měř se jednou za 2 až 4 týdny. Dřív se změna ztratí v nepřesnosti přístroje.</p><ul class="tips"><li>Choď ve stejnou denní dobu.</li><li>Aspoň 3 hodiny předtím nejez.</li><li>Ten den předtím necvič.</li><li>Pij jako obvykle a předtím si dojdi na záchod.</li><li>Sundej si šperky, těžké věci a ponožky.</li></ul></details>';
+function ibHtml(ib,li,table){
+  const x=ib.find(q=>q.d===ibSel)||li||ib.at(-1),b=bmr();
+  return`<button class="ibp" data-tdlg="inbody"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>Přidat nový sken</b><small>z fotky listu nebo ručně</small></span></button>
+  ${x?`${KARTA('ti:kdy',kdyHtml(ib,x,li))}${KARTA('ti:posl',skenHtml(ib,x))}${KARTA('ti:graf',grafHtml(),li&&isN(li.v.svaly_kg)?f(li.v.svaly_kg)+' kg svalů':'')}${KARTA('ti:casti',castiHtml(x,table),'svaly a tuk')}${KARTA('ti:skeny',`<section class="fbox"><h2>Tabulka všech skenů</h2>
+  ${table([['vaha_kg','Váha'],['svaly_kg','Kosterní svaly'],['tuk_kg','Tuk kg'],['tuk_pct','Tuk %'],['bez_tuku_kg','Bez tuku'],['voda_l','Voda l'],['skore','Skóre'],['utrobni_tuk','Útrobní'],['bmr_kcal','BMR'],['pas_boky','Pas/boky'],...[['bilkoviny_kg','Bílkoviny'],['mineraly_kg','Minerály'],['bmi','BMI'],['smi','SMI'],['obezita_pct','Obezita %'],['faze','Fáze °'],['prijem_kcal','Příjem'],['cil_kg','Cíl kg']].filter(([k])=>ib.some(q=>isN(q.v[k])))])}
+</section>`,String(ib.length))}`:KARTA('ti:nic','<section class="fbox"><p>Zatím žádný sken. Po prvním tu uvidíš svaly, tuk, kalendář měření a kdy jít znovu.</p></section>')}
+  ${KARTA('ti:bazal',`<section class="fbox"><h2>Bazál</h2>${bmrHtml(b)}</section>`,b?f(b.v)+' kcal':'')}${KARTA('ti:rady',RADY)}`}
 const GM=[['b','Bílkoviny (g)'],['s','Sacharidy (g)'],['t','Tuky (g)'],['vl','Vláknina (g)'],['cu','Cukry (g)'],['sul','Sůl (g)']];
 const FM=[['kcal','Kalorie (kcal)',15000],...GM.map((x,i)=>[...x,[900,1900,900,300,1500,100][i]])];
 // pre = čísla přečtená z obrázku: {v hodnoty, sure co je jisté, date, dateSure}
@@ -530,29 +564,42 @@ function bmrDialog(){
   dl.firstChild.onsubmit=e=>{e.preventDefault();const v=num($('#g-bmr').value),old=at('bmr',today())??null;if(!(v>=600&&v<=5000))return $('#g-err').textContent='Zkontroluj číslo, bývá mezi 1 000 a 3 000.';
     put('telo-bmr',today(),v);dl.close();body();toast('Uloženo',()=>{put('telo-bmr',today(),old);body()})};
 }
+// Vlastní termín dalšího měření, jde vrátit na automatický
+function dalsiDialog(){
+  const li=log('inbody').filter(x=>x.d!==H0).pop();if(!li)return;const own=vlastni(li.d),dl=$('#tdlg'),au=plus(li.d,MERIT),T=today();dl.dataset.kind='dalsi';
+  dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">Další měření</h2><p class="dim">Poslední sken byl ${dmy(li.d)}.</p><label class="f">Kdy půjdeš znovu<input type="date" id="g-n" required min="${T}" value="${own||(au<T?T:au)}"></label><p id="g-var" class="hint" role="status"></p><p class="dim note">Po dalším skenu se termín zase spočítá sám, 4 týdny od něj.</p><p id="g-err" role="alert"></p><div class="row" style="margin-top:16px"><button type="submit" class="go x">Uložit</button><button type="button" data-gx>Zrušit</button></div>${own?`<button type="button" class="bare rmday" data-gau>Vrátit na automatické, ${dmy(au)}</button>`:''}</form>`;
+  const e=$('#g-n'),var_=()=>{const z=e.value?dnu(li.d,e.value):99;$('#g-var').textContent=z<14?'To je míň než 2 týdny od posledního. Změna se může ztratit v nepřesnosti přístroje, uložit to ale jde.':''};
+  dl.oninput=var_;var_();dl.showModal();
+  const dej=(v,t)=>{const old=raw('profil').inbdal??null;put('telo-profil','inbdal',v);dl.close();ibMes=null;body();toast(t,()=>{put('telo-profil','inbdal',old);body()})};
+  dl.onclick=x=>{if(x.target.closest('[data-gx]'))dl.close();if(x.target.closest('[data-gau]'))dej(null,'Termín se zase počítá sám')};
+  dl.firstChild.onsubmit=x=>{x.preventDefault();const d=e.value;if(!d||d<T||d<=li.d)return $('#g-err').textContent='Vyber den, který teprve bude.';dej(d===au?null:li.d+'|'+d,`Další měření ${dmy(d)}`)};
+}
 function dialog(kind,id,pre,add){
   if(kind==='bmr')return bmrDialog();
+  if(kind==='dalsi')return dalsiDialog();
   if(kind==='aktivita')return actDialog(id,add);
   editId=id||null;const ib=kind==='inbody',old=id?at(kind,id):null,v=old||(ib?{}:{...(goalOn(today())?.v||{}),note:''}),dl=$('#tdlg');dl.dataset.kind=kind;
   const val=k=>s(pre?.v[k]??v[k]),miss=k=>pre&&pre.v[k]==null,chk=k=>pre&&(miss(k)?!isN(v[k]):!pre.sure[k]),was=k=>pre&&old&&!miss(k)&&(old[k]??null)!==pre.v[k];
   const todo=pre?IB.filter(([k])=>chk(k)).length+(pre.dateSure?0:1):0,diff=pre&&old?IB.filter(([k])=>was(k)).length:0;
   const hint=k=>chk(k)?`<small class="hint">${miss(k)?'nepřečteno, doplň':'zkontroluj'}</small>`:was(k)?`<small class="hint old">uloženo ${isN(old[k])?f(old[k]):'nic'}</small>`:'';
   dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">${ib?(id?'Upravit sken':'Nový sken InBody'):'Denní makra'}</h2>${pre?`<div class="verdict ${todo?'todo':'up'}" role="status"><b>${todo?`Zkontroluj ${todo} ${todo===1?'pole':todo<5?'pole':'polí'}`:'Přečteno'}</b>${todo?'Oranžově označená čísla se nepodařilo přečíst jistě.':'Čísla porovnej s listem a ulož.'}${old?` Sken z ${dmy(id)} už máš uložený, ${diff?'uložením ho přepíšeš.':'čísla jsou stejná.'}`:''}</div>`:ib&&!id?`<div class="ocr" id="g-ocr"><div class="row"><button type="button" class="go x" data-gpic="g">Přidat obrázek</button><button type="button" class="go x" data-gpic="c">Vyfotit</button></div>
-  <input type="file" accept="image/*" id="g-pg" hidden><input type="file" accept="image/*" capture="environment" id="g-pc" hidden><p class="dim note" id="g-say">Načte čísla z listu InBody 270. Obrázek zůstane v telefonu. Poprvé se stáhne čtečka, nejvýš ${INBODY.MB} MB, pak to jde i bez internetu.</p><div class="ocrb" id="g-bar" hidden><i></i></div></div>`:''}<label class="f">${ib?'Datum':'Platí od'}<input type="date" id="g-d" required value="${pre?pre.date||'':id||today()}" class="${pre&&!pre.dateSure?'chk':''}">${pre&&!pre.dateSure?`<small class="hint">${pre.date?'zkontroluj':'nepřečteno, doplň'}</small>`:''}</label>
-  ${ib?`<div class="four">${IB.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="${MINUS.includes(k)?'text':'decimal'}" autocomplete="off" class="${chk(k)?'chk':''}" value="${val(k)}">${hint(k)}</label>`).join('')}</div><p class="dim note">Vyplň, co na papíře máš, zbytek nech prázdný.</p>`:`<div class="four">${GM.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="decimal" autocomplete="off" value="${s(v[k])}"></label>`).join('')}</div><label class="f">Kalorie za den (kcal)<input id="g-kcal" inputmode="numeric" autocomplete="off" value="${s(v.kcal)}"></label><p class="dim note">Kalorie se dopočítají, když změníš bílkoviny, sacharidy nebo tuky. Starší dny si nechají hodnoty, které tehdy platily.</p><label class="f">Poznámka<input id="g-note" maxlength="200" value="${esc(v.note||'')}"></label>`}
+  <input type="file" accept="image/*" id="g-pg" hidden><input type="file" accept="image/*" capture="environment" id="g-pc" hidden><p class="dim note" id="g-say">Načte čísla z listu InBody 270. Obrázek zůstane v telefonu. Poprvé se stáhne čtečka, nejvýš ${INBODY.MB} MB, pak to jde i bez internetu.</p><div class="ocrb" id="g-bar" hidden><i></i></div></div>`:''}<label class="f">${ib?'Datum':'Platí od'}<input type="date" id="g-d" ${id===H0?'':'required'} ${ib?`max="${today()}"`:''} value="${pre?pre.date||'':id===H0?'':id||today()}" class="${pre&&!pre.dateSure?'chk':''}">${pre&&!pre.dateSure?`<small class="hint">${pre.date?'zkontroluj':'nepřečteno, doplň'}</small>`:''}</label>
+  ${ib?`${SKUP.map(([t,jde],i)=>{const l=IB.filter(([k])=>SKUP.find(q=>q[1](k))[0]===t),n=l.filter(([k])=>chk(k)).length,m=l.filter(([k])=>val(k)!=='').length,vn=`<div class="four">${l.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="${MINUS.includes(k)?'text':'decimal'}" autocomplete="off" class="${chk(k)?'chk':''}" value="${val(k)}">${hint(k)}</label>`).join('')}</div>`;return i?`<details class="ibd" ${n?'open':''}><summary>${t}<small>${n?`zkontroluj ${n}`:m?`vyplněno ${m} z ${l.length}`:'nepovinné'}</small></summary>${vn}</details>`:`<h3>${t}</h3>${vn}`}).join('')}<p class="dim note">Vyplň, co na papíře máš, zbytek nech prázdný.</p>`:`<div class="four">${GM.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="decimal" autocomplete="off" value="${s(v[k])}"></label>`).join('')}</div><label class="f">Kalorie za den (kcal)<input id="g-kcal" inputmode="numeric" autocomplete="off" value="${s(v.kcal)}"></label><p class="dim note">Kalorie se dopočítají, když změníš bílkoviny, sacharidy nebo tuky. Starší dny si nechají hodnoty, které tehdy platily.</p><label class="f">Poznámka<input id="g-note" maxlength="200" value="${esc(v.note||'')}"></label>`}
   <p id="g-err" role="alert"></p><div class="row" style="margin-top:16px"><button type="submit" class="go x">Uložit</button><button type="button" data-gx>Zrušit</button></div>${id?'<button type="button" class="bare rmday" data-gdel>Smazat</button>':''}</form>`;
   if(!dl.open)dl.showModal();dl.scrollTop=0;
   for(const x of dl.querySelectorAll('.chk'))x.addEventListener('input',()=>{x.classList.remove('chk');x.parentNode.querySelector('.hint')?.remove()},{once:true});
   for(const x of dl.querySelectorAll('#g-pg,#g-pc'))x.onchange=()=>{const p=x.files[0];x.value='';if(p)scan(p)};
   dl.oninput=ib?null:e=>{if(!/^g-[bst]$/.test(e.target.id))return;const[b,c,t]=['b','s','t'].map(k=>num($('#g-'+k).value));if(isN(b)&&isN(c)&&isN(t))$('#g-kcal').value=s(Math.round(4*b+4*c+9*t))};
   dl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('gx'in b.dataset)dl.close();if(b.dataset.gpic)$('#g-p'+b.dataset.gpic).click();if('gdel'in b.dataset){dl.close();put('telo-'+kind,id,null);body();toast('Smazáno',()=>{put('telo-'+kind,id,v);body()})}};
-  dl.firstChild.onsubmit=e=>{e.preventDefault();const d=$('#g-d').value,o={...v};let bad='';
+  dl.firstChild.onsubmit=e=>{e.preventDefault();const d=$('#g-d').value||id,o={...v};let bad='';
     for(const k of ib?IB.map(x=>x[0]):['kcal',...GM.map(x=>x[0])]){const t=$('#g-'+k).value.trim();o[k]=t?(MINUS.includes(k)?znum(t):num(t)):null;if(t&&o[k]===null)bad=bad||k}
     if(!bad&&ib&&!isN(o.vaha_kg)&&!isN(o.svaly_kg))bad='vaha_kg';if(!bad&&!ib&&!(o.kcal>=500))bad='kcal';
-    if(!bad&&d!==id&&at(kind,d))return $('#g-err').textContent='Pro tohle datum už záznam je. Uprav ten.';
-    if(bad){$('#g-err').textContent='Zkontroluj označené číslo.';return $('#g-'+bad).focus()}
+    if(!bad&&d!==id&&at(kind,d))return $('#g-err').textContent=ib?`Sken z ${dmy(d)} už máš uložený, nic jsem nepřepsal. Vyber jiný den, nebo uprav ten uložený.`:'Pro tohle datum už záznam je. Uprav ten.';
+    if(bad){$('#g-err').textContent='Zkontroluj označené číslo.';const e=$('#g-'+bad),q=e.closest('details');if(q)q.open=true;return e.focus()}
     if(!ib)o.note=$('#g-note').value.trim();
-    if(id&&d!==id)put('telo-'+kind,id,null);put('telo-'+kind,d,o);dl.close();body();toast('Uloženo')};
+    const presun=id&&d!==id,term=ib&&presun?raw('profil').inbdal??null:null,vl=presun&&ib&&vlastni(id);
+    if(presun)put('telo-'+kind,id,null);put('telo-'+kind,d,o);if(vl)put('telo-profil','inbdal',vl>d?d+'|'+vl:null);if(ib){ibSel=d;ibMes=null}dl.close();body();
+    if(presun)toast(ib?`Datum změněno na ${dmy(d)}`:'Uloženo',()=>{put('telo-'+kind,d,null);put('telo-'+kind,id,old);if(vl)put('telo-profil','inbdal',term);if(ib)ibSel=id;body()});else toast('Uloženo')};
 }
 // Přečte list z obrázku a otevře předvyplněný formulář. Ukládá až tlačítko Uložit.
 let run=0;$('#tdlg').addEventListener('close',()=>{run++;INBODY.stop()});
@@ -566,7 +613,7 @@ async function scan(file){
 }
 function click(b){const q=b.dataset;
   if(q.tsave){save(q.tsave);return true}
-  if(q.tt){openS=false;const up=b.classList.contains('advl');tab=q.tt;openW=false;screen();if(up)scrollTo(0,0);return true}
+  if(q.tt){openS=false;ibSel=ibMes=null;const up=b.classList.contains('advl');tab=q.tt;openW=false;screen();if(up)scrollTo(0,0);return true}
   if(q.dd){openS=false;const d=plus(B.d,+q.dd);if(d<=today()){B=form(d);openW=false;keep();screen()}return true}
   if('wopen'in q){openW=!openW||!B.wasw;screen();$('#t-w')?.focus();return true}
   if('sp'in q){saveSp(q.sp);return true}
@@ -587,6 +634,9 @@ function click(b){const q=b.dataset;
   if(q.dayOpen){tab='d';openW=true;B=form(q.dayOpen);keep();screen();scrollTo(0,0);return true}
   if('accept'in q){const a=advice(weeks()),d=today();if(!a?.n)return true;const old=at('cile',d)??null;put('telo-cile',d,a.n);body();toast(`Nastaveno: ${isN(a.n.s)?f(a.n.s)+' g sacharidů, ':''}${f(a.n.kcal)} kcal`,()=>{put('telo-cile',d,old);body()});return true}
   if('food'in q){pickFood();return true}
+  if(q.ibs){vyberSken(q.ibs);return true}
+  if(q.ibm||q.ibg||'ibc'in q){if(q.ibm)ibMes=q.ibm;else if(q.ibg)ibGraf=q.ibg;else ibCast=q.ibc;const y=scrollY;body();scrollTo(0,y);return true}
+  if('ibv'in q){const c=b.closest('[data-karta]');c.querySelector('.sr').click();if(c.classList.contains('sbal'))c.scrollIntoView({block:'nearest'});return true}
   if(q.tdlg){dialog(q.tdlg,q.id,undefined,q.plus);return true}
   return false}
 function input(t){if(t.id==='t-sp'){$('#e-sp').textContent='';return true}if(t.id==='t-kr'){kr={d:B.d,v:t.value};$('#e-kr').textContent='';return true}const k=/^t-(w|kcal|b|s|t|d)$/.exec(t.id)?.[1];if(!k)return false;
