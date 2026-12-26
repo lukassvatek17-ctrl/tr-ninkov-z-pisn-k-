@@ -42,7 +42,7 @@ function privacy(){
   <section class="fbox"><ul class="rows"><li><button class="ex" data-go="kamaradi"><span class="x"><b>Kamarádi</b><small>přidat, nový kód, vypnout a smazat ze služby</small></span><span class="dim">›</span></button></li></ul></section>`;
 }
 // Stejné přepínače jsou i dole v Upozornění
-const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('us')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
+const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('us')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI))+(telo.hid('ts')||telo.hid('tg')?'':sw('um','Měsíční ohlédnutí','na začátku nového měsíce',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
 const looks=()=>`<p class="dim tsub">Co chceš vidět. Vypnuté se jen schová, zápisy zůstanou a po zapnutí se vrátí.</p>
   ${h.rozhrani.sbalVolba()}
   <section class="fbox"><h2>Nápověda</h2>${sw('inf','Info po podržení','podrž záložku nebo část a uvidíš, k čemu je','data-nx',undefined,IC.in)}</section>

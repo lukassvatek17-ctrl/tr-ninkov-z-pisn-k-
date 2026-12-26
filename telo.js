@@ -550,7 +550,7 @@ function kdyHtml(ib,x,li){
   <p class="dim note cekam">Klepni na měření a uvidíš jeho čísla.</p>
   <div class="row pn"><button data-ibm="${mesic(m+'-01',-1)}" ${m>od?'':'disabled'} aria-label="Předchozí měsíc">‹</button><b class="x">${cap(a.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}))}</b><button data-ibm="${mesic(m+'-01',1)}" ${m<ke?'':'disabled'} aria-label="Další měsíc">›</button></div>
   <div class="cal">${['Po','Út','St','Čt','Pá','So','Ne'].map(q=>`<span>${q}</span>`).join('')}${'<i></i>'.repeat((a.getDay()+6)%7)}${Array.from({length:len},den).join('')}</div>
-  <div class="leg"><span><i class="sk"></i>Sken</span><span><i class="dl"></i>Další měření</span></div></section>`}
+  <div class="leg"><span><i class="sk"></i>Sken</span><span><i class="dl"></i>Další měření</span><span><i class="dn"></i>Dnes</span><span><i class="vy"></i>Vybraný sken</span></div></section>`}
 function skenHtml(ib,x,li){
   const v=x.v,p0=ib.filter(q=>q.d!==H0&&q.d<x.d),pr=p0.at(-1),wish=k=>k.startsWith('zmena_'),prev=k=>[...p0].reverse().find(q=>isN(q.v[k])),miss=IB.filter(([k])=>!isN(v[k])).length;
   const zm=(k,g)=>{const p=wish(k)||!isN(v[k])?null:prev(k);if(!p)return null;const z=r2(v[k]-p.v[k]);return{z,c:z&&g?z*g>0?'up':'dn':''}};

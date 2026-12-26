@@ -39,6 +39,7 @@ const K={
   'log:hotove':['','Všechny odcvičené tréninky a volné dny. Klepnutím na cvik uvidíš jeho historii.','Zapiš cvik'],
   'log:cisla':['Posledních 30 dní','U kolika cviků ses zlepšil, zůstal stejný nebo zvedl míň než minule.','Zapiš cvik'],
   su:['','Shrnutí za vybrané období. Nahoře si přepneš trénink, týden nebo měsíc.','Zapiš cvik'],
+  'su:ohled':['','Minulý měsíc v kostce: kolikrát jsi cvičil, kde ses nejvíc posunul a jaká padla PR. Klepnutím na řádek přejdeš na cvik nebo rekordy.','Zapiš cvik'],
   'su:stoji':['','Cviky, které se třikrát po sobě nezlepšily. Zkus lehčí trénink nebo na čas jiný cvik.','Zapiš cvik'],
   'su:deleni':['','Kolikrát jsi měl který den tréninku a kolikrát volno.','Naplánuj si týden'],
   'su:partie':['','Kolik sérií jsi udělal na kterou partii.','Zapiš cvik'],
