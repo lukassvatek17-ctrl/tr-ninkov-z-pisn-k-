@@ -1,6 +1,7 @@
 /* Pořadí karet na záložkách. Kartu obalí KARTA('obrazovka:karta', html), po každém překreslení ji KARTY srovná podle uloženého pořadí.
    Ukládá se do telo/rozhrani pod klíčem kp_<obrazovka> jako názvy karet oddělené svislou čárou. Co není karta, zůstává na svém místě. */
-const KARTA=(id,html)=>html&&html.trim()?`<div class="krt" data-karta="${id}">${html}</div>`:'';
+// sou: pár slov nebo číslo vedle nadpisu, když je karta sbalená (čistý text)
+const KARTA=(id,html,sou='')=>html&&html.trim()?`<div class="krt" data-karta="${id}"${sou===''?'':` data-sou="${String(sou).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"`}>${html}</div>`:'';
 const KARTY=h=>{
 const cisty=k=>k.replaceAll('|',' '),jm=x=>cisty(x.dataset.karta.slice(x.dataset.karta.indexOf(':')+1)),ulozene=o=>(h.get('kp_'+o)||'').split('|').filter(Boolean);
 // Nová karta, kterou uložené pořadí nezná, přijde za tu, za kterou je v původním pořadí
@@ -14,7 +15,7 @@ function srovnej(p){
   const f=document.activeElement,fok=p.contains(f)?f:null,pos=k.flatMap(x=>[...x.querySelectorAll('.wbars,.tw,.plot,.chart,.chips')]).filter(x=>x.scrollLeft).map(x=>[x,x.scrollLeft]);
   cil.forEach((x,i)=>{if(p.children[i]!==x)p.insertBefore(x,p.children[i])});
   for(const[x,s]of pos)x.scrollLeft=s;if(fok&&document.activeElement!==fok)fok.focus({preventScroll:true})}
-const vse=()=>{for(const p of new Set([...document.querySelectorAll('#app [data-karta]')].map(x=>x.parentElement)))srovnej(p)};
+const vse=()=>{for(const p of new Set([...document.querySelectorAll('#app [data-karta]')].map(x=>x.parentElement)))srovnej(p);h.po?.()};
 new MutationObserver(vse).observe(document.getElementById('app'),{childList:true,subtree:true});
 function presunuto(a,b,p,l){
   const o=p.dataset.karty,stare=h.get('kp_'+o)||null,z=l.map(jm),n=presun(z,a,b),u=ulozene(o);

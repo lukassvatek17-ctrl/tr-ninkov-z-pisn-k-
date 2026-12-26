@@ -38,10 +38,10 @@ const emoRad=(typ,l)=>`<div class="bvl">${l.map(([k,e,n])=>`<button data-rze="${
 function html(){
   const nav=poradi(NAV),st=[['','Cvičení'],...nav.filter(x=>x[0]!=='list'&&x[0]!=='set'&&h.vidi(x)).map(x=>[x[1],x[2]])];
   return`<p class="dim tsub">Nastav si aplikaci podle sebe. Všechno se změní hned.</p><section class="fbox"><h2>Režim</h2>${seg('rezim',[['','Tmavý'],['s','Světlý'],['a','Podle telefonu']])}${D.rezim==='a'?'<p class="dim note">Přepne se sám, když si v telefonu zapneš tmavý nebo světlý režim.</p>':''}</section>${h.barvy.html()}
-  <section class="fbox"><h2>Velikost písma</h2>${seg('pismo',PISMO)}<h2 style="margin-top:20px">Tvar karet a tlačítek</h2>${seg('tvar',TVAR)}</section>
+  <section class="fbox"><h2>Velikost písma</h2>${seg('pismo',PISMO)}</section><section class="fbox"><h2>Tvar karet a tlačítek</h2>${seg('tvar',TVAR)}</section>
   <section class="fbox"><h2>Ikony záložek</h2>${seg('ikony',[['','Čárové'],['k','Kreslené'],['e','Emoji']])}${D.ikony==='e'?`<p class="dim note">Klepni na záložku a vyber jí jiné emoji.</p>${emoRad('t',nav.map(x=>[x[0],zal(x[0]),x[2]]))}`:''}</section>
   <section class="fbox"><h2>Emoji u nadpisů</h2>${seg('em',[['','Zapnuté'],['n','Vypnuté']])}${D.em==='n'?'':`<p class="dim note">Klepni na nadpis a vyber mu jiné emoji.</p>${emoRad('h',Object.entries(NADP).map(([k,[e,n]])=>[k,emo(D['h_'+k])||e,n]))}`}</section>
-  <section class="fbox"><h2>Pořadí záložek dole</h2><ul class="rows rzp">${nav.map((x,i)=>`<li class="row"><b class="x">${esc(x[2])}${h.vidi(x)?'':' <small class="dim">vypnutá</small>'}</b><button data-rzm="${x[0]}" data-o="-1" ${i?'':'disabled'} aria-label="${esc(x[2])} doleva">↑</button><button data-rzm="${x[0]}" data-o="1" ${i<nav.length-1?'':'disabled'} aria-label="${esc(x[2])} doprava">↓</button></li>`).join('')}</ul><p class="dim note">Nahoře je záložka, která bude dole úplně vlevo. Řádek můžeš i podržet a přetáhnout.</p></section>
+  <section class="fbox"><h2>Pořadí záložek dole</h2><ul class="rows rzp">${nav.map((x,i)=>`<li class="row"><b class="x">${esc(x[2])}${h.vidi(x)?'':' <small class="dim">vypnutá</small>'}</b><button data-rzm="${x[0]}" data-o="-1" ${i?'':'disabled'} aria-label="${esc(x[2])} doleva">↑</button><button data-rzm="${x[0]}" data-o="1" ${i<nav.length-1?'':'disabled'} aria-label="${esc(x[2])} doprava">↓</button></li>`).join('')}</ul><p class="dim note">Nahoře je záložka, která bude dole úplně vlevo. Řádek můžeš i podržet a přetáhnout. Jde to i přímo v dolní liště.</p></section>
   <section class="fbox"><h2>Co se otevře první</h2><div class="chips rzs" role="group" aria-label="První obrazovka">${st.map(([v,n])=>`<button data-rzk="start" data-v="${v}" aria-pressed="${(D.start||'')===v}">${esc(n)}</button>`).join('')}</div></section>
   <section class="fbox"><h2>Pořadí karet</h2><p>Kartu na kterékoliv záložce podrž a přetáhni, kam chceš.</p><button class="tsave" data-rzk0 ${klice().some(k=>k.startsWith('kp_'))?'':'disabled'}>Vrátit karty na původní místa</button></section>
   <button class="tsave" data-rzr>Vrátit celé rozhraní na původní</button>`}
@@ -52,7 +52,7 @@ function okno(k){
   g.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('dc'in b.dataset)return g.close();if(b.dataset.e)return dej(b.dataset.e);if('ok'in b.dataset){const v=emo($('#rz-e').value);if(!v)return void($('#rz-r').textContent='Vlož jedno emoji, třeba 🔥.');dej(v)}};
   g.showModal();g.scrollTop=0}
 function click(b){const s=b.dataset;
-  if(s.rzk){zmen({[s.rzk]:s.v});document.querySelector(`[data-rzk="${s.rzk}"][data-v="${s.v}"]`)?.focus({preventScroll:true});return true}
+  if(s.rzk){zmen({[s.rzk]:s.v});if(s.rzk==='sbal'){h.sbal();h.redraw()}document.querySelector(`[data-rzk="${s.rzk}"][data-v="${s.v}"]`)?.focus({preventScroll:true});return true}
   if(s.rze){okno(s.rze);return true}
   if(s.rzm){const l=poradi(NAV).map(x=>x[0]),i=l.indexOf(s.rzm),j=i+ +s.o;if(j<0||j>=l.length)return true;[l[i],l[j]]=[l[j],l[i]];const v=l.join();zmen({lista:v===NAV.map(x=>x[0]).join()?null:v});
     const q=o=>document.querySelector(`[data-rzm="${s.rzm}"][data-o="${o}"]:not(:disabled)`);(q(s.o)||q(-s.o))?.focus({preventScroll:true});return true}
@@ -61,7 +61,11 @@ function click(b){const s=b.dataset;
   return h.barvy.click(b)}
 // Přetažení v seznamu pořadí
 function presunZ(a,b){const v=presun(poradi(NAV).map(x=>x[0]),a,b).join();zmen({lista:v===NAV.map(x=>x[0]).join()?null:v})}
-return{apply,html,click,get,klice,uloz,presun:presunZ};
+// Přetažení přímo v dolní liště: v jsou viditelné záložky, vypnuté si místo nechají
+function presunN(v,a,b){const l=poradi(NAV).map(x=>x[0]),n=presun(v,a,b),old=D.lista||null;let i=0;const s=l.map(k=>v.includes(k)?n[i++]:k).join(),dej=x=>{uloz('lista',x);h.bar();h.redraw()};
+  dej(s===NAV.map(x=>x[0]).join()?null:s);toast('Pořadí záložek uložené',()=>dej(old))}
+const sbalVolba=()=>`<section class="fbox"><h2>Části na záložkách</h2><p>Jak mají vypadat, když aplikaci otevřeš?</p>${seg('sbal',[['','Sbalené'],['n','Jak jsem nechal'],['r','Rozbalené']])}<p class="dim note">Část rozbalíš nebo sbalíš klepnutím na nadpis.</p></section>`;
+return{apply,html,click,get,klice,uloz,presun:presunZ,presunN,sbalVolba};
 };
-return{make,EM,zal,kres,poradi,start:()=>typeof D.start==='string'&&/^[a-z]+$/.test(D.start)?D.start:''};
+return{make,EM,zal,kres,poradi,sbal:()=>D.sbal==='r'||D.sbal==='n'?D.sbal:'',start:()=>typeof D.start==='string'&&/^[a-z]+$/.test(D.start)?D.start:''};
 })(),EM=ROZHRANI.EM;
