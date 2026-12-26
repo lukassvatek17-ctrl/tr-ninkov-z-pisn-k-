@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Kamaráda pozveš na stupně: v Rekordy s kamarády rozbal cvik a dej Pozvat kamaráda na stupně. Kila si zapíše sám.',
     'Karty si přeskládáš na všech záložkách: kartu podrž a přetáhni. Platí to i pro Moje PR. Původní pořadí vrátíš v Nastavení, Uživatelské rozhraní.',
     'Na výzvu klepneš a uvidíš podrobnosti. Dokud ji kamarád nepřijal, můžeš ji upravit.',
     'PR smažeš celé: klepni na jeho kartu a dej Smazat PR. Tréninky zůstanou.',
@@ -124,6 +125,7 @@ const L=[
     ['Kamarád zapne to samé a jste na <b>stupních</b>.',()=>mob(2,[hl('Bench press'),z('mk-st','<span style="height:50px"><b>2.</b>Honza</span>','<span style="height:68px"><b>1.</b>Petra</span>','<span style="height:44px"><b>3.</b>Karel</span>')])],
     ['Klepni na hráče a můžeš ho <b>vyzvat</b>.',()=>mob(-1,[z('mk-v','P'),hl('Petra'),dva(ob('💪 Podpořit'),T(ob('⚔️ Vyzvat')))])]],[
     'Bench, dřep a mrtvý tah mají stupně vítězů pořád. Ostatní cviky, kde máš PR, jsou pod nimi sbalené.',
+    'Kamaráda pozveš u rozbaleného cviku tlačítkem Pozvat kamaráda na stupně. Přijde mu to do upozornění, kila si zapíše sám a potvrdí, že jeho rekordy uvidíte.',
     'Co zadáš v Moje PR, je hned i tady, a naopak.']],
   ['⚖️','Hlídej váhu a spánek','vaha',[
     ['Otevři <b>Tělo</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],3)],

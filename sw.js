@@ -1,6 +1,6 @@
 // Ukládá aplikaci do telefonu, aby běžela bez internetu. VERZE se mění skriptem verze.mjs při každé úpravě.
-const VERZE='ec0da3b467';
-const SOUBORY=['./','figury.js','telo.js','inbody.js','jidlo.js','uloziste.js','zaloha.js','prehled.js','profil.js','nastaveni.js','pruvodce.js','barvy.js','rozhrani.js','ukazka.js','uvod.js','tajne.js','tazeni.js','karty.js','hlasky.js','rekordy.js','uspechy.js','sluzba.js','kamaradi.js','ucet.js','upozorneni.js','vyzvy.js','manifest.webmanifest','ikony/cinka-192.png','ikony/cinka-512.png','ikony/cinka-maska-512.png',
+const VERZE='ffbdf616a8';
+const SOUBORY=['./','figury.js','telo.js','inbody.js','jidlo.js','uloziste.js','zaloha.js','prehled.js','profil.js','nastaveni.js','pruvodce.js','barvy.js','rozhrani.js','ukazka.js','uvod.js','tajne.js','tazeni.js','karty.js','hlasky.js','rekordy.js','uspechy.js','sluzba.js','kamaradi.js','ucet.js','upozorneni.js','vyzvy.js','pozvani.js','manifest.webmanifest','ikony/cinka-192.png','ikony/cinka-512.png','ikony/cinka-maska-512.png',
   ...['barlow-latin-400','barlow-latin-500','barlow-latin-600','barlow-latin-ext-400','barlow-latin-ext-500','barlow-latin-ext-600','barlow-semi-condensed-latin-600','barlow-semi-condensed-latin-700','barlow-semi-condensed-latin-ext-600','barlow-semi-condensed-latin-ext-700'].map(x=>`pisma/${x}-normal.woff2`)];
 const CACHE='zapisnik-'+VERZE;
 // Čtečka InBody je velká, proto se stahuje až při prvním použití a přežije i nové verze aplikace.
