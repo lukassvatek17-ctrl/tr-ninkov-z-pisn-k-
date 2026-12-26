@@ -6,6 +6,9 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Na výzvu klepneš a uvidíš podrobnosti. Dokud ji kamarád nepřijal, můžeš ji upravit.',
+    'PR smažeš celé: klepni na jeho kartu a dej Smazat PR. Tréninky zůstanou.',
+    'Cviky na nohy mají místo fialové hnědou.',
     'Aplikace umí světlý režim. Zapneš ho v Nastavení, Uživatelské rozhraní, nebo ho necháš podle telefonu.',
     'U každého cviku je tlačítko Přidat do PR. Vezme tvoji nejtěžší váhu ze zápisů a dál se PR přepisuje samo.',
     'Nová výzva má na výběr pět druhů: zlepšení v procentech, nejvíc kg, zadaná váha, nejvíc opakování a nejvíc tréninků.',
@@ -114,7 +117,7 @@ const L=[
     'Co uvidí, vybíráš v Nastavení, Soukromí. Váha, jídlo, InBody, cviky, plán i rekordy jsou na začátku vypnuté.',
     'Kdo vede partu řadí podle XP a ukazuje i počet všech odjetých tréninků. Žebříček týdne začíná každé pondělí od nuly.',
     'Kamaráda jde pozvat na společný trénink. Oba pak máte v kalendáři srdíčko.',
-    'U výzvy si vybereš, o co půjde: zlepšení v procentech (fér i pro různě silné), nejvíc kg, nejvíc opakování, nejvíc tréninků, nebo kamarádovi zadáš váhu, kterou má zvednout.','U výzev na kg se ukazuje váha. Vždycky to tam stojí dřív, než výzvu pošleš nebo přijmeš.']],
+    'U výzvy si vybereš, o co půjde: zlepšení v procentech (fér i pro různě silné), nejvíc kg, nejvíc opakování, nejvíc tréninků, nebo kamarádovi zadáš váhu, kterou má zvednout.','U výzev na kg se ukazuje váha. Vždycky to tam stojí dřív, než výzvu pošleš nebo přijmeš.','Klepnutím na výzvu uvidíš podrobnosti a upravíš ji, dokud ji kamarád nepřijal.']],
   ['🥇','Porovnej se s kamarády','rekordy',[
     ['V Rekordech dej <b>Ukázat kamarádům</b> a zapni svoje rekordy.',()=>mob(2,[seg(['S kamarády','Moje PR'],0),T(ob('Ukázat kamarádům'))])],
     ['Kamarád zapne to samé a jste na <b>stupních</b>.',()=>mob(2,[hl('Bench press'),z('mk-st','<span style="height:50px"><b>2.</b>Honza</span>','<span style="height:68px"><b>1.</b>Petra</span>','<span style="height:44px"><b>3.</b>Karel</span>')])],
