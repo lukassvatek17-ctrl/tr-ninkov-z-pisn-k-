@@ -14,7 +14,8 @@ const s=x=>isN(x)?String(x).replace('.',','):'';
 // Uložené záznamy i to, co ještě čeká na odeslání
 const raw=k=>({...(data[k]?.log||{}),...(h.pending()['telo-'+k]||{})});
 // Co si člověk v Nastavení skryl: s spánek, j jídlo a kalorie, a aktivita, i InBody, m Moje tréninky, tl tg ts tv tu záložky dole
-const hid=k=>raw('nastaveni')['x_'+k]===1;
+// us Úspěchy a ka Kamarádi jsou dvě půlky jedné záložky: bez obou zmizí celá, bez kamarádů zmizí i Rekordy s kamarády
+const hid=k=>{const n=raw('nastaveni'),x=k=>n['x_'+k]===1;return k==='tu'?x('tu')||x('us')&&x('ka'):k==='us'||k==='ka'?x('tu')||x(k):k==='rk'?x('rk')||x('tu')||x('ka'):x(k)};
 const log=k=>{const l={...(data[k]?.log||{}),...(h.pending()['telo-'+k]||{})};return Object.keys(l).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&l[d]!=null).sort().map(d=>({d,v:l[d]}))};
 const at=(k,d)=>log(k).find(x=>x.d===d)?.v;
 const weights=()=>log('vaha').filter(x=>isN(x.v));
