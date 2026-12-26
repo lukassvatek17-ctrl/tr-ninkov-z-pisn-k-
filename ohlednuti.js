@@ -12,7 +12,7 @@ const I={t:'<path d="M7 7v10M17 7v10M4 9.500v5M20 9.500v5M7 12h10"/>',z:'<path d
 const radek=(i,a,b,go)=>{const x=`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg><span class="x"><b>${a}</b>${b?`<small>${b}</small>`:''}</span>`;return`<li>${go?`<button data-go="${esc(go)}">${x}<span class="dim" aria-hidden="true">›</span></button>`:`<div>${x}</div>`}</li>`};
 // T součty měsíce, P součty měsíce předtím, M rozbor cviků (zlepšené, další rekordy, stojící)
 function karta(m,T,P,M){
-  const n=T.days.length,z=P?.days.length?n-P.days.length:null,few=n<FEW,b=M.up[0],pr=padla(m),rec=[...M.up.filter(x=>x.rec),...M.rec],g=Object.entries(T.by).sort((a,c)=>c[1]-a[1])[0];
+  const n=h.treninku(T.days),z=P?.days.length?n-h.treninku(P.days):null,few=n<FEW,b=M.up[0],pr=padla(m),rec=[...M.up.filter(x=>x.rec),...M.rec],g=Object.entries(T.by).sort((a,c)=>c[1]-a[1])[0];
   return`<section class="fbox ohl"><h2>Ohlédnutí za ${esc(mesic(m).split(' ')[0])}</h2><ul>
   ${radek('t',TR(n),z===null?'':z>0?`o ${f(z)} víc než měsíc předtím`:z<0?`o ${f(-z)} míň než měsíc předtím`:'stejně jako měsíc předtím')}
   ${b&&!few?radek('z','Nejvíc ses posunul: '+esc(b.ex.name),esc(b.c.text),'cvik-'+b.ex.id):''}

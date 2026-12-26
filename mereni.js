@@ -28,7 +28,8 @@ const bezi=()=>!!B&&dt();
 // p: trénink, sam: spustilo se to samo první zapsanou sérií
 function zacni(p='',sam=0){if(!dt()||B||h.den())return false;const t=Date.now(),d=today();pripis(d);const b=cast(d,p)?.m;B={d,z:t,a:t,p,...(sam?{u:1}:{}),...(isN(b)?{b,v:2}:{})};pred=null;uloz();kresli();return true}
 // Něco se zapsalo. Hotová délka se už nemění, dál se měří jen po Ještě cvičím.
-function akt(){if(B){B.a=Date.now();uloz()}}
+// Kdo začal před půlnocí a první cvik zapsal až po ní, má trénink v novém dni.
+function akt(){if(B){B.a=Date.now();if(B.d!==today()&&!h.ma(B))B.d=today();uloz()}}
 // Zapíše délku a vrátí minuty, 0 když není co uložit
 function uloz_(k){const o=B,byl=raw(o.d)||null,p=h.stav(o).id,ma=h.ma(o),z=o.b&&cast(o.d,p)?.z||o.z;B=null;uloz();O=null;store.set('odpocet',null);kresli();
   const n=Math.max(0,Math.round((Math.min(k,o.s||k)-o.z-(o.o||0))/MIN)),m=Math.min(MAX,(o.b||0)+n);pred={o,byl,p,k:o.s||k};if(!ma||n<1||o.u&&n<MALO)return 0;

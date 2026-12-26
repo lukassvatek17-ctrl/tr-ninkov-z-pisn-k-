@@ -21,11 +21,11 @@ function wire(id,l,fmt){
 }
 function html(ss){
   const wk=new Set(ss.map(x=>monday(x.d))),now=monday(today()),first=monday(ss[ss.length-1].d),st=streak(wk);
-  const done=[1,2,3,4].map(i=>plus(now,-7*i)).filter(d=>d>=first),cnt=d=>ss.filter(x=>monday(x.d)===d).length,avg=done.length?done.reduce((a,d)=>a+cnt(d),0)/done.length:null;
+  const done=[1,2,3,4].map(i=>plus(now,-7*i)).filter(d=>d>=first),cnt=d=>h.treninku(ss.filter(x=>monday(x.d)===d)),avg=done.length?done.reduce((a,d)=>a+cnt(d),0)/done.length:null;
   const rec=ss.filter(x=>x.d>plus(today(),-30)).flatMap(x=>x.items).filter(x=>h.record(x.ex,x.e)).length;
   const card=(v,l,s='')=>`<div><b class="num">${v}</b>${l}${s?`<small>${s}</small>`:''}</div>`;
-  let o=KARTA('vy:cisla',`<div class="facts">${card(f(ss.length),h.word(ss.length,'trénink','tréninky','tréninků')+' celkem')}${card(f(st.n),h.word(st.n,'týden','týdny','týdnů')+' v řadě',st.best>st.n?`nejvíc ${st.best}`:'')}${avg===null?'':card(f(Math.round(avg*10)/10),'tréninku týdně',done.length>1?`za poslední ${done.length} týdny`:'za minulý týden')}${(q=>q?card(h.mereni().txt(q.m),'průměrný trénink',`z ${q.n} změřených`):'')(h.mereni().prumer(ss.map(x=>x.d)))}${card(f(rec),h.word(rec,'rekord','rekordy','rekordů')+' za 30 dní')}</div>`),mx='',mxs='';
-  const list=[];for(let d=first>plus(now,-7*(WEEKS-1))?first:plus(now,-7*(WEEKS-1));d<=now;d=plus(d,7)){const T=h.totals(ss,{a:d,b:plus(d,6)});list.push({d,t:T.days.length,kg:T.kg,by:T.by})}
+  let o=KARTA('vy:cisla',`<div class="facts">${card(f(h.treninku(ss)),h.word(h.treninku(ss),'trénink','tréninky','tréninků')+' celkem')}${card(f(st.n),h.word(st.n,'týden','týdny','týdnů')+' v řadě',st.best>st.n?`nejvíc ${st.best}`:'')}${avg===null?'':card(f(Math.round(avg*10)/10),'tréninku týdně',done.length>1?`za poslední ${done.length} týdny`:'za minulý týden')}${(q=>q?card(h.mereni().txt(q.m),'průměrný trénink',`z ${q.n} změřených`):'')(h.mereni().prumer(ss.map(x=>x.d)))}${card(f(rec),h.word(rec,'rekord','rekordy','rekordů')+' za 30 dní')}</div>`),mx='',mxs='';
+  const list=[];for(let d=first>plus(now,-7*(WEEKS-1))?first:plus(now,-7*(WEEKS-1));d<=now;d=plus(d,7)){const T=h.totals(ss,{a:d,b:plus(d,6)});list.push({d,t:h.treninku(T.days),kg:T.kg,by:T.by})}
   const run=[];
   if(wk.size>1&&list.filter(x=>x.t).length>1){
     const A=list.map(x=>({d:x.d,v:x.kg})),B=list.map(x=>({d:x.d,v:x.t})),fk=v=>f(v)+' kg',ft=v=>pl(v,'trénink','tréninky','tréninků');
