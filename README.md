@@ -31,6 +31,8 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `tazeni.js` | změna pořadí přetažením prstem |
 | `karty.js` | pořadí karet na záložkách |
 | `nabidka.js` | nabídka po podržení cviku |
+| `sbaleni.js` | sbalování částí na všech záložkách |
+| `info.js` | krátké vysvětlení po podržení části nebo záložky |
 | `pruvodce.js` | průvodce aplikací v Nastavení; kroky s kreslenými obrazovkami; při každé změně do něj doplň, jak nová věc funguje |
 | `sluzba.js` | spojení s Firebase pro účet a kamarády |
 | `ucet.js` | dobrovolný účet: přihlášení a ukládání všech zápisů mimo telefon |

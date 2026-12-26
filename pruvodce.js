@@ -6,6 +6,10 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Části na všech záložkách jdou sbalit klepnutím na nadpis. Po otevření aplikace jsou sbalené, ať je to přehledné. V Nastavení, Zobrazení si vybereš, jestli mají být rozbalené nebo tak, jak jsi je nechal.',
+    'Podrž záložku dole nebo část na obrazovce a pusť: ukáže se, k čemu je. V Nastavení, Zobrazení to jde vypnout.',
+    'Záložky dole přeházíš přímo v liště: podrž záložku a táhni ji do strany. Přesouvat jdou i části v Nastavení.',
+    'U kamaráda v Tréninky po dnech má každý cvik barvu partie a obrázek, série jsou v políčkách a hotové dny poznáš od naplánovaných. Stejná políčka máš i v Kalendáři.',
     'Tlačítko na přidání cviku už není v hlavičce. V Moje cviky je Přidat z knihovny a v Knihovně Vytvořit vlastní cvik.',
     'Pozvi kamaráda do aplikace: v Kamarádech nahoře dej Poslat pozvánku. Až se přidá a zapíše první trénink, dostaneš 100 XP a kamarád 50 XP.',
     'Podrž cvik a pusť: ukáže se nabídka. Upravíš ho, smažeš, skryješ, dáš do oblíbených, do PR nebo do tréninku. Když ho podržíš a táhneš, přesouvá se jako dřív.',
@@ -90,6 +94,16 @@ const L=[
     'V otevřeném tréninku cvik jen odebereš, nebo ho pro dnešek vyměníš. Samotný cvik i zápisy zůstanou.',
     'Skrýt cvik nechá zápisy schované a kdykoliv ho vrátíš. Smazat cvik se vždycky nejdřív zeptá.',
     'V Knihovně podržením přidáš cvik rovnou do tréninku.']],
+  ['🧩','Rozbal a přeskládej části','',[
+    ['Klepni na <b>nadpis</b> a část se rozbalí. Druhým klepnutím ji sbalíš.',()=>mob(1,[hl('Kalendář'),T(rad('Přehled měsíce','⌄')),rad('Naplánované','3 dny ⌄'),rad('Hotové','12 tréninků ⌄')])],
+    ['Nevíš, co to je? <b>Podrž</b> to a <b>pusť</b>.',()=>mob(1,[hl('Přehled měsíce'),tx('Plná barva je hotový trénink, obrys je plán.'),btn('Rozumím')])],
+    ['Podrž a <b>táhni</b>, a část přesuneš jinam.',()=>mob(1,[rad('Přehled měsíce','⌄'),T(rad('Hotové','↑')),rad('Naplánované','⌄')])]],[
+    'Po otevření aplikace jsou části sbalené. V Nastavení, Zobrazení vybereš, jestli mají zůstat, jak jsi je nechal, nebo být všechny rozbalené.',
+    'Vedle nadpisu sbalené části je to hlavní, třeba 2 z 9 nebo 1 čeká. Žádosti a pozvánky, na které máš odpovědět, zůstávají vidět pořád.',
+    'Stejně funguje i lišta dole: podržením zjistíš, k čemu záložka je, a tažením do strany změníš pořadí.',
+    'Cviky mají po podržení nabídku úprav. Info po podržení vypneš v Nastavení, Zobrazení.',
+    'Když si v Moje cviky vybereš partii nebo hledáš, cviky jsou vidět rovnou.',
+    'Původní pořadí vrátíš v Nastavení, Uživatelské rozhraní.']],
   ['⭐','Oblíbené cviky','cviky',[
     ['Klepni u cviku na <b>hvězdičku</b>.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],1),dva(cv('pullup','Shyby',0,T(z('mk-p hv','★'))),cv('row','Veslování',0,z('mk-p hv','☆')))])],
     ['Najdeš ho pod <b>Oblíbené</b> na konci partií.',()=>mob(0,[seg(['Záda','Nohy','★ Oblíbené'],2,2),dva(cv('pullup','Shyby',0,z('mk-p hv','★')))])]],[
@@ -100,7 +114,8 @@ const L=[
     ['Vyber <b>druh</b>. Podle něj má trénink barvu.',()=>mob(0,[hl('Nový trénink'),z('mk-q',T('<span class="k0">Push</span>'),'<span class="k1">Pull</span>','<span class="k2">Legs</span>','<span class="k3">Upper</span>'),pole('','Push A')])],
     ['Naklikej <b>cviky</b> a ulož.',()=>mob(0,[tx('Přidat cviky'),dva(T(cv('bench','Bench',2)),cv('press','Tlaky',1)),btn('Uložit trénink')])],
     ['Při cvičení je jen <b>odškrtáváš</b>.',()=>mob(0,[hl('Push A'),rad('Bench','✓','ok'),rad('Tlaky','✓','ok'),T(rad('Motýlek','›')),rad('Triceps','›')])]],[
-    'Šipkami v úpravě tréninku změníš pořadí cviků.',
+    'Pořadí cviků změníš tak, že cvik podržíš a přetáhneš, nebo šipkami v úpravě tréninku.',
+    'Další cvik přidáš v otevřeném tréninku dole tlačítkem Přidat cvik.',
     'Je stroj obsazený? Tlačítkem se šipkami u cviku ho vyměníš nebo vynecháš jen pro dnešek. Na výběr máš svoje cviky i celou knihovnu.',
     'Když máš hotové všechny cviky, ukáže se shrnutí a co zkusit příště.']],
   ['📅','Naplánuj si týden','cviky',[
@@ -112,7 +127,7 @@ const L=[
     'Na datum naplánuješ jeden konkrétní den a ten má vždycky přednost. Po týdnech se opakuje, dokud ho nezměníš.',
     'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
-    'V Kalendáři je hotový den celý barevný a naplánovaný má barevný obrys. Naplánované dny jsou i v seznamu pod měsícem. Jsou tam i zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy.']],
+    'V Kalendáři je hotový den celý barevný a naplánovaný má barevný obrys. Naplánované dny jsou i v seznamu pod měsícem a tlačítkem Změnit je přeplánuješ. Jsou tam i zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy.']],
   ['🏆','Zadej svoje PR','rekordy',[
     ['Otevři <b>Rekordy</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],2)],
     ['Dej <b>Přidat PR</b>.',()=>mob(2,[hl('Rekordy'),T(zl('Přidat PR')),seg(['S kamarády','Moje PR'],1)])],
@@ -121,6 +136,7 @@ const L=[
     'Stačí, když v tréninku zvedneš víc aspoň v jedné sérii. Platí to pro cviky, u kterých už nějaké PR máš, a pro tréninky od jeho data. PR založíš i přímo u cviku tlačítkem Přidat do PR.',
     'Klepnutím na kartu otevřeš historii. Starý rekord v ní zůstane.',
     'Když se spleteš a zápis opravíš nebo smažeš, PR se srovná samo.',
+    'Celé PR smažeš v jeho kartě tlačítkem Smazat PR. Zápisy z tréninků zůstanou.',
     'Pauzový, sumo, úzký nebo jinak odlišný cvik má svoje vlastní PR.',
     'V Cílech napíšeš, kolik chceš zvednout a do kdy. Karta pak ukazuje, kolik chybí. Když to do termínu nepadne, aplikace se jednou zeptá, jestli chceš nový termín, nebo cíl smazat. Sám se nesmaže.']],
   ['👥','Přidej kamaráda','kamaradi',[
@@ -133,19 +149,20 @@ const L=[
     'Když odkaz kód nepřenese, kamarád ho opíše při zapínání kamarádů.',
     'Co uvidí, vybíráš v Nastavení, Soukromí. Váha, jídlo, InBody, cviky, plán i rekordy jsou na začátku vypnuté.',
     'Kdo vede partu řadí podle XP a ukazuje i počet všech odjetých tréninků. Žebříček týdne začíná každé pondělí od nuly.',
+    'Klepni na kamaráda a uvidíš jeho tréninky po dnech, když ti je povolil. Plná barva je hotový trénink, obrys je plán. Každý cvik má barvu partie jako u tebe.',
     'Kamaráda jde pozvat na společný trénink. Oba pak máte v kalendáři srdíčko.',
     'U výzvy si vybereš, o co půjde: zlepšení v procentech (fér i pro různě silné), nejvíc kg, nejvíc opakování, nejvíc tréninků, nebo kamarádovi zadáš váhu, kterou má zvednout.','U výzev na kg se ukazuje váha. Vždycky to tam stojí dřív, než výzvu pošleš nebo přijmeš.','Klepnutím na výzvu uvidíš podrobnosti a upravíš ji, dokud ji kamarád nepřijal.']],
   ['🥇','Porovnej se s kamarády','rekordy',[
     ['V Rekordech dej <b>Ukázat kamarádům</b> a zapni svoje rekordy.',()=>mob(2,[seg(['S kamarády','Moje PR'],0),T(ob('Ukázat kamarádům'))])],
     ['Kamarád zapne to samé a jste na <b>stupních</b>.',()=>mob(2,[hl('Bench press'),z('mk-st','<span style="height:50px"><b>2.</b>Honza</span>','<span style="height:68px"><b>1.</b>Petra</span>','<span style="height:44px"><b>3.</b>Karel</span>')])],
     ['Klepni na hráče a můžeš ho <b>vyzvat</b>.',()=>mob(-1,[z('mk-v','P'),hl('Petra'),dva(ob('💪 Podpořit'),T(ob('⚔️ Vyzvat')))])]],[
-    'Bench, dřep a mrtvý tah mají stupně vítězů pořád. Ostatní cviky, kde máš PR, jsou pod nimi sbalené.',
+    'Bench, dřep a mrtvý tah mají stupně vítězů pořád. Pod nimi jsou ostatní cviky, kde máš PR. Klepnutím na cvik stupně rozbalíš.',
     'Kamaráda pozveš u rozbaleného cviku tlačítkem Pozvat kamaráda na stupně. Přijde mu to do upozornění, kila si zapíše sám a potvrdí, že jeho rekordy uvidíte.',
     'Co zadáš v Moje PR, je hned i tady, a naopak.']],
   ['⚖️','Hlídej váhu a spánek','vaha',[
     ['Otevři <b>Tělo</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],3)],
     ['Zapiš <b>ranní váhu</b> a dej Uložit.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],0),tx('Ranní váha'),z('mk-w','<span>−</span>','<b>75,0</b>','<span>+</span>'),T(btn('Uložit'))])],
-    ['Klepni, <b>kolik jsi spal</b>.',()=>mob(3,[tx('Spánek'),z('mk-q','<span>6</span>','<span>7</span>',T('<span>8</span>'),'<span>9</span>'),z('mk-sp',...[60,78,52,84,72].map(v=>`<i class="${v>=70?'ok':''}" style="height:${v*.6}px"></i>`),'<em></em>')])]],[
+    ['Rozbal <b>Spánek</b> a klepni, kolik jsi spal.',()=>mob(3,[tx('Spánek'),z('mk-q','<span>6</span>','<span>7</span>',T('<span>8</span>'),'<span>9</span>'),z('mk-sp',...[60,78,52,84,72].map(v=>`<i class="${v>=70?'ok':''}" style="height:${v*.6}px"></i>`),'<em></em>')])]],[
     'Spánek od 7 hodin je zelený, kratší červený. Modrá čára je průměr týdne.',
     'Važ se ráno, rozhoduje průměr týdne, ne jeden den.',
     'Ve Váze je nahoře průměr týdne a změna proti minulému. Zelená znamená, že jdeš podle cíle, oranžová a červená, že je to moc nebo málo. Přepínač Měsíc, 3 měsíce a Vše mění jen to, jak daleko zpátky graf ukazuje.']],
@@ -170,13 +187,14 @@ const L=[
     ['<b>Vypni</b>, co nepoužíváš.',()=>mob(5,[z('mk-r','<b>Rekordy</b>','<u class="on"></u>'),z('mk-r','<b>Tělo</b>',T('<u></u>')),z('mk-r','<b>Přehled měsíce</b>','<u class="on"></u>')])]],[
     'Zápisy zůstanou a po zapnutí se vrátí.',
     'Úspěchy a Kamarády jde vypnout každé zvlášť. Bez kamarádů zmizí i Rekordy s kamarády, pozvánky a jejich upozornění.',
-    'Když kamarády vypneš, nic nového se jim neposílá, ale dál vidí, co viděli naposled. Úplně zmizíš v Kamarádech dole přes Vypnout a smazat ze služby.','Šipkou u nadpisu část jen sbalíš.']],
+    'Když kamarády vypneš, nic nového se jim neposílá, ale dál vidí, co viděli naposled. Úplně zmizíš v Kamarádech dole přes Vypnout a smazat ze služby.','Když chceš část jen sbalit, klepni na její nadpis.']],
   ['🎨','Změň si vzhled aplikace','',[
     ['V Nastavení otevři <b>Uživatelské rozhraní</b> a vyber si <b>vzhled</b>.',()=>mob(5,[T(ob('Uživatelské rozhraní')),hl('🎨 Barvy'),z('mk-q','<span style="background:#0b1a26">Moře</span>','<span style="background:#2f7d4f">Les</span>','<span style="background:#b5402a">Oheň</span>')])],
     ['Nebo klepni na jednu barvu, třeba <b>Push</b>.',()=>mob(5,[tx('Druhy tréninku'),z('mk-q',T('<span class="k0">Push</span>'),'<span class="k1">Pull</span>','<span class="k2">Legs</span>'),tx('Partie'),z('mk-q','<span class="mk-c g0">Záda</span>','<span class="mk-c g1">Ramena</span>')])],
     ['Vyber <b>odstín</b>. Změní se hned všude.',()=>mob(-1,[hl('🎨 Push'),z('mk-q','<span style="background:#e8758f">&nbsp;</span>','<span style="background:#ffb95e">&nbsp;</span>',T('<span style="background:#4fd0e6">&nbsp;</span>'),'<span style="background:#afd872">&nbsp;</span>'),btn('Hotovo')])],
     ['Níž změníš <b>písmo</b>, <b>tvar</b>, <b>ikony</b> i pořadí záložek.',()=>mob(5,[tx('Velikost písma'),seg(['Malé','Běžné','Větší'],2,2),tx('Tvar karet'),seg(['Hranaté','Kulaté'],1),tx('Ikony záložek'),seg(['Kreslené','Emoji'],0)])]],[
     'Změnit jde každý druh tréninku i partie, pozadí, záhlaví, tlačítka, karta Dnes je na řadě, žlutý pruh s rámečky a každá záložka dole.',
+    'Světlý režim zapneš úplně nahoře v části Režim, nebo ho necháš přepínat podle telefonu.',
     'Barvy se mění jen u tebe. Kamarádi mají svoje.',
     'Moc světlý nebo tmavý odstín aplikace trochu upraví, aby se text dobře četl.',
     'Karty na záložkách přeskládáš tak, že kartu podržíš a přetáhneš. Při tažení se všechny zmenší, ať je vidět, kam ji dát.',
@@ -203,5 +221,8 @@ const html=()=>`<h2 class="gti">Průvodce aplikací</h2><p class="dim tsub">Co c
   <details class="fbox prv" id="pv-n" ${vic?'open':''}><summary><span aria-hidden="true">✨</span><b>Co je nového</b></summary>${NOVE.map(([d,l])=>`<h3>${d}</h3><ul class="tips">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`;
 document.addEventListener('input',e=>{if(e.target.id==='pv-q'){q=e.target.value;$('#pv-l').innerHTML=list()}});
 document.addEventListener('toggle',e=>{if(e.target.id==='pv-n')vic=e.target.open;const k=e.target.dataset?.pv;if(k===undefined||q.trim())return;open[e.target.open?'add':'delete'](+k)},true);
-return{obr:{T,z,hl,btn,ob,tx,seg,cv,dva,rad,mob},html,reset:()=>{q='';vic=false;open.clear()}};
+// Otevře jedno téma z informace po podržení
+let jdi='';const otevri=t=>{q='';vic=false;open.clear();const i=L.findIndex(x=>x[1]===t);jdi=i<0?'':String(i);if(i>=0)open.add(i)};
+const dojed=()=>{const x=jdi&&$(`[data-pv="${jdi}"]`);if(x)scrollTo(0,x.getBoundingClientRect().top+scrollY-70)};
+return{otevri,dojed,temata:()=>L.map(x=>x[1]),obr:{T,z,hl,btn,ob,tx,seg,cv,dva,rad,mob},html,reset:()=>{q='';vic=false;open.clear()}};
 };

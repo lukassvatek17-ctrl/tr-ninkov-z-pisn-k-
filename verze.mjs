@@ -2,7 +2,7 @@
 import{readFileSync,readdirSync,writeFileSync}from'node:fs';
 import{createHash}from'node:crypto';
 const h=createHash('sha256'),sw=readFileSync('sw.js','utf8');
-const files=['index.html','figury.js','telo.js','inbody.js','jidlo.js','uloziste.js','zaloha.js','prehled.js','profil.js','nastaveni.js','pruvodce.js','barvy.js','rozhrani.js','ukazka.js','uvod.js','tajne.js','tazeni.js','karty.js','nabidka.js','hlasky.js','rekordy.js','uspechy.js','sluzba.js','kamaradi.js','ucet.js','upozorneni.js','vyzvy.js','pozvani.js','privedl.js','manifest.webmanifest',...['ikony','pisma'].flatMap(d=>readdirSync(d).sort().map(f=>d+'/'+f))];
+const files=['index.html','figury.js','telo.js','inbody.js','jidlo.js','uloziste.js','zaloha.js','prehled.js','profil.js','nastaveni.js','pruvodce.js','barvy.js','rozhrani.js','ukazka.js','uvod.js','tajne.js','tazeni.js','karty.js','nabidka.js','sbaleni.js','info.js','hlasky.js','rekordy.js','uspechy.js','sluzba.js','kamaradi.js','ucet.js','upozorneni.js','vyzvy.js','pozvani.js','privedl.js','manifest.webmanifest',...['ikony','pisma'].flatMap(d=>readdirSync(d).sort().map(f=>d+'/'+f))];
 for(const f of files)h.update(f).update(readFileSync(f));
 h.update(sw.replace(/VERZE='[^']*'/,''));
 const v=h.digest('hex').slice(0,10);

@@ -67,6 +67,8 @@ function detail(v){
   ${uprav?'<button class="go tsave" data-vd="uprav">Upravit výzvu</button>':''}<div class="row" style="margin-top:14px"><button class="x" data-vd="ne">Zavřít</button><button class="x" data-vd="konec">${ceka?'Zrušit výzvu':v.st==='n'||end?'Skrýt':'Ukončit výzvu'}</button></div>`;
   g.onclick=e=>{const d=e.target.closest('button')?.dataset.vd;if(!d)return;g.close();if(d==='uprav')nova(v.u,v.id);else if(d==='konec')click({vy:'konec',id:v.id})};g.showModal()}
 const shown=()=>{const u=new Set(h.friends().map(x=>x.uid));return mine().filter(v=>u.has(v.u)&&v.st!=='x'&&!v.s&&!(v.st==='n'&&!v.my)&&v.do>=plus(today(),-14)).sort((a,b)=>a.do<b.do?-1:1)};
+// Souhrn u sbalených výzev
+const sou=()=>{const l=shown(),c=l.filter(v=>v.st==='z').length,b=l.filter(v=>v.st==='a'&&!v.r).length;return[b&&pl(b,'běží','běží','běží'),c&&pl(c,'čeká','čekají','čeká')].filter(Boolean).join(', ')};
 const html=()=>`<h2>⚔️ Výzvy</h2>${shown().map(card).join('')}<section class="fbox"><p>Vyzvi kamaráda. Vybereš si, jestli rozhodne zlepšení, nejtěžší váha, opakování nebo počet tréninků, nebo mu zadáš váhu, kterou má zvednout.</p><p class="dim">Výhra ${XPV.w} XP, remíza ${XPV.d}, prohra ${XPV.l}. Za zadanou váhu má ${XPV.w} XP ten, kdo ji zvedne. Zapisovat musí oba a odmění se nejvýš ${CAP} výzvy za měsíc.</p><button class="go tsave" data-vy="nova">Nová výzva</button></section>`;
 /* ---------- okna a odpovědi ---------- */
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -102,5 +104,5 @@ function click(s){
   if(s.vy==='ano')return n&&prijmout(n);
   if(s.vy==='ne'){if(!n)return;put(n.id,{u:n.u,n:n.n,nm:n.nm,g:n.g,p:n.p,od:n.od,do:n.do,st:'n',...druhy(n)});return h.send('Výzva odmítnutá')}
   const v=mine().find(x=>x.id===s.id);if(!v)return;if(s.vy==='info')return detail(v);const kon=v.st==='a'&&(v.do<today()||v.r);put(v.id,kon?{...own(v),s:1}:{...own(v),st:'x'});h.send(v.st==='a'&&!kon?'Výzva ukončená':'Hotovo',()=>{put(v.id,own(v));h.send('Výzva vrácená')})}
-return{out,take,zvou,html,click,count:()=>nove().length};
+return{out,take,zvou,html,sou,click,count:()=>nove().length};
 };
