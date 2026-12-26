@@ -1,4 +1,4 @@
-/* Vlastní barvy: druhy tréninku (k0–k8), partie (g0–g6), pozadí, záhlaví, zvýraznění, karta Dnes je na řadě, tlačítka a záložky dole (lt cviky, tr tréninky, pr rekordy, st tělo, us úspěchy, ns nastavení).
+/* Vlastní barvy: druhy tréninku (k0–k8), volno, partie (g0–g6), pozadí, záhlaví, zvýraznění, karta Dnes je na řadě, tlačítka a záložky dole (lt cviky, tr tréninky, pr rekordy, st tělo, us úspěchy, ns nastavení).
    Ukládá se do telo/barvy (klíč: #rrggbb), kopie v localStorage je kvůli tomu, aby aplikace po otevření neblikla v původních barvách.
    Světlý režim má vlastní pozadí a záhlaví (sbg, shead), ostatní barvy jsou společné a na světlém se podle potřeby ztmaví.
    Každý odstín se před použitím upraví (jen světlost), aby na něm nebo vedle něj zůstal text čitelný. */
@@ -20,15 +20,15 @@ const PRAV={
   g:x=>az(x,K,y=>kon(y,W)>=4.6),btn:x=>az(x,K,y=>kon(y,W)>=4.6),
   bg:x=>az(x,K,y=>kon(soft(y),'#a4abbb')>=5.8),head:x=>az(x,K,y=>kon(y,'#a4abbb')>=6)};
 const ZALO=['lt','tr','pr','st','us','ns'];
-const druh=k=>/^k\d$/.test(k)?'k':/^g\d$/.test(k)?'g':ZALO.includes(k)?'o':k;
+const druh=k=>/^k\d$|^volno$/.test(k)?'k':/^g\d$/.test(k)?'g':ZALO.includes(k)?'o':k;
 const uprav=(k,x)=>HEX.test(x)?PRAV[druh(k)](x.toLowerCase()):null;
-const VYCH={k0:'#e8758f',k1:'#5bb385',k2:'#e18f47',k3:'#6aaee8',k4:'#afd872',k5:'#f4bab4',k6:'#ceb785',k7:'#86d4d8',k8:'#ab8066',
+const VYCH={k0:'#e8758f',k1:'#5bb385',k2:'#e18f47',k3:'#6aaee8',k4:'#afd872',k5:'#f4bab4',k6:'#ceb785',k7:'#86d4d8',k8:'#ab8066',volno:'#8b98b3',
   g0:'#2a62a0',g1:'#4d7a26',g2:'#b53d3d',g3:'#a06212',g4:'#0a8078',g5:'#7d4e3a',g6:'#4a566b',bg:'#1e1f22',head:'#000000',gold:'#ffd02b',btn:'#2f7d1f',dnes:'#f7c72e',lt:'#7fd462',tr:'#7fd462',pr:'#ff9069',st:'#4fd0e6',us:'#ffd02b',ns:'#cdd5e3',sbg:'#ffffff',shead:'#ffffff'};
 // Původní barvy, které jsou ve světlém režimu jiné
 const VYCHS={lt:'#2a7a12',tr:'#2a7a12',pr:'#b0431b',st:'#0a6c80',us:'#8a6500',ns:'#4b5669'},vy=k=>L&&VYCHS[k]||VYCH[k];
 // Proměnné stránky pro jednu barvu, u některých i odvozené odstíny
 const VARS={bg:x=>({'--bg':x,'--soft':soft(x),'--line':mix(x,W,.14)}),head:x=>({'--head':x}),sbg:x=>({'--bg':x,'--soft':softS(x),'--line':mix(x,K,.13)}),shead:x=>({'--head':x}),gold:x=>({'--gold':x,...(L?{'--goldt':text(x)}:{})}),
-  btn:x=>({'--btn':x,'--zel':L?text(x):az(x,W,y=>kon(y,'#2b2d32')>=5.5),'--mute':mix(x,L?W:'#1e1f22',L?.65:.5)}),dnes:x=>({'--dn1':mix(x,W,.2),'--dn2':mix(x,K,.08)}),lt:x=>({'--olt':x}),tr:x=>({'--otr':x}),pr:x=>({'--opr':x}),us:x=>({'--ous':x}),ns:x=>({'--ons':x,'--onsp':x}),st:x=>({'--ost':x,'--ostb':PRAV.btn(x)})};
+  btn:x=>({'--btn':x,'--zel':L?text(x):az(x,W,y=>kon(y,'#2b2d32')>=5.5),'--mute':mix(x,L?W:'#1e1f22',L?.65:.5)}),dnes:x=>({'--dn1':mix(x,W,.2),'--dn2':mix(x,K,.08)}),lt:x=>({'--olt':x}),tr:x=>({'--otr':x}),pr:x=>({'--opr':x}),us:x=>({'--ous':x}),ns:x=>({'--ons':x,'--onsp':x}),st:x=>({'--ost':x,'--ostb':PRAV.btn(x)}),volno:x=>({'--volno':x,'--volnot':text(x)})};
 const vars=o=>{const r={};for(const k in VYCH){if((L?['bg','head']:['sbg','shead']).includes(k))continue;const x=o&&uprav(k,o[k]);if(x)Object.assign(r,VARS[k]?VARS[k](x):{['--'+k]:x})}return r};
 let dane=[];
 let posl={};
@@ -63,8 +63,8 @@ const apply=()=>{const o=ulozene();store.set('barvy',o);nastav(o)};
 function zmen(o,text){const s=ulozene(),stare=Object.fromEntries(Object.keys(o).map(k=>[k,s[k]||null]));putAll(Object.entries(o).map(([k,x])=>['telo-barvy',k,x]));apply();
   if(text)toast(text,()=>{putAll(Object.entries(stare).map(([k,x])=>['telo-barvy',k,x]));apply();h.redraw()})}
 const KN=['Push','Pull','Legs','Upper','Lower','Hrudník','Záda','Ramena','Ruce'],KK=['k0','k1','k2','k3','k4','k5','k7','k6','k8'];
-const JMENA={...Object.fromEntries(KK.map((k,i)=>[k,KN[i]])),...Object.fromEntries(GROUPS.map((g,i)=>['g'+i,g])),bg:'Pozadí',head:'Záhlaví',sbg:'Pozadí',shead:'Záhlaví',gold:'Pruh, rámečky a zvýraznění',btn:'Tlačítka',dnes:'Karta Dnes je na řadě',lt:'Cvičení',tr:'Kalendář',pr:'Rekordy',st:'Tělo',us:'Úspěchy a kamarádi',ns:'Nastavení'};
-const SEK=()=>[['Vzhled aplikace',zakl()],['Druhy tréninku',KK],['Partie',GROUPS.map((g,i)=>'g'+i)],['Záložky',ZALO]];
+const JMENA={volno:'Rest',...Object.fromEntries(KK.map((k,i)=>[k,KN[i]])),...Object.fromEntries(GROUPS.map((g,i)=>['g'+i,g])),bg:'Pozadí',head:'Záhlaví',sbg:'Pozadí',shead:'Záhlaví',gold:'Pruh, rámečky a zvýraznění',btn:'Tlačítka',dnes:'Karta Dnes je na řadě',lt:'Cvičení',tr:'Kalendář',pr:'Rekordy',st:'Tělo',us:'Úspěchy a kamarádi',ns:'Nastavení'};
+const SEK=()=>[['Vzhled aplikace',zakl()],['Druhy tréninku a Rest',[...KK,'volno']],['Partie',GROUPS.map((g,i)=>'g'+i)],['Záložky',ZALO]];
 const mob=o=>`<span class="bvm" aria-hidden="true" style="${Object.entries(vars(o)).map(([k,x])=>k+':'+x).join(';')}"><i class="bh"></i><i class="bs"></i><i class="bb"></i></span>`;
 const puvodni=()=>Object.fromEntries(vzh().map(k=>[k,VYCH[k]]));
 function html(){

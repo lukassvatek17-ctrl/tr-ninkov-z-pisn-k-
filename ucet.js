@@ -137,7 +137,7 @@ const names=async(uid,t)=>(await call(`${DB}${root(uid)}:runQuery`,{structuredQu
 dl.addEventListener('submit',e=>{e.preventDefault();if(F[mode])act(F[mode])});
 dl.addEventListener('change',e=>{if(e.target.id==='u-s')$('#u-h').type=e.target.checked?'text':'password'});
 dl.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-dl.addEventListener('close',()=>{hold=null;dl.innerHTML=''});
+dl.addEventListener('close',()=>{if(!dl.open){hold=null;dl.innerHTML=''}});
 dl.addEventListener('click',e=>{const k=e.target.closest('[data-u]')?.dataset.u;if(!k||busy)return;if($('#u-m'))typed=$('#u-m').value.trim();
   if(k==='zavri')dl.close();else if(k==='spoj')act(()=>joinUp('Zápisy jsou spojené a uložené'));else if(k==='nahrad')act(()=>load(hold.r.localId,hold.r.idToken));else form(k)});
 
