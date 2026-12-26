@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Měsíční ohlédnutí: na začátku nového měsíce ti zvoneček dá vědět a v Kalendáři, Souhrn, Měsíc uvidíš, kolikrát jsi cvičil, kde ses zlepšil a jaká padla PR. Upozornění jde vypnout pod zvonečkem.',
+    'Legendy pod kalendáři mají stejné značky jako dny nad nimi a je v nich i dnešek. U InBody i vybraný sken.',
     'V tabulkách InBody jsou u čísel jednotky a datum se při posouvání do strany nepřekrývá s čísly.',
     'Barva pro Rest jde změnit v Nastavení, Uživatelské rozhraní, Druhy tréninku a Rest. Platí všude, i u dnů kamaráda, ale jen u tebe.',
     'Aplikace je rychlejší, hlavně když už máš zapsaných hodně tréninků.',
@@ -155,7 +157,7 @@ const L=[
     'Na datum naplánuješ jeden konkrétní den a ten má vždycky přednost. Po týdnech se opakuje, dokud ho nezměníš.',
     'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
-    'V Kalendáři je hotový den celý barevný a naplánovaný má barevný obrys. Naplánované dny jsou i v seznamu pod měsícem a tlačítkem Změnit je přeplánuješ. Jsou tam i zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy.']],
+    'V Kalendáři je hotový den celý barevný a naplánovaný má barevný obrys. Naplánované dny jsou i v seznamu pod měsícem a tlačítkem Změnit je přeplánuješ. Jsou tam i zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy. Měsíční ohlédnutí je tam v části Měsíc u každého minulého měsíce.']],
   ['🏆','Zadej svoje PR','rekordy',[
     ['Otevři <b>Rekordy</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],2)],
     ['Dej <b>Přidat PR</b>.',()=>mob(2,[hl('Rekordy'),T(zl('Přidat PR')),seg(['S kamarády','Moje PR'],1)])],

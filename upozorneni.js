@@ -2,11 +2,11 @@
    Seznam je jen v tomhle telefonu (localStorage zapisnik-upo), do zálohy ani na účet nejde. Co čeká na odpověď a co je dnes v plánu, se počítá pokaždé znovu. */
 const UPOZORNENI=h=>{
 const{$,esc,store,today,asDate,key,shift}=h,MAX=60;
-const BELL='<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>',I={kal:'<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>',srdce:'<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',pohar:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500a4 4 0 0 0 4 4.500M17 5.500h3.500a4 4 0 0 1-4 4.500M12 14v4M8 20.500h8"/>',lide:'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500c.7-4 3.400-6 7.500-6s6.800 2 7.500 6"/>',odznak:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500 5 2.500-1.500-7.500"/>',cinka:'<path d="M7 7v10M17 7v10M4 9.500v5M20 9.500v5M7 12h10"/>',level:'<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/>'};
+const BELL='<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>',I={kal:'<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>',srdce:'<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',pohar:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500a4 4 0 0 0 4 4.500M17 5.500h3.500a4 4 0 0 1-4 4.500M12 14v4M8 20.500h8"/>',lide:'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500c.7-4 3.400-6 7.500-6s6.800 2 7.500 6"/>',odznak:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500 5 2.500-1.500-7.500"/>',cinka:'<path d="M7 7v10M17 7v10M4 9.500v5M20 9.500v5M7 12h10"/>',mesic:'<path d="M5 20V10M12 20V4M19 20v-7"/>',level:'<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/>'};
 const svg=x=>`<svg viewBox="0 0 24 24" aria-hidden="true">${x}</svg>`;
-// Vypnuté druhy (telo/nastaveni): upo všechno, up plán, uo odznaky a levely, uk kamarádi
+// Vypnuté druhy (telo/nastaveni): upo všechno, up plán, uo odznaky a levely, uk kamarádi, um měsíční ohlédnutí
 // Schované Úspěchy (us) nebo Kamarádi (ka) schovají i svoje upozornění
-const off=k=>h.hid('upo')||h.hid(k)||h.hid(k==='uk'?'ka':k==='uo'?'us':k),videt=x=>!h.hid(kind(x)==='uk'?'ka':'us'),kind=x=>x.i==='odznak'||x.i==='level'?'uo':'uk';
+const JE={uk:'ka',uo:'us',um:'ts'},off=k=>h.hid('upo')||h.hid(k)||h.hid(JE[k]||k),videt=x=>!h.hid(JE[kind(x)]),kind=x=>x.i==='mesic'?'um':x.i==='odznak'||x.i==='level'?'uo':'uk';
 const list=()=>{const l=store.get('upo',null);return Array.isArray(l)?l.filter(x=>x&&typeof x.n==='string'):null};
 // {i ikona, n text, s podrobnost, g kam vede, u a d kamarád a den, který se otevře, b odznak, r přečtené}
 const add=(...l)=>{l=l.filter(x=>!off(kind(x)));if(!l.length)return;const t=Date.now();store.set('upo',[...l.map(x=>({t,...x})),...(list()||seed())].slice(0,MAX));h.bar();if(h.shown()&&!document.querySelector('dialog[open]'))screen()};
@@ -28,7 +28,7 @@ function screen(){
 function click(b){const s=b.dataset,redraw=()=>{const y=scrollY;screen();scrollTo(0,y)};
   if(s.k)return h.kam().click(b);
   if(s.ur==='plan'){const p=plan();if(p){store.set('upo-plan',p.k);h.bar();h.go(p.g)}else redraw();return true}
-  if(s.ur){const l=list(),x=l?.[+s.ur];if(!x)return true;x.r=1;store.set('upo',l);if(x.b){redraw();h.badge(x.b)}else if(x.g){h.bar();h.go(x.g);if(x.u)setTimeout(()=>h.kam().ukaz(x.u,x.d),80)}else redraw();return true}
+  if(s.ur){const l=list(),x=l?.[+s.ur];if(!x)return true;x.r=1;store.set('upo',l);if(x.b){redraw();h.badge(x.b)}else if(x.g){h.bar();if(x.m)h.mesic(x.m);h.go(x.g);if(x.m)setTimeout(()=>document.querySelector('.ohl')?.scrollIntoView({block:'center'}),80);if(x.u)setTimeout(()=>h.kam().ukaz(x.u,x.d),80)}else redraw();return true}
   if('ua'in s){store.set('upo',list().map(x=>videt(x)?{...x,r:1}:x));const p=plan();if(p)store.set('upo-plan',p.k);redraw();return true}
   if('uv'in s){const l=list();store.set('upo',l.filter(x=>!x.r||!videt(x)));redraw();h.toast('Vymazáno',()=>{store.set('upo',l);screen()});return true}
   return false}
