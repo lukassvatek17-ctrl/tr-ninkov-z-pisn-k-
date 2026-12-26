@@ -5,10 +5,15 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
+  ['27. 12. 2026',[
+    'Na dnešek nemáš nic v plánu? Karta Dnes ti nabídne vybrat si trénink ze svých šablon. Trénink, který máš v plánu na jiný den, už se dnes nenabízí.',
+    'Rest day v Hotových podrž a pusť: smažeš ho, nebo místo něj zapíšeš trénink.',
+    'Nové odznaky za počet otevření aplikace. Počítá se od téhle verze a jsou bez XP.',
+  ]],
   ['26. 12. 2026',[
     'Graf Vývoj opakování má čáry s hodnotami a jde posouvat do strany. Stejná váha stojí u sebe, nová začíná o kus dál a zlaté je to, co přibylo proti minule. Klepnutím ho zvětšíš.',
     'Stejný cvik můžeš zapsat ve dvou trénincích za den. Ve druhém začneš s prázdnými sériemi, minule jsou čísla z prvního a první zápis zůstane.',
-    'Podrž trénink a pusť: uvidíš popis a pod ním Upravit a Smazat. Funguje to v Moje tréninky, Naplánovaných i Hotových.',
+    'Podrž trénink a pusť: uvidíš popis a pod ním Upravit a Smazat. Funguje to v Moje tréninky i v Kalendáři u všech karet v Naplánovaných a Hotových, také u rest day.',
     'V Záloze jde načíst i soubor s jedním cvikem k vrácení. Přidá se jen ten cvik, ostatní zápisy zůstanou.',
     'Když přidáš z knihovny skrytý cvik a hned dáš Vrátit, zase se jen skryje.',
     'Velká činka za hlavu má novou kresbu vleže na lavici i s popisem. V Knihovně je vedle té ve stoje.',
@@ -188,7 +193,7 @@ const L=[
     ['Vyber <b>Po týdnech</b> nebo <b>Na datum</b>.',()=>mob(-1,[hl('Plán tréninků'),seg(['Na datum','Po týdnech'],1,1),rad('Pondělí','Push'),rad('Úterý','Pull')])],
     ['Klepni na den a vyber, <b>co budeš cvičit</b>.',()=>mob(-1,[T(rad('Pondělí','Push')),z('mk-q','<span class="k0">Push</span>','<span class="k7">Záda</span>','<span class="k2">Legs</span>','<span>Volno</span>'),rad('Úterý','Pull')])],
     ['Jen na pár týdnů? <b>Vybrat týdny</b> a klepni na první a poslední.',()=>mob(-1,[z('mk-q','<span>Pořád</span>',T('<span>+ Vybrat týdny</span>')),z('mk-t7',...Array.from({length:21},(_,i)=>`<span class="${i>6?'on':''}">${i+4}</span>`))])]],[
-    'Žlutá karta Dnes je na řadě ti pak ukáže, co tě dnes čeká.',
+    'Žlutá karta Dnes je na řadě ti pak ukáže, co tě dnes čeká. Když na dnešek nic v plánu není a trénink, který by přišel na řadu, máš naplánovaný na jindy, vybereš si v ní ze šablon.',
     'Na datum naplánuješ jeden konkrétní den a ten má vždycky přednost. Po týdnech se opakuje, dokud ho nezměníš.',
     'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
@@ -259,7 +264,8 @@ const L=[
     ['Za tréninky, zlepšení a zápisy dostáváš <b>XP</b>.',()=>mob(4,[z('mk-v','5'),hl('Level 5'),z('mk-ba','<i></i>'),tx('Ještě 40 XP do levelu 6')],4)],
     ['Klepni na <b>odznak</b> a uvidíš, co je potřeba.',()=>mob(4,[seg(['Přehled','Odznaky','Kamarádi'],1),z('mk-od',T('<span>🏅</span>'),'<span>🔥</span>','<span>💪</span>','<span class="ne">🏆</span>','<span class="ne">🎯</span>','<span class="ne">⚡</span>')])]],[
     'Plamínek nahoře počítá dny po sobě, kdy něco zapíšeš. Volný den do nich patří taky.',
-    'Většina odznaků má víc stupňů. Přesná čísla XP jsou v Přehledu.']],
+    'Většina odznaků má víc stupňů. Přesná čísla XP jsou v Přehledu.',
+    'Odznaky jsou i za to, kolikrát aplikaci otevřeš. Počítá se spuštění a návrat, když jsi byl aspoň minutu jinde. XP za ně nejsou.']],
   ['🔔','Upozornění','upozorneni',[
     ['Klepni nahoře na <b>zvoneček</b>.',()=>mob(0,[z('mk-up','<b>Level 5</b>','<span>🔥 7</span>',T('<span>🔔</span>')),hl('Tréninkový zápisník')])],
     ['Pozvánku <b>přijmeš</b> rovnou tam.',()=>mob(-1,[hl('Upozornění'),tx('Petra tě zve na Pull, st 16. 12.'),dva(T(btn('Přijmout')),ob('Odmítnout'))])]],[

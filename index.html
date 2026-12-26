@@ -474,7 +474,8 @@ async function flush(){
   if(!bad&&Object.keys(pending).length)return flush();
   note(bad?'Zápis se nepodařilo uložit natrvalo, zkouším to znovu. Zkontroluj, jestli je v telefonu volné místo.':'');
 }
-function putAll(l){for(const[id,d,entry]of l)(pending[id]={...(pending[id]||{})})[d]=entry;store.set('pending',pending);uspechy.fresh();uspechy.cheer();hlLater();kam.later();ucet.later();if(shown!=='land'&&exs){bar();headFill()}flush()}
+// ticho: zápis, který neudělal uživatel, nespustí hlášky ani odeslání kamarádům
+function putAll(l,ticho){for(const[id,d,entry]of l)(pending[id]={...(pending[id]||{})})[d]=entry;store.set('pending',pending);uspechy.fresh();uspechy.cheer();if(!ticho){hlLater();kam.later()}ucet.later();if(shown!=='land'&&exs){bar();headFill()}flush()}
 const put=(id,d,entry)=>putAll([[id,d,entry]]);
 let msg='';
 function note(m){msg=m;const t=m||fatal||(slow?'Načítání trvá déle než obvykle.':'');$('#state').hidden=!t;$('#state .in').textContent=t}
@@ -569,7 +570,8 @@ const valName=v=>v==='r'?'Volno':planVal(v)?.n||'Nic',valC=v=>v==='r'?'kr':planV
 const chips=(v,at)=>{const b=x=>`<button data-pv="${esc(x)}" data-at="${at}" class="${valC(x)}" aria-pressed="${x===v}">${esc(valName(x))}</button>`,P=plans(),K=kinds();
   return`<div class="pch">${b('')}${b('r')}</div>${P.length?`<small>Moje tréninky</small><div class="pch">${P.map(p=>b('p:'+p.id)).join('')}</div>`:''}${`<small>Jen druh, bez konkrétních cviků</small><div class="pch">${[...new Set([...K.map(k=>k.n),...typy()])].map(n=>b('k:'+n)).join('')}</div>`}`};
 // Uloží plán na jeden den. Když je stejný jako rozpis týdne, vlastní zápis dne se smaže.
-function setDay(d,v){const w=tydne(d),same=v===w;putAll([['telo-naden',d,same||v==='r'?null:v||(w&&w!=='r'?'-':null)],['telo-rest',d,v==='r'?(w==='r'?null:true):w==='r'?false:null]])}
+// U dneška se smazání pamatuje i bez rozpisu, aby ho karta Dnes hned nenabídla znovu
+function setDay(d,v){const w=tydne(d),same=v===w;putAll([['telo-naden',d,!v&&d===today()?'-':same||v==='r'?null:v||(w&&w!=='r'?'-':null)],['telo-rest',d,v==='r'?(w==='r'?null:true):w==='r'?false:null]])}
 // Změna rozpisu platí od dneška, minulé dny volna proto zůstanou zapsané jednotlivě
 function setDow(i,v){const x=rozpis(i),t=today(),w=[['telo-rozpis','d'+i,v?{v,od:t}:null]],R=telo.raw('rest'),tr=new Set(sessions().map(x=>x.d));if((x?.v||'')===v)return;
   if(x?.v==='r')for(let d=firstDow(x.od,i);d<t;d=key(shift(asDate(d),7)))if(!tr.has(d)&&R[d]==null&&naden(d)==null&&!obd(d))w.push(['telo-rest',d,true]);
@@ -924,13 +926,16 @@ const running=()=>plans().map(p=>({p,n:exOf(p).filter(doneP(p)).length,c:todayX(
 function planOf(x,l){const m=l.map(p=>[p,x.items.filter(y=>p.x.includes(y.ex.id)).length]).filter(y=>y[1]).sort((a,b)=>b[1]-a[1]);return m.length&&m[0][1]!==m[1]?.[1]?m[0][0]:null}
 // Který z tréninků l to byl: podle zapsaného názvu dne, jinak podle cviků
 const jel=(x,l)=>{const id=denPlan(x)?.id;return l.find(p=>p.id===id)||planOf(x,l)};
+// Čeká trénink v plánu na některý z příštích 14 dnů?
+const naJindy=(p,k)=>Array.from({length:14},(_,i)=>key(shift(asDate(today()),i+1))).some(d=>{const z=rests(true).includes(d)?null:planned(d);return z&&(z.p&&p?z.p.id===p.id:z.k===k)});
 // Co je dnes na řadě: den, který v rozdělení následuje po posledním tréninku. Když to z cviků ani sestav nejde poznat, nic se nenabízí.
 function nextUp(){
   if(den)return null;const ss=sessions(),t=today(),i0=ss.findIndex(x=>x.d<t);
   // Rozpis týdne má přednost před pořadím
   const z=ss.some(x=>x.d===t)||rests().includes(t)?null:planned(t);
   if(z){if(z.p)return z;const P=plans().filter(p=>p.x.length),T=P.filter(p=>planTyp(p).n===z.k),l=T.length?T:P.filter(p=>planSplit(p)===z.k),used=p=>ss.find(x=>jel(x,l)?.id===p.id)?.d||'';return{...z,p:l.sort((a,b)=>used(a)<used(b)?-1:used(a)>used(b)?1:0)[0]}}
-  if(i0<0||ss.some(x=>x.d===t)||rests().includes(t))return null;
+  // '-' je dnešek, ze kterého si trénink sám smazal
+  if(i0<0||ss.some(x=>x.d===t)||rests().includes(t)||naden(t)==='-')return null;
   const past=ss.slice(i0),D=splitDays(),K=kinds(),kn=d=>K.find(k=>same_(k,d)).n,one=x=>{const k=dayKind(x.items).l;return k.length===1?k[0]:null},P=plans().filter(p=>p.x.length);
   const k0=one(past[0]);if(!k0)return null;
   // Stejný den může být v rozdělení víckrát: rozhodne název odjeté sestavy, pak co mu předcházelo
@@ -945,6 +950,8 @@ function nextUp(){
   for(const x of past){const p=jel(x,l);if(p)used[p.id]??=x.d}
   l.sort((a,b)=>(used[a.id]||'')<(used[b.id]||'')?-1:(used[a.id]||'')>(used[b.id]||'')?1:0);
   const p=nx.length===1&&l.find(p=>plain(p.n)===plain(nx[0].n))||l[0];
+  // Co má v plánu jiný den, to se dnes nevnucuje
+  if(naJindy(p,k))return null;
   return K.length<2&&!p?null:{k,p,n:nx.length===1?nx[0].n:k};
 }
 // Kdy se trénink jel naposledy
@@ -953,13 +960,14 @@ function naposled(p){const x=sessions().find(y=>dilId(y).includes(p.id));if(!x)r
 // Karta je malá na jeden řádek, šipkou jde rozbalit
 let dnZ=!!store.get('dnz',true);
 // Karta tréninku nahoře v Cvicích, jde sbalit šipkou a vypnout v Nastavení (x_dnes): barva jako v kalendáři, kresby a názvy cviků
-function karta({attr,small,name,k,l,sub,go,bar}){const v=l.slice(0,3),z=l.length-v.length;
+function karta({attr,small,name,k,l,sub,go,bar,kr=1}){const v=l.slice(0,3),z=l.length-v.length;
   const sipka=`<button class="bare sr" data-dnz aria-expanded="${!dnZ}" aria-label="${dnZ?'Rozbalit':'Sbalit'} dnešní trénink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dnZ?'M5 9l7 7 7-7':'M5 15l7-7 7 7'}"/></svg></button>`;
-  return`<div class="today"><div class="dnes ${dnZ?'mal':''}">${sipka}<button class="dm" ${attr}><span class="dh"><span class="x"><small>${esc(small)}${k?.n?`<span class="typ ${k.c}">${k.n==='Mix'?'Mix':esc(k.n)}</span>`:''}</small><b>${esc(name)}</b>${sub&&(!dnZ||bar)?`<em>${esc(sub)}</em>`:''}</span>${dnZ?`<span class="dg">${go.split(' ')[0]}</span>`:l[0]?mini(l[0]):''}</span>${dnZ?'':`${bar?`<span class="bar">${bar}</span>`:''}${v.length?`<span class="dn">${esc(v.map(x=>x.name).join(', '))}${z>0?` a ${pl(z,'další','další','dalších')}`:''}</span>`:''}<span class="dg">${go}</span>`}</button></div></div>`}
+  return`<div class="today"><div class="dnes ${dnZ?'mal':''}">${sipka}<button class="dm" ${attr}><span class="dh"><span class="x"><small>${esc(small)}${k?.n?`<span class="typ ${k.c}">${k.n==='Mix'?'Mix':esc(k.n)}</span>`:''}</small><b>${esc(name)}</b>${sub&&(!dnZ||bar)?`<em>${esc(sub)}</em>`:''}</span>${dnZ?`<span class="dg">${go.split(' ')[0]}</span>`:kr&&l[0]?mini(l[0]):''}</span>${dnZ?'':`${bar?`<span class="bar">${bar}</span>`:''}${v.length?`<span class="dn">${esc(v.map(x=>x.name).join(', '))}${z>0?` a ${pl(z,'další','další','dalších')}`:''}</span>`:''}<span class="dg">${go}</span>`}</button></div></div>`}
 function todayHtml(){
   if(telo.hid('dnes'))return'';
   const r=dnesR();if(r&&r.n<r.c){const a=exOf(r.p);return karta({attr:`data-go="trenink-${esc(r.p.id)}"`,small:'Rozdělaný trénink',name:denNaz(r.p),k:planTyp(r.p),l:a.filter(x=>!hotP(r.p,x)),sub:`${r.n} z ${r.c} hotovo`,bar:Array.from({length:r.c},(_,i)=>`<i class="${i<r.n?'on':''}"></i>`).join(''),go:'Pokračovat'})}
-  const n=nextUp();if(!n)return'';
+  const n=nextUp();
+  if(!n){const l=plans().filter(p=>p.x.length);return den||!l.length||sessions()[0]?.d===today()||rests().includes(today())?'':karta({attr:'data-zah',small:'Dnes bez plánu',name:'Vyber si trénink',k:null,l:l.map(p=>({name:p.n})),kr:0,sub:'',go:'Zahájit trénink'})}
   if(n.p)return karta({attr:`data-go="trenink-${esc(n.p.id)}" data-zac="${esc(n.p.id)}"`,small:'Dnes je na řadě'+(plain(n.n)===plain(n.p.n)?'':' '+n.n),name:n.p.n,k:planTyp(n.p),l:exOf(n.p),sub:`${cviku(todayX(n.p).length)}, ${naposled(n.p)}`,go:'Začít trénink'});
   const g=kindOf(n.k)?.g||Object.values(ALLS).flatMap(x=>x.d).find(x=>x.n===n.k)?.g||(GROUPS.includes(n.k)?[n.k]:GROUPS),l=visible().filter(x=>g.includes(x.group));return karta({attr:`data-split="${esc(kindOf(n.k)?n.k:'Vše')}"`,small:'Dnes je na řadě',name:n.n,k:{n:n.k,c:kc(n.k)},l,sub:'',go:'Vybrat cviky'});
 }
@@ -1611,6 +1619,7 @@ const nabidka=NABIDKA({popis:t=>info.najdi(t)?.nf||null,pruvodce:t=>doPruvodce(t
   zPlanu:d=>{const o=[['telo-naden',d,telo.raw('naden')[d]??null],['telo-rest',d,telo.raw('rest')[d]??null]],y=scrollY;setDay(d,'');refresh(true);scrollTo(0,y);toast(`Smazáno z plánu: ${zpravD(d)}`,()=>{putAll(o);refresh(true)})},
   odjety:(d,p)=>{const x=dilX(d,p);return x&&{n:x.n||'Trénink',d:zpravD(d),c:x.items.length,m:delka(x)}},
   upravO:(d,p)=>{setDen(d);go(planBy(p)?'trenink-'+p:'cviky')},nazevO:(d,p)=>nazevDlg(d,'',p),delkaO:(d,p)=>mereni.okno(d,p),
+  zapisO:d=>startDen(d),volnoPryc:d=>{const y=scrollY;setRest(d,false);scrollTo(0,y)},
   smazO:(d,p)=>removeLogs(d,dilX(d,p)?.items||[],p),
   dnes:()=>DNES(),zaklad,dnesPryc,$,esc,f,toast,byId,plans,planBy,clean,putPlan,NOSPACE,view,swapOf,mini,cviku,pocet,refresh,skryj,addKat,knAdd,knRem,fav,hid:k=>telo.hid(k),kat:k=>KAT.get(k),moje:k=>mujeF()(KAT.get(k)),zavriVyber:()=>{pickAt=-1},
   swap:(p,x)=>swapDlg(p,x),dialog:e=>dialog(e),obl:id=>oblib(id),pr:e=>rekordy.nejl(e),klikPr:e=>rekordy.zMenu(e),smaz:e=>{editing=e.id;if(view().v!=='ex')backTo=location.hash.slice(1)||'cviky';$('#f-del').onclick()}});
@@ -1665,6 +1674,7 @@ const dead=()=>{clearTimeout(timer);slow=false;fatal='Úložiště v telefonu ne
 db=ULOZISTE.db;
 db.collection('telo').onSnapshot(sn=>{
   teloIn=true;uspechy.fresh();telo.set(Object.fromEntries(sn.docs.map(x=>[x.id,x.data()])));planNad();barvy.apply();rozhrani.apply();if(exs)setTimeout(uvod.poprve,600);if(shown==='land')return;cilPo();if(exs)bar(),headFill();if(exs&&view().v==='telo'){if(document.activeElement?.id?.startsWith('t-'))telo.body();else telo.screen()}else if(exs&&view().v!=='ex')refresh();
+  pocitej();
 },dead);
 // Činka velká za hlavu se dělá vleže: stará kresba vestoje se u ní jednou vymění. Značka picz drží to, co si uživatel vybere potom. Zápisů se to netýká.
 function lezBH(){for(const e of exs)if(e.pic==='overbar'&&!e.picz&&plain(e.name.trim())==='cinka velka za hlavu'){const d={pic:'skullbh',picz:1};Object.assign(e,d);db.doc('cviky/'+e.id).update(d).catch(()=>{})}}
@@ -1673,6 +1683,7 @@ db.collection('cviky').onSnapshot(sn=>{
   const first=!exs;
   uspechy.fresh();exs=sn.docs.map(x=>({id:x.id,...x.data()})).filter(e=>typeof e.name==='string').map(e=>({...e,group:GROUPS.includes(e.group)?e.group:'Břicho'})).sort((a,b)=>(a.order||0)-(b.order||0));
   lezBH();if(first){render();setTimeout(uvod.poprve,600);zaloha.hello();ucet.hello();ucet.sync();shared();flush();uspechy.cheer();ohl();kam.sync();if(exs.length)navigator.storage?.persist?.().catch(()=>{})}else{refresh();ucet.later()}
+  pocitej();
 },dead);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Aplikace zůstává v telefonu otevřená přes noc: po návratu v nový den přepočítat, co závisí na dnešku
@@ -1692,6 +1703,14 @@ async function displej(){
   if(zamek&&!trenuje())displej()}
 for(const x of['pointerdown','keydown','scroll'])addEventListener(x,()=>{const d=Date.now()-dotek;dotek=Date.now();if(d>5e3)displej()},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dotek=Date.now();displej()});setInterval(displej,15000);
+// Počet otevření aplikace pro odznak: telo/otevreni, log podle data. Počítá se spuštění a návrat po minutě pryč, obnovení stránky ne.
+let otevrena=false;
+function pocitej(){
+  if(document.hidden){if(otevrena)store.set('otv',Date.now());return}
+  if(!exs||!teloIn||landing())return;const t=store.get('otv',0),d=Date.now()-t;
+  if(otevrena&&!t)return;otevrena=true;store.set('otv',0);
+  if(t&&d>=0&&d<6e4)return;const n=telo.raw('otevreni')[today()];putAll([['telo-otevreni',today(),(isN(n)?n:0)+1]],true)}
+document.addEventListener('visibilitychange',pocitej);
 let seen=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&exs)kam.back();if(document.hidden||seen===today())return;seen=today();setDen(null);cilPo();ohl();if(exs&&!$('dialog[open]')){if(view().v==='telo'&&!document.activeElement?.id?.startsWith('t-'))telo.screen();else refresh()}});
 }
 </script></body></html>

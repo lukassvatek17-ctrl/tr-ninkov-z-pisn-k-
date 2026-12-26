@@ -3,10 +3,11 @@
 const NABIDKA=h=>{
 const{$,esc,toast,byId,plans,planBy,clean,putPlan}=h;
 const I={ca:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',up:'<path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/>',ob:'<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.900-5.300-2.900-5.300 2.900 1.100-5.900-4.300-4.100 5.900-.8z"/>',pr:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500a4 4 0 0 0 4 4.500M17 5.500h3.500a4 4 0 0 1-4 4.500M12 14v4M8 20.500h8"/>',tr:'<path d="M4 6h10M4 12h10M4 18h6M18 11v8M14 15h8"/>',sw:'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',mi:'<circle cx="12" cy="12" r="8.500"/><path d="M8 12h8"/>',sk:'<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM4 4l16 16"/>',vr:'<path d="M4 9h10a5.500 5.500 0 0 1 0 11H8M8 5 4 9l4 4"/>',pl:'<path d="M12 5v14M5 12h14"/>',sm:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'};
-// Trénink: šablona, naplánovaný den, nebo odjetý trénink. Cviky uvnitř karty mají svoji nabídku.
+// Trénink: šablona, naplánovaný den, rest day, nebo odjetý trénink. Cviky uvnitř karty mají svoji nabídku.
 function najdiT(t){
   const a=t.closest('.plans [data-go^="sablona-"]');if(a){const p=planBy(a.dataset.go.slice(8));return p?{el:a,tr:'s',p:p.id}:null}
   const k=t.closest('.dnk'),n=k?.querySelector('[data-pld]');if(n)return{el:k,tr:'n',d:n.dataset.pld};
+  const r=t.closest('.restrow'),v=r?.querySelector('[data-rest]');if(v)return{el:r,tr:'r',d:v.dataset.rest};
   const o=k?.querySelector('[data-den]');return o?{el:k,tr:'h',d:o.dataset.den,p:o.dataset.dil||''}:null}
 function najdi(t){
   const c=najdiC(t)||(t.closest?.('#app')?najdiT(t):null);if(c?.tr)c.nf=h.popis(t);return c}
@@ -31,6 +32,7 @@ function otevriT(c){
   const t=c.nf?.[1]||'',vic=c.nf?.[2]||'';
   if(c.tr==='s'){const p=planBy(c.p);if(p)ukaz('',p.n,t,[{i:'up',t:'Upravit trénink',s:'Název, cviky a pořadí v šabloně',f:()=>h.uprav(p.id)},{i:'sm',t:'Smazat trénink',s:'Zmizí jen šablona, odjeté tréninky a cviky zůstanou',z:1,f:()=>h.smazT(p.id)}],vic);return}
   if(c.tr==='n'){const n=h.denPl(c.d);ukaz('',n.n,[n.d,t].filter(Boolean).join('\n'),[{i:'up',t:'Změnit plán na ten den',f:()=>h.planDlg(c.d)},{i:'sm',t:'Smazat z plánu',s:n.r?'Zmizí jen volno v tomhle dni':'Zmizí jen z tohohle dne, trénink v Moje tréninky zůstane',z:1,f:()=>h.zPlanu(c.d)}],vic);return}
+  if(c.tr==='r'){ukaz('','Rest day',[h.denPl(c.d).d,t&&'Den volna. Drží ti sérii, i když necvičíš.'].filter(Boolean).join('\n'),[{i:'up',t:'Zapsat místo něj trénink',s:'První uložený cvik volno nahradí',f:()=>h.zapisO(c.d)},{i:'sm',t:'Smazat rest day',s:'Den zůstane bez záznamu, hned to jde vrátit',z:1,f:()=>h.volnoPryc(c.d)}],vic);return}
   const x=h.odjety(c.d,c.p);if(!x)return;
   const smaz=()=>ukaz('','Opravdu smazat?',`${x.n}, ${x.d}`,[{i:'sm',t:`Smazat i se zápisy (${h.cviku(x.c)})`,s:'Šablona v Moje tréninky zůstane',z:1,f:()=>h.smazO(c.d,c.p)}]);
   ukaz('',x.n,[x.d,t].filter(Boolean).join('\n'),[{i:'up',t:'Upravit trénink',s:'Cviky, série a váhy z toho dne',f:()=>h.upravO(c.d,c.p)},{i:'up',t:'Změnit název',f:()=>h.nazevO(c.d,c.p)},...(h.mereni()?[{i:'ca',t:x.m?'Opravit délku':'Dopsat délku',f:()=>h.delkaO(c.d,c.p)}]:[]),{i:'sm',t:'Smazat trénink',s:'I s tím, co jsi v něm zapsal',z:1,dal:1,f:smaz}],vic)}
