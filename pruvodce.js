@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Podrž cvik a pusť: ukáže se nabídka. Upravíš ho, smažeš, skryješ, dáš do oblíbených, do PR nebo do tréninku. Když ho podržíš a táhneš, přesouvá se jako dřív.',
     'V Kalendáři jde Naplánované i Hotové sbalit šipkou.',
     'Kamaráda pozveš na stupně: v Rekordy s kamarády rozbal cvik a dej Pozvat kamaráda na stupně. Kila si zapíše sám.',
     'Karty si přeskládáš na všech záložkách: kartu podrž a přetáhni. Platí to i pro Moje PR. Původní pořadí vrátíš v Nastavení, Uživatelské rozhraní.',
@@ -67,7 +68,7 @@ const L=[
     ['Hotovo. Teď si z nich slož trénink a jdi makat.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],0),z('mk-k','<small>Dnes je na řadě</small>','<b>Push A</b>',btn('Začít trénink'))])]],[
     'Aplikace funguje i bez internetu. Zápisy jsou uložené v tvém telefonu.',
     'Cvik z knihovny se přidá do Moje cviky a v knihovně zůstane s označením ✓ Máš. Klepnutím na ✓ Máš ho zase odebereš. Zápisy se neztratí, po novém přidání se vrátí. Když je u štítku číslo, patří ke kartě víc tvých cviků a klepnutí odebere všechny. Klepnutím na + se všechny zase vrátí.',
-    'Odebrané a skryté cviky najdeš v Moje cviky úplně dole pod tlačítkem Skryté cviky. U každého je Vrátit. Jen jeden cvik skryješ, když ho otevřeš a dáš Upravit cvik.',
+    'Odebrané a skryté cviky najdeš v Moje cviky úplně dole pod tlačítkem Skryté cviky. U každého je Vrátit. Jen jeden cvik skryješ, když ho podržíš a dáš Skrýt cvik.',
     'Když cvik v knihovně není, dole v ní je tlačítko Vytvořit vlastní cvik. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
     'V hledání můžeš psát česky i anglicky.']],
   ['📝','Zapiš cvik','cviky',[
@@ -78,7 +79,15 @@ const L=[
     'Když máš otevřený rozjetý trénink nebo cvik z něj, displej nezhasne. Po 10 minutách bez dotyku zhasne normálně. Vypneš to v Nastavení, Zobrazení.',
     'Každá série může mít jinou váhu. Série jde přidat i ubrat.',
     'Starší zápis opravíš v historii pod cvikem.',
-    'Název, obrázek nebo partii změníš přes Upravit cvik. Tam se dá cvik i smazat.']],
+    'Název, obrázek nebo partii změníš přes Upravit cvik. Tam se dá cvik i smazat. Nejrychleji to jde podržením cviku.']],
+  ['👆','Uprav nebo přesuň cvik','cviky',[
+    ['<b>Podrž</b> cvik a <b>pusť</b>.',()=>mob(0,[hl('Moje cviky'),dva(T(cv('bench','Bench',2)),cv('fly','Motýlek',2)),tx('podrž chvilku a pusť')])],
+    ['Vyber, co s ním chceš udělat.',()=>mob(0,[hl('Bench'),T(rad('Upravit cvik','›')),rad('Přidat do PR','🏆'),rad('Přidat do tréninku','›'),rad('Smazat cvik','✕')])],
+    ['Když ho podržíš a <b>táhneš</b>, přesuneš ho jinam.',()=>mob(0,[hl('Push A'),rad('1. Tlaky','✓','ok'),T(rad('2. Bench','↕')),rad('3. Motýlek','')])]],[
+    'Nabídka funguje v Moje cviky, v Oblíbených, v otevřeném tréninku, v Knihovně i v Kalendáři.',
+    'V otevřeném tréninku cvik jen odebereš, nebo ho pro dnešek vyměníš. Samotný cvik i zápisy zůstanou.',
+    'Skrýt cvik nechá zápisy schované a kdykoliv ho vrátíš. Smazat cvik se vždycky nejdřív zeptá.',
+    'V Knihovně podržením přidáš cvik rovnou do tréninku.']],
   ['⭐','Oblíbené cviky','cviky',[
     ['Klepni u cviku na <b>hvězdičku</b>.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],1),dva(cv('pullup','Shyby',0,T(z('mk-p hv','★'))),cv('row','Veslování',0,z('mk-p hv','☆')))])],
     ['Najdeš ho pod <b>Oblíbené</b> na konci partií.',()=>mob(0,[seg(['Záda','Nohy','★ Oblíbené'],2,2),dva(cv('pullup','Shyby',0,z('mk-p hv','★')))])]],[
