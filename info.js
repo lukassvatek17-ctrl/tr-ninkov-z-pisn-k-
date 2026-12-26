@@ -36,7 +36,7 @@ const K={
   cv:['','Tvoje cviky na tuhle partii. Klepnutím cvik otevřeš a zapíšeš.','Zapiš cvik'],
   'log:mesic':['','Měsíc na jeden pohled. Plná barva je hotový trénink, obrys je plán. Klepni na den a trénink si naplánuj nebo dopiš.','Naplánuj si týden'],
   'log:plan':['','Co tě čeká, od nejbližšího dne. Tlačítkem Změnit trénink přeplánuješ.','Naplánuj si týden'],
-  'log:hotove':['','Všechny odcvičené tréninky a volné dny. U série vidíš změnu proti minule. Klepnutím na cvik uvidíš jeho historii.','Zapiš cvik'],
+  'log:hotove':['','Všechny odcvičené tréninky a volné dny. Dva tréninky v jednom dni mají každý svoji kartu a svoji délku. U série vidíš změnu proti minule. Klepnutím na cvik uvidíš jeho historii.','Zapiš cvik'],
   'log:cisla':['Posledních 30 dní','U kolika cviků ses zlepšil, zůstal stejný nebo zvedl míň než minule.','Zapiš cvik'],
   su:['','Shrnutí za vybrané období. Nahoře si přepneš trénink, týden nebo měsíc.','Zapiš cvik'],
   'su:ohled':['','Minulý měsíc v kostce: kolikrát jsi cvičil, kde ses nejvíc posunul a jaká padla PR. Klepnutím na řádek přejdeš na cvik nebo rekordy.','Zapiš cvik'],
