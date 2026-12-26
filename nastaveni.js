@@ -9,7 +9,7 @@ let tab='p';
 const UI=['data-nx',undefined,['o-us','<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"/>']];
 const IC={z:['o-us','<circle cx="8" cy="9" r="3"/><circle cx="16.500" cy="9" r="3"/><path d="M2.500 19c.5-3.500 2.500-5 5.500-5s5 1.500 5.500 5M15 14c3.500-.3 6 1.300 6.500 5"/>'],o:['o-pr','<path d="M8 4h8v5.500a4 4 0 0 1-8 0zM12 13.500V17M8.500 20.500h7M10 17h4v3.500h-4z"/>'],ts:['o-tr','<path d="M3.5 20.5h17M7 17v-4M12 17V5M17 17V9"/>'],m:['o-tr','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],s:['z-s',telo.ZI.s],j:['z-f',telo.ZI.f],a:['z-a',telo.ZI.a],i:['o-st','<circle cx="12" cy="5" r="2.5"/><path d="M5 10h14M12 10v5M12 15l-3.5 6M12 15l3.5 6"/>'],
   f:['o-us','<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4-6 8-6s7 2 8 6"/>'],r:['o-us','<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/>'],w:['z-w',telo.ZI.w]};
-const icon=(x,c='')=>x?`<svg class="${c}${x[0]}" viewBox="0 0 24 24" aria-hidden="true">${x[1]}</svg>`:'',ofTab=k=>{const x=h.nav1(k);return x&&[x.c,x.i]};
+const icon=(x,c='')=>x?x[1][0]!=='<'?`<span class="hie" aria-hidden="true">${x[1]}</span>`:`<svg class="${c}${x[0]}" viewBox="0 0 24 24" aria-hidden="true">${x[1]}</svg>`:'',ofTab=k=>{const x=h.nav1(k);return x&&[x.c,x.i]};
 const sw=(k,l,s='',a='data-nx',on=!telo.hid(k),i=ofTab(k)||IC[k])=>`<label class="sw">${icon(i)}<span class="x"><b>${l}</b>${s?`<small>${s}</small>`:''}</span><input type="checkbox" role="switch" ${a}="${k}" ${on?'checked':''}></label>`;
 const CIL={n:'Nabrat svaly',s:'Zesílit',z:'Zhubnout',u:'Udržet se',k:'Zlepšit kondici'},pl=h.pl;
 // Jak dlouho cvičí, z měsíce a roku začátku
@@ -43,7 +43,7 @@ function privacy(){
 }
 // Stejné přepínače jsou i dole v Upozornění
 const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('tu')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
-const looks=()=>`<p class="dim tsub">Vypnuté se jen schová. Zápisy zůstanou a po zapnutí se vrátí.</p>
+const looks=()=>`<p class="dim tsub">Co chceš vidět. Vypnuté se jen schová, zápisy zůstanou a po zapnutí se vrátí.</p>
   <section class="fbox"><h2>Záložky dole</h2>${TABS.map(([k,l])=>sw(k,l)).join('')}</section>
   ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Trénincích a cvicích</h2>${sw('dnes','Dnes je na řadě','karta s dnešním tréninkem','data-nx',undefined,ofTab('tg'))}${sw('m','Moje tréninky','uložené sestavy cviků')}${sw('cv','Cviky','seznam všech cviků','data-nx',undefined,ofTab('tl'))}${sw('ob','Oblíbené cviky','hvězdičky a část vedle Moje cviky','data-nx',undefined,IC.r)}</section>`}
   ${telo.hid('tp')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tp'),'hi ')}V Rekordech</h2>${sw('rk','Rekordy s kamarády','stupně vítězů, kdo zvedne víc','data-nx',undefined,ofTab('tu'))}${sw('rm','Moje PR','karty s mými maximy, cíle a kalendář','data-nx',undefined,ofTab('tp'))}</section>`}
@@ -55,7 +55,7 @@ function other(){
   return`<section class="fbox"><ul class="rows">${go('data-sdlg','Rozdělení tréninku','Push, Pull, Legs nebo jiné')}${go('data-rzp','Plán tréninků','co který den cvičíš a kdy máš volno')}${go('data-zaloha','Záloha','uložit nebo obnovit zápisy')}</ul></section>`;
 }
 function screen(){
-  $('#app').innerHTML=`${h.nav('set')}<main class="in vaha nast"><h1 class="ih">${icon(ofTab('ns'),'hi ')}Nastavení</h1><div class="seg nsg" role="group" aria-label="Nastavení">${[['p','Profil'],['z','Zobrazení'],...(h.kam().on()?[['s','Soukromí']]:[]),['d','Ostatní'],['n','Průvodce aplikací']].map(([k,l])=>`<button data-nt="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>${tab==='p'?profile():tab==='z'?looks():tab==='s'?privacy():tab==='n'?h.pruvodce.html():other()}</main>`;
+  $('#app').innerHTML=`${h.nav('set')}<main class="in vaha nast"><h1 class="ih">${icon(ofTab('ns'),'hi ')}Nastavení</h1><div class="seg nsg" role="group" aria-label="Nastavení">${[['p','Profil'],['z','Zobrazení'],...(h.kam().on()?[['s','Soukromí']]:[]),['d','Ostatní'],['r','Uživatelské rozhraní'],['n','Průvodce aplikací']].map(([k,l])=>`<button data-nt="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>${tab==='p'?profile():tab==='z'?looks():tab==='s'?privacy():tab==='r'?h.rozhrani.html():tab==='n'?h.pruvodce.html():other()}</main>`;
 }
 function saveInfo(){
   const o=telo.raw('profil'),y=+h.today().slice(0,4),g=id=>$(id).value.trim(),v=g('#n-v'),r=g('#n-r'),p=g('#n-p'),bad=(id,t)=>{$('#n-e').textContent=t;$(id).focus()};
@@ -68,7 +68,7 @@ function saveInfo(){
   put(now);redraw();scrollTo(0,0);toast('Údaje uložené',()=>{put(old);redraw()});
 }
 const redraw=()=>{if(!$(".nast"))return;const y=scrollY;screen();scrollTo(0,y)};
-function click(b){const s=b.dataset;if(s.nt){if(tab!==s.nt)h.pruvodce.reset();tab=s.nt;screen()}else if('nu'in s)saveInfo();else if('nk'in s){const t=$('#n-k').value;document.activeElement?.blur();if(h.kam().setNick(t)){redraw();toast('Přezdívka uložená')}else $('#n-ke').textContent='Napiš si přezdívku.'}else if('prof'in s)h.profil();else return false;return true}
+function click(b){const s=b.dataset;if(h.rozhrani.click(b))return true;if(s.nt){if(tab!==s.nt)h.pruvodce.reset();tab=s.nt;screen()}else if('nu'in s)saveInfo();else if('nk'in s){const t=$('#n-k').value;document.activeElement?.blur();if(h.kam().setNick(t)){redraw();toast('Přezdívka uložená')}else $('#n-ke').textContent='Napiš si přezdívku.'}else if('prof'in s)h.profil();else return false;return true}
 function change(t){const q=t.dataset?.np;if(q){h.kam().setPriv(q,t.checked);return redraw()}const k=t.dataset?.nx;if(!k)return;put('telo-nastaveni','x_'+k,t.checked?null:1);h.changed()}
 return{upo,prof:()=>{tab='p'},ik:k=>icon(ofTab(k)||IC[k],'hi '),screen,redraw,click,change,busy:()=>!!document.activeElement?.id?.startsWith('n-')};
 };
