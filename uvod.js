@@ -39,7 +39,8 @@ function kresli(){
 const dalsi=()=>{i=Math.min(K.length-1,i+1);kresli()};
 // Po přihlášení k účtu, kde už údaje jsou, se na ně znovu neptá
 const poUctu=()=>{i=mam()?K.length-1:i+1;kresli()};
-function zavri(){store.set('uvod',0);const g=d();if(g.open)g.close();g.replaceChildren();document.body.classList.remove('uvo-on');h.hotovo()}
+// Nový uživatel má všechny části rozbalené. Kdo přišel se zápisy z účtu, tomu zůstane, co měl.
+function zavri(){store.set('uvod',0);const g=d();if(g.open)g.close();g.replaceChildren();document.body.classList.remove('uvo-on');if(!znovu&&h.prazdno())h.rozbal();h.hotovo()}
 const cviky=()=>{if(h.prazdno())h.katalog()};
 function spust(od=0,rucne=false){
   znovu=rucne;K=Object.keys(KROKY).filter(k=>k!=='ucet'||h.ucet().on());i=Math.min(od,K.length-1);store.set('ukazka',1);document.body.classList.add('uvo-on');

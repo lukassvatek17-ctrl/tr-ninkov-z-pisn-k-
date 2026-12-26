@@ -1,5 +1,5 @@
 /* Sbalování částí na všech záložkách. Část má klíč, šipku (data-zab) a řádek s nadpisem, na který jde klepnout celý.
-   Po otevření aplikace je všechno sbalené, v Nastavení > Zobrazení jde vybrat i všechno rozbalené (r) nebo tak, jak to člověk nechal (n).
+   Po otevření aplikace je všechno sbalené, nový uživatel to má rozbalené (uvod.js uloží r). V Nastavení > Zobrazení jde vybrat i všechno rozbalené (r) nebo tak, jak to člověk nechal (n).
    Kde se část sama vykresluje sbalená, ptá se přes je(k). Ostatním kartám doplní šipku uprav(karta) a obsah jen schová, takže se nic nepřekresluje. */
 const SBALENI=h=>{
 const{store,esc}=h,KLIDOVA=30*6e4;
@@ -34,7 +34,7 @@ function uprav(c){
 // Kdo to ještě nezkusil, má nad první sbalenou částí napsané, co s ní
 function rada(){
   const m=document.querySelector('#app main'),z=[...m?.querySelectorAll('.sbal,.sr[aria-expanded=false]')||[]].find(x=>!x.closest('.dnes'));if(!z||m.querySelector('.sbn')||store.get('sbal-umi',0))return;
-  const c=z.closest('[data-karta]')||z,p=document.createElement('p');p.className='sbn';p.innerHTML='<span aria-hidden="true">👆</span> Klepni na nadpis a část se rozbalí.';c.parentElement.insertBefore(p,c)}
+  const c=z.closest('[data-karta]')||z.closest('.row')||z,p=document.createElement('p');p.className='sbn';p.innerHTML='<span aria-hidden="true">👆</span> Klepni na nadpis a část se rozbalí.';c.parentElement.insertBefore(p,c)}
 const vse=()=>{for(const c of document.querySelectorAll('#app [data-karta]'))uprav(c);rada()};
 // Vrátí true, když šlo o kartu, kterou stačí schovat bez překreslení
 function klepni(b){const k=b.dataset.zab,c=k.startsWith('k:')&&b.closest('[data-karta]');zmen(k);if(!c)return false;nastav(c,je(k));return true}
