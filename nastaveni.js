@@ -45,7 +45,7 @@ function privacy(){
 const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('tu')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
 const looks=()=>`<p class="dim tsub">Vypnuté se jen schová. Zápisy zůstanou a po zapnutí se vrátí.</p>
   <section class="fbox"><h2>Záložky dole</h2>${TABS.map(([k,l])=>sw(k,l)).join('')}</section>
-  ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Cvicích</h2>${sw('m','Moje tréninky','uložené sestavy cviků')}</section>`}
+  ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Cvicích</h2>${sw('dnes','Dnes je na řadě','karta s dnešním tréninkem','data-nx',undefined,ofTab('tg'))}${sw('m','Moje tréninky','uložené sestavy cviků')}</section>`}
   ${telo.hid('tg')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tg'),'hi ')}V Trénincích</h2>${sw('ts','Souhrn','zlepšení, rekordy a grafy')}${sw('kal','Kalendář','přehled měsíce a plán tréninků','data-nx',undefined,ofTab('tg'))}</section>`}
   ${telo.hid('tv')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tv'),'hi ')}V Těle</h2>${CO.map(x=>sw(...x)).join('')}</section>`}
   ${upo().replace('Co ti má chodit','Upozornění')}`;

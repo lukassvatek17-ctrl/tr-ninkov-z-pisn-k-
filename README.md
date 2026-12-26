@@ -26,6 +26,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `sluzba.js` | spojení s Firebase pro účet a kamarády |
 | `ucet.js` | dobrovolný účet: přihlášení a ukládání všech zápisů mimo telefon |
 | `kamaradi.js` | kamarádi: profil, kód, žebříček, jen po zapnutí |
+| `vyzvy.js` | výzvy mezi dvěma kamarády v procentech |
 | `upozorneni.js` | upozornění pod zvonečkem |
 | `firestore.rules` | pravidla ve Firebase, kdo co smí číst a měnit |
 | `zaloha.js` | záloha a obnovení |

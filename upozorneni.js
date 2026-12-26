@@ -2,7 +2,7 @@
    Seznam je jen v tomhle telefonu (localStorage zapisnik-upo), do zálohy ani na účet nejde. Co čeká na odpověď a co je dnes v plánu, se počítá pokaždé znovu. */
 const UPOZORNENI=h=>{
 const{$,esc,store,today,asDate,key,shift}=h,MAX=60;
-const BELL='<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>',I={kal:'<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>',srdce:'<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',lide:'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500c.7-4 3.400-6 7.500-6s6.800 2 7.500 6"/>',odznak:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500 5 2.500-1.500-7.500"/>',level:'<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/>'};
+const BELL='<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>',I={kal:'<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>',srdce:'<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',pohar:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500a4 4 0 0 0 4 4.500M17 5.500h3.500a4 4 0 0 1-4 4.500M12 14v4M8 20.500h8"/>',lide:'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500c.7-4 3.400-6 7.500-6s6.800 2 7.500 6"/>',odznak:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500 5 2.500-1.500-7.500"/>',level:'<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/>'};
 const svg=x=>`<svg viewBox="0 0 24 24" aria-hidden="true">${x}</svg>`;
 // Vypnuté druhy (telo/nastaveni): upo všechno, up plán, uo odznaky a levely, uk kamarádi
 const off=k=>h.hid('upo')||h.hid(k),kind=x=>x.i==='odznak'||x.i==='level'?'uo':'uk';
