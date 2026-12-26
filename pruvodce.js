@@ -7,6 +7,9 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const NOVE=[
   ['26. 12. 2026',[
     'V Cvicích se přepíná Moje cviky, Knihovna všech cviků a Oblíbené.',
+    'V Knihovně cvik odebereš klepnutím na ✓ Máš. Zápisy zůstanou schované.',
+    'Tvoje vlastní cviky najdeš i v Knihovně, v části Moje vlastní.',
+    'Nová záložka v Nastavení: Uživatelské rozhraní. Barvy, hotové vzhledy, emoji, velikost písma, tvar karet, pořadí záložek a první obrazovka.',
     'Když cíl v Moje PR nestihneš, vybereš si nový termín, nebo ho smažeš.',
     'Průvodce aplikací ukazuje všechno na obrázcích krok za krokem.',
     'Plán tréninků jde nastavit jen na vybrané týdny.',
@@ -30,7 +33,7 @@ const T=x=>`<span class="mk-t">${x}<i>👆</i></span>`,z=(c,...x)=>`<span class=
   seg=(l,on,tap)=>z('mk-s',...l.map((x,i)=>{const y=`<span class="${i===on?'on':''} ${x[0]==='★'?'obl':''}">${x}</span>`;return i===tap?T(y):y})),
   cv=(k,n,g,r='')=>`<span class="mk-c g${g}">${FIG.svg(k,.8)}<b>${n}</b>${r}</span>`,dva=(...x)=>z('mk-2',...x),rad=(a,b,c='')=>z('mk-r '+c,`<b>${a}</b>`,`<span>${b}</span>`),
   // spodní lišta: která záložka svítí a na kterou se klepe
-  mob=(nav,x,tap)=>`<div class="mk-m" aria-hidden="true"><div class="mk-d">${x.join('')}</div><div class="mk-n">${h.nav.map((n,i)=>{const y=`<svg viewBox="0 0 24 24" class="o-${n[3]} ${i===nav?'on':''}">${n[4]}</svg>`;return i===tap?T(y):y}).join('')}</div></div>`;
+  mob=(nav,x,tap)=>`<div class="mk-m" aria-hidden="true"><div class="mk-d">${x.join('')}</div><div class="mk-n">${h.poradi().map(n=>{const i=h.nav.indexOf(n),y=`<svg viewBox="0 0 24 24" class="o-${n[3]} ${i===nav?'on':''}">${n[4]}</svg>`;return i===tap?T(y):y}).join('')}</div></div>`;
 /* [ikona, název, kam vede tlačítko, kroky [popis, obrazovka], podrobnosti].
    Kroky mají být krátké a každý ukazuje jedno klepnutí. Vypnuté záložky se v průvodci ukazují dál, jen bez tlačítka. */
 const L=[
@@ -39,7 +42,8 @@ const L=[
     ['Klepni na <b>+</b> u cviků, které cvičíš.',()=>mob(0,[seg(['Moje','Knihovna','★'],1),dva(cv('bench','Bench',2,T(z('mk-p','+'))),cv('squat','Dřep',5,z('mk-p','+'))),dva(cv('curl','Biceps',4,z('mk-p ok','✓')),cv('dead','Mrtvý tah',0,z('mk-p','+')))])],
     ['Hotovo. Teď si z nich slož trénink a jdi makat.',()=>mob(0,[seg(['Cviky','Moje tréninky'],1),z('mk-k','<small>Dnes je na řadě</small>','<b>Push A</b>',btn('Začít trénink'))])]],[
     'Aplikace funguje i bez internetu. Zápisy jsou uložené v tvém telefonu.',
-    'Když cvik v knihovně není, dole v ní je tlačítko Vytvořit vlastní cvik.',
+    'Cvik z knihovny se přidá do Moje cviky a v knihovně zůstane s označením ✓ Máš. Klepnutím na ✓ Máš ho zase odebereš. Zápisy se neztratí, po novém přidání se vrátí.',
+    'Když cvik v knihovně není, dole v ní je tlačítko Vytvořit vlastní cvik. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
     'V hledání můžeš psát česky i anglicky.']],
   ['📝','Zapiš cvik','cviky',[
     ['Klepni na cvik.',()=>mob(0,[hl('Moje cviky'),dva(T(cv('bench','Bench',2)),cv('fly','Motýlek',2)),dva(cv('press','Tlaky',1),cv('lat','Upažování',1))])],
@@ -124,6 +128,16 @@ const L=[
     ['Nahoře v Nastavení otevři <b>Zobrazení</b>.',()=>mob(5,[hl('Nastavení'),seg(['Profil','Zobrazení','Ostatní'],0,1)])],
     ['<b>Vypni</b>, co nepoužíváš.',()=>mob(5,[z('mk-r','<b>Rekordy</b>','<u class="on"></u>'),z('mk-r','<b>Tělo</b>',T('<u></u>')),z('mk-r','<b>Kalendář</b>','<u class="on"></u>')])]],[
     'Zápisy zůstanou a po zapnutí se vrátí.','Šipkou u nadpisu část jen sbalíš.']],
+  ['🎨','Změň si vzhled aplikace','',[
+    ['V Nastavení otevři <b>Uživatelské rozhraní</b> a vyber si <b>vzhled</b>.',()=>mob(5,[T(ob('Uživatelské rozhraní')),hl('🎨 Barvy'),z('mk-q','<span style="background:#0b1a26">Moře</span>','<span style="background:#2f7d4f">Les</span>','<span style="background:#b5402a">Oheň</span>')])],
+    ['Nebo klepni na jednu barvu, třeba <b>Push</b>.',()=>mob(5,[tx('Druhy tréninku'),z('mk-q',T('<span class="k0">Push</span>'),'<span class="k1">Pull</span>','<span class="k2">Legs</span>'),tx('Partie'),z('mk-q','<span class="mk-c g0">Záda</span>','<span class="mk-c g1">Ramena</span>')])],
+    ['Vyber <b>odstín</b>. Změní se hned všude.',()=>mob(-1,[hl('🎨 Push'),z('mk-q','<span style="background:#e8758f">&nbsp;</span>','<span style="background:#ffb95e">&nbsp;</span>',T('<span style="background:#4fd0e6">&nbsp;</span>'),'<span style="background:#afd872">&nbsp;</span>'),btn('Hotovo')])],
+    ['Níž změníš <b>písmo</b>, <b>tvar</b>, <b>ikony</b> i pořadí záložek.',()=>mob(5,[tx('Velikost písma'),seg(['Malé','Běžné','Větší'],2,2),tx('Tvar karet'),seg(['Hranaté','Kulaté'],1),tx('Ikony záložek'),seg(['Kreslené','Emoji'],0)])]],[
+    'Změnit jde každý druh tréninku i partie, pozadí, záhlaví, žlutý pruh, tlačítka a záložky Rekordy a Tělo.',
+    'Barvy se mění jen u tebe. Kamarádi mají svoje.',
+    'Moc světlý nebo tmavý odstín aplikace trochu upraví, aby se text dobře četl.',
+    'K původní barvě se vrátíš u každé zvlášť. Úplně dole jde vrátit celé rozhraní na původní.',
+    'Vybereš i emoji u nadpisů, co se otevře první a v jakém pořadí jsou záložky dole.']],
   ['💾','Nepřijď o zápisy','',[
     ['V Nastavení, <b>Profil</b>, dej <b>Založit účet</b>.',()=>mob(5,[seg(['Profil','Zobrazení','Ostatní'],0),hl('Účet'),T(btn('Založit účet'))])],
     ['Nebo v <b>Ostatní</b> klepni na <b>Záloha</b> a soubor si ulož.',()=>mob(5,[seg(['Profil','Zobrazení','Ostatní'],2),rad('Plán tréninků','›'),T(rad('Záloha','›'))])]],[

@@ -452,7 +452,7 @@ function plot(box,read,series,o){
   el.innerHTML=`<svg width="${W}" height="${HH}" role="img" aria-label="${esc(o.label)}">${g}<line class="cr" y1="${t}" y2="${HH-b}" hidden/></svg>`;
   const main=series.find(q=>!q.bars).pts,cr=el.querySelector('.cr'),show=(p,on)=>{$(read).textContent=o.read(p);cr.toggleAttribute('hidden',!on);cr.setAttribute('x1',X(p.x));cr.setAttribute('x2',X(p.x))};
   show(main[main.length-1],false);
-  el.onpointermove=el.onpointerdown=e=>{const px=e.clientX-el.getBoundingClientRect().left;show(main.reduce((a,p)=>Math.abs(X(p.x)-px)<Math.abs(X(a.x)-px)?p:a),true)};
+  el.onpointermove=el.onpointerdown=e=>{const bx=el.getBoundingClientRect(),px=(e.clientX-bx.left)*W/(bx.width||W);show(main.reduce((a,p)=>Math.abs(X(p.x)-px)<Math.abs(X(a.x)-px)?p:a),true)};
 }
 // Kdy bude na cílové váze (telo/profil.cilv): přímka přes týdenní průměry za posledních 6 týdnů
 let openC=false;

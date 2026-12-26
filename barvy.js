@@ -1,0 +1,84 @@
+/* Vlastní barvy: druhy tréninku (k0–k8), partie (g0–g6), pozadí, záhlaví, zvýraznění, tlačítka a dvě záložky.
+   Ukládá se do telo/barvy (klíč: #rrggbb), kopie v localStorage je kvůli tomu, aby aplikace po otevření neblikla v původních barvách.
+   Každý odstín se před použitím upraví (jen světlost), aby na něm nebo vedle něj zůstal text čitelný. */
+const BARVY=(()=>{
+const HEX=/^#[0-9a-f]{6}$/i;
+const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const lum=x=>{const[r,g,b]=rgb(x).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const kon=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const mix=(a,b,p)=>{const x=rgb(a),y=rgb(b);return hex(x.map((v,i)=>v+(y[i]-v)*p))};
+// Posouvá barvu k bílé nebo k černé, dokud neplatí podmínka
+function az(x,k,ok){for(let p=0;p<=1;p+=.02){const y=mix(x,k,p);if(ok(y))return y}return k}
+const W='#ffffff',K='#000000',soft=b=>mix(b,W,.058);
+const svetla=x=>az(x,W,y=>kon(y,'#14161a')>=6&&kon(y,'#2b2d32')>=4.5);
+const PRAV={
+  k:svetla,o:svetla,gold:x=>az(x,W,y=>kon(y,'#1d1800')>=7),
+  g:x=>az(x,K,y=>kon(y,W)>=4.6),btn:x=>az(x,K,y=>kon(y,W)>=4.6),
+  bg:x=>az(x,K,y=>kon(soft(y),'#a4abbb')>=5.8),head:x=>az(x,K,y=>kon(y,'#a4abbb')>=6)};
+const druh=k=>/^k\d$/.test(k)?'k':/^g\d$/.test(k)?'g':k==='pr'||k==='st'?'o':k;
+const uprav=(k,x)=>HEX.test(x)?PRAV[druh(k)](x.toLowerCase()):null;
+const VYCH={k0:'#e8758f',k1:'#5bb385',k2:'#e18f47',k3:'#6aaee8',k4:'#afd872',k5:'#f4bab4',k6:'#ceb785',k7:'#86d4d8',k8:'#ab8066',
+  g0:'#2a62a0',g1:'#4d7a26',g2:'#b53d3d',g3:'#a06212',g4:'#0a8078',g5:'#8f3f74',g6:'#4a566b',bg:'#1e1f22',head:'#000000',gold:'#ffd02b',btn:'#2f7d1f',pr:'#ff9069',st:'#4fd0e6'};
+// Proměnné stránky pro jednu barvu, u některých i odvozené odstíny
+const VARS={bg:x=>({'--bg':x,'--soft':soft(x),'--line':mix(x,W,.14)}),head:x=>({'--head':x}),gold:x=>({'--gold':x}),
+  btn:x=>({'--btn':x,'--zel':az(x,W,y=>kon(y,'#2b2d32')>=5.5),'--mute':mix(x,'#1e1f22',.5)}),pr:x=>({'--opr':x}),st:x=>({'--ost':x,'--ostb':PRAV.btn(x)})};
+const vars=o=>{const r={};for(const k in VYCH){const x=o&&uprav(k,o[k]);if(x)Object.assign(r,VARS[k]?VARS[k](x):{['--'+k]:x})}return r};
+let dane=[];
+function nastav(o){const s=document.documentElement.style,v=vars(o);for(const k of dane)if(!(k in v))s.removeProperty(k);for(const k in v)s.setProperty(k,v[k]);dane=Object.keys(v);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',uprav('head',o?.head)||VYCH.head)}
+try{nastav(JSON.parse(localStorage.getItem('zapisnik-barvy')))}catch{}
+
+// Nabídka hotových odstínů: světlé pod tmavý text, sytější pod bílý, tmavé na pozadí
+const SVET=['#e8758f','#ff9d8a','#f4bab4','#e18f47','#ffb95e','#ceb785','#f2dc7a','#afd872','#5bb385','#7fe0b0','#86d4d8','#4fd0e6','#6aaee8','#a9cdf5','#ab8066','#cfd6e2'],
+  SYT=['#b53d3d','#c2414f','#b23a68','#8f3f74','#a34a1c','#a06212','#7a6a12','#4d7a26','#2f7d1f','#1f7a4d','#0a8078','#0c7488','#2a62a0','#23538f','#6b4a35','#4a566b'],
+  TMA=['#1e1f22','#000000','#14171c','#20242a','#14212b','#0f2436','#10262a','#19221c','#12261a','#24211b','#2a2014','#241a17','#2e1512','#251b20','#2e1020','#26282d'];
+const PAL={k:SVET,o:SVET,gold:['#ffd02b','#ffe27a','#ffad42','#ff9069','#ffa9c4','#f4bab4','#b9dd6a','#7fe0b0','#6fd3f2','#a9cdf5','#ecd08a','#dce4f0'],g:SYT,btn:SYT,bg:TMA,head:TMA};
+const VZHLED=[['Původní',{}],['Černá',{bg:'#000000',head:'#000000'}],['Moře',{bg:'#14212b',head:'#0b1a26',btn:'#1f6f9c',gold:'#6fd3f2'}],['Les',{bg:'#19221c',head:'#0e1a12',btn:'#2f7d4f',gold:'#b9dd6a'}],
+  ['Oheň',{bg:'#241a17',head:'#2a0d08',btn:'#b5402a',gold:'#ffad42'}],['Malina',{bg:'#251b20',head:'#2e1020',btn:'#b23a68',gold:'#ffa9c4'}],['Ocel',{bg:'#20242a',head:'#14171c',btn:'#56657a',gold:'#dce4f0'}],['Písek',{bg:'#24211b',head:'#171410',btn:'#8a6426',gold:'#ecd08a'}]];
+const ote=new Set([0]);
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.bvd;if(k!==undefined)ote[e.target.open?'add':'delete'](+k)},true);
+const ZAKL=['bg','head','gold','btn'];
+
+return h=>{
+const{$,esc,store,toast,raw,putAll,GROUPS,COVER}=h;
+const ulozene=()=>Object.fromEntries(Object.entries(raw('barvy')).filter(([k,x])=>k in VYCH&&HEX.test(x)));
+const ted=k=>uprav(k,ulozene()[k])||VYCH[k];
+const apply=()=>{const o=ulozene();store.set('barvy',o);nastav(o)};
+// Uloží změny {klíč: barva nebo null} najednou a umí je vrátit
+function zmen(o,text){const s=ulozene(),stare=Object.fromEntries(Object.keys(o).map(k=>[k,s[k]||null]));putAll(Object.entries(o).map(([k,x])=>['telo-barvy',k,x]));apply();
+  if(text)toast(text,()=>{putAll(Object.entries(stare).map(([k,x])=>['telo-barvy',k,x]));apply();h.redraw()})}
+const KN=['Push','Pull','Legs','Upper','Lower','Hrudník','Záda','Ramena','Ruce'],KK=['k0','k1','k2','k3','k4','k5','k7','k6','k8'];
+const JMENA={...Object.fromEntries(KK.map((k,i)=>[k,KN[i]])),...Object.fromEntries(GROUPS.map((g,i)=>['g'+i,g])),bg:'Pozadí',head:'Záhlaví',gold:'Pruh a zvýraznění',btn:'Tlačítka',pr:'Rekordy',st:'Tělo'};
+const SEK=[['Vzhled aplikace',ZAKL],['Druhy tréninku',KK],['Partie',GROUPS.map((g,i)=>'g'+i)],['Záložky',['pr','st']]];
+const mob=o=>`<span class="bvm" aria-hidden="true" style="${Object.entries(vars(o)).map(([k,x])=>k+':'+x).join(';')}"><i class="bh"></i><i class="bs"></i><i class="bb"></i></span>`;
+const puvodni=()=>Object.fromEntries(['bg','head','gold','btn'].map(k=>[k,VYCH[k]]));
+function html(){
+  const s=ulozene(),akt=VZHLED.findIndex(([,v])=>ZAKL.every(k=>(s[k]||'')===(v[k]||'')));
+  return`<section class="fbox bv"><h2>${EM('barvy')}Barvy</h2><p class="dim note">Vyber hotový vzhled, nebo klepni na jednotlivou barvu. Měníš je jen u sebe, kamarádi mají svoje.</p>
+    <div class="bvz" role="group" aria-label="Hotové vzhledy">${VZHLED.map(([n,v],i)=>`<button data-bvv="${i}" aria-pressed="${i===akt}">${mob({...puvodni(),...v})}${n}</button>`).join('')}</div>
+    ${SEK.map(([t,l],i)=>`<details class="gvi bvd" data-bvd="${i}" ${ote.has(i)?'open':''}><summary>${t}</summary><div class="bvl">${l.map(k=>`<button data-bvo="${k}"><i style="background:${ted(k)}"></i><span>${esc(JMENA[k])}</span></button>`).join('')}</div></details>`).join('')}
+    ${Object.keys(s).length?'<button class="bare rmday" data-bvr>Vrátit všechny původní barvy</button>':''}</section>`}
+const ukazka=k=>druh(k)==='k'?`<span class="bvu"><span class="bvk" style="background:var(--${k})">${esc(JMENA[k])}</span></span>`:druh(k)==='g'?`<span class="bvu"><span class="pc ${k}">${h.svg(COVER[JMENA[k]],.8)}<span>${esc(JMENA[k])}</span></span></span>`:
+  k==='pr'||k==='st'?`<span class="bvu"><span class="bvk" style="background:var(--o${k})">${esc(JMENA[k])}</span></span>`:`<span class="bvu">${mob({...puvodni(),...ulozene()})}</span>`;
+function okno(k){
+  if(!(k in VYCH))return;const g=$('#ydlg');
+  const kresli=()=>{const x=ted(k),p=[...new Set([VYCH[k],...PAL[druh(k)].map(y=>uprav(k,y))])],stejne=druh(k)==='k'||druh(k)==='g'?Object.keys(JMENA).filter(y=>y!==k&&druh(y)===druh(k)&&ted(y)===x):[];
+    g.innerHTML=`<h2 id="y-t" style="margin-top:0">${esc(JMENA[k])}</h2>${ukazka(k)}<div class="bvp" role="group" aria-label="Odstíny">${p.map(y=>`<button data-bvc="${y}" style="background:${y}" aria-pressed="${y===x}" aria-label="Odstín ${y}${y===VYCH[k]?', původní':''}"></button>`).join('')}</div>
+      ${stejne.length?`<p class="dim note">Stejnou barvu má i ${stejne.map(y=>esc(JMENA[y])).join(', ')}.</p>`:''}<label class="f bvi">Vlastní odstín<input type="color" id="bv-c" value="${x}"></label><p class="dim note">Moc světlý nebo tmavý odstín se trochu upraví, aby se text dobře četl.</p>
+      <div class="row" style="margin-top:14px">${ulozene()[k]?'<button class="x" data-bvn>Původní barva</button>':''}<button class="x go" data-dc>Hotovo</button></div>`;
+    // Během tahání po paletě se barva jen ukazuje, uloží se po výběru
+    $('#bv-c').oninput=e=>nastav({...ulozene(),[k]:e.target.value});$('#bv-c').onchange=e=>{zmen({[k]:e.target.value});kresli()}};
+  kresli();
+  g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if('dc'in s)return g.close();if('bvn'in s)zmen({[k]:null});else if(s.bvc)zmen({[k]:s.bvc===VYCH[k]?null:s.bvc});else return;
+    kresli();(s.bvc?[...g.querySelectorAll('[data-bvc]')].find(y=>y.dataset.bvc===s.bvc):$('#ydlg [data-dc]'))?.focus({preventScroll:true})};
+  g.addEventListener('close',()=>{apply();h.redraw()},{once:true});g.showModal();g.scrollTop=0}
+function click(b){const s=b.dataset;
+  if(s.bvo){okno(s.bvo);return true}
+  if(s.bvv){const[n,v]=VZHLED[+s.bvv];zmen(Object.fromEntries(ZAKL.map(k=>[k,v[k]||null])),`Vzhled: ${n}`);h.redraw();return true}
+  if('bvr'in s){zmen(Object.fromEntries(Object.keys(ulozene()).map(k=>[k,null])),'Barvy jsou zase původní');h.redraw();return true}
+  return false}
+// Smaže všechny vlastní barvy a vrátí funkci, která je obnoví
+function vse(){const o=ulozene();zmen(Object.fromEntries(Object.keys(o).map(k=>[k,null])));return()=>zmen(o)}
+return{apply,html,click,okno,vse};
+};
+})();
