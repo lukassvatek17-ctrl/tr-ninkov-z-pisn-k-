@@ -13,37 +13,42 @@ function stats(){
   const body=k=>telo.log(k).filter(x=>x.d>='2000'&&x.d<=T),ss=[...h.sessions()].reverse().filter(x=>x.d<=T);
   for(const x of ss)day(x.d).train=x;
   for(const x of body('vaha'))if(isN(x.v))day(x.d).vaha=1;
-  for(const x of body('spanek'))if(isN(x.v))day(x.d).sleep=1;
+  for(const x of body('spanek'))if(isN(x.v))day(x.d).sleep=x.v||1;
   for(const x of body('strava'))if(isN(x.v?.kcal))day(x.d).food=x.v;
   for(const x of body('aktivita'))if(x.v&&typeof x.v==='object'){const v=telo.norm(x.v);if(isN(v.kr)||v.a)day(x.d).act=v}
   for(const x of body('inbody'))day(x.d).scan=1;
+  for(const x of Object.values(telo.raw('pr')))if(x&&x.w>0&&typeof x.n==='string'&&x.d>='2000'&&x.d<=T)(day(x.d).pr??=[]).push(x);
   for(const d of h.rests())day(d).rest=1;
-  const D=[...days.keys()].sort(),top=new Map(),used=new Set(),sports=new Set(),R=[],TW=monday(T),wT={},wG={},wS={},wW={};let xp=0,wx=0,run=0,prev='',kg=0,lastT='',wr=0,wp='';
+  const D=[...days.keys()].sort(),top=new Map(),prs=new Map(),used=new Set(),sports=new Set(),R=[],TW=monday(T),wT={},wG={},wS={},wW={};let xp=0,wx=0,run=0,prev='',kg=0,lastT='',wr=0,wp='';
   for(const d of D){const x=days.get(d),w=monday(d),t=asDate(d),x0=xp;
     run=prev&&plus(prev,1)===d?run+1:1;prev=d;add('streak',d,run);x.run=run;
     if(x.vaha){xp+=XP.note;add('vazeni',d);wW[w]=(wW[w]||0)+1;if(wW[w]===7)add('tydenVah',d)}
-    if(x.sleep){xp+=XP.note;add('spanek',d)}
+    if(x.sleep){xp+=XP.note;add('spanek',d);add('spanmax',d,x.sleep)}
     if(x.scan){xp+=XP.scan;add('sken',d)}
     if(x.food){xp+=XP.note;add('jidlo',d);const g=telo.goalOn(d)?.v;if(g){if(isN(g.b)&&isN(x.food.b)&&x.food.b>=g.b*.9)add('bilk',d);if(Math.abs(x.food.kcal-g.kcal)<=g.kcal*.05)add('kcal',d)}}
-    if(x.act){xp+=XP.note;add('aktiv',d);if(x.act.kr>=1e4)add('kroky',d);for(const a of x.act.a||[]){add('sp_'+a.dr,d);if(!sports.has(a.dr)){sports.add(a.dr);add('sporty',d)}}}
+    if(x.act){xp+=XP.note;add('aktiv',d);if(x.act.kr>=1e4)add('kroky',d);if(isN(x.act.kr))add('krokymax',d,x.act.kr);for(const a of x.act.a||[]){add('sp_'+a.dr,d);if(!sports.has(a.dr)){sports.add(a.dr);add('sporty',d)}}}
     if(x.rest){xp+=XP.note;add('rest',d)}
+    if(x.pr){let z=0;for(const y of [...x.pr].sort((a,b)=>a.w-b.w)){const k=h.plain(y.n),o=prs.get(k)||0;if(o&&y.w>o)z=1;if(y.w>o)prs.set(k,y.w);const u=h.lift({name:y.n,group:y.g,pic:y.p});if(u)add(u,d,y.w);add('max',d,y.w);add('pr',d)}if(z)xp+=XP.rec}
     if(x.train){const it=x.train.items;wT[w]=(wT[w]||0)+1;xp+=wT[w]<=5?XP.train:XP.more;add('trenink',d);
       if(wT[w]===1){wr=wp&&plus(wp,7)===w?wr+1:1;wp=w;add('tydny',d,wr)}
       if(lastT&&(asDate(d)-asDate(lastT))/864e5>=14)add('navrat',d);lastT=d;
       const G=new Set(it.map(y=>y.ex.group));for(const g of G)add('g_'+g,d);
       const wg=wG[w]??=new Set();for(const g of G)wg.add(g);if(GROUPS.every(g=>wg.has(g)))add('vse',d);
       const k=h.kind(it),s=wS[w]??=new Set();for(const y of k)s.add(y);if(h.split().length>1&&h.split().every(y=>s.has(y)))add('rozdel',d);
-      let up=0,rec=0;for(const{ex,e,c}of it){if(!used.has(ex.id)){used.add(ex.id);add('cviky',d)}if(c?.k==='up'){up++;add('zlep',d)}
+      const kg0=kg;let up=0,rec=0;for(const{ex,e,c}of it){if(!used.has(ex.id)){used.add(ex.id);add('cviky',d)}if(c?.k==='up'){up++;add('zlep',d)}
         if(!top.has(ex.id))top.set(ex.id,ex.base?h.best({s:ex.base.s||[]}):null);
         const b=h.best(e),o=top.get(ex.id);if(b&&(!o||h.over(b,o))){if(o){rec++;add('rekord',d);R.push({n:ex.name,w:b.w,r:b.r,d})}top.set(ex.id,b)}
-        for(const q of e.s)if(q&&isN(q.w)&&q.w>0&&isN(q.r)&&q.r>=1){add('max',d,q.w);kg+=q.w*q.r}}
-      add('kg',d,kg/1000);xp+=Math.min(up,6)*XP.up+Math.min(rec,2)*XP.rec;if(rec>2)add('rek3',d);
+        for(const q of e.s)if(q&&isN(q.w)&&q.w>0&&isN(q.r)&&q.r>=1){add('max',d,q.w);const u=h.lift(ex);if(u)add(u,d,q.w);add('opak',d,q.r);kg+=q.w*q.r}}
+      add('kg',d,kg/1000);add('kgden',d,(kg-kg0)/1000);if(t.getDay()===1&&G.has('Hrudník'))add('ponhrud',d);if(t.getDay()===0)add('nedele',d);if(t.getMonth()===11&&t.getDate()===31)add('silvestr',d);
+xp+=Math.min(up,6)*XP.up+Math.min(rec,2)*XP.rec;if(rec>2)add('rek3',d);
       const cm=it.filter(y=>y.c);if(cm.length>3&&up===cm.length)add('komplet',d);
       if(t.getMonth()===0&&t.getDate()===1)add('novyrok',d);if(t.getDate()===13&&t.getDay()===5)add('patek13',d);if(t.getMonth()===1&&t.getDate()===29)add('prestup',d)}
     if(t.getMonth()===11&&t.getDate()===24)add('stedry',d);
     if(x.vaha&&x.food&&x.act&&(x.train||x.rest))add('celyden',d);
     if(w===TW)wx+=xp-x0;
   }
+  // Odměny za výzvy; den potvrzení se nepočítá jako zápis, sérii neprodlouží
+  for(const v of Object.values(telo.raw('vyzvy')).filter(v=>v&&v.r&&v.rd>='2000'&&v.rd<=T).sort((a,b)=>a.rd<b.rd?-1:1)){const g=Math.min(100,Math.max(0,+v.x||0));xp+=g;if(monday(v.rd)===TW)wx+=g;add('vyzva',v.rd);if(v.r==='w')add('vyhra',v.rd)}
   const now=days.has(T)?days.get(T).run:days.get(plus(T,-1))?.run||0;
   return{M,xp,wT,wx,wt:Math.min(5,wT[TW]||0),R,last:D.at(-1)||'',days,now,best:M.streak?.at(-1)[1]||0,on:days.has(T)};
 }
@@ -63,10 +68,12 @@ cat('Tréninky','bar',[
 cat('Zlepšení a rekordy','star',[
   ['zlep',v=>`Zlepši se ${f(v)}×`,[[1,'Lepší než minule'],[10,'Jde to nahoru'],[50,'Stoupající'],[100,'Sto zlepšení'],[250,'Raketa'],[500,'Neúnavný']]],
   ['rekord',v=>`Překonej ${pl(v,'osobní rekord','osobní rekordy','osobních rekordů')}`,[[1,'První rekord'],[5,'Pět rekordů'],[10,'Lovec rekordů'],[25,'Sběratel'],[50,'Přepisovač'],[100,'Sto rekordů']]],
+  ['pr',v=>`Zapiš ${pl(v,'PR','PR','PR')} do Rekordů`,[[1,'V síni slávy'],[10,'Stálá expozice'],[30,'Vlastní křídlo muzea']]],
   ['rek3',()=>'Tři rekordy v jednom tréninku',[[1,'Hattrick']]],
   ['komplet',()=>'Zlepši se u všech cviků tréninku, aspoň u čtyř',[[1,'Bez chybičky'],[10,'Desetkrát čistě']]]]),
 cat('Zvednuté kilogramy','plate',[
   ['max',v=>`Dej sérii s ${f(v)} kg na libovolném cviku`,[[20,'20 kg'],[40,'40 kg'],[60,'60 kg'],[80,'80 kg'],[100,'100 kg'],[120,'120 kg'],[140,'140 kg'],[160,'160 kg'],[180,'180 kg'],[200,'200 kg']]],
+  ['bench',v=>`Dej ${f(v)} kg na benchi s velkou činkou`,[[100,'Stovka na benchi']]],
   ['kg',v=>`Zvedni dohromady ${pl(v,'tunu','tuny','tun')}`,[[10,'Dodávka'],[50,'Kamion'],[100,'Velryba'],[250,'Lokomotivy'],[500,'Letadlo'],[1000,'Tisíc tun']]]]),
 cat('Partie','body',[
   ...GROUPS.map(g=>['g_'+g,v=>`${g}: ${pl(v,'trénink','tréninky','tréninků')}`,[[10,g],[50,g+' 50×']]]),
@@ -86,23 +93,27 @@ cat('Kroky a aktivity','shoe',[
   ['kroky',v=>`10 000 kroků za den, ${f(v)}×`,[[1,'Desetitisícovka'],[10,'Chodec'],[50,'Poutník'],[150,'Tulák']]],
   ['sp_plav',()=>'Zapiš plavání',[[1,'Ve vodě']]],['sp_beh',()=>'Zapiš běh',[[1,'Běžec']]],['sp_kolo',()=>'Zapiš kolo',[[1,'V sedle']]],
   ['sporty',()=>'Zapiš tři různé druhy aktivity',[[3,'Všestranný']]]]),
+cat('Výzvy','cup',[
+  ['vyzva',v=>`Dokonči ${pl(v,'výzvu','výzvy','výzev')} s kamarádem`,[[1,'Přijal výzvu'],[5,'Soupeř'],[15,'Rival']]],
+  ['vyhra',v=>`Vyhraj ${pl(v,'výzvu','výzvy','výzev')} s kamarádem`,[[1,'První výhra'],[3,'Hattrick výher'],[10,'Neporazitelný']]]]),
 cat('Tajné','quest',[
   ['celyden',()=>'Váha, jídlo, aktivita a trénink nebo rest day v jednom dni',[[1,'Všechno zapsáno']]],
   ['navrat',()=>'Vrať se po dvou týdnech pauzy',[[1,'Návrat']]],
   ['stedry',()=>'Zapiš něco na Štědrý den',[[1,'Vánoční']]],
   ['novyrok',()=>'Trénuj na Nový rok',[[1,'Předsevzetí']]],
   ['patek13',()=>'Trénuj v pátek třináctého',[[1,'Nebojácný']]],
-  ['prestup',()=>'Trénuj 29. února',[[1,'Jednou za čtyři roky']]]],1)];
-const ICO={moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.500 0 1 0 10.5 10.500z"/>',flame:'<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.500 1 2 2 2 .5-3-.500-5 1-8z"/>',bar:'<path d="M3 12h18M6 8v8M18 8v8M9 6v12M15 6v12"/>',star:'<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>',plate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500"/><path d="M12 4v3M12 17v3"/>',body:'<circle cx="12" cy="5" r="2"/><path d="M5 9c3 1.500 11 1.500 14 0M9 10v5l-1 6M15 10v5l1 6M9 15h6"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.500 5.500 0 0 1 8 0M12 12l1.500-3"/>',fork:'<path d="M8 3v18M5 3v5a3 3 0 0 0 6 0V3M17 21v-8M17 13c-3 0-2-10 0-10z"/>',shoe:'<path d="M3 17h18v-2c0-2-4-2-6-4l-3-4-3 2-6-1zM3 14h9"/>',quest:'<path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .600-1.500 1.200-1.500 2.400M12 18v.500"/>'};
+  ['prestup',()=>'Trénuj 29. února',[[1,'Jednou za čtyři roky']]],
+  ...HLASKY.L.filter(x=>x.id!=='hl_bench-100').map(x=>[x.k,()=>x.b,[[x.v,x.t]],1])],1)];
+const ICO={cup:'<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.500 4.500 3.700 5M16 6h3.500c0 3-1.500 4.500-3.700 5M12 14v4M8.500 20h7"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.500 0 1 0 10.5 10.500z"/>',flame:'<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.500 1 2 2 2 .5-3-.500-5 1-8z"/>',bar:'<path d="M3 12h18M6 8v8M18 8v8M9 6v12M15 6v12"/>',star:'<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>',plate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500"/><path d="M12 4v3M12 17v3"/>',body:'<circle cx="12" cy="5" r="2"/><path d="M5 9c3 1.500 11 1.500 14 0M9 10v5l-1 6M15 10v5l1 6M9 15h6"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.500 5.500 0 0 1 8 0M12 12l1.500-3"/>',fork:'<path d="M8 3v18M5 3v5a3 3 0 0 0 6 0V3M17 21v-8M17 13c-3 0-2-10 0-10z"/>',shoe:'<path d="M3 17h18v-2c0-2-4-2-6-4l-3-4-3 2-6-1zM3 14h9"/>',quest:'<path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .600-1.500 1.200-1.500 2.400M12 18v.500"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
-const LIST=CATS.flatMap((c,ci)=>c.rows.flatMap(([k,d,l])=>l.map(([v,name],i)=>({id:k+'-'+v,c:ci,k,v,name,d:d(v),t:c.hid?2:l.length===1?1:Math.min(3,Math.floor(i/(l.length-1)*3.99))}))));
+const LIST=CATS.flatMap((c,ci)=>c.rows.flatMap(([k,d,l,hl])=>l.map(([v,name],i)=>({id:(hl?'hl_':'')+k+'-'+v,hl,c:ci,k,v,name,d:d(v),t:c.hid?2:l.length===1?1:Math.min(3,Math.floor(i/(l.length-1)*3.99))}))));
 
 /* ---------- level ---------- */
 const need=l=>100+50*(l-1);
 const rank=l=>RANK[Math.min(RANK.length-1,Math.floor(l/5))];
 function level(xp){let l=1;while(xp>=need(l)){xp-=need(l);l++}return{l,in:xp,of:need(l),rank:rank(l)}}
 // Odznaky za váhu na čince jsou jen na ozdobu. Jeden těžký leg press by jinak dal naráz skoro 1000 XP.
-const gain=x=>x.k==='max'?0:XP.tier[x.t];
+const gain=x=>x.k==='max'||x.k==='bench'||x.hl?0:XP.tier[x.t];
 // Odznaky ke skrytým částem se nenabízejí jako nejbližší cíl
 const HID={s:['spanek'],j:['jidlo','bilk','kcal','celyden'],a:['aktiv','kroky','sporty','celyden'],i:['sken']};
 let memo=null;
@@ -158,7 +169,7 @@ function screen(){
   <section class="fbox"><h2>Série podle zápisů</h2><div class="srs">${runs(a).map(([i,l,n,b,w,on])=>{const[,q,u]=/^([\d\s\u00a0]+)(.*)$/.exec(w(n));return`<div class="${on?'on':''}">${svg(i)}<small>${l}</small><b class="num">${q.trim()}</b><small>${u}</small><small class="mx">nejvíc ${f(b)}</small></div>`}).join('')}</div><p class="dim note">Trénink se počítá po týdnech, ostatní po dnech. Žlutě je, co už máš zapsané teď.</p></section>
   ${near.length?`<h2>Nejblíž máš</h2><ul class="nrs">${near.map(near1).join('')}</ul>`:''}
   ${last.length?`<h2>Naposledy získané</h2><ul class="bgs">${last.map(bdg).join('')}</ul>`:''}
-  <details class="xpd"><summary>Za co jsou XP</summary><ul class="tips"><li>Trénink ${XP.train} XP, nejvýš 5× týdně, každý další ${XP.more} XP.</li><li>Zlepšení u cviku ${XP.up} XP, nejvýš 6 za den. Osobní rekord ${XP.rec} XP, nejvýš 2 za den.</li><li>Váha, spánek, jídlo, kroky a rest day po ${XP.note} XP za den. Sken InBody ${XP.scan} XP.</li><li>Odznak ${XP.tier.map((x,i)=>`${TN[i]} ${x}`).join(', ')} XP. Odznaky za kila v sérii jsou bez XP, aby to bylo fér.</li><li>Série se počítá po dnech, kdy cokoliv zapíšeš. Rest day do ní patří taky.</li></ul></details>`;
+  <details class="xpd"><summary>Za co jsou XP</summary><ul class="tips"><li>Trénink ${XP.train} XP, nejvýš 5× týdně, každý další ${XP.more} XP.</li><li>Zlepšení u cviku ${XP.up} XP, nejvýš 6 za den. Osobní rekord ${XP.rec} XP, nejvýš 2 za den.</li><li>Překonaný PR v Rekordech ${XP.rec} XP, nejvýš jednou za den.</li><li>Váha, spánek, jídlo, kroky a rest day po ${XP.note} XP za den. Sken InBody ${XP.scan} XP.</li><li>Odznak ${XP.tier.map((x,i)=>`${TN[i]} ${x}`).join(', ')} XP. Odznaky za kila v sérii jsou bez XP, aby to bylo fér.</li><li>Dokončená výzva s kamarádem: výhra 100 XP, remíza 50, prohra 25, nejvýš 4 výzvy za měsíc.</li><li>Série se počítá po dnech, kdy cokoliv zapíšeš. Rest day do ní patří taky.</li></ul></details>`;
   const cats=()=>{const k=Math.min(CATS.length-1,Math.max(0,+store.get('uspechy-kat',0)||0)),by=new Map([...a.got,...a.left].map(x=>[x.id,x])),of=i=>LIST.filter(x=>x.c===i).map(x=>by.get(x.id)),cnt=i=>of(i).filter(x=>x.at).length;
     return`<p class="dim tsub">Máš ${f(a.got.length)} z ${f(LIST.length)} odznaků. Vyber skupinu.</p><div class="cats" role="group" aria-label="Skupiny odznaků">${CATS.map((c,i)=>`<button data-uk="${i}" aria-pressed="${i===k}">${svg(c.ico)}<b>${c.name}</b><small class="num">${cnt(i)} z ${of(i).length}</small></button>`).join('')}</div>
     <h2>${CATS[k].name}</h2><ul class="bgs">${of(k).map(bdg).join('')}</ul><p class="dim note mlg">Klepni na odznak a uvidíš, za co je.</p>`};
@@ -173,7 +184,7 @@ function cheer(){
   clearTimeout(ct);ct=setTimeout(()=>{
     if(document.querySelector('dialog[open]')||document.hidden)return cheer();
     const a=all(),old=store.get('oslava',null),ids=a.got.map(x=>x.id);store.set('oslava',{l:Math.max(a.lv.l,old?.l||0),a:[...new Set([...(old?.a||[]),...ids])]});if(!old||telo.hid('tu'))return;
-    const nw=a.got.filter(x=>!old.a.includes(x.id)).sort((x,y)=>y.t-x.t),up=a.lv.l>old.l;if(!nw.length&&!up)return;
+    const nw=a.got.filter(x=>!x.hl&&!old.a.includes(x.id)).sort((x,y)=>y.t-x.t),up=a.lv.l>old.l;if(!nw.length&&!up)return;
     if(h.upoOff())return;
     h.upo(...(up?[{i:'level',n:`Nový level ${a.lv.l}: ${a.lv.rank}`,g:'uspechy'}]:[]),...nw.slice(0,8).map(x=>({i:'odznak',n:'Nový odznak: '+x.name,s:x.d,b:x.id})),...(nw.length>8?[{i:'odznak',n:`A ${pl(nw.length-8,'další odznak','další odznaky','dalších odznaků')}`,g:'uspechy'}]:[]));
     const el=$('#cheer');el.innerHTML=`<button data-go="uspechy">${up?`<span class="lvn num"><small>Level</small>${a.lv.l}</span>`:medal(nw[0])}<span class="x"><b>${up?`Nový level: ${a.lv.rank}`:nw.length>1?`${pl(nw.length,'nový úspěch','nové úspěchy','nových úspěchů')}`:'Nový úspěch'}</b><small>${nw.length?esc(nw.slice(0,2).map(x=>x.name).join(', '))+(nw.length>2?' a další':''):'Jen tak dál'}</small></span></button>`;
