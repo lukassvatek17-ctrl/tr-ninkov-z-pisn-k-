@@ -93,5 +93,7 @@ const art=o=>`<svg class="hla" viewBox="0 -8 220 158" aria-hidden="true">${O[o](
 const DOLE=[['Jsi zase dole, nulo!','Zvedni se. A hlavně zvedni tu činku.','nula'],['Trůn je obsazený','Na stupínku níž je prý taky hezky.','nula'],['Slyšíš ten smích?','To se směje parta. A jedna činka.','podlaha'],['Sesazení z prvního řádku','Gauč se nabízí, ale neber to.','gauc']];
 // Pro toho, kdo kamaráda předběhl. Když tím splní i odznak, ukáže se místo nich hláška odznaku.
 const NAHORE=[['Zase nahoře, siláku!','Pohled shora ti sluší.','kral'],['Uhněte, jde první řádek','Korunu si nasaď opatrně, ať nespadne do kotoučů.','pohar'],['Kdo je tady šéf?','Řečnická otázka. Činka už přikývla.','cinka'],['Výtah nahoru','Další stanice: vrchol. Kamarádi vystupují.','letadlo']];
-return{L,art,O,DOLE,NAHORE};
+// Pochvala po dokončeném tréninku, chodí dokola: [nadpis, text, kresba]
+const CHVALA=[['Hotovo, paráda!','Tohle ti dneska nikdo nevezme.','pohar'],['Skvělá práce!','Odcvičeno. Teď si užij ten nejlepší pocit dne.','kral'],['Takhle se to dělá!','Výmluvy dneska zůstaly doma.','cinka'],['Klobouk dolů!','Další cihla do pořádné stavby je na místě.','cihly'],['To byla jízda!','Boty potřebují oddych. Ty si ho zasloužíš taky.','bota'],['Máš to v kapse!','Činky jdou spát a ty můžeš jít s klidem domů.','postel'],['Přesně takhle!','Další den, kdy vyhrál trénink nad gaučem.','gauc'],['Bomba!','Takový trénink si zaslouží ohňostroj.','ohnostroj'],['Výborně!','Podlaha drží, činky drží a ty taky.','podlaha'],['Hoří to!','Pěkně rozpálený trénink. Nezapomeň se napít.','plamen'],['Další čárka v kalendáři!','Pravidelnost dělá divy a ty na nich pracuješ.','kalendar'],['Respekt!','Skříňka tě plácá po rameni, kdyby mohla.','skrinka']];
+return{L,art,O,DOLE,NAHORE,CHVALA};
 })();

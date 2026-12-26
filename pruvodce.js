@@ -6,8 +6,15 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Plán tréninků jde nastavit jen na vybrané týdny.',
+    'Spánek za týden má hranici 7 hodin a čáru s průměrem.',
+    'Na kartě v Moje PR je datum a před kolika dny to padlo.',
+    'Oblíbené cviky: hvězdička u cviku a vlastní část v Cvicích.',
+    'Při výměně cviku na dnešek vybereš i z celé knihovny.',
+    'V plánu jsou všechny druhy tréninku, třeba Záda nebo Hrudník.',
+    'Po dokončeném tréninku přijde pochvala.',
     'Když v tréninku zvedneš víc, než máš v PR, nové PR se zapíše samo.',
-    'Moje PR jsou barevné karty: kolik jsi zvedl, jak dlouho to drží a jak ses zlepšoval.',
+    'Moje PR jsou barevné karty: kolik jsi zvedl, kdy to padlo, před kolika dny a jak ses zlepšoval.',
     'Každé tvoje PR má svoje stupně i v Rekordech s kamarády.',
     'V novém tréninku je hned nabídka všech cviků s obrázky.',
     'Tréninky mají nové barvy.',
@@ -26,16 +33,19 @@ const L=[
     'Když máš v každé sérii jinou váhu, jde ji zapsat u každé zvlášť. Série můžeš přidat i ubrat.',
     'Zelená znamená zlepšení proti minule, červená slabší výkon. Vyšší váha je vždycky zlepšení, při stejné váze rozhodují opakování.',
     'Starší zápis opravíš v historii pod cvikem.',
+    'Hvězdičkou označíš oblíbený cvik. Najdeš ho pak v Cvicích v části Oblíbené. Vypnout ji jde v Nastavení, Zobrazení.',
     'Název, obrázek nebo partii změníš přes Upravit cvik. Tam se dá cvik i smazat.']],
   ['🏋️','Moje tréninky','cviky',[
     'Trénink je sestava cviků, které jezdíš spolu. Při cvičení je pak jen odškrtáváš.',
     'Nahoře vyber druh, třeba Push nebo Záda. Podle něj má trénink barvu na kartě, v kalendáři i v plánu.',
     'V nabídce klepni na cvik a je v tréninku, druhým klepnutím ho odebereš. Šipkami změníš pořadí.',
-    'Tlačítkem se šipkami u cviku ho jde vyměnit nebo vynechat jen pro dnešek.',
+    'Tlačítkem se šipkami u cviku ho jde vyměnit nebo vynechat jen pro dnešek. Na výběr máš svoje cviky i celou knihovnu.',
     'Když máš hotové všechny cviky, ukáže se shrnutí a co zkusit příště.']],
   ['📅','Plán a kalendář','treninky',[
     'Žlutá karta Dnes je na řadě ukazuje, co tě dnes čeká.',
-    'V Plánu tréninků nastavíš, co cvičíš každý týden, nebo naplánuješ jeden konkrétní den. Konkrétní den má přednost.',
+    'V Plánu tréninků, Na datum, naplánuješ jeden konkrétní den. Ten má vždycky přednost.',
+    'V části Po týdnech nastavíš plán, který se opakuje. Pořád platí, dokud ho nezměníš. Přes Vybrat týdny si v kalendáři klepneš na první a poslední týden a uděláš plán jen pro ně.',
+    'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
     'V Souhrnu najdeš zlepšení za měsíc a grafy.']],
   ['🏆','Rekordy (PR)','rekordy',[
@@ -52,6 +62,7 @@ const L=[
     'Klepni na hráče a otevře se jeho karta. Můžeš ho vyzvat, podpořit nebo si otevřít profil.']],
   ['⚖️','Tělo','vaha',[
     'V Dnes zapíšeš ranní váhu, spánek a aktivitu.',
+    'Spánek od 7 hodin je zelený, kratší červený. Modrá čára je průměr týdne.',
     'Važ se ráno, rozhoduje průměr týdne, ne jeden den.',
     'Ve Váze je nahoře průměr týdne a změna proti minulému. Zelená znamená, že jdeš podle cíle, oranžová a červená, že je to moc nebo málo. Přepínač Měsíc, 3 měsíce a Vše mění jen to, jak daleko zpátky graf ukazuje.',
     'V Jídle nastavíš denní makra. Snědené jídlo umí aplikace přečíst ze screenshotu Kalorických tabulek.',

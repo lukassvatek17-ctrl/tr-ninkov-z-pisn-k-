@@ -338,7 +338,10 @@ function saveSp(t){
 }
 function sleepWeek(){
   const m=monday(today()),a=sleepAvg(m),p=sleepAvg(plus(m,-7)),z=a&&p?a.v-p.v:null;
-  return`<section class="fbox slp"><div class="row gl">${h.hd('s','Spánek za týden','x')}<b class="num">${a?hod(a.v):'–'}</b></div><div class="sbs">${['Po','Út','St','Čt','Pá','So','Ne'].map((l,i)=>{const d=plus(m,i),v=at('spanek',d);return`<button data-spd="${d}" ${d>today()?'disabled':''} aria-label="${dm(d)}: ${isN(v)?hod(v):'nezapsáno'}"><span>${isN(v)?`<b class="num">${f(v)}</b><i style="height:${Math.min(100,v/10*100).toFixed(0)}%"></i>`:''}</span>${l}</button>`}).join('')}</div>
+  // Hranice 7 hodin: od ní výš je noc zelená, pod ní červená. Průměr má vlastní čáru.
+  const D=Array.from({length:7},(_,i)=>plus(m,i)),V=D.map(d=>at('spanek',d)),top=Math.max(10,...V.filter(isN)),px=v=>(v/top*108).toFixed(0),ok=v=>Math.round(v*10)/10>=7?'s-ok':'s-lo';
+  return`<section class="fbox slp"><div class="row gl">${h.hd('s','Spánek za týden','x')}<b class="num ${a?ok(a.v):''}">${a?hod(a.v):'–'}</b></div><div class="sbg"><div class="sbs">${['Po','Út','St','Čt','Pá','So','Ne'].map((l,i)=>{const d=D[i],v=V[i];return`<button data-spd="${d}" ${d>today()?'disabled':''} aria-label="${dm(d)}: ${isN(v)?hod(v)+(ok(v)==='s-ok'?', dost':', málo'):'nezapsáno'}"><span>${isN(v)?`<b class="num">${f(v)}</b><i class="${ok(v)}" style="height:${px(v)}px"></i>`:''}</span>${l}</button>`}).join('')}</div><i class="s7" style="top:${130-px(7)}px"></i><b class="s7t num" style="top:${130-px(7)}px">7 h</b>${a?`<i class="sav" style="top:${130-px(a.v)}px"></i><b class="spt num" style="top:${130-px(a.v)}px">⌀ ${f(Math.round(a.v*10)/10)}</b>`:''}</div>
+  <div class="leg"><span><i class="s-ok"></i>7 h a víc</span><span><i class="s-lo"></i>míň než 7 h</span>${a?'<span><i class="s-av"></i>průměr týdne</span>':''}</div>
   <p class="dim note">${a?`Průměr za ${nights(a.n)} tento týden${z===null?'':Math.abs(z)<.1?', stejně jako minule':`, ${hod(Math.abs(z))} ${z>0?'víc':'míň'} než minulý týden`}. `:'Klepni na den a zapiš, kolik jsi spal. '}Dospělým se doporučuje aspoň 7 hodin.</p></section>`;
 }
 // Týden bez kalorií, když je jídlo skryté
