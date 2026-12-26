@@ -135,7 +135,7 @@ function odpoved({sk,id}){
   const x=cache().l.find(y=>y.id===id),z=x?.z;if(sk==='skryt'){setZ(id,null);return h.redraw(true)}if(!z)return;
   if(sk!=='ano')return act(async()=>{await commit([del('spolecne/'+id)]);setZ(id,null);h.upo({i:'srdce',n:`${sk==='zrus'?'Pozvánka zrušená':'Pozvánka odmítnutá tebou'}: ${x.n}`,s:`${z.n}, ${den(z.d)}`,g:'kamaradi',r:1})},sk==='zrus'?'Pozvánka zrušená':'Pozvánka odmítnutá');
   let go='';act(async()=>{try{await commit([up('spolecne/'+id,{ok:true},['ok'])])}catch(e){if(e.k==='neni'||e.k==='nesmi'||e.k==='zmena'){setZ(id,null);throw say('Pozvánka už neplatí.')}throw e}
-    setZ(id,{...z,ok:true});h.spolu(z.d,x.uid,x.n);h.upo({i:'srdce',n:`Jdeš cvičit s: ${x.n}`,s:`${z.n}, ${den(z.d)}`,g:'treninky',r:1});go=await h.prijmi(z)}).then(()=>{if(go){h.go('trenink-'+go);setTimeout(()=>toast(`Trénink ${z.n} máš připravený, doplň svoje váhy`),80)}});
+    setZ(id,{...z,ok:true});h.spolu(z.d,x.uid,x.n);h.upo({i:'srdce',n:`Jdeš cvičit s: ${x.n}`,s:`${z.n}, ${den(z.d)}`,g:'treninky',r:1});go=await h.prijmi(z)}).then(()=>{if(go){h.go('sablona-'+go);setTimeout(()=>toast(`Trénink ${z.n} máš připravený, doplň svoje váhy`),80)}});
 }
 
 /* ---------- obrazovka ---------- */
