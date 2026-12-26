@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Pozvi kamaráda do aplikace: v Kamarádech nahoře dej Poslat pozvánku. Až se přidá a zapíše první trénink, dostaneš 100 XP a kamarád 50 XP.',
     'Podrž cvik a pusť: ukáže se nabídka. Upravíš ho, smažeš, skryješ, dáš do oblíbených, do PR nebo do tréninku. Když ho podržíš a táhneš, přesouvá se jako dřív.',
     'V Kalendáři jde Naplánované i Hotové sbalit šipkou.',
     'Kamaráda pozveš na stupně: v Rekordy s kamarády rozbal cvik a dej Pozvat kamaráda na stupně. Kila si zapíše sám.',
@@ -124,8 +125,11 @@ const L=[
   ['👥','Přidej kamaráda','kamaradi',[
     ['Otevři <b>Úspěchy a kamarádi</b> a nahoře <b>Kamarádi</b>.',()=>mob(4,[seg(['Přehled','Odznaky','Kamarádi'],0,2),z('mk-v','5'),tx('Ještě 40 XP do levelu 6')],4)],
     ['Napiš přezdívku a dej <b>Zapnout kamarády</b>.',()=>mob(4,[tx('Přezdívka'),pole('','Honza'),T(zl('Zapnout kamarády'))])],
-    ['Dej <b>Poslat pozvánku</b>, třeba přes Messenger.',()=>mob(4,[hl('Přidat kamaráda'),T(zl('Poslat pozvánku')),tx('nebo zadej jeho kód')])],
+    ['Dej <b>Poslat pozvánku</b>, třeba přes Messenger.',()=>mob(4,[hl('🎁 Pozvat do aplikace'),tx('+100 XP za nového kamaráda'),T(zl('Poslat pozvánku')),ob('Zkopírovat odkaz')])],
     ['Až to oba potvrdíte, <b>soutěžíte</b>.',()=>mob(4,[hl('Kdo vede partu'),rad('1. Petra','820 XP','ok'),rad('2. Honza','760 XP'),rad('3. Karel','540 XP')])]],[
+    'Pozvánku pošleš přes WhatsApp, Messenger, SMS nebo cokoliv jiného v telefonu. Vedle je i tlačítko na zkopírování odkazu.',
+    'Za každého nového kamaráda dostaneš 100 XP, až tvůj kód použije a zapíše první trénink. Kamarád dostane 50 XP. Počítá se nejvýš deset lidí a samotné poslání odkazu XP nedá.',
+    'Když odkaz kód nepřenese, kamarád ho opíše při zapínání kamarádů.',
     'Co uvidí, vybíráš v Nastavení, Soukromí. Váha, jídlo, InBody, cviky, plán i rekordy jsou na začátku vypnuté.',
     'Kdo vede partu řadí podle XP a ukazuje i počet všech odjetých tréninků. Žebříček týdne začíná každé pondělí od nuly.',
     'Kamaráda jde pozvat na společný trénink. Oba pak máte v kalendáři srdíčko.',
