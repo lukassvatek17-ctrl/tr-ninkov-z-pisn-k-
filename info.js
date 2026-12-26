@@ -81,10 +81,10 @@ const K={
   'tj:akt':['','Kolik jsi každý den snědl a spálil. Klepni na den a uvidíš rozpis.','Jídlo a InBody'],
   ti:['','Výsledky z přístroje InBody. Nový sken přidáš z fotky listu.','Jídlo a InBody'],
   'ti:kdy':['','Kdy jsi byl na měření a kdy jít znovu. Klepni na měření v ose nebo v kalendáři a uvidíš jeho čísla. Termín dalšího si můžeš změnit.','Jídlo a InBody'],
-  'ti:posl':['','Čísla z vybraného skenu a změna proti předchozímu. Klepni na číslo a opravíš ho, nahoře změníš datum a čas.','Jídlo a InBody'],
+  'ti:posl':['','Čísla z vybraného skenu a změna proti předchozímu. Sken vybereš z nabídky nahoře. Klepni na číslo a opravíš ho, klepni na i a uvidíš, co znamená.','Jídlo a InBody'],
   'ti:graf':['','Jak se mění svaly, tuk a váha od prvního skenu.','Jídlo a InBody'],
-  'ti:casti':['','Kolik svalů a tuku máš v rukou, nohách a trupu a jestli je to pod, v normě, nebo nad. Štítek Aktuální má nejnovější sken. Klepnutím číslo opravíš.','Jídlo a InBody'],
-  'ti:skeny':['','Všechna čísla ze všech skenů vedle sebe. Klepni na datum a sken se otevře.','Jídlo a InBody'],
+  'ti:casti':['','Kolik svalů a tuku máš v rukou, nohách a trupu a jestli je to pod, v normě, nebo nad. Štítek Aktuální má nejnovější sken. Klepnutím číslo opravíš, podržením zjistíš, co znamená.','Jídlo a InBody'],
+  'ti:skeny':['','Všechna čísla ze všech skenů vedle sebe. Klepni na datum a sken se otevře, klepni na název nahoře a uvidíš, co znamená.','Jídlo a InBody'],
   'ti:soubory':['','Listy, které jsi nahrál, obrázky i PDF. Jsou jen v tomhle telefonu. Klepni na Otevřít a uvidíš původní list.','Jídlo a InBody'],
   'ti:rady':['Aby šlo skeny porovnat','Co dodržet před měřením, ať jsou čísla poctivá.','Jídlo a InBody'],
   'ti:bazal':['','Kolik energie tělo spálí za den samo, i když jen ležíš.','Jídlo a InBody'],
@@ -97,6 +97,7 @@ const text=k=>K[k]||K[k.split(':')[0]]||K[k.split(/[-:]/)[0]];
 function najdi(t){
   if(h.hid('inf')||!t.closest)return null;
   const n=t.closest('nav.main button');if(n){const x=ZAL[h.nav(n.dataset.go)];return x&&{nf:x,el:n,zal:1}}
+  const u=t.closest('#app [data-ibh],#app [data-ibe]');if(u)return{nf:[],ud:u.dataset.ibh||u.dataset.ibe,el:u};
   if(!t.closest('#app')||t.closest('.plot,.wbars,.tw,.chart,[contenteditable]'))return null;
   const b=t.closest('.seg button');if(b){const d=b.dataset,k=['lt','cvv','rt','tt','nt','go'].find(x=>d[x]!==undefined),x=k&&PRE[k+':'+d[k]];return x?{nf:x,el:b}:null}
   const v=(s,x)=>{const el=t.closest(s);return el&&{nf:x,el}};
@@ -105,6 +106,7 @@ function najdi(t){
   const nad=x[0]||c.querySelector('h2,summary b,summary,.pru b,b')?.textContent.trim()||'';
   return{nf:[nad,...x.slice(1)],el:c,karta:1,sb:!!c.querySelector('.sr,.pru')}}
 function otevri(c){
+  if(c.ud)return h.udaj(c.ud);
   const[n,t,p]=c.nf,g=$('#idlg'),tip=c.karta?(c.sb?'Klepnutím na nadpis část rozbalíš nebo sbalíš. ':'')+'Když ji podržíš a táhneš, přesuneš ji jinam.':c.zal?'Když záložku podržíš a táhneš do strany, změníš pořadí.':'';
   g.innerHTML=`<h2 id="i-t" tabindex="-1">${esc(n)}</h2><p>${esc(t)}</p>${tip?`<p class="drt">${tip}</p>`:''}<div class="row" style="margin-top:16px">${p?'<button class="x" data-i="p">Víc v průvodci</button>':''}<button class="x go" data-i="ok">Rozumím</button></div>`;
   g.onclick=e=>{if(e.target===g)return g.close();const b=e.target.closest('button');if(!b)return;g.close();if(b.dataset.i==='p')h.pruvodce(p)};
