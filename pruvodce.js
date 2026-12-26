@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Stejný cvik můžeš zapsat ve dvou trénincích za den. Ve druhém začneš s prázdnými sériemi, minule jsou čísla z prvního a první zápis zůstane.',
+    'Podrž trénink a pusť: uvidíš popis a pod ním Upravit a Smazat. Funguje to v Moje tréninky, Naplánovaných i Hotových.',
     'V Záloze jde načíst i soubor s jedním cvikem k vrácení. Přidá se jen ten cvik, ostatní zápisy zůstanou.',
     'Když přidáš z knihovny skrytý cvik a hned dáš Vrátit, zase se jen skryje.',
     'Velká činka za hlavu má novou kresbu vleže na lavici i s popisem. V Knihovně je vedle té ve stoje.',
@@ -136,11 +138,12 @@ const L=[
     'Každá série může mít jinou váhu. Série jde přidat i ubrat.',
     'Starší zápis opravíš v historii pod cvikem.',
     'Název, obrázek nebo partii změníš přes Upravit cvik. Tam se dá cvik i smazat. Nejrychleji to jde podržením cviku.']],
-  ['👆','Uprav nebo přesuň cvik','cviky',[
+  ['👆','Uprav nebo přesuň cvik a trénink','cviky',[
     ['<b>Podrž</b> cvik a <b>pusť</b>.',()=>mob(0,[hl('Moje cviky'),dva(T(cv('bench','Bench',2)),cv('fly','Motýlek',2)),tx('podrž chvilku a pusť')])],
     ['Vyber, co s ním chceš udělat.',()=>mob(0,[hl('Bench'),T(rad('Upravit cvik','›')),rad('Přidat do PR','🏆'),rad('Přidat do tréninku','›'),rad('Smazat cvik','✕')])],
     ['Když ho podržíš a <b>táhneš</b>, přesuneš ho jinam.',()=>mob(0,[hl('Push A'),rad('1. Tlaky','✓','ok'),T(rad('2. Bench','↕')),rad('3. Motýlek','')])]],[
-    'Nabídka funguje v Moje cviky, v Oblíbených, v otevřeném tréninku, v Knihovně i v Kalendáři.',
+    'U tréninku to jde stejně: podrž ho v Moje tréninky nebo v Kalendáři a uvidíš popis, Upravit a Smazat. U smazání je vždy napsané, co zmizí a co zůstane.',
+    'Nabídka cviku funguje v Moje cviky, v Oblíbených, v otevřeném tréninku, v Knihovně i v Kalendáři.',
     'V otevřeném tréninku cvik vyměníš nebo odebereš jen pro dnešek, v šabloně natrvalo. Samotný cvik i zápisy zůstanou.',
     'Skrýt cvik nechá zápisy schované a kdykoliv ho vrátíš. Smazat cvik se vždycky nejdřív zeptá.',
     'V Knihovně podržením přidáš cvik rovnou do tréninku.']],
@@ -167,6 +170,7 @@ const L=[
     'Cviky vybíráš ze svých, z celé knihovny nebo z oblíbených. Partie, které k tréninku patří, jsou v Moje cviky nahoře. Hledání prohledá všechno najednou.',
     'Pořadí cviků změníš tak, že cvik podržíš a přetáhneš, nebo šipkami v úpravě tréninku.',
     'Trénink v Moje tréninky je šablona, nic se v něm neodškrtává. Zahájíš ho tlačítkem Zahájit trénink nebo z karty Dnes je na řadě.',
+    'Když máš stejný cvik ve dvou trénincích za den, zapíše se do každého zvlášť. Ve druhém se porovnává s tím prvním.',
     'V rozjetém tréninku dole přidáš cvik jen pro ten den. Natrvalo ho přidáš v šabloně.',
     'Dnešní trénink otevřeš znovu tlačítkem v Moje tréninky nebo v Kalendáři, i když je hotový.',
     'Je stroj obsazený? Tlačítkem se šipkami cvik vyměníš a košem odebereš, obojí jen pro dnešek. Když už byl hotový, smaže se i jeho dnešní zápis. Na výběr máš svoje cviky i celou knihovnu.',
