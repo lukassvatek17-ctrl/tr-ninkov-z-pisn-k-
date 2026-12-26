@@ -45,6 +45,8 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `vyzvy.js` | výzvy mezi dvěma kamarády (procenta, váha, zadaná váha, opakování, tréninky) |
 | `pozvani.js` | pozvání kamaráda do stupňů u cviku |
 | `privedl.js` | pozvání do aplikace a XP za nového kamaráda |
+| `zed.js` | zeď kamarádů: nová PR, reakce a komentáře |
+| `podnety.js` | podněty pro tvůrce |
 | `upozorneni.js` | upozornění pod zvonečkem |
 | `firestore.rules` | pravidla ve Firebase, kdo co smí číst a měnit |
 | `zaloha.js` | záloha a obnovení |

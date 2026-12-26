@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Zeď kamarádů: v Kamarádech si ji zapni a kamarádi uvidí tvoje nová PR a vyhrané výzvy. Pod nimi jde dát reakci nebo napsat komentář.',
+    'Napsat tvůrci: v Nastavení, Ostatní pošleš nápad nebo chybu. Přečte si to jen tvůrce aplikace.',
     'Chybí ti u staršího skenu InBody tuk nebo jiná čísla? Pod postavou dej Nahrát tento sken a chybějící čísla se z listu doplní. Co už máš vyplněné, zůstane.',
     'Měří se délka tréninku. Začne tlačítkem Začít trénink a skončí nahoře přes Ukončit trénink. Vidíš ji ve shrnutí, v Kalendáři i v Souhrnu a jde opravit.',
     'Po každé zapsané sérii běží odpočet pauzy. Jeho délku i pípnutí nastavíš v Nastavení, Zobrazení. Odpočet i měření jdou vypnout, každé zvlášť.',
@@ -167,6 +169,14 @@ const L=[
     'Klepni na kamaráda a uvidíš jeho tréninky po dnech, když ti je povolil. Plná barva je hotový trénink, obrys je plán. Každý cvik má barvu partie jako u tebe.',
     'Kamaráda jde pozvat na společný trénink. Oba pak máte v kalendáři srdíčko.',
     'U výzvy si vybereš, o co půjde: zlepšení v procentech (fér i pro různě silné), nejvíc kg, nejvíc opakování, nejvíc tréninků, nebo kamarádovi zadáš váhu, kterou má zvednout.','U výzev na kg se ukazuje váha. Vždycky to tam stojí dřív, než výzvu pošleš nebo přijmeš.','Klepnutím na výzvu uvidíš podrobnosti a upravíš ji, dokud ji kamarád nepřijal.']],
+  ['💬','Piš si s kamarády na zdi','kamaradi',[
+    ['V Kamarádech najdi <b>Zeď</b> a dej <b>Zapnout moji zeď</b>.',()=>mob(4,[hl('💬 Zeď'),tx('Ukaž nová PR kamarádům'),T(zl('Zapnout moji zeď'))])],
+    ['Kamarád zvedne víc? Dej mu <b>reakci</b>.',()=>mob(4,[hl('Petra'),dva(cv('bench','Nové PR',2),z('mk-v','P')),T(dva(ob('💪 2'),ob('🔥')))])],
+    ['Klepni na <b>💬</b> a napiš komentář.',()=>mob(4,[hl('Komentáře'),rad('Honza: Super výkon!',''),T(pole('','Příště stovka!')),zl('Poslat')])]],[
+    'Na zdi jsou nová PR a vyhrané výzvy za posledních 30 dní. Uvidí je všichni tvoji potvrzení kamarádi, i s kily.',
+    'Komentáře a reakce vidí jen kamarádi toho, komu patří příspěvek.',
+    'Svůj komentář smažeš kdykoliv. Pod svými příspěvky smažeš i cizí, nebo toho, kdo píše, zablokuješ.',
+    'Na nový komentář upozorní zvoneček. Zeď vypneš dole v Nastavení zdi a tvoje příspěvky kamarádům zmizí.']],
   ['🥇','Porovnej se s kamarády','rekordy',[
     ['V Rekordech dej <b>Ukázat kamarádům</b> a zapni svoje rekordy.',()=>mob(2,[seg(['S kamarády','Moje PR'],0),T(ob('Ukázat kamarádům'))])],
     ['Kamarád zapne to samé a jste na <b>stupních</b>.',()=>mob(2,[hl('Bench press'),z('mk-st','<span style="height:50px"><b>2.</b>Honza</span>','<span style="height:68px"><b>1.</b>Petra</span>','<span style="height:44px"><b>3.</b>Karel</span>')])],
