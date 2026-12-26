@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'V InBody mají čísla i postava u nejnovějšího skenu štítek Aktuální. Od staršího se vrátíš tlačítkem Ukázat aktuální.',
+    'Kamarádi jsou přehlednější. Nahoře je, co čeká na tvoji odpověď, pod tím kamarádi a co dnes cvičí. Zeď, Výzvy a Žebříček mají jeden přepínač a kamaráda přidáš tlačítkem Přidat.',
     'Když trénink běží, vidíš nahoře na každé záložce jeho název, čas a kruh, který se plní hotovými cviky. Klepnutím ho otevřeš, vedle ho jde pozastavit.',
     'Zeď kamarádů: v Kamarádech si ji zapni a kamarádi uvidí tvoje nová PR a vyhrané výzvy. Pod nimi jde dát reakci nebo napsat komentář.',
     'Napsat tvůrci: v Nastavení, Ostatní pošleš nápad nebo chybu. Přečte si to jen tvůrce aplikace.',
@@ -161,18 +163,20 @@ const L=[
   ['👥','Přidej kamaráda','kamaradi',[
     ['Otevři <b>Úspěchy a kamarádi</b> a nahoře <b>Kamarádi</b>.',()=>mob(4,[seg(['Přehled','Odznaky','Kamarádi'],0,2),z('mk-v','5'),tx('Ještě 40 XP do levelu 6')],4)],
     ['Napiš přezdívku a dej <b>Zapnout kamarády</b>.',()=>mob(4,[tx('Přezdívka'),pole('','Honza'),T(zl('Zapnout kamarády'))])],
-    ['Dej <b>Poslat pozvánku</b>, třeba přes Messenger.',()=>mob(4,[hl('🎁 Pozvat do aplikace'),tx('+100 XP za nového kamaráda'),T(zl('Poslat pozvánku')),ob('Zkopírovat odkaz')])],
+    ['Dej <b>Přidat</b> a pak <b>Poslat pozvánku</b>, třeba přes Messenger.',()=>mob(4,[hl('🎁 Ještě ji nemá'),tx('+100 XP za nového kamaráda'),T(zl('Poslat pozvánku')),ob('Zkopírovat odkaz')])],
     ['Až to oba potvrdíte, <b>soutěžíte</b>.',()=>mob(4,[hl('Kdo vede partu'),rad('1. Petra','820 XP','ok'),rad('2. Honza','760 XP'),rad('3. Karel','540 XP')])]],[
     'Pozvánku pošleš přes WhatsApp, Messenger, SMS nebo cokoliv jiného v telefonu. Vedle je i tlačítko na zkopírování odkazu.',
     'Za každého nového kamaráda dostaneš 100 XP, až tvůj kód použije a zapíše první trénink. Kamarád dostane 50 XP. Počítá se nejvýš deset lidí a samotné poslání odkazu XP nedá.',
     'Když odkaz kód nepřenese, kamarád ho opíše při zapínání kamarádů.',
     'Co uvidí, vybíráš v Nastavení, Soukromí. Váha, jídlo, InBody, cviky, plán i rekordy jsou na začátku vypnuté.',
     'Kdo vede partu řadí podle XP a ukazuje i počet všech odjetých tréninků. Žebříček týdne začíná každé pondělí od nuly.',
+    'Kdo už aplikaci má, tomu pošli svůj kód, nebo zadej ten jeho. Obojí je pod tlačítkem Přidat.',
+    'V seznamu hned vidíš, kdo dnes odcvičil a kdo to má v plánu, když to ukazuje. Vyzveš ho v jeho profilu.',
     'Klepni na kamaráda a uvidíš jeho tréninky po dnech, když ti je povolil. Plná barva je hotový trénink, obrys je plán. Každý cvik má barvu partie jako u tebe.',
     'Kamaráda jde pozvat na společný trénink. Oba pak máte v kalendáři srdíčko.',
     'U výzvy si vybereš, o co půjde: zlepšení v procentech (fér i pro různě silné), nejvíc kg, nejvíc opakování, nejvíc tréninků, nebo kamarádovi zadáš váhu, kterou má zvednout.','U výzev na kg se ukazuje váha. Vždycky to tam stojí dřív, než výzvu pošleš nebo přijmeš.','Klepnutím na výzvu uvidíš podrobnosti a upravíš ji, dokud ji kamarád nepřijal.']],
   ['💬','Piš si s kamarády na zdi','kamaradi',[
-    ['V Kamarádech najdi <b>Zeď</b> a dej <b>Zapnout moji zeď</b>.',()=>mob(4,[hl('💬 Zeď'),tx('Ukaž nová PR kamarádům'),T(zl('Zapnout moji zeď'))])],
+    ['V Kamarádech přepni na <b>Zeď</b> a dej <b>Zapnout moji zeď</b>.',()=>mob(4,[hl('💬 Zeď'),tx('Ukaž nová PR kamarádům'),T(zl('Zapnout moji zeď'))])],
     ['Kamarád zvedne víc? Dej mu <b>reakci</b>.',()=>mob(4,[hl('Petra'),dva(cv('bench','Nové PR',2),z('mk-v','P')),T(dva(ob('💪 2'),ob('🔥')))])],
     ['Klepni na <b>💬</b> a napiš komentář.',()=>mob(4,[hl('Komentáře'),rad('Honza: Super výkon!',''),T(pole('','Příště stovka!')),zl('Poslat')])]],[
     'Na zdi jsou nová PR a vyhrané výzvy za posledních 30 dní. Uvidí je všichni tvoji potvrzení kamarádi, i s kily.',
