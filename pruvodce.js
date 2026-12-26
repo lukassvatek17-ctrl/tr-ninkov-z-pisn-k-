@@ -8,6 +8,7 @@ const NOVE=[
   ['26. 12. 2026',[
     'V Cvicích se přepíná Moje cviky, Knihovna všech cviků a Oblíbené.',
     'V Knihovně cvik odebereš klepnutím na ✓ Máš. Zápisy zůstanou schované.',
+    'Když ke kartě v Knihovně patří víc tvých cviků, ukáže štítek jejich počet, třeba ✓ Máš 3, a klepnutím se odeberou všechny naráz. Skryté cviky mají tlačítko Vrátit.',
     'Tvoje vlastní cviky najdeš i v Knihovně, v části Moje vlastní.',
     'Nová záložka v Nastavení: Uživatelské rozhraní. Barvy, hotové vzhledy, emoji, velikost písma, tvar karet, pořadí záložek a první obrazovka.',
     'Když cíl v Moje PR nestihneš, vybereš si nový termín, nebo ho smažeš.',
@@ -42,7 +43,8 @@ const L=[
     ['Klepni na <b>+</b> u cviků, které cvičíš.',()=>mob(0,[seg(['Moje','Knihovna','★'],1),dva(cv('bench','Bench',2,T(z('mk-p','+'))),cv('squat','Dřep',5,z('mk-p','+'))),dva(cv('curl','Biceps',4,z('mk-p ok','✓')),cv('dead','Mrtvý tah',0,z('mk-p','+')))])],
     ['Hotovo. Teď si z nich slož trénink a jdi makat.',()=>mob(0,[seg(['Cviky','Moje tréninky'],1),z('mk-k','<small>Dnes je na řadě</small>','<b>Push A</b>',btn('Začít trénink'))])]],[
     'Aplikace funguje i bez internetu. Zápisy jsou uložené v tvém telefonu.',
-    'Cvik z knihovny se přidá do Moje cviky a v knihovně zůstane s označením ✓ Máš. Klepnutím na ✓ Máš ho zase odebereš. Zápisy se neztratí, po novém přidání se vrátí.',
+    'Cvik z knihovny se přidá do Moje cviky a v knihovně zůstane s označením ✓ Máš. Klepnutím na ✓ Máš ho zase odebereš. Zápisy se neztratí, po novém přidání se vrátí. Když je u štítku číslo, patří ke kartě víc tvých cviků a klepnutí odebere všechny. Klepnutím na + se všechny zase vrátí.',
+    'Odebrané a skryté cviky najdeš v Moje cviky úplně dole pod tlačítkem Skryté cviky. U každého je Vrátit. Jen jeden cvik skryješ, když ho otevřeš a dáš Upravit cvik.',
     'Když cvik v knihovně není, dole v ní je tlačítko Vytvořit vlastní cvik. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
     'V hledání můžeš psát česky i anglicky.']],
   ['📝','Zapiš cvik','cviky',[
