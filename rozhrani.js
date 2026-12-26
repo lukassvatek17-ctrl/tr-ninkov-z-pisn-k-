@@ -1,4 +1,4 @@
-/* Uživatelské rozhraní: velikost písma, tvar karet, ikony nebo emoji, pořadí záložek dole a první obrazovka.
+/* Uživatelské rozhraní: tmavý nebo světlý režim, velikost písma, tvar karet, ikony nebo emoji, pořadí záložek dole a první obrazovka.
    Ukládá se do telo/rozhrani, kopie v localStorage platí hned po otevření. Barvy řeší barvy.js, tady se jen ukazují. */
 const ROZHRANI=(()=>{
 let D={};try{D=JSON.parse(localStorage.getItem('zapisnik-rozhrani'))||{}}catch{}
@@ -21,7 +21,7 @@ const JE=/^(\p{Extended_Pictographic}|\p{Regional_Indicator})/u;
 // Jen jedno skutečné emoji, cokoli jiného se nepoužije
 const emo=x=>{if(typeof x!=='string'||!JE.test(x=x.trim()))return'';const s=typeof Intl==='object'&&Intl.Segmenter?[...new Intl.Segmenter('cs',{granularity:'grapheme'}).segment(x)][0].segment:[...x].slice(0,2).join('');return s.length<=16&&!/[<>&"']/.test(s)?s:''};
 const hod=(l,k)=>(l.find(x=>x[0]===(D[k]||''))||l.find(x=>!x[0]))[2];
-function nastav(){const s=document.documentElement.style;s.setProperty('--zm',hod(PISMO,'pismo'));s.setProperty('--rd',hod(TVAR,'tvar'))}
+function nastav(){const s=document.documentElement.style;s.setProperty('--zm',hod(PISMO,'pismo'));s.setProperty('--rd',hod(TVAR,'tvar'));BARVY.rezim(D.rezim)}
 nastav();
 const zal=k=>D.ikony==='e'?emo(D['t_'+k])||ZAL[k]:'';
 // Emoji před nadpisem, vypnuté nevrátí nic
@@ -36,7 +36,7 @@ const seg=(k,l)=>`<div class="seg" role="group">${l.map(([v,n])=>`<button data-r
 const emoRad=(typ,l)=>`<div class="bvl">${l.map(([k,e,n])=>`<button data-rze="${typ}_${k}"><i class="rze">${e}</i><span>${esc(n)}</span></button>`).join('')}</div>`;
 function html(){
   const nav=poradi(NAV),st=[['','Cvičení'],...nav.filter(x=>x[0]!=='list'&&x[0]!=='set'&&h.vidi(x)).map(x=>[x[1],x[2]])];
-  return`<p class="dim tsub">Nastav si aplikaci podle sebe. Všechno se změní hned.</p>${h.barvy.html()}
+  return`<p class="dim tsub">Nastav si aplikaci podle sebe. Všechno se změní hned.</p><section class="fbox"><h2>Režim</h2>${seg('rezim',[['','Tmavý'],['s','Světlý'],['a','Podle telefonu']])}${D.rezim==='a'?'<p class="dim note">Přepne se sám, když si v telefonu zapneš tmavý nebo světlý režim.</p>':''}</section>${h.barvy.html()}
   <section class="fbox"><h2>Velikost písma</h2>${seg('pismo',PISMO)}<h2 style="margin-top:20px">Tvar karet a tlačítek</h2>${seg('tvar',TVAR)}</section>
   <section class="fbox"><h2>Ikony záložek</h2>${seg('ikony',[['','Čárové'],['k','Kreslené'],['e','Emoji']])}${D.ikony==='e'?`<p class="dim note">Klepni na záložku a vyber jí jiné emoji.</p>${emoRad('t',nav.map(x=>[x[0],zal(x[0]),x[2]]))}`:''}</section>
   <section class="fbox"><h2>Emoji u nadpisů</h2>${seg('em',[['','Zapnuté'],['n','Vypnuté']])}${D.em==='n'?'':`<p class="dim note">Klepni na nadpis a vyber mu jiné emoji.</p>${emoRad('h',Object.entries(NADP).map(([k,[e,n]])=>[k,emo(D['h_'+k])||e,n]))}`}</section>

@@ -24,7 +24,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `uspechy.js` | série zapisování, XP, levely a odznaky, vše spočítané ze zápisů |
 | `nastaveni.js` | nastavení: profil, základní údaje, co je vidět |
 | `barvy.js` | vlastní barvy: hotové vzhledy, paleta, hlídání čitelnosti textu |
-| `rozhrani.js` | záložka Uživatelské rozhraní: písmo, tvar, ikony a emoji, pořadí záložek, první obrazovka |
+| `rozhrani.js` | záložka Uživatelské rozhraní: tmavý nebo světlý režim, písmo, tvar, ikony a emoji, pořadí záložek, první obrazovka |
 | `ukazka.js` | krátká animovaná ukázka v úvodu a v průvodci |
 | `uvod.js` | úvod pro nového uživatele: účet, údaje, rozdělení tréninku |
 | `tajne.js` | drobná překvapení |

@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Aplikace umí světlý režim. Zapneš ho v Nastavení, Uživatelské rozhraní, nebo ho necháš podle telefonu.',
     'U každého cviku je tlačítko Přidat do PR. Vezme tvoji nejtěžší váhu ze zápisů a dál se PR přepisuje samo.',
     'Nová výzva má na výběr pět druhů: zlepšení v procentech, nejvíc kg, zadaná váha, nejvíc opakování a nejvíc tréninků.',
     'V Kalendáři pod měsícem je seznam naplánovaných tréninků od nejbližšího. Tlačítkem Změnit den přeplánuješ.',
