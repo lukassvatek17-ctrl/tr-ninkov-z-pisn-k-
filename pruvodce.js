@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'V Kalendáři pod měsícem je seznam naplánovaných tréninků od nejbližšího. Tlačítkem Změnit den přeplánuješ.',
+    'Pod kalendářem je vysvětlené, jak vypadá hotový a jak naplánovaný den.',
     'Pořadí změníš přetažením: podrž cvik, trénink nebo řádek a posuň ho. Funguje v otevřeném tréninku, při skládání, v Trénincích, v Moje cviky i u pořadí záložek.',
     'V otevřeném tréninku je dole tlačítko Přidat cvik.',
     'Kdo aplikaci otevře poprvé, toho provede úvod: účet, jméno, údaje a rozdělení tréninku. Znovu ho spustíš nahoře v Průvodci.',
@@ -90,7 +92,7 @@ const L=[
     'Na datum naplánuješ jeden konkrétní den a ten má vždycky přednost. Po týdnech se opakuje, dokud ho nezměníš.',
     'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
-    'V Kalendáři jsou zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy.']],
+    'V Kalendáři je hotový den celý barevný a naplánovaný má barevný obrys. Naplánované dny jsou i v seznamu pod měsícem. Jsou tam i zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy.']],
   ['🏆','Zadej svoje PR','rekordy',[
     ['Otevři <b>Rekordy</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],2)],
     ['Dej <b>Přidat PR</b>.',()=>mob(2,[hl('Rekordy'),T(zl('Přidat PR')),seg(['S kamarády','Moje PR'],1)])],
