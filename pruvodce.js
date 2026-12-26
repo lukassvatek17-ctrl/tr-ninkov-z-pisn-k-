@@ -6,6 +6,9 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'InBody: každé číslo opravíš klepnutím, u částí těla je Pod, Normální nebo Nad jako na listu a postava je i pro tuk.',
+    'List InBody nahraješ jako obrázek i PDF. Dole v Nahrané skeny ho podle data zase otevřeš. Ke skenu se zapíše i čas měření.',
+    'Výběr cviku je všude stejný jako v Cvičení: Moje cviky, Knihovna a Oblíbené. Partie najdeš v Knihovně. Platí to při skládání tréninku, výměně cviku, v PR i ve výzvách.',
     'InBody je přehlednější: nahoře vidíš poslední a další měření, pod tím osu a kalendář. Klepni na měření a ukážou se jeho čísla se změnou proti předchozímu.',
     'Termín dalšího měření si nastavíš sám přes Změnit datum. V Upravit sken opravíš i datum měření, které už je uložené.',
     'Když kamarád odcvičí trénink a sdílí svoje cviky, uvidíš to ve zvonečku. Klepnutím se jeho trénink otevře.',
@@ -116,8 +119,9 @@ const L=[
   ['🏋️','Slož si trénink','cviky',[
     ['V části <b>Tréninky</b> dej <b>Přidat trénink</b>.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],0),hl('Moje tréninky'),T(zl('Přidat trénink'))])],
     ['Vyber <b>druh</b>. Podle něj má trénink barvu.',()=>mob(0,[hl('Nový trénink'),z('mk-q',T('<span class="k0">Push</span>'),'<span class="k1">Pull</span>','<span class="k2">Legs</span>','<span class="k3">Upper</span>'),pole('','Push A')])],
-    ['Naklikej <b>cviky</b> a ulož.',()=>mob(0,[tx('Přidat cviky'),dva(T(cv('bench','Bench',2)),cv('press','Tlaky',1)),btn('Uložit trénink')])],
+    ['Naklikej <b>cviky</b> a ulož.',()=>mob(0,[seg(['Moje cviky','Knihovna','Oblíbené'],0),dva(T(cv('bench','Bench',2)),cv('press','Tlaky',1)),btn('Uložit trénink')])],
     ['Při cvičení je jen <b>odškrtáváš</b>.',()=>mob(0,[hl('Push A'),rad('Bench','✓','ok'),rad('Tlaky','✓','ok'),T(rad('Motýlek','›')),rad('Triceps','›')])]],[
+    'Cviky vybíráš ze svých, z celé knihovny nebo z oblíbených. Partie, které k tréninku patří, jsou v Moje cviky nahoře. Hledání prohledá všechno najednou.',
     'Pořadí cviků změníš tak, že cvik podržíš a přetáhneš, nebo šipkami v úpravě tréninku.',
     'Další cvik přidáš v otevřeném tréninku dole tlačítkem Přidat cvik.',
     'Je stroj obsazený? Tlačítkem se šipkami u cviku ho vyměníš nebo vynecháš jen pro dnešek. Na výběr máš svoje cviky i celou knihovnu.',
@@ -177,9 +181,10 @@ const L=[
     ['Klepni na <b>měření</b> v ose nebo v kalendáři a uvidíš jeho čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),hl('Kdy jsi byl na měření'),z('mk-q','<span>1</span>','<span>2</span>',T('<span>3</span>'),'<span>?</span>'),rad('Svaly','+0,5 kg'),rad('Tuk','−0,8 %')])]],[
     'Další měření se počítá samo, 4 týdny po posledním skenu. Přes Změnit datum si dáš vlastní termín. Platí do dalšího skenu, pak se zase počítá samo.',
     'Špatné datum u skenu opravíš tak, že sken vybereš a dáš Upravit sken. Když v ten den už jiný sken je, nic se nepřepíše.',
+    'Nahrané listy jsou jen v telefonu, v záloze ani na účtu nejsou. Když měníš telefon, ulož si je jinam přes Sdílet nebo uložit. Ke staršímu skenu soubor přidáš a čísla zůstanou.',
     'Všechna čísla ze skenu uvidíš šipkou u něj nebo tlačítkem Všechna čísla. Níž je graf, postava s čísly pro ruce, nohy a trup a tabulka všech skenů.',
     'Jednou týdně ti aplikace poradí, jestli kalorie přidat nebo ubrat podle toho, jestli nabíráš, udržuješ nebo hubneš. Je to orientační rada, ne lékařská.',
-    'InBody umí přečíst obrázek listu InBody 270. Čte se přímo v telefonu a uloží se, až hodnoty zkontroluješ.']],
+    'InBody umí přečíst obrázek nebo PDF listu InBody 270. Čte se přímo v telefonu a uloží se, až hodnoty zkontroluješ.']],
   ['🎮','XP, levely a odznaky','uspechy',[
     ['Za tréninky, zlepšení a zápisy dostáváš <b>XP</b>.',()=>mob(4,[z('mk-v','5'),hl('Level 5'),z('mk-ba','<i></i>'),tx('Ještě 40 XP do levelu 6')],4)],
     ['Klepni na <b>odznak</b> a uvidíš, co je potřeba.',()=>mob(4,[seg(['Přehled','Odznaky','Kamarádi'],1),z('mk-od',T('<span>🏅</span>'),'<span>🔥</span>','<span>💪</span>','<span class="ne">🏆</span>','<span class="ne">🎯</span>','<span class="ne">⚡</span>')])]],[

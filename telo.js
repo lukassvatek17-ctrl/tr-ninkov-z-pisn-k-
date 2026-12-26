@@ -258,6 +258,7 @@ function radaHtml(){
 // Vlastní termín je v telo/profil.inbdal jako "datum posledního skenu|termín", takže po dalším skenu sám přestane platit
 const MERIT=28,vlastni=d=>{const[a,b]=String(raw('profil').inbdal||'').split('|');return a===d&&/^\d{4}-\d\d-\d\d$/.test(b||'')&&b>d?b:null},pristi=d=>vlastni(d)||plus(d,MERIT);
 const dnu=(a,b)=>Math.round((asDate(b)-asDate(a))/864e5),za=z=>z===0?'dnes':z===1?'zítra':`za ${word3(z,'1 den',`${z} dny`,`${z} dnů`)}`,pred=z=>z===0?'dnes':z===1?'včera':`před ${z} dny`;
+const dmr=d=>d===H0?'bez data':dm(d)+' '+d.slice(2,4),casT=v=>v?.cas?` v ${+v.cas.slice(0,2)}:${v.cas.slice(3)}`:'';
 const rokd=d=>d.slice(0,4)===today().slice(0,4)?dm(d):dmy(d);
 function stateHtml(ws,g){
   const c=spend(),{b,u,k,avg}=c,eat=g&&ate([plus(today(),-14),g.d,phaseFrom()].sort().pop(),plus(today(),-1)),inn=eat?eat.avg:g?.v.kcal,ph=phaseOn(today()),P=PH[ph],from=phaseFrom(),z=avg!==null&&inn?inn-avg:null,q=z===null?null:band(z,ph),d=b&&inn?inn-b.v:null;
@@ -444,7 +445,9 @@ function plot(box,read,series,o){
   wk.forEach((q,i)=>{const a=l+i*ww;g+=`<rect x="${a}" y="0" width="${ww}" height="${HH-b}" class="${i%2?'wb':'wa'}"/>`+(i?`<line x1="${a}" x2="${a}" y1="0" y2="${HH-b+6}" class="ws"/>`:'')+((wk.length-1-i)%every?'':`<text x="${a+ww/2}" y="${HH-6}" text-anchor="middle">${dm(q.d)}</text>`)+(t>40&&q.avg?`<text x="${a+ww/2}" y="18" text-anchor="middle" class="v">${kg(q.avg)}</text>`+(q.z===null?'':`<text x="${a+ww/2}" y="35" text-anchor="middle" class="z-${q.k}">${sg(q.z)}</text>`):'')});
   for(let y=y0;y<=y1+1e-9;y+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}" class="gr"/><text x="${l-6}" y="${Y(y)+4}" text-anchor="end">${f(r2(y))}</text>`;
   const T=o.ticks||(()=>{const k=Math.max(2,Math.min(5,Math.floor(W/90),x1-x0+1));return Array.from({length:x1>x0?k:1},(_,i)=>Math.round(x0+(x1-x0)*i/(k-1||1)))})();
-  const lab=x=>{const d=new Date(x*864e5+432e5);return o.my?(d.getUTCMonth()+1)+'/'+d.getUTCFullYear():d.getUTCDate()+'. '+(d.getUTCMonth()+1)+'.'};
+  const lab=x=>{const d=new Date(x*864e5+432e5);return o.rok?`${d.getUTCDate()}. ${d.getUTCMonth()+1}. ${String(d.getUTCFullYear()).slice(2)}`:d.getUTCDate()+'. '+(d.getUTCMonth()+1)+'.'};
+  // Datum s rokem je dlouhé: poslední a první zůstanou, mezi ně jen co se vejde
+  if(o.rok){const v=[...T].sort((a,b)=>b-a),k=[];for(const x of[v[0],v.at(-1),...v.slice(1,-1)])if(x!==undefined&&!k.includes(x)&&k.every(y=>Math.abs(X(x)-X(y))>=74))k.push(x);T.splice(0,T.length,...k.sort((a,b)=>a-b))}
   if(!o.weeks)T.forEach((x,i)=>{g+=`<text x="${X(x)}" y="${HH-6}" text-anchor="${T.length>1&&i===0?'start':T.length>1&&i===T.length-1?'end':'middle'}">${lab(x)}</text>`});
   for(const q of series){if(q.bars)for(const s of q.pts)g+=`<line x1="${X(Math.max(s.x,x0))}" x2="${X(Math.min(s.e,x1))+(s.e>s.x?0:4)}" y1="${Y(s.y)}" y2="${Y(s.y)}" stroke="var(--${q.c})" stroke-width="4" stroke-linecap="round"/>`;
     else{if(q.plocha&&q.pts.length>1)g+=`<polygon points="${X(q.pts[0].x)},${HH-b} ${q.pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')} ${X(q.pts.at(-1).x)},${HH-b}" fill="var(--${q.c})" opacity=".16"/>`;g+=`<polyline points="${q.pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')}" fill="none" stroke="var(--${q.c})" stroke-width="2" stroke-linejoin="round"/>`+q.pts.map((p,i,l)=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="var(--${q.c})"/>`+(o.labels&&(l.length<7||i%Math.ceil(l.length/5)===(l.length-1)%Math.ceil(l.length/5))?`<text class="v" x="${X(p.x)}" y="${Y(p.y)-10}" text-anchor="${p.x===x0?'start':p.x===x1?'end':'middle'}">${f(p.y)}</text>`:'')).join('')}}
@@ -479,7 +482,7 @@ function draw(){
   else if($('#p-w'))$('#p-w').textContent='V tomhle období není žádná váha.';
   // Každé číslo má svůj graf, na jedné ose by se nedalo porovnat
   if($('#p-i')){const g=GRAF.find(q=>q[0]===ibGraf),l=log('inbody').filter(x=>x.d!==H0&&isN(x.v[ibGraf])),y=l.map(x=>x.v[ibGraf]),z=Math.max(...y)-Math.min(...y);
-    plot('#p-i','#r-i',[{c:{svaly_kg:'c1',tuk_pct:'c2',vaha_kg:'c3'}[ibGraf],plocha:1,pts:l.map(x=>({x:day(x.d),y:x.v[ibGraf],d:x.d}))}],{h:190,step:z>10?5:z>4?2:1,labels:1,my:l.length&&l[0].d.slice(0,4)!==l.at(-1).d.slice(0,4),ticks:l.length>1?[day(l[0].d),day(l.at(-1).d)]:l.map(x=>day(x.d)),label:`Graf: ${g[1]} podle InBody`,read:p=>`${dmy(p.d)}: ${f(p.y)} ${g[2]}`})}
+    plot('#p-i','#r-i',[{c:{svaly_kg:'c1',tuk_pct:'c2',vaha_kg:'c3'}[ibGraf],plocha:1,pts:l.map(x=>({x:day(x.d),y:x.v[ibGraf],d:x.d}))}],{h:190,step:z>10?5:z>4?2:1,labels:1,rok:1,ticks:l.map(x=>day(x.d)),label:`Graf: ${g[1]} podle InBody`,read:p=>`${dmy(p.d)}: ${f(p.y)} ${g[2]}`})}
 }
 document.addEventListener('toggle',e=>{if(e.target.dataset?.keep)store.set('telo-'+e.target.dataset.keep,e.target.open)},true);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('#p-w'))draw()},150)});
@@ -519,8 +522,8 @@ function kdyHtml(ib,x,li){
   const den=(_,i)=>{const d=m+'-'+pad(i+1),s=dny.has(d),dal=d===n&&!s,c=`num ${s?'sk':dal?'dl':''} ${d===T?'now':''}`;
     return s?`<button class="${c}" data-ibs="${d}" aria-pressed="${d===x.d}" aria-label="Sken ${dmy(d)}">${i+1}<small>sken</small></button>`:dal?`<button class="${c}" data-tdlg="dalsi" aria-label="Další měření ${dmy(d)}, změnit datum">${i+1}<small>další</small></button>`:`<b class="${c}">${i+1}</b>`};
   return`<section class="fbox ibk"><h2>Kdy jsi byl na měření</h2>
-  <div class="dva cekam"><div><small>Poslední</small><b class="num">${rokd(li.d)}</b><small>${pred(dnu(li.d,T))}</small></div><button class="dlx${bl?' ted':''}" data-tdlg="dalsi"><small>Další</small><b class="num">${rokd(n)}</b><small>${bl?'je čas jít znovu':za(z)}</small><u>Změnit datum</u></button></div>
-  <div class="osa cekam" role="group" aria-label="Měření po sobě">${ib.map((q,i)=>`<button data-ibs="${q.d}" aria-pressed="${q.d===x.d}" aria-label="Sken ${dmy(q.d)}"><i class="num">${i+1}</i><span class="num">${q.d===H0?'bez data':rokd(q.d)}</span></button>`).join('')}<button class="bu" data-tdlg="dalsi" aria-label="Další měření ${dmy(n)}, změnit datum"><i></i><span class="num">${rokd(n)}</span></button></div>
+  <div class="dva cekam"><div><small>Poslední</small><b class="num">${dmy(li.d)}</b><small>${pred(dnu(li.d,T))}</small></div><button class="dlx${bl?' ted':''}" data-tdlg="dalsi"><small>Další</small><b class="num">${dmy(n)}</b><small>${bl?'je čas jít znovu':za(z)}</small><u>Změnit datum</u></button></div>
+  <div class="osa cekam" role="group" aria-label="Měření po sobě">${ib.map((q,i)=>`<button data-ibs="${q.d}" aria-pressed="${q.d===x.d}" aria-label="Sken ${dmy(q.d)}"><i class="num">${i+1}</i><span class="num">${dmr(q.d)}</span></button>`).join('')}<button class="bu" data-tdlg="dalsi" aria-label="Další měření ${dmy(n)}, změnit datum"><i></i><span class="num">${dmr(n)}</span></button></div>
   <p class="dim note cekam">Klepni na měření a uvidíš jeho čísla.</p>
   <div class="row pn"><button data-ibm="${mesic(m+'-01',-1)}" ${m>od?'':'disabled'} aria-label="Předchozí měsíc">‹</button><b class="x">${cap(a.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}))}</b><button data-ibm="${mesic(m+'-01',1)}" ${m<ke?'':'disabled'} aria-label="Další měsíc">›</button></div>
   <div class="cal">${['Po','Út','St','Čt','Pá','So','Ne'].map(q=>`<span>${q}</span>`).join('')}${'<i></i>'.repeat((a.getDay()+6)%7)}${Array.from({length:len},den).join('')}</div>
@@ -529,30 +532,40 @@ function skenHtml(ib,x){
   const v=x.v,p0=ib.filter(q=>q.d!==H0&&q.d<x.d),pr=p0.at(-1),wish=k=>k.startsWith('zmena_'),prev=k=>[...p0].reverse().find(q=>isN(q.v[k])),miss=IB.filter(([k])=>!isN(v[k])).length;
   const zm=(k,g)=>{const p=wish(k)||!isN(v[k])?null:prev(k);if(!p)return null;const z=r2(v[k]-p.v[k]);return{z,c:z&&g?z*g>0?'up':'dn':''}};
   const row=([k,n,u,g])=>{if(!isN(v[k]))return'';const z=zm(k,g);
-    return`<li><span class="x">${n}</span><b class="num">${wish(k)?sg(v[k])||'0':f(v[k])}${u?(u==='°'?'':' ')+u:''}</b><small class="num ${z?.c||''}">${z===null?'':z.z?sg(z.z):'beze změny'}</small></li>`};
-  const hl=([k,n,u,g,c])=>{const z=zm(k,g);return`<div style="--q:var(--${c})"><small>${n}</small><b class="num">${isN(v[k])?f(v[k])+`<i>${u}</i>`:'–'}</b>${z?`<span class="z num ${z.c}">${z.z?`${z.z>0?'▲':'▼'} ${sg(z.z)} ${u}`:'beze změny'}</span>`:''}</div>`};
-  const cisla=LAST.map(([t,l])=>{const o=l.map(row).join('');return o?`<h3>${t}</h3><ul class="ibl">${o}</ul>`:''}).join('');
-  return`<section class="fbox ibs"><h2>Sken ${dmy(x.d)}</h2><p class="dim note cekam">${x.d===H0?'Doplň datum v Upravit sken, ať jde porovnat s ostatními.':pr?`Změna je proti předchozímu skenu, ${rokd(pr.d)}`:'Tohle je první sken, změnu uvidíš od druhého.'}</p>
+    return`<li><button data-ibe="${k}"><span class="x">${n}</span><b class="num">${wish(k)?sg(v[k])||'0':f(v[k])}${u?(u==='°'?'':' ')+u:''}</b><small class="num ${z?.c||''}">${z===null?'':z.z?sg(z.z):'beze změny'}</small></button></li>`};
+  const hl=([k,n,u,g,c])=>{const z=zm(k,g);return`<button data-ibe="${k}" style="--q:var(--${c})" aria-label="${n}, opravit"><small>${n}</small><b class="num">${isN(v[k])?f(v[k])+`<i>${u}</i>`:'–'}</b>${z?`<span class="z num ${z.c}">${z.z?`${z.z>0?'▲':'▼'} ${sg(z.z)} ${u}`:'beze změny'}</span>`:''}</button>`};
+  const cisla=LAST.map(([t,l])=>{const o=l.map(row).join('');return o?`<h3>${t}</h3><ul class="ibl ibk2">${o}</ul>`:''}).join('');
+  return`<section class="fbox ibs"><h2>Sken ${dmy(x.d)}</h2><button class="bare ibd2 cekam" data-ibk="${x.d}">${x.d===H0?'Doplnit datum a čas':v.cas?`Měřeno${casT(v)}`:'Doplnit čas měření'} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button><p class="dim note cekam">${x.d===H0?'Doplň datum v Upravit sken, ať jde porovnat s ostatními.':pr?`Změna je proti předchozímu skenu, ${rokd(pr.d)}`:'Tohle je první sken, změnu uvidíš od druhého.'}</p>
   <div class="hlc cekam">${[['svaly_kg','Kosterní svaly','kg',1,'c1'],['tuk_pct','Tělesný tuk','%',-1,'c2'],['vaha_kg','Váha','kg',0,'c3'],['bmr_kcal','Bazál','kcal',0,'gold']].map(hl).join('')}</div>
-  ${cisla}${miss?`<p class="dim note">Z listu tu ještě ${miss===1?'chybí 1 údaj':miss<5?`chybí ${miss} údaje`:`chybí ${miss} údajů`}. Nahraj fotku tohohle listu znovu a doplní se.</p>`:''}
+  ${cisla?'<p class="dim note" style="margin-top:12px">Klepni na číslo a opravíš ho.</p>':''}${cisla}${miss?`<p class="dim note">Z listu tu ještě ${miss===1?'chybí 1 údaj':miss<5?`chybí ${miss} údaje`:`chybí ${miss} údajů`}. Nahraj fotku tohohle listu znovu a doplní se.</p>`:''}
   <div class="ibb cekam"><button data-ibv><span class="mv">Všechna čísla</span><span class="mm">Méně čísel</span></button><button data-tdlg="inbody" data-id="${x.d}">Upravit sken</button></div></section>`}
+// Hodnocení je opsané z listu (hod_…: pod, norm, nad). Bez něj podle procent: tuk 80 až 160 %, trup a nohy 90 až 110 % je norma.
+// U rukou výrobce hranici neuvádí, proto se mezi 85 a 90 a mezi 110 a 115 % nic netvrdí.
+const HOD={pod:'Pod',norm:'Normální',nad:'Nad'};
+function hodn(v,p,k){
+  const h=v['hod_'+p+k],x=v[p+k+'_pct'];if(HOD[h])return h;if(!isN(x))return'';
+  if(p)return x<80?'pod':x>160?'nad':'norm';if(!k.startsWith('ruka'))return x<90?'pod':x>110?'nad':'norm';
+  return x<85?'pod':x>115?'nad':x>=90&&x<=110?'norm':''}
 const CASTI=[['ruka_l','Levá ruka'],['ruka_p','Pravá ruka'],['trup','Trup'],['noha_l','Levá noha'],['noha_p','Pravá noha']];
 function castiHtml(x,table){
-  const v=x.v,ma=p=>CASTI.some(([k])=>isN(v[p+k+'_kg'])||isN(v[p+k+'_pct'])),p=ibCast,kg_=k=>v[p+k+'_kg'],pc=k=>v[p+k+'_pct'];
-  const bub=([k,n])=>`<div><b class="num">${isN(kg_(k))?f(kg_(k))+' kg':'–'}</b><small>${n}${isN(pc(k))?`<br><span class="num">${f(pc(k))} %</span>`:''}</small></div>`,syt=k=>isN(pc(k))?Math.min(1,Math.max(.3,.65+(pc(k)-100)/100)).toFixed(2):.3;
+  const v=x.v,p=ibCast,ma=CASTI.some(([k])=>isN(v[p+k+'_kg'])||isN(v[p+k+'_pct'])),kg_=k=>v[p+k+'_kg'],pc=k=>v[p+k+'_pct'];
+  const bub=([k,n])=>{const h=hodn(v,p,k);return`<button data-ibe="${p+k}" aria-label="${n}, opravit"><b class="num">${isN(kg_(k))?f(kg_(k))+' kg':'–'}</b><small>${n}</small><small class="num">${isN(pc(k))?f(pc(k))+' %':'– %'}</small><em class="${h==='norm'||!h?'':(h==='nad')===!p?'up':'dn'}">${HOD[h]||'–'}</em></button>`},syt=k=>isN(pc(k))?Math.min(1,Math.max(.3,.65+(pc(k)-100)/100)).toFixed(2):.3;
   const[lr,pr,tr,ln,pn]=CASTI;
   return`<section class="fbox ibc"><h2>Po částech těla</h2><p class="dim note">Sken ${dmy(x.d)}</p><div class="seg" role="group" aria-label="Co ukázat na postavě"><button data-ibc="" aria-pressed="${!p}">Svaly</button><button data-ibc="tuk_" aria-pressed="${!!p}">Tuk</button></div>
-  ${ma(p)?`<div class="tel" style="--q:var(--${p?'c2':'c1'})"><div class="tc">${bub(lr)}${bub(ln)}</div><div class="tr"><svg viewBox="0 0 128 224" aria-hidden="true"><circle cx="64" cy="18" r="15" class="hl"/><path opacity="${syt('trup')}" d="M36 38h56q9 0 8 9l-9 60H37l-9-60q-1-9 8-9z"/><path opacity="${syt('ruka_l')}" d="M23 41q-10 3-12 16L4 109q-1 7 5 8t8-6l12-48z"/><path opacity="${syt('ruka_p')}" d="M105 41q10 3 12 16l7 52q1 7-5 8t-8-6L99 63z"/><path opacity="${syt('noha_l')}" d="M38 112h24l-4 102q0 6-8 6t-8-6z"/><path opacity="${syt('noha_p')}" d="M90 112H66l4 102q0 6 8 6t8-6z"/></svg>${bub(tr)}</div><div class="tc">${bub(pr)}${bub(pn)}</div></div>
-  <p class="dim note">Procenta jsou proti normě, 100 % je běžná hodnota. Čím sytější barva, tím vyšší procento.</p>`:`<p class="dim">V tomhle skenu čísla ${p?'tuku':'svalů'} po částech těla nejsou.</p>`}
+  <div class="tel" style="--q:var(--${p?'c2':'c1'})"><div class="tc">${bub(lr)}${bub(ln)}</div><div class="tr"><svg viewBox="0 0 128 224" aria-hidden="true"><circle cx="64" cy="18" r="15" class="hl"/><path opacity="${syt('trup')}" d="M36 38h56q9 0 8 9l-9 60H37l-9-60q-1-9 8-9z"/><path opacity="${syt('ruka_l')}" d="M23 41q-10 3-12 16L4 109q-1 7 5 8t8-6l12-48z"/><path opacity="${syt('ruka_p')}" d="M105 41q10 3 12 16l7 52q1 7-5 8t-8-6L99 63z"/><path opacity="${syt('noha_l')}" d="M38 112h24l-4 102q0 6-8 6t-8-6z"/><path opacity="${syt('noha_p')}" d="M90 112H66l4 102q0 6 8 6t8-6z"/></svg>${bub(tr)}</div><div class="tc">${bub(pr)}${bub(pn)}</div></div>
+  <p class="dim note">${ma?`Pod, Normální a Nad je hodnocení z listu, a když ho sken nemá, tak podle procent. 100 % je běžná hodnota${p?', nad 160 % je tuku moc':''}. Klepni na čtvereček a číslo opravíš.`:`${p?'Tuk':'Svaly'} po částech těla v tomhle skenu chybí. Klepni na čtvereček a doplň je, nebo nahraj list znovu a doplní se samy.`}</p>
   <details data-keep="ibc" ${store.get('telo-ibc',false)?'open':''}><summary>Porovnat skeny</summary><p class="dim note">${p?'Tuk':'Svaly'} v procentech normy</p>${table(CASTI.map(([k,n])=>[p+k+'_pct',n]))}<p class="dim note">V kilogramech</p>${table(CASTI.map(([k,n])=>[p+k+'_kg',n]))}</details></section>`}
 const grafHtml=()=>{const g=GRAF.find(q=>q[0]===ibGraf);return`<section class="fbox"><h2>Jak se to mění</h2><div class="seg" role="group" aria-label="Co je v grafu">${GRAF.map(([k,n])=>`<button data-ibg="${k}" aria-pressed="${k===ibGraf}">${n}</button>`).join('')}</div><p class="dim note">${g[3]}</p><p class="read num" id="r-i"></p><div class="plot" id="p-i"></div>${(l=>{if(l.length<2)return'';const z=r2(l.at(-1).v[ibGraf]-l[0].v[ibGraf]);return`<p class="note"><b class="num ${z&&g[5]?z*g[5]>0?'t-up':'t-dn':''}">${z?sg(z)+' '+g[2]:'Beze změny'}</b> ${z?g[4]+' ':''}od prvního skenu, ${dmy(l[0].d)}.</p>`})(log('inbody').filter(q=>q.d!==H0&&isN(q.v[ibGraf])))}</section>`};
+// Nahrané listy podle data. Starší sken bez souboru si ho může přidat, čísla se tím nezmění.
+const vel=n=>n>=1e6?f(Math.round(n/1e5)/10)+' MB':Math.max(1,Math.round(n/1e3))+' kB';
+const soubHtml=ib=>`<section class="fbox"><h2>Nahrané skeny</h2><ul class="ibf">${[...ib].reverse().map(x=>{const m=SKENY.meta(x.d);return`<li><span class="x"><b>${dmy(x.d)}</b><small>${[x.v.cas?casT(x.v).slice(3):'',m?`${m.t==='application/pdf'?'PDF':'obrázek'}, ${vel(m.s)}`:'bez souboru'].filter(Boolean).join(' · ')}</small></span>${m?`<button data-ibo="${x.d}" aria-label="Otevřít sken ${dmy(x.d)}">Otevřít</button>`:`<button class="bare" data-ibn="${x.d}" aria-label="Přidat soubor ke skenu ${dmy(x.d)}">Přidat soubor</button>`}</li>`}).join('')}</ul><p class="dim note">Soubory jsou jen v tomhle telefonu. V záloze, na účtu ani u kamarádů nejsou.</p></section>`;
 const RADY='<details class="fbox ibr"><summary>Aby šlo skeny porovnat</summary><p>Měř se jednou za 2 až 4 týdny. Dřív se změna ztratí v nepřesnosti přístroje.</p><ul class="tips"><li>Choď ve stejnou denní dobu.</li><li>Aspoň 3 hodiny předtím nejez.</li><li>Ten den předtím necvič.</li><li>Pij jako obvykle a předtím si dojdi na záchod.</li><li>Sundej si šperky, těžké věci a ponožky.</li></ul></details>';
 function ibHtml(ib,li,table){
   const x=ib.find(q=>q.d===ibSel)||li||ib.at(-1),b=bmr();
   return`<button class="ibp" data-tdlg="inbody"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>Přidat nový sken</b><small>z fotky listu nebo ručně</small></span></button>
   ${x?`${KARTA('ti:kdy',kdyHtml(ib,x,li))}${KARTA('ti:posl',skenHtml(ib,x))}${KARTA('ti:graf',grafHtml(),li&&isN(li.v.svaly_kg)?f(li.v.svaly_kg)+' kg svalů':'')}${KARTA('ti:casti',castiHtml(x,table),'svaly a tuk')}${KARTA('ti:skeny',`<section class="fbox"><h2>Tabulka všech skenů</h2>
   ${table([['vaha_kg','Váha'],['svaly_kg','Kosterní svaly'],['tuk_kg','Tuk kg'],['tuk_pct','Tuk %'],['bez_tuku_kg','Bez tuku'],['voda_l','Voda l'],['skore','Skóre'],['utrobni_tuk','Útrobní'],['bmr_kcal','BMR'],['pas_boky','Pas/boky'],...[['bilkoviny_kg','Bílkoviny'],['mineraly_kg','Minerály'],['bmi','BMI'],['smi','SMI'],['obezita_pct','Obezita %'],['faze','Fáze °'],['prijem_kcal','Příjem'],['cil_kg','Cíl kg']].filter(([k])=>ib.some(q=>isN(q.v[k])))])}
-</section>`,String(ib.length))}`:KARTA('ti:nic','<section class="fbox"><p>Zatím žádný sken. Po prvním tu uvidíš svaly, tuk, kalendář měření a kdy jít znovu.</p></section>')}
+</section>`,String(ib.length))}${KARTA('ti:soubory',soubHtml(ib),(n=>n?String(n):'')(ib.filter(q=>SKENY.meta(q.d)).length))}`:KARTA('ti:nic','<section class="fbox"><p>Zatím žádný sken. Po prvním tu uvidíš svaly, tuk, kalendář měření a kdy jít znovu.</p></section>')}
   ${KARTA('ti:bazal',`<section class="fbox"><h2>Bazál</h2>${bmrHtml(b)}</section>`,b?f(b.v)+' kcal':'')}${KARTA('ti:rady',RADY)}`}
 const GM=[['b','Bílkoviny (g)'],['s','Sacharidy (g)'],['t','Tuky (g)'],['vl','Vláknina (g)'],['cu','Cukry (g)'],['sul','Sůl (g)']];
 const FM=[['kcal','Kalorie (kcal)',15000],...GM.map((x,i)=>[...x,[900,1900,900,300,1500,100][i]])];
@@ -578,38 +591,89 @@ function dialog(kind,id,pre,add){
   if(kind==='bmr')return bmrDialog();
   if(kind==='dalsi')return dalsiDialog();
   if(kind==='aktivita')return actDialog(id,add);
-  editId=id||null;const ib=kind==='inbody',old=id?at(kind,id):null,v=old||(ib?{}:{...(goalOn(today())?.v||{}),note:''}),dl=$('#tdlg');dl.dataset.kind=kind;
+  if(!pre)priloha=null;editId=id||null;const ib=kind==='inbody',old=id?at(kind,id):null,v=old||(ib?{}:{...(goalOn(today())?.v||{}),note:''}),dl=$('#tdlg');dl.dataset.kind=kind;
   const val=k=>s(pre?.v[k]??v[k]),miss=k=>pre&&pre.v[k]==null,chk=k=>pre&&(miss(k)?!isN(v[k]):!pre.sure[k]),was=k=>pre&&old&&!miss(k)&&(old[k]??null)!==pre.v[k];
   const todo=pre?IB.filter(([k])=>chk(k)).length+(pre.dateSure?0:1):0,diff=pre&&old?IB.filter(([k])=>was(k)).length:0;
   const hint=k=>chk(k)?`<small class="hint">${miss(k)?'nepřečteno, doplň':'zkontroluj'}</small>`:was(k)?`<small class="hint old">uloženo ${isN(old[k])?f(old[k]):'nic'}</small>`:'';
-  dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">${ib?(id?'Upravit sken':'Nový sken InBody'):'Denní makra'}</h2>${pre?`<div class="verdict ${todo?'todo':'up'}" role="status"><b>${todo?`Zkontroluj ${todo} ${todo===1?'pole':todo<5?'pole':'polí'}`:'Přečteno'}</b>${todo?'Oranžově označená čísla se nepodařilo přečíst jistě.':'Čísla porovnej s listem a ulož.'}${old?` Sken z ${dmy(id)} už máš uložený, ${diff?'uložením ho přepíšeš.':'čísla jsou stejná.'}`:''}</div>`:ib&&!id?`<div class="ocr" id="g-ocr"><div class="row"><button type="button" class="go x" data-gpic="g">Přidat obrázek</button><button type="button" class="go x" data-gpic="c">Vyfotit</button></div>
-  <input type="file" accept="image/*" id="g-pg" hidden><input type="file" accept="image/*" capture="environment" id="g-pc" hidden><p class="dim note" id="g-say">Načte čísla z listu InBody 270. Obrázek zůstane v telefonu. Poprvé se stáhne čtečka, nejvýš ${INBODY.MB} MB, pak to jde i bez internetu.</p><div class="ocrb" id="g-bar" hidden><i></i></div></div>`:''}<label class="f">${ib?'Datum':'Platí od'}<input type="date" id="g-d" ${id===H0?'':'required'} ${ib?`max="${today()}"`:''} value="${pre?pre.date||'':id===H0?'':id||today()}" class="${pre&&!pre.dateSure?'chk':''}">${pre&&!pre.dateSure?`<small class="hint">${pre.date?'zkontroluj':'nepřečteno, doplň'}</small>`:''}</label>
-  ${ib?`${SKUP.map(([t,jde],i)=>{const l=IB.filter(([k])=>SKUP.find(q=>q[1](k))[0]===t),n=l.filter(([k])=>chk(k)).length,m=l.filter(([k])=>val(k)!=='').length,vn=`<div class="four">${l.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="${MINUS.includes(k)?'text':'decimal'}" autocomplete="off" class="${chk(k)?'chk':''}" value="${val(k)}">${hint(k)}</label>`).join('')}</div>`;return i?`<details class="ibd" ${n?'open':''}><summary>${t}<small>${n?`zkontroluj ${n}`:m?`vyplněno ${m} z ${l.length}`:'nepovinné'}</small></summary>${vn}</details>`:`<h3>${t}</h3>${vn}`}).join('')}<p class="dim note">Vyplň, co na papíře máš, zbytek nech prázdný.</p>`:`<div class="four">${GM.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="decimal" autocomplete="off" value="${s(v[k])}"></label>`).join('')}</div><label class="f">Kalorie za den (kcal)<input id="g-kcal" inputmode="numeric" autocomplete="off" value="${s(v.kcal)}"></label><p class="dim note">Kalorie se dopočítají, když změníš bílkoviny, sacharidy nebo tuky. Starší dny si nechají hodnoty, které tehdy platily.</p><label class="f">Poznámka<input id="g-note" maxlength="200" value="${esc(v.note||'')}"></label>`}
+  dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">${ib?(id?'Upravit sken':'Nový sken InBody'):'Denní makra'}</h2>${pre?`<div class="verdict ${todo?'todo':'up'}" role="status"><b>${todo?`Zkontroluj ${todo} ${todo===1?'pole':todo<5?'pole':'polí'}`:'Přečteno'}</b>${todo?'Oranžově označená čísla se nepodařilo přečíst jistě.':'Čísla porovnej s listem a ulož.'}${old?` Sken z ${dmy(id)} už máš uložený, ${diff?'uložením ho přepíšeš.':'čísla jsou stejná.'}`:''}</div>`:ib&&!id?`<div class="ocr" id="g-ocr"><div class="row"><button type="button" class="go x" data-gpic="g">Obrázek nebo PDF</button><button type="button" class="go x" data-gpic="c">Vyfotit</button></div>
+  <input type="file" accept="image/*,application/pdf" id="g-pg" hidden><input type="file" accept="image/*" capture="environment" id="g-pc" hidden><p class="dim note" id="g-say">Načte čísla z listu InBody 270. List se uloží ke skenu a zůstane jen v telefonu. Poprvé se stáhne čtečka, asi ${INBODY.MB} MB, pro PDF ještě ${SKENY.PDFMB} MB. Pak to jde i bez internetu.</p><div class="ocrb" id="g-bar" hidden><i></i></div></div>`:''}<label class="f">${ib?'Datum':'Platí od'}<input type="date" id="g-d" ${id===H0?'':'required'} ${ib?`max="${today()}"`:''} value="${pre?pre.date||'':id===H0?'':id||today()}" class="${pre&&!pre.dateSure?'chk':''}">${pre&&!pre.dateSure?`<small class="hint">${pre.date?'zkontroluj':'nepřečteno, doplň'}</small>`:''}</label>${ib?`<label class="f">Čas měření<input type="time" id="g-t" value="${pre?.cas||v.cas||''}"></label><p class="dim note" id="g-soub" ${priloha?'':'hidden'}></p>`:''}
+  ${ib?`${SKUP.map(([t,jde],i)=>{const l=IB.filter(([k])=>SKUP.find(q=>q[1](k))[0]===t),n=l.filter(([k])=>chk(k)).length,m=l.filter(([k])=>val(k)!=='').length,vn=`<div class="four">${l.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="${MINUS.includes(k)?'text':'decimal'}" autocomplete="off" class="${chk(k)?'chk':''}" value="${val(k)}">${hint(k)}</label>`).join('')}</div>`;return i?`<details class="ibd" ${n?'open':''}><summary>${t}<small>${n?`zkontroluj ${n}`:m?`vyplněno ${m} z ${l.length}`:'nepovinné'}</small></summary>${vn}</details>`:`<h3>${t}</h3>${vn}`}).join('')}<p class="dim note">Vyplň, co na listu máš, zbytek nech prázdný.</p>`:`<div class="four">${GM.map(([k,l])=>`<label class="f">${l}<input id="g-${k}" inputmode="decimal" autocomplete="off" value="${s(v[k])}"></label>`).join('')}</div><label class="f">Kalorie za den (kcal)<input id="g-kcal" inputmode="numeric" autocomplete="off" value="${s(v.kcal)}"></label><p class="dim note">Kalorie se dopočítají, když změníš bílkoviny, sacharidy nebo tuky. Starší dny si nechají hodnoty, které tehdy platily.</p><label class="f">Poznámka<input id="g-note" maxlength="200" value="${esc(v.note||'')}"></label>`}
   <p id="g-err" role="alert"></p><div class="row" style="margin-top:16px"><button type="submit" class="go x">Uložit</button><button type="button" data-gx>Zrušit</button></div>${id?'<button type="button" class="bare rmday" data-gdel>Smazat</button>':''}</form>`;
   if(!dl.open)dl.showModal();dl.scrollTop=0;
   for(const x of dl.querySelectorAll('.chk'))x.addEventListener('input',()=>{x.classList.remove('chk');x.parentNode.querySelector('.hint')?.remove()},{once:true});
-  for(const x of dl.querySelectorAll('#g-pg,#g-pc'))x.onchange=()=>{const p=x.files[0];x.value='';if(p)scan(p)};
+  prilohaUkaz();for(const x of dl.querySelectorAll('#g-pg,#g-pc'))x.onchange=()=>{const p=x.files[0];x.value='';if(p)scan(p)};
   dl.oninput=ib?null:e=>{if(!/^g-[bst]$/.test(e.target.id))return;const[b,c,t]=['b','s','t'].map(k=>num($('#g-'+k).value));if(isN(b)&&isN(c)&&isN(t))$('#g-kcal').value=s(Math.round(4*b+4*c+9*t))};
-  dl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('gx'in b.dataset)dl.close();if(b.dataset.gpic)$('#g-p'+b.dataset.gpic).click();if('gdel'in b.dataset){dl.close();put('telo-'+kind,id,null);body();toast('Smazáno',()=>{put('telo-'+kind,id,v);body()})}};
+  dl.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('gx'in b.dataset)dl.close();if('gsx'in b.dataset){priloha=null;prilohaUkaz()}if(b.dataset.gpic)$('#g-p'+b.dataset.gpic).click();if('gdel'in b.dataset){dl.close();put('telo-'+kind,id,null);const zpet=ib?smazSoubor(id):null;body();toast('Smazáno',async()=>{put('telo-'+kind,id,v);await(await zpet)?.();body()})}};
   dl.firstChild.onsubmit=e=>{e.preventDefault();const d=$('#g-d').value||id,o={...v};let bad='';
     for(const k of ib?IB.map(x=>x[0]):['kcal',...GM.map(x=>x[0])]){const t=$('#g-'+k).value.trim();o[k]=t?(MINUS.includes(k)?znum(t):num(t)):null;if(t&&o[k]===null)bad=bad||k}
     if(!bad&&ib&&!isN(o.vaha_kg)&&!isN(o.svaly_kg))bad='vaha_kg';if(!bad&&!ib&&!(o.kcal>=500))bad='kcal';
     if(!bad&&d!==id&&at(kind,d))return $('#g-err').textContent=ib?`Sken z ${dmy(d)} už máš uložený, nic jsem nepřepsal. Vyber jiný den, nebo uprav ten uložený.`:'Pro tohle datum už záznam je. Uprav ten.';
     if(bad){$('#g-err').textContent='Zkontroluj označené číslo.';const e=$('#g-'+bad),q=e.closest('details');if(q)q.open=true;return e.focus()}
     if(!ib)o.note=$('#g-note').value.trim();
-    const presun=id&&d!==id,term=ib&&presun?raw('profil').inbdal??null:null,vl=presun&&ib&&vlastni(id);
-    if(presun)put('telo-'+kind,id,null);put('telo-'+kind,d,o);if(vl)put('telo-profil','inbdal',vl>d?d+'|'+vl:null);if(ib){ibSel=d;ibMes=null}dl.close();body();
-    if(presun)toast(ib?`Datum změněno na ${dmy(d)}`:'Uloženo',()=>{put('telo-'+kind,d,null);put('telo-'+kind,id,old);if(vl)put('telo-profil','inbdal',term);if(ib)ibSel=id;body()});else toast('Uloženo')};
+    if(!ib){if(id&&d!==id)put('telo-'+kind,id,null);put('telo-'+kind,d,o);dl.close();body();return toast('Uloženo')}
+    o.cas=$('#g-t').value||null;for(const[p,k]of CK){const h='hod_'+p+k;if(pre?.hod?.[p+k])o[h]=pre.hod[p+k];else if((o[p+k+'_pct']??null)!==(v[p+k+'_pct']??null))o[h]=null}
+    const fl=priloha;dl.close();ulozSken(id,d,o,'Uloženo',fl)};
 }
+// Uloží sken, i na jiné datum: soubor a vlastní termín dalšího měření jdou s ním. Vše jde vrátit.
+async function ulozSken(id,d,o,t,fl){
+  const was=id?at('inbody',id):null,pr=id&&d!==id,term=raw('profil').inbdal??null,vl=pr?vlastni(id):null,mel=SKENY.meta(d),stary=fl&&mel?await SKENY.vem(d).catch(()=>null):null;
+  if(pr)put('telo-inbody',id,null);put('telo-inbody',d,o);if(vl)put('telo-profil','inbdal',vl>d?d+'|'+vl:null);ibSel=d;ibMes=null;
+  let ch='';try{if(pr)await SKENY.presun(id,d);if(fl)await SKENY.dej(d,fl)}catch(e){ch=typeof e==='string'?e:'Čísla jsou uložená, na soubor ale v telefonu není místo.'}
+  const y=scrollY;body();scrollTo(0,y);
+  toast(ch||(pr?`Datum změněno na ${dmy(d)}`:t),async()=>{put('telo-inbody',d,pr||!was?null:was);if(pr)put('telo-inbody',id,was);if(vl)put('telo-profil','inbdal',term);try{if(fl)await(stary?SKENY.dej(d,stary):SKENY.smaz(d));if(pr)await SKENY.presun(d,id)}catch{}ibSel=id;const y=scrollY;body();scrollTo(0,y)})}
+const smazSoubor=async d=>{const s=SKENY.meta(d)?await SKENY.vem(d).catch(()=>null):null;if(!s)return null;await SKENY.smaz(d);body();return()=>SKENY.dej(d,s)};
+const CK=['','tuk_'].flatMap(p=>CASTI.map(([k])=>[p,k]));
+// Soubor, který se uloží se skenem
+let priloha=null;
+function prilohaUkaz(){const e=$('#g-soub');if(!e)return;e.hidden=!priloha;e.innerHTML=priloha?`Se skenem se uloží soubor <b>${esc(priloha.name||'sken')}</b>. <button type="button" class="bare" data-gsx>Nepřikládat</button>`:''}
+/* Oprava jednoho čísla klepnutím. k: klíč čísla, nebo část těla (ruka_l, tuk_trup…), pak jsou tam kila, procenta i hodnocení */
+const vybrany=()=>{const l=log('inbody');return l.find(x=>x.d===ibSel)||l.filter(x=>x.d!==H0).pop()||l.at(-1)};
+function cisloDialog(k){
+  const x=vybrany();if(!x)return;const v=x.v,cast=CK.find(([p,c])=>p+c===k),ks=cast?[k+'_kg',k+'_pct']:[k],L=k=>IB.find(q=>q[0]===k)[1],dl=$('#tdlg'),ma=ks.some(q=>isN(v[q])),h='hod_'+k,naz=cast?`${cast[0]?'Tuk: ':'Svaly: '}${CASTI.find(q=>q[0]===cast[1])[1].toLowerCase()}`:L(k).replace(/ \((?!.*\().*\)$/,'');
+  dl.dataset.kind='cislo';dl.oninput=null;
+  dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">${naz}</h2><div class="verdict todo ibv2"><b>${ma?'Měníš číslo ze skenu':'Doplňuješ číslo do skenu'}</b>${ma?`Tohle je na skenu z ${dmy(x.d)}. Oprav to, jen když to nesedí s listem.`:`Opiš ho z listu z ${dmy(x.d)}.`}</div>
+  <div class="${cast?'four':''}">${ks.map(q=>`<label class="f">${cast?q.endsWith('_kg')?'Kila (kg)':'Procenta (%)':L(q)}<input id="c-${q}" inputmode="${MINUS.includes(q)?'text':'decimal'}" autocomplete="off" value="${s(v[q])}">${isN(v[q])?`<small class="hint old">na skenu ${f(v[q])}</small>`:''}</label>`).join('')}</div>
+  ${cast?`<label class="f">Hodnocení na listu<select id="c-h"><option value="">Podle procent</option>${Object.entries(HOD).map(([a,b])=>`<option value="${a}" ${v[h]===a?'selected':''}>${b}</option>`).join('')}</select></label>`:''}
+  <p id="c-err" role="alert"></p><div class="row" style="margin-top:16px"><button type="submit" class="go x">Uložit změnu</button><button type="button" data-gx>Zrušit</button></div></form>`;
+  dl.showModal();dl.onclick=e=>{if(e.target.closest('[data-gx]'))dl.close()};
+  dl.firstChild.onsubmit=e=>{e.preventDefault();const o={...v};
+    for(const q of ks){const t=$('#c-'+q).value.trim();o[q]=t?(MINUS.includes(q)?znum(t):num(t)):null;if(t&&o[q]===null){$('#c-err').textContent='Zkontroluj číslo.';return $('#c-'+q).focus()}}
+    if(!isN(o.vaha_kg)&&!isN(o.svaly_kg))return $('#c-err').textContent='Sken musí mít aspoň váhu nebo svaly. Celý sken smažeš přes Upravit sken.';
+    if(cast){const w=$('#c-h').value||null;o[h]=w===(v[h]??null)&&(o[k+'_pct']??null)!==(v[k+'_pct']??null)?null:w}
+    dl.close();if([...ks,h].every(q=>(o[q]??null)===(v[q]??null)))return;ulozSken(x.d,x.d,o,'Číslo opravené')};
+}
+// Datum a čas měření
+function kdyDialog(id){
+  const v=at('inbody',id),dl=$('#tdlg');if(!v)return;dl.dataset.kind='kdy';dl.oninput=null;
+  dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">Kdy to bylo</h2><p class="dim">Datum a čas najdeš na listu nahoře. Čísla skenu se nezmění.</p><label class="f">Datum<input type="date" id="c-d" ${id===H0?'':'required'} max="${today()}" value="${id===H0?'':id}"></label><label class="f">Čas měření<input type="time" id="c-t" value="${v.cas||''}"></label><p id="c-err" role="alert"></p><div class="row" style="margin-top:16px"><button type="submit" class="go x">Uložit</button><button type="button" data-gx>Zrušit</button></div></form>`;
+  dl.showModal();dl.onclick=e=>{if(e.target.closest('[data-gx]'))dl.close()};
+  dl.firstChild.onsubmit=e=>{e.preventDefault();const d=$('#c-d').value||id;if(d!==id&&at('inbody',d))return $('#c-err').textContent=`Sken z ${dmy(d)} už máš uložený, nic jsem nepřepsal. Vyber jiný den.`;
+    dl.close();ulozSken(id,d,{...v,cas:$('#c-t').value||null},'Čas uložený')};
+}
+/* ---------- nahrané soubory ---------- */
+// Přidá soubor k uloženému skenu, čísla nechá být
+function pridejSoubor(d){const i=document.createElement('input');i.type='file';i.accept='image/*,application/pdf';i.onchange=async()=>{const x=i.files[0];if(!x)return;const old=SKENY.meta(d)?await SKENY.vem(d).catch(()=>null):null;
+    try{await SKENY.dej(d,x)}catch(e){return toast(typeof e==='string'?e:'Na soubor v telefonu není místo.')}if($('#skdlg').open)$('#skdlg').close();const y=scrollY;body();scrollTo(0,y);toast('Soubor je u skenu, čísla zůstala',async()=>{await(old?SKENY.dej(d,old):SKENY.smaz(d));body()})};i.click()}
+let ukaz=0;$('#skdlg').addEventListener('close',()=>{ukaz++;for(const x of $('#skdlg').querySelectorAll('img'))URL.revokeObjectURL(x.src);$('#skdlg').innerHTML=''});
+async function otevri(d){
+  const dl=$('#skdlg'),me=++ukaz,v=at('inbody',d);dl.innerHTML=`<div class="skh"><h2>Sken ${dmy(d)}</h2><button data-sx>Zavřít</button></div>${v?.cas?`<p class="dim note">Měřeno${casT(v)}</p>`:''}<div class="skp" tabindex="0" aria-label="List skenu"><p class="dim">Otevírám…</p></div><div class="skb"><button class="go" data-ss>Sdílet nebo uložit</button><button data-sv>Vyměnit soubor</button><button class="bare" data-sd>Smazat soubor</button></div>`;
+  dl.onclick=async e=>{const b=e.target.closest('button');if(e.target.closest('.skp')&&!b)return $('.skp',dl).classList.toggle('vic');if(!b)return;const q=b.dataset;if('sx'in q)return dl.close();if('sv'in q)return pridejSoubor(d);
+    if('sd'in q){dl.close();const z=await smazSoubor(d);return toast('Soubor smazaný, čísla zůstala',async()=>{await z?.();body()})}
+    const x=await SKENY.vem(d);if(!x)return;const ven=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(x);a.download=x.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};if(navigator.canShare?.({files:[x]}))navigator.share({files:[x]}).catch(e=>{if(e.name!=='AbortError')ven()});else ven()};
+  if(!dl.open)dl.showModal();
+  try{const x=await SKENY.vem(d);if(!x)throw'Soubor se nenašel.';const l=SKENY.pdf(x)?await SKENY.stranky(x,1400):[Object.assign(new Image(),{src:URL.createObjectURL(x),alt:'List InBody'})];if(me===ukaz)$('.skp',dl).replaceChildren(...l)}
+  catch(e){if(me===ukaz)$('.skp',dl).innerHTML=`<p>${typeof e==='string'?esc(e):'Soubor se nepodařilo otevřít.'}</p>`}
+}
+SKENY.nacti().then(n=>{if(n&&tab==='i')body()}).catch(()=>{});
 // Přečte list z obrázku a otevře předvyplněný formulář. Ukládá až tlačítko Uložit.
 let run=0;$('#tdlg').addEventListener('close',()=>{run++;INBODY.stop()});
 async function scan(file){
   const me=++run,bar=$('#g-bar'),t=$('#g-say');for(const b of $('#tdlg').querySelectorAll('[data-gpic],[type=submit]'))b.disabled=true;
   bar.hidden=false;t.classList.remove('bad');t.setAttribute('role','status');const say=(m,p)=>{if(me!==run)return;if(t.textContent!==m+'…')t.textContent=m+'…';bar.firstChild.style.width=Math.round(p*100)+'%'};
-  let r=null,er='';try{r=await INBODY.scan(file,say)}catch(e){er=typeof e==='string'?e:'Čtení se nepovedlo. Zkus to znovu, nebo čísla vyplň ručně.'}
+  let r=null,er='';priloha=file;prilohaUkaz();try{if(SKENY.pdf(file)){say('Otevírám PDF',.02);let E;for(const c of await SKENY.stranky(file,1640,3)){try{r=await INBODY.scan(await new Promise(k=>c.toBlob(k,'image/png')),say);break}catch(e){E=e}}if(!r)throw E}else r=await INBODY.scan(file,say)}catch(e){er=typeof e==='string'?e:'Čtení se nepovedlo. Zkus to znovu, nebo čísla vyplň ručně.'}
   if(me!==run)return;INBODY.stop();
   if(r)return dialog('inbody',r.date&&at('inbody',r.date)?r.date:null,r);
-  bar.hidden=true;t.textContent=er;t.classList.add('bad');for(const b of $('#tdlg').querySelectorAll('[data-gpic],[type=submit]'))b.disabled=false;
+  bar.hidden=true;t.textContent=er;if(SKENY.pdf(file)&&/PDF/.test(er)){priloha=null;prilohaUkaz()}t.classList.add('bad');for(const b of $('#tdlg').querySelectorAll('[data-gpic],[type=submit]'))b.disabled=false;
 }
 function click(b){const q=b.dataset;
   if(q.tsave){save(q.tsave);return true}
@@ -634,6 +698,7 @@ function click(b){const q=b.dataset;
   if(q.dayOpen){tab='d';openW=true;B=form(q.dayOpen);keep();screen();scrollTo(0,0);return true}
   if('accept'in q){const a=advice(weeks()),d=today();if(!a?.n)return true;const old=at('cile',d)??null;put('telo-cile',d,a.n);body();toast(`Nastaveno: ${isN(a.n.s)?f(a.n.s)+' g sacharidů, ':''}${f(a.n.kcal)} kcal`,()=>{put('telo-cile',d,old);body()});return true}
   if('food'in q){pickFood();return true}
+  if(q.ibe){cisloDialog(q.ibe);return true}if(q.ibk){kdyDialog(q.ibk);return true}if(q.ibo){otevri(q.ibo);return true}if(q.ibn){pridejSoubor(q.ibn);return true}
   if(q.ibs){vyberSken(q.ibs);return true}
   if(q.ibm||q.ibg||'ibc'in q){if(q.ibm)ibMes=q.ibm;else if(q.ibg)ibGraf=q.ibg;else ibCast=q.ibc;const y=scrollY;body();scrollTo(0,y);return true}
   if('ibv'in q){const c=b.closest('[data-karta]');c.querySelector('.sr').click();if(c.classList.contains('sbal'))c.scrollIntoView({block:'nearest'});return true}

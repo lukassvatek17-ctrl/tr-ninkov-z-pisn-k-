@@ -22,7 +22,11 @@ const Z={
   tuk_noha_l_kg:[622,1628,738,1658,1,.1,40],tuk_noha_l_pct:[622,1668,734,1698,1,5,900],tuk_noha_p_kg:[850,1628,966,1658,1,.1,40],tuk_noha_p_pct:[850,1668,962,1698,1,5,900]};
 // Čísla na konci pruhů: [y pruhu, y0, y1, ...]; vodorovně se posouvají podle délky pruhu
 const BAR={vaha_kg:[787,774,812,1,25,300],svaly_kg:[853,841,877,1,5,120],tuk_kg:[919,907,943,1,1,200],tuk_pct:[1199,1186,1222,1,1,75],bmi:[1134,1121,1157,1,10,80]};
-const DATE=[760,199,935,234];
+const DATE=[760,199,935,234],TIME=[922,199,1006,234];
+// Hodnocení pod čísly u částí těla: Pod, Normální, Nad
+const HODN={ruka_l:[122,1466,246,1500],ruka_p:[350,1466,474,1500],trup:[232,1587,356,1621],noha_l:[120,1706,246,1740],noha_p:[348,1706,474,1740],
+  tuk_ruka_l:[616,1466,740,1500],tuk_ruka_p:[846,1466,970,1500],tuk_trup:[726,1587,850,1621],tuk_noha_l:[616,1706,740,1740],tuk_noha_p:[844,1706,970,1740]};
+const slovo=t=>{t=plain(t);return/orm|rmal/.test(t)?'norm':/^p.{0,2}d$|^po/.test(t)?'pod':/^n.{0,2}d$|^na/.test(t)?'nad':null};
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
 const wait=(p,m)=>p.catch(()=>{throw m});
 
@@ -118,7 +122,7 @@ function number(t,dec,lo,hi){
   t=t.replace(/[^\d.,]/g,'').replace(/^[.,]+|[.,]+$/g,'');const m=/^(\d+)(?:[.,](\d+))?$/.exec(t);if(!m)return null;
   let v;if(m[2]!=null){if(m[2].length!==dec)return null;v=+(m[1]+'.'+m[2])}else if(!dec)v=+m[1];else{if(m[1].length<=dec)return null;v=+m[1]/10**dec}
   return v>=lo&&v<=hi?v:null}
-async function read(im,H,box,k,psm='7'){const w=worker,c=cut(im,H,box,k);await w.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:'0123456789,.kg%'});const r=await w.recognize(c.c());return{t:r.data.text.replace(/\s+/g,''),c:r.data.confidence}}
+async function read(im,H,box,k,psm='7',chars='0123456789,.kg%'){const w=worker,c=cut(im,H,box,k);await w.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:chars});const r=await w.recognize(c.c());return{t:r.data.text.replace(/\s+/g,''),c:r.data.confidence}}
 
 async function scan(file,say=()=>{}){
   say('Připravuju čtečku',0);await load(say);
@@ -133,7 +137,7 @@ async function scan(file,say=()=>{}){
   }
   prog=()=>{};
   if(!loc)throw'Na obrázku jsem nepoznal list InBody 270. Vyfoť ho celý, rovně a bez odlesků, nebo čísla vyplň ručně.';
-  const{H}=loc,keys=Object.keys(Z),steps=keys.length+Object.keys(BAR).length+1;let i=0;const tick=()=>say('Čtu jednotlivá čísla',.55+.45*++i/steps);
+  const{H}=loc,keys=Object.keys(Z),steps=keys.length+Object.keys(BAR).length+Object.keys(HODN).length+2;let i=0;const tick=()=>say('Čtu jednotlivá čísla',.55+.45*++i/steps);
   const inside=(b)=>words.filter(w=>{const c=[(b[0]+b[2])/2,(b[1]+b[3])/2],[u,v]=at(H,...c),[u1]=at(H,b[2],c[1]),[,v1]=at(H,c[0],b[3]);return Math.abs(w.x-u)<Math.abs(u1-u)+6&&Math.abs(w.y-v)<Math.abs(v1-v)+4});
   const R={};const add=(k,v)=>{if(v!=null)(R[k]??=[]).push(v)};
   for(const k of keys){const[a,b,c,d,dec,lo,hi]=Z[k],box=[a,b,c,d];
@@ -145,7 +149,11 @@ async function scan(file,say=()=>{}){
   {const h=inside([265,1992,1016,2064]).filter(w=>/\d/.test(w.t)).sort((a,b)=>b.x-a.x)[0];if(h)add('svaly_kg',number(h.t,1,5,120))}
   const D=[];for(const s of[2,3]){const m=/(\d\d)[.,](\d\d)[.,]?(20\d\d)/.exec((await read(im,H,DATE,s)).t);if(m)D.push(m)}
   for(const w of inside(DATE)){const m=/(\d\d)[.,](\d\d)[.,](20\d\d)/.exec(w.t);if(m)D.push(m)}tick();
-  return{...judge(R),...dateOf(D)};
+  // Čas je vedle data. Vezme se, jen když se čtení shodnou.
+  const C=[],cas=t=>{const m=/(?:^|\D)([01]?\d|2[0-3])[:.,]?([0-5]\d)$/.exec(t.replace(/\s/g,''));if(m)C.push(m[1].padStart(2,'0')+':'+m[2])};
+  for(const s of[2,3])cas((await read(im,H,TIME,s,'7','0123456789:')).t);for(const w of inside(TIME))if(/^\d\d:\d\d$/.test(w.t))C.push(w.t);tick();const ct=top(C),hod={};
+  for(const k in HODN){const l=[slovo(inside(HODN[k]).map(w=>w.t).join('')),slovo((await read(im,H,HODN[k],2,'7','')).t)].filter(Boolean),q=top(l);if(q.v&&q.n===l.length)hod[k]=q.v;tick()}
+  return{...judge(R),...dateOf(D),cas:ct.n>1?ct.v:null,hod};
 }
 function dateOf(D){const l=D.map(m=>{const d=new Date(+m[3],m[2]-1,+m[1]);return d.getDate()===+m[1]&&d.getMonth()===m[2]-1&&d<=new Date()?`${m[3]}-${m[2]}-${m[1]}`:null}).filter(Boolean);
   const{v,n}=top(l);return{date:v,dateSure:n>1&&n===l.length}}
