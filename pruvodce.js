@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Graf Vývoj opakování má čáry s hodnotami a jde posouvat do strany. Stejná váha stojí u sebe, nová začíná o kus dál a zlaté je to, co přibylo proti minule. Klepnutím ho zvětšíš.',
     'Stejný cvik můžeš zapsat ve dvou trénincích za den. Ve druhém začneš s prázdnými sériemi, minule jsou čísla z prvního a první zápis zůstane.',
     'Podrž trénink a pusť: uvidíš popis a pod ním Upravit a Smazat. Funguje to v Moje tréninky, Naplánovaných i Hotových.',
     'V Záloze jde načíst i soubor s jedním cvikem k vrácení. Přidá se jen ten cvik, ostatní zápisy zůstanou.',
@@ -137,6 +138,8 @@ const L=[
     'Když máš otevřený rozjetý trénink nebo cvik z něj, displej nezhasne. Po 10 minutách bez dotyku zhasne normálně. Vypneš to v Nastavení, Zobrazení.',
     'Každá série může mít jinou váhu. Série jde přidat i ubrat.',
     'Starší zápis opravíš v historii pod cvikem.',
+    'Graf Vývoj opakování je u cviku nad historií. Sloupce jsou série, vlevo jsou opakování, dole datum a nad skupinou váha. Zlatý kus s +1 je navíc proti minule, čárkovaný s −1 chybí. Porovnávají se jen série se stejnou váhou.',
+    'Klepni na graf nebo na Zvětšit a uvidíš všechny tréninky. Starší najdeš posunutím do strany, klepnutím na trénink ho porovnáš s předchozím.',
     'Název, obrázek nebo partii změníš přes Upravit cvik. Tam se dá cvik i smazat. Nejrychleji to jde podržením cviku.']],
   ['👆','Uprav nebo přesuň cvik a trénink','cviky',[
     ['<b>Podrž</b> cvik a <b>pusť</b>.',()=>mob(0,[hl('Moje cviky'),dva(T(cv('bench','Bench',2)),cv('fly','Motýlek',2)),tx('podrž chvilku a pusť')])],

@@ -34,7 +34,8 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `tajne.js` | drobná překvapení |
 | `tazeni.js` | změna pořadí přetažením prstem |
 | `karty.js` | pořadí karet na záložkách |
-| `nabidka.js` | nabídka po podržení cviku |
+| `nabidka.js` | nabídka po podržení cviku nebo tréninku |
+| `vyvoj.js` | graf Vývoj opakování u cviku, malý i zvětšený s osami |
 | `sbaleni.js` | sbalování částí na všech záložkách |
 | `info.js` | krátké vysvětlení po podržení části nebo záložky |
 | `pruvodce.js` | průvodce aplikací v Nastavení; kroky s kreslenými obrazovkami; při každé změně do něj doplň, jak nová věc funguje |
