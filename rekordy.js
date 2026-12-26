@@ -118,7 +118,7 @@ function cil(c){const b=groups().find(x=>x.k===kl(c)),x=b?.b.w||0,z=c.z||0,p=c.s
 function cileHtml(){const l=cile();return`<div class="row hsr"><h2 class="x">🎯 Cíle</h2><button class="ybtn" data-rcil="">+ Přidat cíl</button>${l.length?h.sr('rk-cil','Cíle'):''}</div>${!l.length?'<p class="dim note">Napiš si, kolik chceš zvednout a do kdy.</p>':h.zab('rk-cil')?'':`<ul class="rks">${l.map(cil).join('')}</ul>`}`}
 function cilDlg(k,zac){
   const old=cile().find(c=>c.k===k)||cile().find(c=>kl(c)===k),g=$('#ydlg');let x=old||zac?{n:(old||zac).n,g:(old||zac).g,p:(old||zac).p}:null;const v=old&&!old.s?old:null;
-  g.innerHTML=`<h2 id="y-t" style="margin-top:0">🎯 Cíl</h2><button class="cvb" id="r-e" type="button"></button><label class="f">Kolik kilo chceš zvednout<input id="r-w" class="rw num" inputmode="decimal" autocomplete="off" placeholder="0" value="${v?f(v.w):''}"></label><label class="f">Do kdy<input id="r-d" type="date" min="${today()}" value="${v?v.d:''}"></label><p id="r-err" role="alert" style="color:var(--down)"></p><div class="row" style="margin-top:14px"><button class="x" data-rc>Zavřít</button><button class="x go" data-rs>Uložit</button></div>${old?'<button class="bare rmday" data-rdel>Smazat cíl</button>':''}`;
+  g.innerHTML=`<h2 id="y-t" style="margin-top:0">🎯 Cíl</h2><button class="cvb" id="r-e" type="button"></button><label class="f">Kolik kilo chceš zvednout<input id="r-w" class="rw num" inputmode="decimal" autocomplete="off" placeholder="0" value="${v?f(v.w):''}"></label><label class="f">Do kdy<input id="r-d" type="date" min="${today()}" value="${v&&v.d>=today()?v.d:''}"></label><p id="r-err" role="alert" style="color:var(--down)"></p><div class="row" style="margin-top:14px"><button class="x" data-rc>Zavřít</button><button class="x go" data-rs>Uložit</button></div>${old?'<button class="bare rmday" data-rdel>Smazat cíl</button>':''}`;
   const best=()=>x&&groups().find(y=>y.k===kl(x))?.b,draw=()=>{const b=best();$('#r-e').innerHTML=x?`${h.mini(ex(x))}<b>${esc(x.n)}${b?`<br><small>teď ${kg(b.w)}</small>`:''}</b>${old?'':'<small>Změnit</small>'}`:`${h.mini({name:'',group:'Hrudník',pic:'bench'})}<b>Vybrat cvik</b>`};draw();
   g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
     if(b.id==='r-e')return old?null:h.pick(h.exs(),h.exs().find(e=>x&&h.plain(e.name)===h.plain(x.n))?.id,y=>{const e=y.id?h.ex(y.id):h.kat(y.k);if(!e)return;x={n:e.name.slice(0,60),g:e.group,p:e.pic||''};draw()});
@@ -128,6 +128,10 @@ function cilDlg(k,zac){
     if(!x)return err('Vyber cvik.');if(!(w>0&&w<=1000))return err('Napiš kila jako číslo, třeba 110.');if(w<=m)return err(`Tohle už máš, tvůj PR je ${kg(m)}. Dej si víc.`);if(!D.test(d)||d<today())return err('Vyber den od dneška dál.');
     g.close();for(const c of cile())if(kl(c)===kl(x)&&c.k!==plain(x.n))h.put('telo-cilpr',c.k,null);h.put('telo-cilpr',plain(x.n),{...x,w:Math.round(w*100)/100,d,z:v?v.z||0:m});h.redraw();h.toast('Cíl uložený')};
   g.showModal()}
+// Cíl po termínu: hláška jednou za cíl a termín, pak nový termín, nebo smazání. Sám se nikdy nesmaže.
+const poTerminu=()=>h.hid('tp')||h.hid('rm')?null:cile().filter(c=>!c.s&&c.d<today()&&!h.store.get('cil-po',[]).includes(c.k+'|'+c.d)).map(c=>{const m=groups().find(x=>x.k===kl(c))?.b.w||0;return{k:c.k,n:c.n,w:c.w,d:c.d,m,x:Math.round((c.w-m)*100)/100}})[0]||null;
+const videno=c=>h.store.set('cil-po',[...h.store.get('cil-po',[]),c.k+'|'+c.d].slice(-50));
+function smazCil(k){const o=h.raw('cilpr')[k];if(!o)return;h.put('telo-cilpr',k,null);h.redraw();h.toast('Cíl smazaný',()=>{h.put('telo-cilpr',k,o);h.redraw()})}
 function moje(){const g=groups(),l=vse?g:g.slice(0,6);
   return g.length?`<div class="row hsr"><h2 class="x">💪 Moje maxima</h2>${h.sr('rk-vse','Moje maxima')}</div>${h.zab('rk-vse')?'':`<ul class="pks">${l.map(karta).join('')}</ul>${g.length>6?`<button class="tsave" data-rvse>${vse?'Ukázat jen 6 nejtěžších':`Ukázat všech ${g.length}`}</button>`:''}<p class="dim note">Klepni na kartu a uvidíš historii. Když v tréninku zvedneš víc, nové PR se zapíše samo.</p>`}${sdilet()}${cileHtml()}${cal()}`:`<section class="fbox rpr">${h.art('pohar')}<h2>Zatím žádný PR</h2><p>Vyber cvik, napiš kila a den, kdy to padlo. Série tu nejsou, jen tvoje maximum.</p><button class="go tsave" data-rnew="">Přidat první PR</button></section>${cileHtml()}${sdilet()}`}
 function screen(){
@@ -180,5 +184,5 @@ function click(b){const s=b.dataset;
   if('rvse'in s){vse=!vse;const y=scrollY;screen();if(vse)scrollTo(0,y);return true}
   if(s.rday||s.rmon){if(s.rday)on=s.rday;else{mon=Math.max(0,mon+ +s.rmon);on=''}const y=scrollY;screen();scrollTo(0,y);return true}
   return false}
-return{nejl,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
+return{poTerminu,videno,smazCil,cilDlg,nejl,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
 };
