@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'V Kalendáři jde Naplánované i Hotové sbalit šipkou.',
     'Kamaráda pozveš na stupně: v Rekordy s kamarády rozbal cvik a dej Pozvat kamaráda na stupně. Kila si zapíše sám.',
     'Karty si přeskládáš na všech záložkách: kartu podrž a přetáhni. Platí to i pro Moje PR. Původní pořadí vrátíš v Nastavení, Uživatelské rozhraní.',
     'Na výzvu klepneš a uvidíš podrobnosti. Dokud ji kamarád nepřijal, můžeš ji upravit.',
