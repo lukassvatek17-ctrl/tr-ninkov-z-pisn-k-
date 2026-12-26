@@ -41,13 +41,14 @@ const dalsi=(l,od=3)=>l.length>od?`<ol class="zeb dal" start="${od+1}">${l.slice
 const kr=d=>{const x=asDate(d);return x.getDate()+'. '+(x.getMonth()+1)+'.'+(d.slice(0,4)===today().slice(0,4)?'':' '+d.slice(0,4))};
 /* Karta cviku v Moje PR: nejlepší výkon, jak dlouho platí, o kolik je lepší než ten před ním, vývoj a cesta k cíli.
    x: {k, n, l [{w, d}…] podle data, b nejlepší {n, g, p, w, d}, z o kolik, o od kdy}; bez k (u kamaráda) se na ni nedá klepnout. */
+const pred=d=>{const n=Math.round((asDate(today())-asDate(d))/864e5);return n<1?'dnes':n===1?'včera':`před ${f(n)} dny`};
 function vyvoj(l){
   const p=[];for(const y of l)if(!p.length||y.w>p.at(-1).w)p.push(y);if(p.length<2)return'';
   const t=d=>+asDate(d),a=t(p[0].d),z=Math.max(t(p.at(-1).d)-a,1),lo=p[0].w,hi=p.at(-1).w,xy=p.map(y=>[4+(t(y.d)-a)/z*92,36-(y.w-lo)/(hi-lo)*28]);
   return`<span class="vyv"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M${xy.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}"/></svg>${xy.map(([x,y],i)=>`<i class="${i===xy.length-1?'ted':''}" style="left:${x.toFixed(1)}%;top:${(y*2.5).toFixed(1)}%"></i>`).join('')}</span>`}
 function karta(x){
   const T=x.k?'button':'div',c=x.k&&cile().find(y=>kl(y)===x.k&&!y.s),v=vyvoj(x.l),p=c?Math.max(0,Math.min(100,(x.b.w-(c.z||0))/(c.w-(c.z||0))*100)):0;
-  return`<li><${T} class="pk ${h.gc(x.b.g)}" ${x.k?`data-rk="${esc(x.k)}"`:''}><span class="pkh"><span class="x"><span class="rn">${esc(x.n)}</span><b class="num">${f(x.b.w)}<small>kg</small></b></span>${h.pic(ex(x.b))}</span><span class="pkc"><span>⏱️ ${drzi(x.b.d)}</span>${x.z?`<span class="lep num">📈 +${f(x.z)} kg od ${kr(x.o)}</span>`:'<span>🌱 první PR</span>'}</span>${v}${c?`<span class="pkg"><span class="clb"><i style="width:${p.toFixed(0)}%"></i></span><small>🎯 cíl ${kg(c.w)} do ${kr(c.d)}, ${zbyva(c,x)}</small></span>`:''}</${T}></li>`}
+  return`<li><${T} class="pk ${h.gc(x.b.g)}" ${x.k?`data-rk="${esc(x.k)}"`:''}><span class="pkh"><span class="x"><span class="rn">${esc(x.n)}</span><b class="num">${f(x.b.w)}<small>kg</small></b></span>${h.pic(ex(x.b))}</span><span class="pkc"><span class="num">📅 ${dm(x.b.d)}, ${pred(x.b.d)}</span>${x.z?`<span class="lep num">📈 +${f(x.z)} kg od ${kr(x.o)}</span>`:'<span>🌱 první PR</span>'}</span>${v}${c?`<span class="pkg"><span class="clb"><i style="width:${p.toFixed(0)}%"></i></span><small>🎯 cíl ${kg(c.w)} do ${kr(c.d)}, ${zbyva(c,x)}</small></span>`:''}</${T}></li>`}
 let vse=false;
 /* ---------- kamarádi ---------- */
 // Co odejde, když to člověk povolí: [název, partie, kresba, [[kg, datum]…]]
