@@ -160,6 +160,8 @@ function uCviku(e){
   if(h.hid('tp')||h.hid('rm'))return'';const p=nejl(e);
   if(p)return`<button class="prb ma" data-pra="ma"><span class="x">🏆 PR <b class="num">${kg(p.w)}</b><small>${dm(p.d)}, vyšší váha se zapíše sama</small></span><span class="dim">Historie</span></button>`;
   const b=nejtezsi(e);return b?`<button class="prb" data-pra="add">🏆 Přidat do PR<b class="num">${kg(b.w)}</b></button>`:'<p class="dim note">🏆 PR přidáš, až tu bude první váha.</p>'}
+// Z nabídky cviku: ukáže PR, nebo ho přidá; bez zapsané váhy se na ni zeptá
+const zMenu=e=>nejl(e)?klikCvik(e,'ma'):nejtezsi(e)?klikCvik(e,'add'):dlg({n:e.name.slice(0,60),g:e.group,p:h.fig(e)});
 function klikCvik(e,s){
   if(s==='ma'){const k=kl({n:e.name,g:e.group,p:h.fig(e)});return detail(k)}
   const b=nejtezsi(e),x={n:e.name.slice(0,60),g:e.group,p:h.fig(e)};if(!b||nejl(e))return;
@@ -211,5 +213,5 @@ function click(b){const s=b.dataset;
   if('rvse'in s){vse=!vse;const y=scrollY;screen();if(vse)scrollTo(0,y);return true}
   if(s.rday||s.rmon){if(s.rday)on=s.rday;else{mon=Math.max(0,mon+ +s.rmon);on=''}const y=scrollY;screen();scrollTo(0,y);return true}
   return false}
-return{maVykon,muj,zTreninku,zapis:(x,w,d)=>put('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{n:x.n,g:x.g,p:x.p,w,d}),klice:()=>groups().map(x=>x.k),poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
+return{maVykon,muj,zTreninku,zapis:(x,w,d)=>put('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{n:x.n,g:x.g,p:x.p,w,d}),klice:()=>groups().map(x=>x.k),poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,zMenu,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
 };
