@@ -2,7 +2,7 @@
    Skrytí nic nemaže: v telo/nastaveni je jen značka x_<část> = 1 a po zapnutí se zápisy zase ukážou. */
 const NASTAVENI=h=>{
 const{$,esc,f,isN,toast,put,putAll,telo,store}=h;
-const TABS=[['tl','Tréninky a cviky'],['tg','Tréninky'],['tp','Rekordy'],['tv','Tělo'],['tu','Úspěchy a kamarádi']];
+const TABS=[['tl','Cvičení'],['tg','Kalendář'],['tp','Rekordy'],['tv','Tělo'],['tu','Úspěchy a kamarádi']];
 const CO=[['s','Spánek','hodiny spánku a týdenní průměr'],['j','Jídlo a kalorie','snědené jídlo, makra a týdenní rada'],['a','Aktivita','kroky a sporty'],['i','InBody','skeny, svaly a tuk']];
 let tab='p';
 // Stejné ikony a barvy jako na dolní liště a na kartách v Těle
@@ -45,10 +45,10 @@ function privacy(){
 const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('us')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
 const looks=()=>`<p class="dim tsub">Co chceš vidět. Vypnuté se jen schová, zápisy zůstanou a po zapnutí se vrátí.</p>
   <section class="fbox"><h2>Záložky dole</h2>${TABS.map(([k,l])=>sw(k,l)).join('')}</section>
-  ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Trénincích a cvicích</h2>${sw('dnes','Dnes je na řadě','karta s dnešním tréninkem','data-nx',undefined,ofTab('tg'))}${sw('m','Moje tréninky','uložené sestavy cviků')}${sw('cv','Cviky','seznam všech cviků','data-nx',undefined,ofTab('tl'))}${sw('ob','Oblíbené cviky','hvězdičky a část na konci partií','data-nx',undefined,IC.r)}</section>`}
+  ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}Ve Cvičení</h2>${sw('dnes','Dnes je na řadě','karta s dnešním tréninkem','data-nx',undefined,ofTab('tg'))}${sw('m','Moje tréninky','uložené sestavy cviků')}${sw('cv','Cviky','seznam všech cviků','data-nx',undefined,ofTab('tl'))}${sw('ob','Oblíbené cviky','hvězdičky a část na konci partií','data-nx',undefined,IC.r)}</section>`}
   ${navigator.wakeLock?`<section class="fbox"><h2>Při tréninku</h2>${sw('dis','Displej nezhasne','svítí, dokud cvičíš, po 10 minutách bez dotyku zhasne','data-nx',undefined,IC.di)}</section>`:''}
   ${telo.hid('tp')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tp'),'hi ')}V Rekordech</h2>${telo.hid('ka')?'':sw('rk','Rekordy s kamarády','stupně vítězů, kdo zvedne víc','data-nx',undefined,ofTab('tu'))}${sw('rm','Moje PR','karty s mými maximy, cíle a kalendář','data-nx',undefined,ofTab('tp'))}</section>`}
-  ${telo.hid('tg')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tg'),'hi ')}V Trénincích</h2>${sw('ts','Souhrn','zlepšení, rekordy a grafy')}${sw('kal','Kalendář','přehled měsíce a plán tréninků','data-nx',undefined,ofTab('tg'))}</section>`}
+  ${telo.hid('tg')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tg'),'hi ')}V Kalendáři</h2>${sw('ts','Souhrn','zlepšení, rekordy a grafy')}${sw('kal','Přehled měsíce','kalendář se zápisy a plán tréninků','data-nx',undefined,ofTab('tg'))}</section>`}
   ${telo.hid('tv')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tv'),'hi ')}V Těle</h2>${CO.map(x=>sw(...x)).join('')}</section>`}
   ${telo.hid('tu')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tu'),'hi ')}V Úspěších a kamarádech</h2>${sw('us','Úspěchy','level, XP, série a odznaky','data-nx',undefined,IC.o)}${SLUZBA.on()?sw('ka','Kamarádi','žebříčky, pozvánky, výzvy a společné rekordy','data-nx',undefined,IC.z)+`<p class="dim note">${telo.hid('ka')?'Kamarádi jsou schovaní a nic nového se jim neposílá. Pořád ale vidí, co viděli naposled. Chceš zmizet úplně? Zapni je a v Kamarádech dole dej Vypnout a smazat ze služby.':'Když kamarády vypneš, jen se schovají a přestanou dostávat nové výsledky. O nikoho nepřijdeš, po zapnutí je všechno zpátky.'}</p>`:''}</section>`}
   ${upo().replace('Co ti má chodit','Upozornění')}`;

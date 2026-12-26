@@ -7,7 +7,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const NOVE=[
   ['26. 12. 2026',[
     'Při tréninku nezhasne displej. Vypneš to v Nastavení, Zobrazení.',
-    'Tréninky a cviky jsou přehlednější: nahoře je jeden přepínač Tréninky, Moje cviky, Knihovna. Oblíbené jsou na konci partií a Push, Pull, Legs pod tlačítkem Filtr.',
+    'Záložky dole mají nové názvy a kreslené ikonky: Tréninky a cviky jsou teď Cvičení, Tréninky jsou Kalendář. Čárové ikonky vrátíš v Nastavení, Uživatelské rozhraní.',
+    'Cvičení je přehlednější: nahoře je jeden přepínač Tréninky, Moje cviky, Knihovna. Oblíbené jsou na konci partií a Push, Pull, Legs pod tlačítkem Filtr.',
     'Karta Dnes je na řadě je malá a má rovnou tlačítko Začít. Šipkou ji rozbalíš.',
     'V Nastavení, Zobrazení jde vypnout jen Kamarádi, nebo jen Úspěchy.',
     'V Uživatelském rozhraní má vlastní barvu každá záložka dole a taky karta Dnes je na řadě.',
@@ -84,9 +85,9 @@ const L=[
     'Na datum naplánuješ jeden konkrétní den a ten má vždycky přednost. Po týdnech se opakuje, dokud ho nezměníš.',
     'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
-    'V Trénincích je kalendář se zápisy a v Souhrnu zlepšení za měsíc a grafy.']],
+    'V Kalendáři jsou zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy.']],
   ['🏆','Zadej svoje PR','rekordy',[
-    ['Otevři <b>Rekordy</b>.',()=>mob(0,[hl('Tréninky a cviky'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],2)],
+    ['Otevři <b>Rekordy</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],2)],
     ['Dej <b>+ Přidat PR</b>.',()=>mob(2,[hl('Rekordy'),T(zl('+ Přidat PR')),seg(['S kamarády','Moje PR'],1)])],
     ['Vyber cvik, napiš <b>kila</b> a <b>den</b>.',()=>mob(-1,[hl('🏆 Nový PR'),rad('Bench press','›'),pole('kg','90'),pole('','12. 12.'),T(btn('Uložit'))])],
     ['Dál se hlídá <b>samo</b>. Zvedneš víc a PR se přepíše.',()=>mob(2,[z('mk-c g2 mk-pr',FIG.svg('bench',.8),'<b>Bench press</b>','<strong>92,5 kg</strong>','<small>📅 dnes</small>'),z('mk-l','▲ +2,5 kg')])]],[
@@ -111,7 +112,7 @@ const L=[
     'Bench, dřep a mrtvý tah mají stupně vítězů pořád. Ostatní cviky, kde máš PR, jsou pod nimi sbalené.',
     'Co zadáš v Moje PR, je hned i tady, a naopak.']],
   ['⚖️','Hlídej váhu a spánek','vaha',[
-    ['Otevři <b>Tělo</b>.',()=>mob(0,[hl('Tréninky a cviky'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],3)],
+    ['Otevři <b>Tělo</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],3)],
     ['Zapiš <b>ranní váhu</b> a dej Uložit.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],0),tx('Ranní váha'),z('mk-w','<span>−</span>','<b>75,0</b>','<span>+</span>'),T(btn('Uložit'))])],
     ['Klepni, <b>kolik jsi spal</b>.',()=>mob(3,[tx('Spánek'),z('mk-q','<span>6</span>','<span>7</span>',T('<span>8</span>'),'<span>9</span>'),z('mk-sp',...[60,78,52,84,72].map(v=>`<i class="${v>=70?'ok':''}" style="height:${v*.6}px"></i>`),'<em></em>')])]],[
     'Spánek od 7 hodin je zelený, kratší červený. Modrá čára je průměr týdne.',
@@ -135,7 +136,7 @@ const L=[
     'Které chceš, vybereš dole v Upozorněních nebo v Nastavení, Zobrazení.']],
   ['🎛️','Schovej, co nechceš','',[
     ['Nahoře v Nastavení otevři <b>Zobrazení</b>.',()=>mob(5,[hl('Nastavení'),seg(['Profil','Zobrazení','Ostatní'],0,1)])],
-    ['<b>Vypni</b>, co nepoužíváš.',()=>mob(5,[z('mk-r','<b>Rekordy</b>','<u class="on"></u>'),z('mk-r','<b>Tělo</b>',T('<u></u>')),z('mk-r','<b>Kalendář</b>','<u class="on"></u>')])]],[
+    ['<b>Vypni</b>, co nepoužíváš.',()=>mob(5,[z('mk-r','<b>Rekordy</b>','<u class="on"></u>'),z('mk-r','<b>Tělo</b>',T('<u></u>')),z('mk-r','<b>Přehled měsíce</b>','<u class="on"></u>')])]],[
     'Zápisy zůstanou a po zapnutí se vrátí.',
     'Úspěchy a Kamarády jde vypnout každé zvlášť. Bez kamarádů zmizí i Rekordy s kamarády, pozvánky a jejich upozornění.',
     'Když kamarády vypneš, nic nového se jim neposílá, ale dál vidí, co viděli naposled. Úplně zmizíš v Kamarádech dole přes Vypnout a smazat ze služby.','Šipkou u nadpisu část jen sbalíš.']],
