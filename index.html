@@ -531,8 +531,8 @@ const longDay=d=>{const t=datum(asDate(d),{weekday:'long',day:'numeric',month:'l
 const cviku=n=>pl(n,'cvik','cviky','cviků');
 const named=x=>{const l=casti(x).length?dily(x):null,n=l?l.map(q=>q.n).join(' a '):denNazev(x);return n?n+', ':''};
 function daySum(){const s=sessions(),t=s.find(x=>x.d===today());if(!t&&rests().includes(today()))return'Dnes odpočíváš.';
-  if(t)return`Dnes máš ${named(t)}${cviku(t.items.length)}, zlepšení u ${count(t.items,'up')}.`;
-  return s[0]?`Poslední trénink ${day(s[0].d)}: ${named(s[0])}${cviku(s[0].items.length)}, zlepšení u ${count(s[0].items,'up')}.`:exs.length?'Klepni na cvik a zapiš první trénink.':'Tady budou tvoje cviky a tréninky.'}
+  if(t)return`Dnes máš ${esc(named(t))}${cviku(t.items.length)}, zlepšení u ${count(t.items,'up')}.`;
+  return s[0]?`Poslední trénink ${day(s[0].d)}: ${esc(named(s[0]))}${cviku(s[0].items.length)}, zlepšení u ${count(s[0].items,'up')}.`:exs.length?'Klepni na cvik a zapiš první trénink.':'Tady budou tvoje cviky a tréninky.'}
 // Rest day: telo/rest, log podle data. Když je v ten den zapsaný cvik, platí trénink.
 // Budoucí dny jsou jen naplánované: rests() je vrací až s parametrem true.
 // Stálý den volna z rozpisu týdne se počítá sám, false v telo/rest ho pro jeden den zruší.
@@ -962,13 +962,13 @@ function planScreen(id){
   if(E&&E.id===id){if(view().s)return editScreen();if(!planBy(id))return go('sablona-'+id)}
   const p=planBy(id);if(!p&&!teloIn){$('#app').innerHTML='<header><div class="in"><h1>Můj trénink</h1><p class="sub">Načítám…</p></div></header>';return}if(!p)return go('cviky');if(view().s)return sabScreen(p);
   const B0=zaklad(p),doneT=doneP(p),a=exOf(p),n=a.filter(doneT).length,nx=a.find(ex=>!doneT(ex)),tx=todayX(p),bz=!den&&mereni.stav()?.id===p.id,vse=n>0&&n===tx.length,konci=vse&&!den&&store.get('chvala','')!==today(),kos=(x,ex)=>`<button class="swap" data-dpr="${esc(x)}" aria-label="${DNES()} odebrat: ${esc(ex.name)}">${KOS}</button>`;
-  $('#app').innerHTML=`<header><div class="in"><div class="row"><h1 class="x">${esc(denNaz(p))}</h1><button data-npd>Změnit název</button></div><p class="sub">${!B0.length&&!tx.length?'Zatím bez cviků.':!tx.length?'Dnes nemáš žádný cvik.':n===tx.length?'Hotovo, máš odcvičeno všechno.'+(bz?' Trénink ukončíš dole.':''):`${den?'Zapsáno':'Dnes hotovo'} ${n} z ${tx.length}`}</p><div class="bar">${tx.map(x=>`<i class="${typeof x==='string'&&byId(x)&&doneT(byId(x))?'on':''}"></i>`).join('')}</div></div></header>
+  $('#app').innerHTML=`<header><div class="in"><div class="row"><h1 class="x">${esc(denNaz(p))}</h1><button data-npd>Změnit název</button></div><p class="sub">${!B0.length&&!tx.length?'Zatím bez cviků.':!tx.length?`${DNES()} nemáš žádný cvik.`:n===tx.length?'Hotovo, máš odcvičeno všechno.'+(bz?' Trénink ukončíš dole.':''):`${den?'Zapsáno':'Dnes hotovo'} ${n} z ${tx.length}`}</p><div class="bar">${tx.map(x=>`<i class="${typeof x==='string'&&byId(x)&&doneT(byId(x))?'on':''}"></i>`).join('')}</div></div></header>
   <main class="in">${tx.length&&n<tx.length&&!den&&mereni.zap()&&!mereni.bezi()&&!mereni.min(today(),p.id)?`<button class="go tsave" data-zac="${esc(p.id)}">Začít trénink</button>`:''}<ul class="plan-l">${B0.map((x,i)=>{
     if(typeof x!=='string')return askLi(x,i);
-    const o=byId(x);if(!o)return'';const w=swapOf(p,x),ex=w?byId(w):o,sw=`<button class="swap" data-swap="${esc(x)}" aria-label="Dnes vyměnit nebo vynechat: ${esc(ex.name)}">${SWAP}</button>`;
+    const o=byId(x);if(!o)return'';const w=swapOf(p,x),ex=w?byId(w):o,sw=`<button class="swap" data-swap="${esc(x)}" aria-label="${DNES()} vyměnit nebo vynechat: ${esc(ex.name)}">${SWAP}</button>`;
     if(w===0)return`<li class="skip" data-i="${i}"><button class="ex" data-swap="${esc(x)}">${mini(o)}<span class="x"><b>${esc(o.name)}</b><small>${DNES()} odebráno</small></span></button><button class="bare" data-dzp="${esc(x)}" aria-label="Vrátit: ${esc(o.name)}">Vrátit</button></li>`;
     const d=doneT(ex);
-    return`<li class="${d?'ok':ex===nx?'nx':''}" data-i="${i}"><button class="ex" data-go="cvik-${esc(ex.id)}">${mini(ex)}<span class="x"><b>${esc(ex.name)}</b>${d?'<small>Hotovo</small>':drafts[ex.id]?'<small>Rozepsáno</small>':ex===nx?'<small>Teď na řadě</small>':''}${w?`<small class="dim">Dnes místo: ${esc(o.name)}</small>`:''}</span>${d?'<span class="tick" aria-hidden="true">✓</span>':''}</button>${d?'':sw}${kos(x,ex)}</li>`}).join('')}${navic(p).map(x=>{const ex=byId(x),d=doneT(ex);return`<li class="${d?'ok':ex===nx?'nx':''}"><button class="ex" data-go="cvik-${esc(x)}">${mini(ex)}<span class="x"><b>${esc(ex.name)}</b>${d?'<small>Hotovo</small>':drafts[x]?'<small>Rozepsáno</small>':ex===nx?'<small>Teď na řadě</small>':''}<small class="dim">Jen ${den?'ten den':'dnes'}</small></span>${d?'<span class="tick" aria-hidden="true">✓</span>':''}</button>${kos(x,ex)}</li>`}).join('')}</ul>
+    return`<li class="${d?'ok':ex===nx?'nx':''}" data-i="${i}"><button class="ex" data-go="cvik-${esc(ex.id)}">${mini(ex)}<span class="x"><b>${esc(ex.name)}</b>${d?'<small>Hotovo</small>':drafts[ex.id]?'<small>Rozepsáno</small>':ex===nx?'<small>Teď na řadě</small>':''}${w?`<small class="dim">${DNES()} místo: ${esc(o.name)}</small>`:''}</span>${d?'<span class="tick" aria-hidden="true">✓</span>':''}</button>${d?'':sw}${kos(x,ex)}</li>`}).join('')}${navic(p).map(x=>{const ex=byId(x),d=doneT(ex);return`<li class="${d?'ok':ex===nx?'nx':''}"><button class="ex" data-go="cvik-${esc(x)}">${mini(ex)}<span class="x"><b>${esc(ex.name)}</b>${d?'<small>Hotovo</small>':drafts[x]?'<small>Rozepsáno</small>':ex===nx?'<small>Teď na řadě</small>':''}<small class="dim">Jen ${den?'ten den':'dnes'}</small></span>${d?'<span class="tick" aria-hidden="true">✓</span>':''}</button>${kos(x,ex)}</li>`}).join('')}</ul>
   ${bz?`<button class="go tsave mkon" data-shr="${today()}">Ukončit trénink</button>`:''}<button class="tsave plus" data-dplus>+ Přidat cvik</button><p class="dim note">Co tu přidáš, vyměníš šipkami, odebereš košem nebo přetáhneš, platí jen pro ${den?'ten den':'dnešek'}. Šablona zůstane, jak je. Cvik se odškrtne sám, když ho uložíš.</p>${n&&!bz?`<button class="${vse?'go ':''}tsave ${konci?'mkon':''}" data-shr="${wd()}" data-dil="${esc(p.id)}">${konci?'Ukončit trénink':vse?'Shrnutí tréninku':'Skončit a ukázat shrnutí'}</button>`:''}${idsEx(p.x).length&&kam.on()?'<button class="tsave" data-zvi><span class="hrt">♥</span> Cvičit s kamarádem</button>':''}<button class="bare" data-go="sablona-${esc(p.id)}">Upravit šablonu ${esc(p.n)}</button></main>`;
 }
 const SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg>';
@@ -976,17 +976,17 @@ let swapP='',swapX='';
 const KOS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',DNES=()=>den?'Ten den':'Dnes';
 // Odebere cvik jen z tohohle dne. Když už je hotový, smaže se i jeho zápis z toho dne.
 function dnesPryc(pid,x){
-  const p=planBy(pid);if(!p)return;const d=wd(),old=structuredClone(swaps()[pid]||{}),plus=!zaklad(p).includes(x),id=plus?x:swapOf(p,x)||x,odj=telo.raw('odjete')[d],i=byId(id)&&hotP(p,byId(id)),jinde=(odj?.x?.[id]||[]).filter(q=>q!==pid&&planBy(q)),e=i&&!jinde.length?entries(byId(id)).find(q=>q.d===d):null;
+  const p=planBy(pid);if(!p)return;const d=wd(),old=structuredClone(swaps()[pid]||{}),plus=!zaklad(p).includes(x),id=plus?x:swapOf(p,x)||x,odj=telo.raw('odjete')[d],cas=telo.raw('casy')[d]||null,i=byId(id)&&hotP(p,byId(id)),jinde=(odj?.x?.[id]||[]).filter(q=>q!==pid&&planBy(q)),e=i&&!jinde.length?entries(byId(id)).find(q=>q.d===d):null;
   // Zapsaný i v jiném tréninku: zápis zůstane, jen už se nepočítá tady
   if(i&&jinde.length)put('telo-odjete',d,{...odj,x:{...odj.x,[id]:jinde}});
   if(plus)setDnes(pid,{...old,'+':(old['+']||[]).filter(q=>q!==x)});else setSwap(pid,x,0);
-  if(e){if(drafts[id]?.orig===d){delete drafts[id];store.set('drafts',drafts)}put(id,d,null)}
-  refresh(true);toast(`${DNES()} odebráno${e?' i se zápisem':''}: ${byId(id)?.name||''}`,()=>{if(wd()===d)setDnes(pid,old);if(e)put(id,d,{s:e.s,n:e.n});if(i&&jinde.length)put('telo-odjete',d,odj);refresh(true)})}
+  if(e){if(drafts[id]?.orig===d){delete drafts[id];store.set('drafts',drafts)}putAll([...delkaPo(d,[id]),[id,d,null]])}
+  refresh(true);toast(`${DNES()} odebráno${e?' i se zápisem':''}: ${byId(id)?.name||''}`,()=>{if(wd()===d)setDnes(pid,old);if(e)putAll([[id,d,{s:e.s,n:e.n}],['telo-casy',d,cas]]);if(i&&jinde.length)put('telo-odjete',d,odj);refresh(true)})}
 function swapDlg(pid,x){
   const p=planBy(pid),o=byId(x),w=swapOf(p,x);swapP=pid;swapX=x;
-  $('#wdlg').innerHTML=`<h2 id="w-t">Dnes místo ${esc(o.name)}</h2><p class="dim note">Platí jen pro dnešek. Trénink ${esc(p.n)} zůstane, jak je.</p>
+  $('#wdlg').innerHTML=`<h2 id="w-t">${DNES()} místo ${esc(o.name)}</h2><p class="dim note">Platí jen pro ${den?'ten den':'dnešek'}. Trénink ${esc(p.n)} zůstane, jak je.</p>
   ${w!==undefined?`<button class="go tsave" data-w="back">Vrátit ${esc(o.name)}</button>`:''}
-  <div class="row" style="margin-top:12px"><button class="x" data-w="no">Zavřít</button>${w===0?'':'<button class="x" data-w="skip">Dnes odebrat</button>'}</div>
+  <div class="row" style="margin-top:12px"><button class="x" data-w="no">Zavřít</button>${w===0?'':`<button class="x" data-w="skip">${DNES()} odebrat</button>`}</div>
   <h3>Vyber náhradu</h3><input id="w-q" type="search" placeholder="Hledat jiný cvik" aria-label="Hledat jiný cvik" style="margin-top:8px"><div id="w-g"></div><ul id="w-l"></ul>`;wst={c:visible().length>1?'m':'k',g:o.group};
   swapList();$('#wdlg').showModal();$('#w-t').tabIndex=-1;$('#w-t').focus();$('#wdlg').scrollTop=0;
 }
@@ -1004,7 +1004,7 @@ $('#wdlg').addEventListener('click',async e=>{const c=e.target.closest('button')
   const pid=swapP,x=swapX;if(w.startsWith('k:')){try{w=(await addKat([w.slice(2)]))[0]}catch{return toast(NOSPACE)}}
   if(byId(w)?.hidden)try{await odkryj([w])}catch{return toast(NOSPACE)}
   const old=swapOf(planBy(pid),x);setSwap(pid,x,w==='back'?undefined:w==='skip'?0:w);refresh(true);
-  toast(w==='back'?'Vráceno':w==='skip'?'Dnes odebráno':'Dnes vyměněno',()=>{setSwap(pid,x,old);refresh(true)})});
+  toast(w==='back'?'Vráceno':DNES()+(w==='skip'?' odebráno':' vyměněno'),()=>{setSwap(pid,x,old);refresh(true)})});
 // Výběr druhu; název doplní sám (Upper A, další Upper B), dokud si ho člověk nenapíše po svém
 const typBarva=()=>{const n=planTyp(E).n,k=kc(n),el=$('#p-bv');if(el)el.innerHTML=/^k\d$/.test(k)?`<button class="bare" data-bvo="${k}" style="padding-inline:0">Změnit barvu: ${esc(n)}</button>`:''};
 const typChips=()=>{const t=planTyp(E).n;return typy().map(n=>`<button data-ptyp="${esc(n)}" class="${kc(n)}" aria-pressed="${n===t||n==='Legs'&&t==='Nohy'}">${n==='Mix'?'Jiný':esc(n)}</button>`).join('')};
@@ -1144,16 +1144,16 @@ function sumScreen(){
   const row=x=>`<li><button class="ex" data-go="cvik-${esc(x.ex.id)}"><span class="mini ${gc(x.ex.group)}">${pic(x.ex,.8)}</span><span class="x"><b>${esc(x.ex.name)}</b><small class="num">${esc(x.c?setList(x.prev,x.cur)||'stejná váha i opakování':setsText(x.cur))}</small>${x.rec?`<small class="num mrec">★ Rekord ${esc(setT(x.rec))}</small>`:''}${x.st&&x.c?.k==='up'?'<small style="display:block">Teď třikrát bez zlepšení</small>':''}</span>${tag(x.c)}</button></li>`;
   const sek=(t,l)=>KARTA('su:'+plain(t),sec(t,l),cviku(l.length)),sec=(t,l)=>l.length?`<h2>${t}</h2><ul>${l.map(row).join('')}</ul>`:'';
   const month=()=>{const{up,rec,stay,recs}=M,TOPN=5,b=up[0];
-    const lead=few?`V tomhle měsíci ${word(T.days.length,'je','jsou','je')} jen ${pl(T.days.length,'trénink','tréninky','tréninků')}, na hodnocení je to málo.`
+    const lead=few?`V tomhle měsíci ${word(treninku(T.days),'je','jsou','je')} jen ${pl(treninku(T.days),'trénink','tréninky','tréninků')}, na hodnocení je to málo.`
       :[b&&`Nejvíc ses posunul u cviku ${b.ex.name} (${b.c.short}).`,recs&&`Máš ${pl(recs,'nový rekord','nové rekordy','nových rekordů')}.`,stay.length&&`${pl(stay.length,'cvik stojí','cviky stojí','cviků stojí')} na místě.`].filter(Boolean).join(' ');
-    return[o?KARTA('su:ohled',ohlednuti.karta(g.a.slice(0,7),T,P,M),pl(T.days.length,'trénink','tréninky','tréninků')):lead?`<p class="mlead">${esc(lead)}</p>`:'',`${KARTA('su:nejvetsi',`${sec('Největší zlepšení',up.slice(0,TOPN))}${up.length>TOPN?`<details><summary>${pl(up.length-TOPN,'další zlepšený cvik','další zlepšené cviky','dalších zlepšených cviků')}</summary><ul>${up.slice(TOPN).map(row).join('')}</ul></details>`:''}${up.length>1?'<p class="dim note">Nahoře jsou cviky, které se posunuly nejvíc vzhledem ke své váze.</p>':''}`,up[0]?up[0].ex.name:'')}
+    return[o?KARTA('su:ohled',ohlednuti.karta(g.a.slice(0,7),T,P,M),pl(treninku(T.days),'trénink','tréninky','tréninků')):lead?`<p class="mlead">${esc(lead)}</p>`:'',`${KARTA('su:nejvetsi',`${sec('Největší zlepšení',up.slice(0,TOPN))}${up.length>TOPN?`<details><summary>${pl(up.length-TOPN,'další zlepšený cvik','další zlepšené cviky','dalších zlepšených cviků')}</summary><ul>${up.slice(TOPN).map(row).join('')}</ul></details>`:''}${up.length>1?'<p class="dim note">Nahoře jsou cviky, které se posunuly nejvíc vzhledem ke své váze.</p>':''}`,up[0]?up[0].ex.name:'')}
     ${sek('Další rekordy',rec)}${KARTA('su:stoji',stay.length?sec('Stojí na místě',stay)+'<p class="dim note">Třikrát po sobě bez zlepšení. Zkus lehčí trénink nebo na čas jiný cvik.</p>':'',cviku(stay.length))}`]};
   const by=k=>G.filter(x=>(k?x.c?.k===k:!x.c)&&!M?.used.has(x.ex.id)),mx=Math.max(1,...Object.values(T?.by||{}));
   let cal='';
   const rs=new Set(rests(true)),rn=g?rests().filter(d=>d>=g.a&&d<=g.b).length:0;
   if(g?.from){const dn=new Map(T.days.map(x=>[x.d,x.items.length])),lead=(g.from.getDay()+6)%7,len=p==='w'?7:new Date(g.from.getFullYear(),g.from.getMonth()+1,0).getDate();
     if(p==='w')cal=`<h2>Kdy jsi cvičil</h2><ul class="days">${Array.from({length:7},(_,i)=>{const d=shift(g.from,i),k=key(d),x=T.days.find(y=>y.d===k),u=x?count(x.items,'up'):0;
-      return`<li class="${x?'on':rs.has(k)?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}"><b>${cap(d.toLocaleDateString('cs-CZ',{weekday:'long'}))} <span class="num">${d.getDate()}. ${d.getMonth()+1}.</span></b><span>${x?named(x)+cviku(x.items.length)+sDelkou(k)+(u?', zlepšení u '+u:''):`<button data-rest="${k}" aria-pressed="${rs.has(k)}">${k>today()?rs.has(k)?'Naplánovaný rest day, zrušit':'Naplánovat rest day':rs.has(k)?'Rest day, zrušit':'Označit rest day'}</button>`}</span></li>`}).join('')}</ul>`;
+      return`<li class="${x?'on':rs.has(k)?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}"><b>${cap(d.toLocaleDateString('cs-CZ',{weekday:'long'}))} <span class="num">${d.getDate()}. ${d.getMonth()+1}.</span></b><span>${x?esc(named(x))+cviku(x.items.length)+sDelkou(k)+(u?', zlepšení u '+u:''):`<button data-rest="${k}" aria-pressed="${rs.has(k)}">${k>today()?rs.has(k)?'Naplánovaný rest day, zrušit':'Naplánovat rest day':rs.has(k)?'Rest day, zrušit':'Označit rest day'}</button>`}</span></li>`}).join('')}</ul>`;
     else cal=`<h2>Kdy jsi cvičil</h2><div class="cal">${['Po','Út','St','Čt','Pá','So','Ne'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat(lead)}${Array.from({length:len},(_,i)=>{const d=shift(g.from,i),k=key(d);const c=`num ${dn.has(k)?'on':rs.has(k)?'rest'+(k>today()?' fut':''):''} ${k===today()?'now':''}`;return dn.has(k)?`<b class="${c}">${d.getDate()}</b>`:`<button class="${c}" data-rest="${k}" aria-pressed="${rs.has(k)}" aria-label="${d.getDate()}. ${d.getMonth()+1}. rest day">${d.getDate()}</button>`}).join('')}</div><div class="leg cl"><span><i class="on"></i>trénink</span><span><i class="rest"></i>rest day</span>${o?'':'<span><i class="dn btn"></i>dnes</span>'}</div><p class="dim note">Klepnutím na den bez tréninku ho označíš jako rest day, dalším klepnutím to zrušíš. Jde to i dopředu, naplánovaný den má jen obrys.</p>`}
   const cm=T&&mereni.prumer(T.days.map(x=>x.d)),cp=P&&mereni.prumer(P.days.map(x=>x.d)),cas=!cm?[]:p==='t'?[[mereni.txt(cm.s),cm.n>1?'délka tréninků':'délka tréninku','']]:[[mereni.txt(cm.s),'cvičení celkem',cp?was(mereni.txt(cp.s)):''],[mereni.txt(cm.m),'průměrný trénink',cp?was(mereni.txt(cp.m)):'']];
   const ML=M&&month();
@@ -1277,7 +1277,7 @@ function save(){
   put(id,d,{s:e.s,n:D.note.trim()});if(d===today())mereni.akt();delete drafts[id];store.set('drafts',drafts);
   const pr=d===wd()&&record(ex,{d,s:e.s});
   // Trénink se nikdy neukončí sám, jen tlačítkem. Po uložení rovnou zpátky, odkud se cvik otevřel. Hláška až po překreslení, jinak by ji schovalo.
-  const pb=planBy(zTren())||null,bz=d===today()&&mereni.stav()?.p,z=pb||(bz&&(todayX(bz).includes(id)||mereni.min(today())&&!mereni.min(today(),bz.id))?bz:null),odj=telo.raw('odjete')[d]||null;
+  const pb=planBy(zTren())||null,bz=d===today()&&mereni.stav()?.p,z=pb||(bz&&(todayX(bz).includes(id)||!was&&mereni.min(today())&&!mereni.min(today(),bz.id))?bz:null),odj=telo.raw('odjete')[d]||null;
   if(z){put('telo-odjete',d,puvod(d,id,z,drive));if(d===wd()&&!swaps()[z.id]?.['#'])setDnes(z.id,swaps()[z.id]||{})}
   const all=pb&&!was&&todayX(pb).length>0&&todayX(pb).every(x=>typeof x==='string'&&byId(x)&&(x===id||hotP(pb,byId(x))));
   const sl=telo.hid('tp')?null:rekordy.poTreninku(byId(id),d,pr0);
@@ -1285,6 +1285,8 @@ function save(){
   go(pb?'trenink-'+pb.id:backTo);if(sl)return void setTimeout(()=>slava(sl,null,hl),80);if(hl.length)return void setTimeout(()=>gratulace(hl,null),80);setTimeout(()=>toast('Uloženo'+(pr?': nový rekord':c?': '+(c.k==='same'?'stejné jako minule':c.k==='up'?'zlepšení '+c.short:'slabší '+c.short):'')+(all?'. Všechno hotové, trénink ukončíš dole.':''),()=>{put(id,d,was?{s:was.s,n:was.n}:null);if(z)put('telo-odjete',d,odj);if(moved)put(id,orig,{s:moved.s,n:moved.n});refresh(true)}),60);
 }
 // Smaže zápisy z přehledu tréninků, tabulkové hodnoty zůstávají
+// Se zápisem, který byl v tréninku poslední, zmizí i jeho délka
+function delkaPo(d,ids){const x=denX(d);if(!x||!telo.raw('casy')[d])return[];const L=dily(x),p=L.filter(l=>l.items.every(y=>ids.includes(y.ex.id))).map(l=>l.id);return p.length?[['telo-casy',d,p.length===L.length?null:mereni.bez(d,p)]]:[]}
 // pid: maže se jeden z víc tréninků toho dne. Cvik, který patří i jinému, zůstane jemu. S tréninkem zmizí i jeho délka.
 function removeLogs(d,ids,pid){
   const x=denX(d),L=x?dily(x):[],o=telo.raw('odjete')[d]||null,c=telo.raw('casy')[d]||null,vic=L.length>1,W=[],spol=vic&&pid!==undefined?ids.filter(id=>maj(x,id).some(q=>q!==pid&&L.some(l=>l.id===q))):[];
@@ -1480,7 +1482,7 @@ $('#app').addEventListener('click',ev=>{
   if(s.rmday){const ids=dilX(s.rmday,s.dil)?.items.map(x=>x.ex.id)||[];
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Opravdu smazat ${cviku(ids.length)}? Klepni znovu`;return}
     return removeLogs(s.rmday,ids,s.dil||'')}
-  if(s.del){const id=X,e=entries(byId(id)).find(x=>x.d===s.del);put(id,s.del,null);if(drafts[id]?.orig===s.del){delete drafts[id];store.set('drafts',drafts)}exScreen(byId(id));toast('Zápis smazán',()=>{put(id,s.del,{s:e.s,n:e.n});refresh(true)})}
+  if(s.del){const id=X,e=entries(byId(id)).find(x=>x.d===s.del),cas=telo.raw('casy')[s.del]||null;putAll([...delkaPo(s.del,[id]),[id,s.del,null]]);if(drafts[id]?.orig===s.del){delete drafts[id];store.set('drafts',drafts)}exScreen(byId(id));toast('Zápis smazán',()=>{putAll([[id,s.del,{s:e.s,n:e.n}],['telo-casy',s.del,cas]]);refresh(true)})}
 });
 function syncW(){for(let i=0;i<D.r.length;i++){if($('#w'+i))$('#w'+i).value=D.w[i];if($('#v'+i))$('#v'+i).value=D.w[i]}}
 // Klepnout jde na celý řádek s nadpisem, nejen na šipku
@@ -1517,7 +1519,7 @@ const mereni=MERENI({stav:merStav,cviku:n=>cviku(n),go:x=>go(x),dnes:d=>(session
   // jiny: ke kterému jinému tréninku patří, co je ten den zapsané. ma: jestli má běžící trénink něco zapsané sám, zápisy jiného tréninku z toho dne se nepočítají.
   jiny:(d,p)=>{const x=denX(d);return x?dilId(x).find(q=>q!==p)??null:null},ma:B=>{const x=denX(B.d),t=merStav(B);return!!x&&(!t.id||t.h>0||x.items.some(y=>maj(x,y.ex.id).includes(t.id))||!telo.raw('casy')[B.d]&&x.items.some(y=>!maj(x,y.ex.id).length))},konec:(d,p)=>setTimeout(()=>konec(d,p),60),redraw:()=>{const y=scrollY;refresh(true);scrollTo(0,y)}});
 
-const prehled=PREHLED({$,esc,f,isN,pl,word,today,asDate,key,shift,store,telo,GROUPS,gc,pic,record,totals,entries,exs:()=>exs,mereni:()=>mereni});
+const prehled=PREHLED({treninku:s=>treninku(s),$,esc,f,isN,pl,word,today,asDate,key,shift,store,telo,GROUPS,gc,pic,record,totals,entries,exs:()=>exs,mereni:()=>mereni});
 // Co smí vidět kamarádi, když to člověk povolí: poslední zápis a nejlepší série cviků, váha, jídlo, InBody. Poznámky nikdy.
 const dny28=()=>{const a=key(shift(asDate(today()),-27)),z=x=>isN(x)?x:null;return[...sessions().filter(x=>x.d>=a&&x.d<=today()).map(x=>{const t=denTag(x);return[x.d,t.t||'Trénink',t.c,x.items.slice(0,30).map(({ex,e})=>[ex.name.slice(0,60),e.s.filter(q=>q&&(isN(q.w)||isN(q.r))).map(q=>[z(q.w),z(q.r)])]),...(mereni.min(x.d)?[mereni.min(x.d)]:[])]}),...rests().filter(d=>d>=a).map(d=>[d,'Volno','r'])]};
 const plan14=()=>{const on=new Set(sessions().map(x=>x.d));return Array.from({length:15},(_,i)=>key(shift(asDate(today()),i))).filter(d=>!on.has(d)).map(d=>{const v=dayVal(d),p=planVal(v);return v==='r'?[d,'Volno','r']:p&&[d,p.n.slice(0,40),p.c,p.p?idsEx(p.p.x).slice(0,30).map(ex=>[ex.name.slice(0,60)]):[]]}).filter(Boolean)};
@@ -1538,7 +1540,7 @@ const podleNazvu=n=>{const q=plain(n.trim()),k=[...KAT.values()].find(x=>plain(x
 const kam=KAMARADI({zed:()=>zed,podnety:()=>podnety,delka:m=>mereni.txt(m),podleNazvu,serie,plain,mini:x=>mini(x),privedl:()=>privedl,vyzvy:()=>vyzvy,pozvani:()=>pozvani,rekordy,zab,sr,upoOff:()=>upo.off('uk'),upo:(...l)=>upo.add(...l),ik:k=>ik(k),sdilene,GROUPS,foto:profil.foto,face:profil.face,av:n=>profil.av(undefined,n),rank:l=>uspechy.rank(l),jmeno,$,esc,f,pl,today,asDate,key,shift,store,telo,put,flush,toast,go:x=>go(x),me:()=>uspechy.me(),redraw:force=>{if(!exs||shown==='land'||!['ach','list','upo','rek'].includes(view().v)||$('dialog[open]')||!force&&kam.typing())return;bar();if(view().v==='upo')return upo.screen();if(view().v==='rek')return rekordy.redraw();if(friends()){const y=scrollY;uspechy.screen();scrollTo(0,y)}else{const n=$('nav.main');if(n)n.outerHTML=nav(view().v);const z=$('#zve');if(z&&!q)z.innerHTML=kam.zve()}},spolu:(d,u,n)=>{const o=telo.raw('spolu')[d];if(!o?.[u])put('telo-spolu',d,{...(o||{}),[u]:n})},prijmi});
 const friends=()=>view().v==='ach'&&kam.on()&&(location.hash.startsWith('#kamaradi')||telo.hid('us'));
 // Dnešní trénink podle plánu, dokud není odcvičený
-const ohlednuti=OHLEDNUTI({esc,f,pl,store,today,asDate,key,setT,hid:k=>telo.hid(k),raw:k=>telo.raw(k),dny:()=>sessions().map(x=>x.d),upo:(...l)=>upo.add(...l)});
+const ohlednuti=OHLEDNUTI({esc,f,pl,store,today,asDate,key,setT,hid:k=>telo.hid(k),raw:k=>telo.raw(k),treninku:s=>treninku(s),dny:()=>sessions().flatMap(x=>Array(treninku([x])).fill(x.d)),upo:(...l)=>upo.add(...l)});
 // Po načtení i po návratu do aplikace v novém dni, až jsou v paměti cviky i ostatní zápisy
 const ohl=()=>setTimeout(()=>{if(exs&&teloIn&&shown!=='land')ohlednuti.oznam()},900);
 const upo=UPOZORNENI({mesic:m=>{period={p:'m',o:Math.max(0,ohlednuti.zpatky(m))};store.set('period','m');sbaleni.zmen('k:su:ohled',false)},hid:k=>telo.hid(k),sw:()=>nast.upo(),$,esc,store,today,asDate,key,shift,toast,bar:()=>bar(),nav,kam:()=>kam,go:x=>go(x),shown:()=>shown==='upo'&&view().v==='upo',badges:()=>telo.hid('us')?[]:uspechy.all().got.filter(x=>x.at),badge:id=>uspechy.detail(id),
@@ -1562,7 +1564,7 @@ const karty=KARTY({get:k=>rozhrani.get(k),klice:()=>rozhrani.klice(),put:(k,v)=>
 // Pořadí tréninků a cviků se dá vrátit; cviky si mezi sebou vymění čísla pořadí, ostatní zůstanou na místě
 function oblib(id){const on=!fav(id);put('telo-oblibene',id,on?true:null);if(view().v==='list'){const y=scrollY;items();scrollTo(0,y)}for(const x of $$('[data-fav]'))if(x.dataset.fav===id)x.setAttribute('aria-pressed',on);toast(on?'Přidáno do oblíbených':'Odebráno z oblíbených')}
 const vPoradi=async m=>{await Promise.all([...m].map(([id,o])=>db.doc('cviky/'+id).update({order:o})));exs=exs.map(e=>m.has(e.id)?{...e,order:m.get(e.id)}:e).sort((a,b)=>(a.order||0)-(b.order||0));refresh(true)};
-const nabidka=NABIDKA({zaklad,dnesPryc,$,esc,f,toast,byId,plans,planBy,clean,putPlan,NOSPACE,view,swapOf,mini,cviku,pocet,refresh,skryj,addKat,knAdd,knRem,fav,hid:k=>telo.hid(k),kat:k=>KAT.get(k),moje:k=>mujeF()(KAT.get(k)),zavriVyber:()=>{pickAt=-1},
+const nabidka=NABIDKA({dnes:()=>DNES(),zaklad,dnesPryc,$,esc,f,toast,byId,plans,planBy,clean,putPlan,NOSPACE,view,swapOf,mini,cviku,pocet,refresh,skryj,addKat,knAdd,knRem,fav,hid:k=>telo.hid(k),kat:k=>KAT.get(k),moje:k=>mujeF()(KAT.get(k)),zavriVyber:()=>{pickAt=-1},
   swap:(p,x)=>swapDlg(p,x),dialog:e=>dialog(e),obl:id=>oblib(id),pr:e=>rekordy.nejl(e),klikPr:e=>rekordy.zMenu(e),smaz:e=>{editing=e.id;if(view().v!=='ex')backTo=location.hash.slice(1)||'cviky';$('#f-del').onclick()}});
 const info=INFO({udaj:k=>telo.udaj(k),$,esc,hid:k=>telo.hid(k),nav:x=>NAV.find(n=>n[1]===x)?.[0],pruvodce:t=>{pruvodce.otevri(t);nast.ukaz('n');if(view().v==='set')nast.screen();else go('nastaveni');setTimeout(pruvodce.dojed,80)}});
 // Podržení: cvik má nabídku úprav, všechno ostatní krátké vysvětlení

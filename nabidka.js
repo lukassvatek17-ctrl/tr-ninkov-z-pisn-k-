@@ -18,7 +18,7 @@ function odebrat(c){const p=planBy(c.plan);if(!p||p.x[c.i]===undefined)return;co
 function otevri(c){
   const g=$('#ndlg'),e=c.id&&byId(c.id),kat=c.k&&h.kat(c.k),p=c.plan&&planBy(c.plan),a=[],add=(i,t,f,o={})=>a.push({i,t,f,...o});
   const vyber=dej=>{const l=plans().filter(q=>!e||!q.x.includes(e.id));obsah('Do kterého tréninku?',l.map(q=>({i:'tr',t:q.n,s:h.cviku(h.pocet(q)),f:()=>dej(q.id)})))};
-  if(p&&e&&!c.sab){add('sw','Dnes vyměnit',()=>h.swap(p.id,c.x),{s:'Šablona zůstane, jak je'});if(h.swapOf(p,c.x)!==0)add('mi','Odebrat jen dnes',()=>h.dnesPryc(p.id,c.x))}
+  if(p&&e&&!c.sab){add('sw',h.dnes()+' vyměnit',()=>h.swap(p.id,c.x),{s:'Šablona zůstane, jak je'});if(h.swapOf(p,c.x)!==0)add('mi',h.dnes()==='Dnes'?'Odebrat jen dnes':'Odebrat jen ten den',()=>h.dnesPryc(p.id,c.x))}
   if(e){
     add('up','Upravit cvik',()=>h.dialog(e));
     if(!h.hid('ob'))add('ob',h.fav(e.id)?'Odebrat z oblíbených':'Přidat do oblíbených',()=>h.obl(e.id));
