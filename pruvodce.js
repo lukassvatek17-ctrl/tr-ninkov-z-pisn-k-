@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Chybí ti u staršího skenu InBody tuk nebo jiná čísla? Pod postavou dej Nahrát tento sken a chybějící čísla se z listu doplní. Co už máš vyplněné, zůstane.',
     'Měří se délka tréninku. Začne tlačítkem Začít trénink a skončí nahoře přes Ukončit trénink. Vidíš ji ve shrnutí, v Kalendáři i v Souhrnu a jde opravit.',
     'Po každé zapsané sérii běží odpočet pauzy. Jeho délku i pípnutí nastavíš v Nastavení, Zobrazení. Odpočet i měření jdou vypnout, každé zvlášť.',
     'InBody: každé číslo opravíš klepnutím, u částí těla je Pod, Normální nebo Nad jako na listu a postava je i pro tuk.',
@@ -187,7 +188,7 @@ const L=[
     ['Klepni na <b>měření</b> v ose nebo v kalendáři a uvidíš jeho čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),hl('Kdy jsi byl na měření'),z('mk-q','<span>1</span>','<span>2</span>',T('<span>3</span>'),'<span>?</span>'),rad('Svaly','+0,5 kg'),rad('Tuk','−0,8 %')])]],[
     'Další měření se počítá samo, 4 týdny po posledním skenu. Přes Změnit datum si dáš vlastní termín. Platí do dalšího skenu, pak se zase počítá samo.',
     'Špatné datum u skenu opravíš tak, že sken vybereš a dáš Upravit sken. Když v ten den už jiný sken je, nic se nepřepíše.',
-    'Nahrané listy jsou jen v telefonu, v záloze ani na účtu nejsou. Když měníš telefon, ulož si je jinam přes Sdílet nebo uložit. Ke staršímu skenu soubor přidáš a čísla zůstanou.',
+    'Nahrané listy jsou jen v telefonu, v záloze ani na účtu nejsou. Když měníš telefon, ulož si je jinam přes Sdílet nebo uložit. Když ke staršímu skenu přidáš jeho list, doplní se z něj chybějící čísla a ostatní zůstanou.',
     'Všechna čísla ze skenu uvidíš šipkou u něj nebo tlačítkem Všechna čísla. Níž je graf, postava s čísly pro ruce, nohy a trup a tabulka všech skenů.',
     'Jednou týdně ti aplikace poradí, jestli kalorie přidat nebo ubrat podle toho, jestli nabíráš, udržuješ nebo hubneš. Je to orientační rada, ne lékařská.',
     'InBody umí přečíst obrázek nebo PDF listu InBody 270. Čte se přímo v telefonu a uloží se, až hodnoty zkontroluješ.']],
