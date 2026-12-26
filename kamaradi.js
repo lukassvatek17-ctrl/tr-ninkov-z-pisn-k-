@@ -42,7 +42,7 @@ async function send(force){
   if(!force&&store.get('kam-posl','')===s)return share2(j);
   store.set('kam-posl',await push(j,[up('kody/'+j.kod,{uid:j.uid,n:j.n})],c)?s:'');await share2(j);
 }
-const SD=[['o','Rekordy a stupně vítězů'],['c','Cviky, váhy a tréninky po dnech'],['p','Plán tréninků na další dny'],['w','Váha těla'],['j','Jídlo a makra'],['i','InBody, svaly a tuk'],['z','Přátele a můžou mě najít přátelé přátel']];
+const SD=[['o','Osobní rekordy (PR)'],['c','Cviky, váhy a tréninky po dnech'],['p','Plán tréninků na další dny'],['w','Váha těla'],['j','Jídlo a makra'],['i','InBody, svaly a tuk'],['z','Přátele a můžou mě najít přátelé přátel']];
 let denied=false;
 /* Přátelé pro profil: počet vždy, jména jen když to má zapnuté majitel profilu i ten přítel (klíč z).
    Kód se posílá kvůli tlačítku Přidat, bez něj služba žádost nepřijme. V aplikaci se neukazuje. */
@@ -139,7 +139,7 @@ function intro(){const c=store.get('kam-pozvan','');return`<section class="fbox"
   <label class="f">Přezdívka<input id="k-n" maxlength="20" autocomplete="off" value="${esc(nm||nick(h.jmeno()))}"></label>
   <label class="check"><input type="checkbox" id="k-r" ${rec?'checked':''}><span>Ukazovat i moje poslední osobní rekordy</span></label>
   <button class="go tsave" data-k="start" ${busy?'disabled':''}>${busy?'Zakládám…':'Zapnout kamarády'}</button><p id="k-e" class="er" role="alert">${esc(msg)}</p>
-  <details><summary>Co se kam posílá</summary><ul class="tips"><li>Do služby Firebase od Googlu odejde přezdívka, level, XP, série, počet tréninků a den posledního zápisu. Rekordy a profilovka jen když je povolíš.</li><li>Kamarádi vidí i to, kolik máš přátel. Jména se ukážou, jen když to máte zapnuté ty i ten přítel. Přátelé přátel ti pak můžou poslat žádost.</li><li>Rekordy ze stupňů vítězů, cviky, plán, váha těla, jídlo a InBody jsou vypnuté. Každé si můžeš potom zvlášť zapnout v Můj profil a soukromí.</li><li>Když někoho pozveš na společný trénink, odejde název tréninku, den a názvy cviků, bez vah.</li><li>U výzvy odejde název cviku, dny a zlepšení v procentech, bez vah.</li><li>Uvidí to jen kamarádi, které si oba potvrdíte.</li><li>Kdykoliv to jde vypnout a všechno ze služby smazat.</li></ul></details></section>`}
+  <details><summary>Co se kam posílá</summary><ul class="tips"><li>Do služby Firebase od Googlu odejde přezdívka, level, XP, série, počet tréninků a den posledního zápisu. Rekordy a profilovka jen když je povolíš.</li><li>Kamarádi vidí i to, kolik máš přátel. Jména se ukážou, jen když to máte zapnuté ty i ten přítel. Přátelé přátel ti pak můžou poslat žádost.</li><li>Osobní rekordy, cviky, plán, váha těla, jídlo a InBody jsou vypnuté. Každé si můžeš potom zvlášť zapnout v Můj profil a soukromí.</li><li>Když někoho pozveš na společný trénink, odejde název tréninku, den a názvy cviků, bez vah.</li><li>U výzvy odejde název cviku, dny a zlepšení v procentech, bez vah.</li><li>Uvidí to jen kamarádi, které si oba potvrdíte.</li><li>Kdykoliv to jde vypnout a všechno ze služby smazat.</li></ul></details></section>`}
 function body(){
   const j=ja();if(!j)return intro();
   const c=cache(),mine={uid:j.uid,n:j.n,d:card(j),me:1},fr=c.l.filter(x=>x.ok),ask=c.l.filter(x=>!x.ok&&!x.moje),sent=c.l.filter(x=>!x.ok&&x.moje),all=[mine,...fr].sort((a,b)=>week(b).wx-week(a).wx||week(b).wt-week(a).wt||a.n.localeCompare(b.n,'cs')),top=Math.max(1,...all.map(x=>week(x).wx)),sum=all.reduce((s,x)=>s+week(x).wt,0),goal=3*all.length;
@@ -163,8 +163,8 @@ const face=x=>h.face(x.d?.f,x.n);
 // Dnešní trénink kamaráda [datum, název, je to teprve plán], když ho ukazuje
 function dnes_(d){const t=today(),a=arr(d.t).find(x=>x[0]===t),b=arr(d.p).find(x=>x[0]===t),x=a||b;return x&&typeof x[1]==='string'?[t,x[1].slice(0,40),a?0:1,/^k[0-8fx]$/.test(x[2])?x[2]:'kx']:null}
 // Kdo vede partu podle všech XP
-const parta=(fr,me)=>{const l=[me,...fr.filter(x=>x.d)].sort((a,b)=>b.d.x-a.d.x).map(x=>({n:x.n+(x.me?' (ty)':''),w:x.d.l,u:'level',s:f(x.d.x)+' XP',me:x.me,q:x.me?'':x.id,av:x.me?h.av(x.n):face(x)}));
-  return`<section class="sin"><h2>👑 Kdo vede partu</h2>${h.rekordy.stupne(l.slice(0,3),1)}</section>${h.rekordy.dalsi(l)}`};
+const parta=(fr,me)=>{const l=[me,...fr.filter(x=>x.d)].sort((a,b)=>b.d.x-a.d.x).map(x=>({n:x.n+(x.me?' (ty)':''),w:x.d.l,u:'level',s:f(x.d.x)+' XP',t:pl(Math.max(0,Math.floor(x.d.t)||0),'trénink','tréninky','tréninků'),me:x.me,q:x.me?'':x.id,av:x.me?h.av(x.n):face(x)}));
+  return`<section class="sin prt"><h2>👑 Kdo vede partu</h2>${h.rekordy.stupne(l.slice(0,3),1)}</section>${h.rekordy.dalsi(l)}`};
 function karta(x){
   const d=x.d,q=x.ja===today(),t=x.dn?.[0]===today()?x.dn:null,pp=Number.isFinite(x.pp)?x.pp:0,s=live(x);
   return`<section class="fbox kmk"><button class="kdo" data-k="kdo" data-id="${x.id}">${face(x)}<span class="x"><b>${esc(x.n)}</b><small>${d?`Level ${f(d.l)}${pp?` · ${pl(pp,'přítel','přátelé','přátel')}`:''}`:'Výsledky teď nejsou k dispozici'}</small>${t?`<small class="dn ${t[1]==='Volno'?'':t[3]}">Dnes: ${t[1]==='Volno'?'volno':esc(t[1])+(t[2]?' (v plánu)':' ✓')}</small>`:''}${x.p===today()?'<small>💪 Dnes tě podporuje</small>':''}</span>${s?`<span class="ohn num" aria-label="${pl(s,'den','dny','dní')} v řadě">🔥 ${f(s)}</span>`:''}</button><div class="tri"><button data-k="palec" data-id="${x.id}" ${q?'disabled':''} aria-label="Podpořit ${esc(x.n)}">💪${q?' ✓':' Podpořit'}</button><button data-vy="nova" data-id="${x.uid}" aria-label="Vyzvat ${esc(x.n)}">⚔️ Vyzvat</button><button data-k="kdo" data-id="${x.id}" aria-label="Profil ${esc(x.n)}">Profil</button></div></section>`}

@@ -23,6 +23,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `profil.js` | jméno a profilovka, ikona nebo vlastní fotka; kamarádi ji vidí jen po povolení |
 | `uspechy.js` | série zapisování, XP, levely a odznaky, vše spočítané ze zápisů |
 | `nastaveni.js` | nastavení: profil, základní údaje, co je vidět |
+| `pruvodce.js` | průvodce aplikací v Nastavení; při každé změně do něj doplň, jak nová věc funguje |
 | `sluzba.js` | spojení s Firebase pro účet a kamarády |
 | `ucet.js` | dobrovolný účet: přihlášení a ukládání všech zápisů mimo telefon |
 | `kamaradi.js` | kamarádi: profil, kód, žebříček, jen po zapnutí |

@@ -46,7 +46,7 @@ const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všech
 const looks=()=>`<p class="dim tsub">Vypnuté se jen schová. Zápisy zůstanou a po zapnutí se vrátí.</p>
   <section class="fbox"><h2>Záložky dole</h2>${TABS.map(([k,l])=>sw(k,l)).join('')}</section>
   ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Trénincích a cvicích</h2>${sw('dnes','Dnes je na řadě','karta s dnešním tréninkem','data-nx',undefined,ofTab('tg'))}${sw('m','Moje tréninky','uložené sestavy cviků')}${sw('cv','Cviky','seznam všech cviků','data-nx',undefined,ofTab('tl'))}</section>`}
-  ${telo.hid('tp')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tp'),'hi ')}V Rekordech</h2>${sw('rk','Rekordy s kamarády','stupně vítězů, kdo zvedne víc','data-nx',undefined,ofTab('tu'))}${sw('rm','Moje PR','moje stupně, kalendář a historie','data-nx',undefined,ofTab('tp'))}</section>`}
+  ${telo.hid('tp')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tp'),'hi ')}V Rekordech</h2>${sw('rk','Rekordy s kamarády','stupně vítězů, kdo zvedne víc','data-nx',undefined,ofTab('tu'))}${sw('rm','Moje PR','karty s mými maximy, cíle a kalendář','data-nx',undefined,ofTab('tp'))}</section>`}
   ${telo.hid('tg')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tg'),'hi ')}V Trénincích</h2>${sw('ts','Souhrn','zlepšení, rekordy a grafy')}${sw('kal','Kalendář','přehled měsíce a plán tréninků','data-nx',undefined,ofTab('tg'))}</section>`}
   ${telo.hid('tv')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tv'),'hi ')}V Těle</h2>${CO.map(x=>sw(...x)).join('')}</section>`}
   ${upo().replace('Co ti má chodit','Upozornění')}`;
@@ -55,7 +55,7 @@ function other(){
   return`<section class="fbox"><ul class="rows">${go('data-sdlg','Rozdělení tréninku','Push, Pull, Legs nebo jiné')}${go('data-rzp','Plán tréninků','co který den cvičíš a kdy máš volno')}${go('data-zaloha','Záloha','uložit nebo obnovit zápisy')}</ul></section>`;
 }
 function screen(){
-  $('#app').innerHTML=`${h.nav('set')}<main class="in vaha nast"><h1 class="ih">${icon(ofTab('ns'),'hi ')}Nastavení</h1><div class="seg" role="group" aria-label="Nastavení">${[['p','Profil'],['z','Zobrazení'],...(h.kam().on()?[['s','Soukromí']]:[]),['d','Ostatní']].map(([k,l])=>`<button data-nt="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>${tab==='p'?profile():tab==='z'?looks():tab==='s'?privacy():other()}</main>`;
+  $('#app').innerHTML=`${h.nav('set')}<main class="in vaha nast"><h1 class="ih">${icon(ofTab('ns'),'hi ')}Nastavení</h1><div class="seg nsg" role="group" aria-label="Nastavení">${[['p','Profil'],['z','Zobrazení'],...(h.kam().on()?[['s','Soukromí']]:[]),['d','Ostatní'],['n','Průvodce']].map(([k,l])=>`<button data-nt="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>${tab==='p'?profile():tab==='z'?looks():tab==='s'?privacy():tab==='n'?h.pruvodce.html():other()}</main>`;
 }
 function saveInfo(){
   const o=telo.raw('profil'),y=+h.today().slice(0,4),g=id=>$(id).value.trim(),v=g('#n-v'),r=g('#n-r'),p=g('#n-p'),bad=(id,t)=>{$('#n-e').textContent=t;$(id).focus()};
@@ -68,7 +68,7 @@ function saveInfo(){
   put(now);redraw();scrollTo(0,0);toast('Údaje uložené',()=>{put(old);redraw()});
 }
 const redraw=()=>{if(!$(".nast"))return;const y=scrollY;screen();scrollTo(0,y)};
-function click(b){const s=b.dataset;if(s.nt){tab=s.nt;screen()}else if('nu'in s)saveInfo();else if('nk'in s){const t=$('#n-k').value;document.activeElement?.blur();if(h.kam().setNick(t)){redraw();toast('Přezdívka uložená')}else $('#n-ke').textContent='Napiš si přezdívku.'}else if('prof'in s)h.profil();else return false;return true}
+function click(b){const s=b.dataset;if(s.nt){if(tab!==s.nt)h.pruvodce.reset();tab=s.nt;screen()}else if('nu'in s)saveInfo();else if('nk'in s){const t=$('#n-k').value;document.activeElement?.blur();if(h.kam().setNick(t)){redraw();toast('Přezdívka uložená')}else $('#n-ke').textContent='Napiš si přezdívku.'}else if('prof'in s)h.profil();else return false;return true}
 function change(t){const q=t.dataset?.np;if(q){h.kam().setPriv(q,t.checked);return redraw()}const k=t.dataset?.nx;if(!k)return;put('telo-nastaveni','x_'+k,t.checked?null:1);h.changed()}
 return{upo,prof:()=>{tab='p'},ik:k=>icon(ofTab(k)||IC[k],'hi '),screen,redraw,click,change,busy:()=>!!document.activeElement?.id?.startsWith('n-')};
 };

@@ -1,49 +1,65 @@
-/* Osobní rekordy (PR): jen cvik, kila a datum, bez sérií. Jsou v telo/pr, log podle id: {n název, g partie, p kresba, w kg, d datum}.
+/* Osobní rekordy (PR): jen cvik, kila a datum, bez sérií. Ručně zadané jsou v telo/pr, log podle id: {n název, g partie, p kresba, w kg, d datum}.
+   K nim se přidají vyšší váhy z tréninků (viz all), ty mají c = id cviku.
    Kamarádi je vidí, jen když to člověk zapne (sdilene/ klíč o). Zápisy ve Cvicích nemění a cvik z katalogu se kvůli rekordu mezi moje cviky nepřidává. */
 const REKORDY=h=>{
 const{$,esc,f,pl,today,asDate,key,shift,num,plain}=h,D=/^\d{4}-\d\d-\d\d$/,pad=n=>String(n).padStart(2,'0');
-const all=()=>Object.entries(h.raw('pr')).filter(([,v])=>v&&typeof v==='object'&&typeof v.n==='string'&&v.w>0&&D.test(v.d)).map(([id,v])=>({id,...v})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.w-b.w||(a.id<b.id?-1:1));
+const podle=(a,b)=>a.d<b.d?-1:a.d>b.d?1:a.w-b.w||(a.id<b.id?-1:1);
+const rucni=()=>Object.entries(h.raw('pr')).filter(([,v])=>v&&typeof v==='object'&&typeof v.n==='string'&&v.w>0&&D.test(v.d)).map(([id,v])=>({id,...v})).sort(podle);
+const ex=x=>({name:x.n,group:x.g,pic:x.p});
+/* Podle čeho se pozná tentýž cvik: bench, dřep a mrtvý tah i pod různým názvem (Bench, Bench press), ostatní podle názvu.
+   Varianta, na které se zvedá jinak, má vlastní rekord. */
+const JINAK=/pauz|sumo|sirok|uzk|podhmat|natazen|rumun|jedne noze|deficit|podlozk|zvysen|blok|front|predn|nad hlav|vyskok|bez zateze|trap|kettle|sikm|negativ|gum|retez/;
+const JMENO={bench:/bench|tlak/,drep:/drep|squat/,tah:/mrtv|dead/};
+const kl=x=>{const n=plain(x.n),t=h.lift(ex(x));return t&&JMENO[t].test(n)&&!JINAK.test(n)?t:n};
+/* PR z tréninku se nikam neukládá, počítá se ze zápisů. Oprava nebo smazání zápisu tak srovná i rekord.
+   Platí jen pro cviky, u kterých už je ručně zadané PR, a jen pro zápisy od jeho data. */
+function all(){
+  const l=rucni(),m=new Map();for(const x of l){const k=kl(x),o=m.get(k);if(o)o.push(x);else m.set(k,[x])}
+  if(!m.size)return l;const z=new Map();
+  for(const e of h.vse()){const k=kl({n:e.name,g:e.group,p:h.fig(e)}),r=m.get(k);if(!r)continue;
+    for(const y of h.entries(e)){if(!(y.d>=r[0].d)||y.d>today())continue;const w=Math.max(0,...y.s.map(q=>q&&q.r>0&&q.w>0?q.w:0));
+      if(w){const a=z.get(k)||[];a.push({id:'t-'+e.id+'-'+y.d,n:r.at(-1).n,g:r.at(-1).g,p:r.at(-1).p,w,d:y.d,c:e.id});z.set(k,a)}}}
+  const ven=[...l];for(const[k,a]of z){const r=m.get(k);let b=0;for(const x of [...r,...a].sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:!!x.c-!!y.c||y.w-x.w)){if(x.c&&x.w>b)ven.push(x);b=Math.max(b,x.w)}}
+  return ven.sort(podle)}
 const own=({id,...v})=>v,put=(id,v)=>h.put('telo-pr',id,v);
-const ex=x=>({name:x.n,group:x.g,pic:x.p}),kg=x=>f(x)+' kg',dm=d=>{const x=asDate(d);return x.getDate()+'. '+(x.getMonth()+1)+'. '+x.getFullYear()};
-// Cviky podle nejlepšího rekordu; l je historie, z o kolik je rekord lepší než ten před ním
-function groups(){const m=new Map();for(const x of all()){const k=plain(x.n);m.get(k)?.push(x)??m.set(k,[x])}
-  return[...m].map(([k,l])=>{let b=l[0],z=null,o='';for(const x of l.slice(1))if(x.w>b.w){z=x.w-b.w;o=b.d;b=x}return{k,l,b,o,z:z===null?null:Math.round(z*100)/100,n:l.at(-1).n}}).sort((a,b)=>b.b.w-a.b.w||(a.b.d<b.b.d?-1:1))}
+const kg=x=>f(x)+' kg',dm=d=>{const x=asDate(d);return x.getDate()+'. '+(x.getMonth()+1)+'. '+x.getFullYear()};
+// l je historie podle data, b nejlepší výkon, z o kolik je lepší než ten před ním, o kdy padl ten předchozí
+function skup(n,l){let b=l[0],z=null,o='';for(const x of l.slice(1))if(x.w>b.w){z=Math.round((x.w-b.w)*100)/100;o=b.d;b=x}return{n,l,b,o,z}}
+// Moje cviky podle nejlepšího rekordu
+function groups(){const m=new Map();for(const x of all()){const k=kl(x);m.get(k)?.push(x)??m.set(k,[x])}
+  return[...m].map(([k,l])=>({k,...skup(l.at(-1).n,l)})).sort((a,b)=>b.b.w-a.b.w||(a.b.d<b.b.d?-1:1))}
 let mon=0,on='';
-/* Stupně vítězů: tři cviky podle hvězdiček (telo/nastaveni pr3, v pořadí výběru). Bez výběru bench, dřep a mrtvý tah, zbytek doplní nejtěžší. Pořadí je vždy podle kil. */
-const zvol=()=>{const l=h.raw('nastaveni').pr3;return Array.isArray(l)?l:null};
-function trojka(g){
-  const c=zvol()?.map(k=>g.find(x=>x.k===k)).filter(Boolean).slice(-3);
-  let l=c?.length?c:['bench','drep','tah'].map(t=>g.find(x=>h.lift(ex(x.b))===t)).filter(Boolean);
-  if(!c?.length)for(const x of g)if(l.length<3&&!l.includes(x))l.push(x);
-  return l}
 const KOR='<svg class="kor" viewBox="0 0 40 26" aria-hidden="true"><path d="M4 22L2 6l10 7 8-11 8 11 10-7-2 16z" fill="#ffd02b" stroke="#14161c" stroke-width="2" stroke-linejoin="round"/></svg>';
 // Jak dlouho rekord platí: ode dne, kdy padl
 const drzi=d=>{const n=Math.max(0,Math.round((asDate(today())-asDate(d))/864e5));return n?'drží '+pl(n,'den','dny','dní'):'od dneška'};
-/* x: {n jméno, w číslo, u jednotka, d datum rekordu nebo s popisek, g a p kresba cviku, nebo av profilovka, me já}.
+/* x: {n jméno, w číslo, u jednotka, d datum rekordu nebo s popisek, t druhý popisek, g a p kresba cviku, nebo av profilovka, me já}.
    k otevře historii cviku, q otevře kartu kamaráda; bez nich se na stupeň nedá klepnout. */
-const step=(x,i)=>{const T=x.k||x.q?'button':'div',s=x.d?drzi(x.d):x.s;return`<${T} class="stp p${i} ${x.me?'me':''}" ${x.k?`data-rk="${esc(x.k)}"`:x.q?`data-k="kdo" data-id="${esc(x.q)}"`:''}>${i===1?KOR:''}${x.av?`<span class="pfa">${x.av}</span>`:`<span class="pf ${h.gc(x.g)}">${h.pic(ex(x))}</span>`}<b class="pn2">${esc(x.n)}</b><span class="pb"><i aria-label="${i}. místo">${i}</i><b class="num">${f(x.w)}</b><small>${x.u||'kg'}</small>${s?`<small class="drz">${s}</small>`:''}</span></${T}>`};
+const step=(x,i)=>{const T=x.k||x.q?'button':'div',s=x.d?drzi(x.d):x.s;return`<${T} class="stp p${i} ${x.me?'me':''}" ${x.k?`data-rk="${esc(x.k)}"`:x.q?`data-k="kdo" data-id="${esc(x.q)}"`:''}>${i===1?KOR:''}${x.av?`<span class="pfa">${x.av}</span>`:`<span class="pf ${h.gc(x.g)}">${h.pic(ex(x))}</span>`}<b class="pn2">${esc(x.n)}</b><span class="pb"><i aria-label="${i}. místo">${i}</i><b class="num">${f(x.w)}</b><small>${x.u||'kg'}</small>${s?`<small class="drz">${s}</small>`:''}${x.t?`<small class="drz tn">${x.t}</small>`:''}</span></${T}>`};
 const stupne=(l,hotovo)=>{if(!hotovo)l=[...l].sort((a,b)=>b.w-a.w);return`<div class="stup">${[1,0,2].map(i=>l[i]?step(l[i],i+1):`<div class="stp p${i+1} vol"><span class="pb"><i>${i+1}</i><small>volné</small></span></div>`).join('')}</div>`};
 // Další místa pod stupni
-const dalsi=(l,od=3)=>l.length>od?`<ol class="zeb dal" start="${od+1}">${l.slice(od).map((x,i)=>{const T=x.q?'button':'div',s=x.d?drzi(x.d):x.s;return`<li class="${x.me?'ja':''}"><${T} class="zr" ${x.q?`data-k="kdo" data-id="${esc(x.q)}"`:''}><b class="num ps">${i+od+1}.</b>${x.av||''}<span class="x"><b>${esc(x.n)}</b>${s?`<small>${s}</small>`:''}</span><b class="num">${f(x.w)} ${x.u||'kg'}</b></${T}></li>`}).join('')}</ol>`:'';
+const dalsi=(l,od=3)=>l.length>od?`<ol class="zeb dal" start="${od+1}">${l.slice(od).map((x,i)=>{const T=x.q?'button':'div',s=x.d?drzi(x.d):x.s;return`<li class="${x.me?'ja':''}"><${T} class="zr" ${x.q?`data-k="kdo" data-id="${esc(x.q)}"`:''}><b class="num ps">${i+od+1}.</b>${x.av||''}<span class="x"><b>${esc(x.n)}</b>${s?`<small>${s}${x.t?', '+x.t:''}</small>`:''}</span><b class="num">${f(x.w)} ${x.u||'kg'}</b></${T}></li>`}).join('')}</ol>`:'';
 const kr=d=>{const x=asDate(d);return x.getDate()+'. '+(x.getMonth()+1)+'.'+(d.slice(0,4)===today().slice(0,4)?'':' '+d.slice(0,4))};
-const HV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.900-5.300-2.900-5.300 2.900 1.100-5.900-4.300-4.100 5.900-.8z"/></svg>';
-const tile=(x,top)=>`<li class="rk ${h.gc(x.b.g)}"><button class="rkb" data-rk="${esc(x.k)}">${h.pic(ex(x.b))}<span class="x"><span class="rn">${esc(x.n)}</span><b class="num">${kg(x.b.w)}</b>${x.z?`<i class="num">+${f(x.z)} kg od ${kr(x.o)}</i>`:'<i class="prv">první PR</i>'}</span></button><span class="rr"><small>${kr(x.b.d)}</small><button class="hv" data-rh="${esc(x.k)}" aria-pressed="${top.includes(x)}" aria-label="${esc(x.n)} na stupních vítězů">${HV}</button></span></li>`;
-function hvezda(k){
-  const g=groups(),top=trojka(g),x=g.find(y=>y.k===k),old=zvol(),set=l=>{h.put('telo-nastaveni','pr3',l);h.redraw()};if(!x)return;
-  const back=()=>set(old);
-  if(top.includes(x)){if(top.length<2)return h.toast('Aspoň jeden cvik na stupních zůstane');set(top.filter(y=>y!==x).map(y=>y.k));return h.toast(x.n+' už na stupních není',back)}
-  const out=top.length>2?top[0]:null;set([...top.filter(y=>y!==out),x].map(y=>y.k));h.toast(out?`${x.n} je na stupních místo cviku ${out.n}`:x.n+' je na stupních',back)}
+/* Karta cviku v Moje PR: nejlepší výkon, jak dlouho platí, o kolik je lepší než ten před ním, vývoj a cesta k cíli.
+   x: {k, n, l [{w, d}…] podle data, b nejlepší {n, g, p, w, d}, z o kolik, o od kdy}; bez k (u kamaráda) se na ni nedá klepnout. */
+function vyvoj(l){
+  const p=[];for(const y of l)if(!p.length||y.w>p.at(-1).w)p.push(y);if(p.length<2)return'';
+  const t=d=>+asDate(d),a=t(p[0].d),z=Math.max(t(p.at(-1).d)-a,1),lo=p[0].w,hi=p.at(-1).w,xy=p.map(y=>[4+(t(y.d)-a)/z*92,36-(y.w-lo)/(hi-lo)*28]);
+  return`<span class="vyv"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M${xy.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}"/></svg>${xy.map(([x,y],i)=>`<i class="${i===xy.length-1?'ted':''}" style="left:${x.toFixed(1)}%;top:${(y*2.5).toFixed(1)}%"></i>`).join('')}</span>`}
+function karta(x){
+  const T=x.k?'button':'div',c=x.k&&cile().find(y=>kl(y)===x.k&&!y.s),v=vyvoj(x.l),p=c?Math.max(0,Math.min(100,(x.b.w-(c.z||0))/(c.w-(c.z||0))*100)):0;
+  return`<li><${T} class="pk ${h.gc(x.b.g)}" ${x.k?`data-rk="${esc(x.k)}"`:''}><span class="pkh"><span class="x"><span class="rn">${esc(x.n)}</span><b class="num">${f(x.b.w)}<small>kg</small></b></span>${h.pic(ex(x.b))}</span><span class="pkc"><span>⏱️ ${drzi(x.b.d)}</span>${x.z?`<span class="lep num">📈 +${f(x.z)} kg od ${kr(x.o)}</span>`:'<span>🌱 první PR</span>'}</span>${v}${c?`<span class="pkg"><span class="clb"><i style="width:${p.toFixed(0)}%"></i></span><small>🎯 cíl ${kg(c.w)} do ${kr(c.d)}, ${zbyva(c,x)}</small></span>`:''}</${T}></li>`}
+let vse=false;
 /* ---------- kamarádi ---------- */
-// Co odejde, když to člověk povolí: [název, partie, kresba, [[kg, datum]…], na stupních]
-const ven=()=>{const g=groups(),t=trojka(g);return g.slice(0,150).map(x=>[x.n.slice(0,60),x.b.g,x.b.p||'',x.l.slice(-12).concat(x.l.slice(-12).includes(x.b)?[]:[x.b]).map(y=>[y.w,y.d]),t.includes(x)?1:0])};
+// Co odejde, když to člověk povolí: [název, partie, kresba, [[kg, datum]…]]
+const ven=()=>groups().slice(0,150).map(x=>[x.n.slice(0,60),x.b.g,x.b.p||'',x.l.slice(-12).concat(x.l.slice(-12).includes(x.b)?[]:[x.b]).map(y=>[y.w,y.d])]);
 // Data od kamaráda se nejdřív zkontrolují
 function cti(l){
   return(Array.isArray(l)?l:[]).slice(0,150).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0].trim()&&Array.isArray(x[3])).map(x=>{
     const e=x[3].slice(0,20).filter(y=>Array.isArray(y)&&Number.isFinite(y[0])&&y[0]>0&&y[0]<=1000&&D.test(y[1])).map(y=>({w:y[0],d:y[1]})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.w-b.w);
-    if(!e.length)return null;const b=e.reduce((m,y)=>y.w>m.w?y:m);return{n:x[0].trim().slice(0,60),g:h.GROUPS.includes(x[1])?x[1]:'',p:/^[\w-]{1,30}$/.test(x[2])?x[2]:'',e,w:b.w,d:b.d,s:x[4]===1}}).filter(Boolean).sort((a,b)=>b.w-a.w)}
+    if(!e.length)return null;const b=e.reduce((m,y)=>y.w>m.w?y:m);return{n:x[0].trim().slice(0,60),g:h.GROUPS.includes(x[1])?x[1]:'',p:/^[\w-]{1,30}$/.test(x[2])?x[2]:'',e,w:b.w,d:b.d}}).filter(Boolean).sort((a,b)=>b.w-a.w)}
 function kamarad(l){
-  if(!Array.isArray(l))return'';const g=cti(l),t=h.hd('tp','Rekordy');if(!g.length)return t+'<p class="dim">Zatím žádný PR.</p>';const s=g.filter(x=>x.s).slice(0,3);
-  return`${t}<section class="sin">${stupne(s.length?s:g.slice(0,3))}</section><details><summary>Všechny PR (${g.length})</summary><ul class="rek">${g.map(x=>`<li><span>${esc(x.n)}<small>${x.e.slice(-4).reverse().map(y=>`${kr(y.d)} ${kg(y.w)}`).join(' · ')}</small></span><b class="num">${kg(x.w)}</b></li>`).join('')}</ul></details>`}
+  if(!Array.isArray(l))return'';const g=cti(l),t=h.hd('tp','Rekordy');if(!g.length)return t+'<p class="dim">Zatím žádný PR.</p>';
+  return`${t}<ul class="pks">${g.slice(0,6).map(x=>karta(skup(x.n,x.e.map(y=>({...y,n:x.n,g:x.g,p:x.p}))))).join('')}</ul><details><summary>Všechny PR (${g.length})</summary><ul class="rek">${g.map(x=>`<li><span>${esc(x.n)}<small>${x.e.slice(-4).reverse().map(y=>`${kr(y.d)} ${kg(y.w)}`).join(' · ')}</small></span><b class="num">${kg(x.w)}</b></li>`).join('')}</ul></details>`}
 /* Nové PR kamaráda proti tomu, co telefon viděl naposled (localStorage kam-pr). Poprvé se nic nehlásí, starší než týden taky ne. */
 function novinky(l){
   const s={...h.store.get('kam-pr',{})},ev=[],dole=[],od=key(shift(asDate(today()),-7));
@@ -54,7 +70,7 @@ function novinky(l){
       if(w.length)ev.push({i:'pohar',n:`${n} má nový PR: ${w[0].n} ${kg(w[0].w)}`,s:w.length>1?'A ještě '+w.slice(1,4).map(x=>`${x.n} ${kg(x.w)}`).join(', '):was[h.plain(w[0].n)]?`O ${kg(Math.round((w[0].w-was[h.plain(w[0].n)])*100)/100)} víc než předtím`:'První u tohohle cviku',g:'kamaradi',...(w[0].pred?{s:'Je teď před tebou. Vezmi si to zpátky.'}:{})})}
     s[u]=Object.fromEntries(Object.entries(now).map(([k,x])=>[k,x.w]))}
   h.store.set('kam-pr',s);if(dole.length)h.dole(dole);return ev}
-const sdilet=()=>{const p=h.priv();return p===undefined?'':p?`<label class="sw rsd"><span class="x"><b>Ukázat kamarádům</b><small>${p.denied?'Služba to teď nepovoluje':p.o?'Vidí stupně vítězů a všechny PR':'Teď je nevidí nikdo'}</small></span><input type="checkbox" role="switch" data-np="o" ${p.o?'checked':''}></label>`:'<button class="tsave rsd" data-go="kamaradi">Ukázat kamarádům</button>'};
+const sdilet=()=>{const p=h.priv();return p===undefined?'':p?`<label class="sw rsd"><span class="x"><b>Ukázat kamarádům</b><small>${p.denied?'Služba to teď nepovoluje':p.o?'Vidí tvoje PR a jak ses zlepšoval':'Teď je nevidí nikdo'}</small></span><input type="checkbox" role="switch" data-np="o" ${p.o?'checked':''}></label>`:'<button class="tsave rsd" data-go="kamaradi">Ukázat kamarádům</button>'};
 // Den v kalendáři má barvu partie cviku, víc partií v jednom dni se rozdělí na pruhy
 const pruhy=l=>{const g=[...new Set(l.map(x=>h.gc(x.g)))].slice(0,3);return g.length<2?'':`--b:linear-gradient(135deg,${g.map((c,i)=>`var(--${c}) ${i*100/g.length}% ${(i+1)*100/g.length}%`).join(',')})`};
 function cal(){
@@ -66,6 +82,7 @@ function cal(){
   ${on?`<h3>${dm(on)}</h3><ul class="ibl">${by.get(on).map(x=>`<li class="${h.gc(x.g)}"><span class="x">${esc(x.n)}</span><b class="num">${kg(x.w)}</b></li>`).join('')}</ul>`:''}<p class="dim note">Klepni na den a přidáš PR s jeho datem.</p></section>`}
 /* ---------- rekordy s kamarády ---------- */
 /* Každý cvik má vlastní stupně: bench, dřep a mrtvý tah vždy, další si člověk přidá (telo/nastaveni rkz, log {n,g,p}).
+   Cviky, ve kterých mám PR, se přidají samy (m:1) a jsou sbalené, ať se každé PR z Moje PR ukáže i tady.
    Kamarádi jsou tu jen ti, kdo rekordy ukazují; jejich nejlepší výkony drží seznam kamarádů v telefonu (x.o). */
 const TRI=[{t:'bench',n:'Bench press',g:'Hrudník',p:'bench'},{t:'drep',n:'Dřep',g:'Nohy',p:'squat'},{t:'tah',n:'Mrtvý tah',g:'Záda',p:'dead'}];
 const vlast=()=>{const l=h.raw('nastaveni').rkz;return Array.isArray(l)?l.filter(x=>x&&typeof x.n==='string'):[]};
@@ -77,9 +94,9 @@ function poradi(b){
   for(const x of h.friends()){const o=Array.isArray(x.o)?vyk(b,x.o.map(([n,g,p,w,d])=>({n,g,p,w,d}))):null;if(o)l.push({n:x.n,w:o.w,d:o.d,q:x.id,av:h.face(x)})}
   return l.sort((a,b)=>b.w-a.w||(a.d<b.d?-1:1))}
 function deska(b,i){
-  const k='rk-'+(b.t||h.plain(b.n)),z=h.zab(k),l=poradi(b),me=l.some(x=>x.me);
-  return`<button class="pru ${h.gc(b.g)}" data-zab="${esc(k)}" aria-expanded="${!z}">${h.pic(ex(b))}<b>${esc(b.n)}</b><small>${l.length?l[0].me?'vedeš ty':'vede '+esc(l[0].n):'volno'}</small><svg class="sip" viewBox="0 0 24 24" aria-hidden="true"><path d="${z?'M5 9l7 7 7-7':'M5 15l7-7 7 7'}"/></svg></button>${z?'':`<section class="sin">${stupne(l.slice(0,3))}</section>${dalsi(l)}${me?'':`<button class="tsave" data-radd="${i}">Přidat můj PR</button>`}${b.t?'':`<button class="bare" data-rzru="${esc(b.n)}">Odebrat stupně</button>`}`}`}
-const desky=()=>[...TRI,...vlast()];
+  const k=(b.m?'rko-':'rk-')+(b.t||h.plain(b.n)),z=h.zab(k)===!b.m,l=poradi(b),me=l.some(x=>x.me);
+  return`<button class="pru ${h.gc(b.g)}" data-zab="${esc(k)}" aria-expanded="${!z}">${h.pic(ex(b))}<b>${esc(b.n)}</b><small>${l.length?l[0].me?'vedeš ty':'vede '+esc(l[0].n):'volno'}</small><svg class="sip" viewBox="0 0 24 24" aria-hidden="true"><path d="${z?'M5 9l7 7 7-7':'M5 15l7-7 7 7'}"/></svg></button>${z?'':`<section class="sin">${stupne(l.slice(0,3))}</section>${dalsi(l)}<button class="tsave" data-radd="${i}">${me?'Přidat nový PR':'Přidat můj PR'}</button>${b.t||b.m?'':`<button class="bare" data-rzru="${esc(b.n)}">Odebrat stupně</button>`}`}`}
+function desky(){const l=[...TRI,...vlast()];return[...l,...groups().filter(x=>!l.some(b=>vsechny(b,[x.b]).length)).map(x=>({n:x.n,g:x.b.g,p:x.b.p,m:1}))]}
 function spolu(){
   const fr=h.friends(),ne=fr.filter(x=>!Array.isArray(x.o)).length;
   return`${sdilet()}${fr.length?'':`<section class="fbox"><p>Zatím tu jsi jen ty. Přidej si kamarády a uvidíš, kdo zvedne víc.</p><button class="go tsave" data-go="kamaradi">Přidat kamarády</button></section>`}${desky().map(deska).join('')}${fr.length?'<p class="dim note">Klepni na hráče a uvidíš jeho kartu.</p>':''}<button class="ybtn rpl" data-rpl>+ Přidat stupně pro další cvik</button>${ne?`<p class="dim note">${pl(ne,'kamarád rekordy neukazuje','kamarádi rekordy neukazují','kamarádů rekordy neukazuje')}. Zapíná se to přepínačem Ukázat kamarádům.</p>`:''}`}
@@ -90,27 +107,28 @@ const casti=()=>[!h.hid('rk')&&h.priv()!==undefined&&['k','Rekordy s kamarády']
 let cast=h.store.get('rt','');
 /* ---------- cíle ---------- */
 // telo/cilpr podle názvu cviku: {n, g, p, w cílová váha, d do kdy, z od kolika se začalo, s den splnění}
-const cile=()=>Object.entries(h.raw('cilpr')).filter(([,v])=>v&&typeof v.n==='string'&&v.w>0&&D.test(v.d)).map(([k,v])=>({k,...v})).sort((a,b)=>!!a.s-!!b.s||(a.d<b.d?-1:1));
+// Cíl splněný v tréninku nemá značku s, pozná se podle rekordu
+const cile=(g=groups())=>Object.entries(h.raw('cilpr')).filter(([,v])=>v&&typeof v.n==='string'&&v.w>0&&D.test(v.d)).map(([k,v])=>({k,...v,...(v.s?{}:{s:g.find(x=>x.k===kl(v))?.l.find(x=>x.w>=v.w)?.d})})).sort((a,b)=>!!a.s-!!b.s||(a.d<b.d?-1:1));
 const dni=d=>Math.round((asDate(d)-asDate(today()))/864e5);
 function zbyva(c,b){const x=b?.b.w||0,m=Math.round((c.w-x)*100)/100,t=dni(c.d);
   return c.s?`✓ splněno ${kr(c.s)}`:`chybí ${kg(m)}, ${t>0?`${t===1?'zbývá':t<5?'zbývají':'zbývá'} ${pl(t,'den','dny','dní')}`:t?'termín už uplynul':'termín je dnes'}`}
-function cil(c){const b=groups().find(x=>x.k===c.k),x=b?.b.w||0,z=c.z||0,p=c.s?100:Math.max(0,Math.min(100,(x-z)/(c.w-z)*100));
+function cil(c){const b=groups().find(x=>x.k===kl(c)),x=b?.b.w||0,z=c.z||0,p=c.s?100:Math.max(0,Math.min(100,(x-z)/(c.w-z)*100));
   return`<li><button class="cl ${h.gc(c.g)}" data-rcil="${esc(c.k)}">${h.pic(ex(c))}<span class="x"><span class="rn">${esc(c.n)}</span><b class="num">${x&&!c.s?f(x)+' → ':''}${kg(c.w)}</b><span class="clb"><i style="width:${p.toFixed(0)}%"></i></span><small>do ${kr(c.d)} · ${zbyva(c,b)}</small></span></button></li>`}
 function cileHtml(){const l=cile();return`<div class="row hsr"><h2 class="x">🎯 Cíle</h2><button class="ybtn" data-rcil="">+ Přidat cíl</button>${l.length?h.sr('rk-cil','Cíle'):''}</div>${!l.length?'<p class="dim note">Napiš si, kolik chceš zvednout a do kdy.</p>':h.zab('rk-cil')?'':`<ul class="rks">${l.map(cil).join('')}</ul>`}`}
 function cilDlg(k,zac){
-  const old=cile().find(c=>c.k===k),g=$('#ydlg');let x=old||zac?{n:(old||zac).n,g:(old||zac).g,p:(old||zac).p}:null;const v=old&&!old.s?old:null;
+  const old=cile().find(c=>c.k===k)||cile().find(c=>kl(c)===k),g=$('#ydlg');let x=old||zac?{n:(old||zac).n,g:(old||zac).g,p:(old||zac).p}:null;const v=old&&!old.s?old:null;
   g.innerHTML=`<h2 id="y-t" style="margin-top:0">🎯 Cíl</h2><button class="cvb" id="r-e" type="button"></button><label class="f">Kolik kilo chceš zvednout<input id="r-w" class="rw num" inputmode="decimal" autocomplete="off" placeholder="0" value="${v?f(v.w):''}"></label><label class="f">Do kdy<input id="r-d" type="date" min="${today()}" value="${v?v.d:''}"></label><p id="r-err" role="alert" style="color:var(--down)"></p><div class="row" style="margin-top:14px"><button class="x" data-rc>Zavřít</button><button class="x go" data-rs>Uložit</button></div>${old?'<button class="bare rmday" data-rdel>Smazat cíl</button>':''}`;
-  const best=()=>x&&groups().find(y=>y.k===h.plain(x.n))?.b,draw=()=>{const b=best();$('#r-e').innerHTML=x?`${h.mini(ex(x))}<b>${esc(x.n)}${b?`<br><small>teď ${kg(b.w)}</small>`:''}</b>${old?'':'<small>Změnit</small>'}`:`${h.mini({name:'',group:'Hrudník',pic:'bench'})}<b>Vybrat cvik</b>`};draw();
+  const best=()=>x&&groups().find(y=>y.k===kl(x))?.b,draw=()=>{const b=best();$('#r-e').innerHTML=x?`${h.mini(ex(x))}<b>${esc(x.n)}${b?`<br><small>teď ${kg(b.w)}</small>`:''}</b>${old?'':'<small>Změnit</small>'}`:`${h.mini({name:'',group:'Hrudník',pic:'bench'})}<b>Vybrat cvik</b>`};draw();
   g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
     if(b.id==='r-e')return old?null:h.pick(h.exs(),h.exs().find(e=>x&&h.plain(e.name)===h.plain(x.n))?.id,y=>{const e=y.id?h.ex(y.id):h.kat(y.k);if(!e)return;x={n:e.name.slice(0,60),g:e.group,p:e.pic||''};draw()});
     if('rc'in s)return g.close();
-    if('rdel'in s){const{k:_,...o}=old;g.close();h.put('telo-cilpr',k,null);h.redraw();return h.toast('Cíl smazaný',()=>{h.put('telo-cilpr',k,o);h.redraw()})}
+    if('rdel'in s){const{k:_,...o}=old,s0=h.raw('cilpr')[old.k]?.s;if(s0)o.s=s0;else delete o.s;g.close();h.put('telo-cilpr',old.k,null);h.redraw();return h.toast('Cíl smazaný',()=>{h.put('telo-cilpr',old.k,o);h.redraw()})}
     if(!('rs'in s))return;const w=num($('#r-w').value),d=$('#r-d').value,err=t=>{$('#r-err').textContent=t},m=best()?.w||0;
     if(!x)return err('Vyber cvik.');if(!(w>0&&w<=1000))return err('Napiš kila jako číslo, třeba 110.');if(w<=m)return err(`Tohle už máš, tvůj PR je ${kg(m)}. Dej si víc.`);if(!D.test(d)||d<today())return err('Vyber den od dneška dál.');
-    g.close();h.put('telo-cilpr',h.plain(x.n),{...x,w:Math.round(w*100)/100,d,z:v?v.z||0:m});h.redraw();h.toast('Cíl uložený')};
+    g.close();for(const c of cile())if(kl(c)===kl(x)&&c.k!==plain(x.n))h.put('telo-cilpr',c.k,null);h.put('telo-cilpr',plain(x.n),{...x,w:Math.round(w*100)/100,d,z:v?v.z||0:m});h.redraw();h.toast('Cíl uložený')};
   g.showModal()}
-function moje(){const g=groups(),top=trojka(g);
-  return g.length?`<section class="sin" aria-label="Stupně vítězů">${stupne(top.map(x=>({...x.b,n:x.n,k:x.k})))}</section>${sdilet()}${cileHtml()}${cal()}<div class="row hsr"><h2 class="x">💪 Všechny cviky</h2>${h.sr('rk-vse','Všechny cviky')}</div>${h.zab('rk-vse')?'':`<p class="dim note">Klepni na cvik a uvidíš historii. Hvězdička ho dá na stupně vítězů.</p><ul class="rks">${g.map(x=>tile(x,top)).join('')}</ul>`}`:`<section class="fbox rpr">${h.art('pohar')}<h2>Stupně vítězů jsou volné</h2><p>Vyber cvik, napiš kila a den, kdy to padlo. Série tu nejsou, jen tvoje maximum.</p><button class="go tsave" data-rnew="">Přidat první PR</button></section>${cileHtml()}${sdilet()}`}
+function moje(){const g=groups(),l=vse?g:g.slice(0,6);
+  return g.length?`<div class="row hsr"><h2 class="x">💪 Moje maxima</h2>${h.sr('rk-vse','Moje maxima')}</div>${h.zab('rk-vse')?'':`<ul class="pks">${l.map(karta).join('')}</ul>${g.length>6?`<button class="tsave" data-rvse>${vse?'Ukázat jen 6 nejtěžších':`Ukázat všech ${g.length}`}</button>`:''}<p class="dim note">Klepni na kartu a uvidíš historii. Když v tréninku zvedneš víc, nové PR se zapíše samo.</p>`}${sdilet()}${cileHtml()}${cal()}`:`<section class="fbox rpr">${h.art('pohar')}<h2>Zatím žádný PR</h2><p>Vyber cvik, napiš kila a den, kdy to padlo. Série tu nejsou, jen tvoje maximum.</p><button class="go tsave" data-rnew="">Přidat první PR</button></section>${cileHtml()}${sdilet()}`}
 function screen(){
   const c=casti(),t=c.some(x=>x[0]===cast)?cast:c[0]?.[0]||'m';
   $('#app').innerHTML=`${h.head('rek')}<main class="in vaha rekz"><div class="row rh">${h.hd('tp','Rekordy','x')}<button class="zlb" data-rnew="">+ Přidat PR</button></div>${c.length>1?`<div class="seg" role="group" aria-label="Rekordy">${c.map(([k,l])=>`<button data-rt="${k}" aria-pressed="${k===t}">${l}</button>`).join('')}</div>`:''}${t==='k'?spolu():moje()}</main>`}
@@ -119,11 +137,17 @@ function screen(){
 function predbehl(v,prev){
   if(!prev||v.w<=prev.w)return[];const t=TRI.find(x=>x.t===h.lift(ex(v)))||v;
   return h.friends().filter(x=>Array.isArray(x.o)).map(x=>{const o=vyk(t,x.o.map(([n,g,p,w,d])=>({n,g,p,w,d})));return o&&prev.w<=o.w&&v.w>o.w?{k:x.uid+'~'+(t.t||h.plain(v.n))+'~'+o.w,j:x.n,v:{u:x.uid,n:v.n,d:v.d}}:null}).filter(x=>x&&!h.raw('predbeh')[x.k])}
+// Trénink: nejlepší výkon před uložením zápisu a po něm. Když je nový lepší, vrátí oslavu.
+const nejl=e=>{const k=kl({n:e.name,g:e.group,p:h.fig(e)});return groups().find(x=>x.k===k)?.b};
+function poTreninku(e,d,prev){
+  const v=prev&&nejl(e);if(!v||v.c!==e.id||v.d!==d||v.w<=prev.w)return null;
+  const c=cile().find(y=>kl(y)===kl(v)&&y.s===d&&y.w>prev.w),za=predbehl(v,prev);for(const y of za)h.put('telo-predbeh',y.k,y.v);
+  return{t:c?'🎯 Cíl splněný!':'Nový rekord!',n:v.n,w:kg(v.w),d:`O ${kg(Math.round((v.w-prev.w)*100)/100)} víc než tvoje PR. Je zapsaný i v Rekordech.`,s:h.pic(ex(v)),c:h.gc(v.g),za:za.map(y=>y.j),cil:!!c}}
 /* ---------- přidání a oprava ---------- */
 function dlg(o,old){ // o: {n,g,p,w,d}, old: upravovaný záznam
   const g=$('#ydlg');let x=o.n?{n:o.n,g:o.g,p:o.p}:null;
   g.innerHTML=`<h2 id="y-t" style="margin-top:0">🏆 ${old?'Upravit PR':'Nový PR'}</h2><button class="cvb" id="r-e" type="button"></button><label class="f">Kolik kilo<input id="r-w" class="rw num" inputmode="decimal" autocomplete="off" placeholder="0" value="${o.w?f(o.w):''}"></label><label class="f">Kdy to padlo<input id="r-d" type="date" max="${today()}" value="${o.d||today()}"></label><p id="r-err" role="alert" style="color:var(--down)"></p><div class="row" style="margin-top:14px"><button class="x" data-rc>Zavřít</button><button class="x go" data-rs>Uložit</button></div>${old?'<button class="bare rmday" data-rdel>Smazat tenhle PR</button>':''}`;
-  const draw=()=>{const b=x&&groups().find(y=>y.k===plain(x.n))?.b;$('#r-e').innerHTML=x?`${h.mini(ex(x))}<b>${esc(x.n)}${b&&!old?`<br><small>zatím nejvíc ${kg(b.w)}</small>`:''}</b><small>Změnit</small>`:`${h.mini({name:'',group:'Hrudník',pic:'bench'})}<b>Vybrat cvik</b>`};draw();
+  const draw=()=>{const b=x&&groups().find(y=>y.k===kl(x))?.b;$('#r-e').innerHTML=x?`${h.mini(ex(x))}<b>${esc(x.n)}${b&&!old?`<br><small>zatím nejvíc ${kg(b.w)}</small>`:''}</b><small>Změnit</small>`:`${h.mini({name:'',group:'Hrudník',pic:'bench'})}<b>Vybrat cvik</b>`};draw();
   const pick=()=>h.pick(h.exs(),h.exs().find(e=>x&&plain(e.name)===plain(x.n))?.id,y=>{const e=y.id?h.ex(y.id):h.kat(y.k);if(!e)return;x={n:e.name.slice(0,60),g:e.group,p:e.pic||''};draw();$('#r-w').focus()});
   g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
     if(b.id==='r-e')return pick();if('rc'in s)return g.close();
@@ -132,16 +156,16 @@ function dlg(o,old){ // o: {n,g,p,w,d}, old: upravovaný záznam
     const w=num($('#r-w').value),d=$('#r-d').value,err=t=>{$('#r-err').textContent=t};
     if(!x)return err('Vyber cvik.');if(!(w>0&&w<=1000))return err('Napiš kila jako číslo, třeba 102,5.');if(!D.test(d)||d>today())return err('Datum nemůže být v budoucnu.');
     // Oslava jen za nový nejlepší výkon, ne za opravu nebo dopsání staršího slabšího
-    const prev=groups().find(y=>y.k===plain(x.n))?.b,id=old?.id||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={...x,w:Math.round(w*100)/100,d};
-    g.close();on=d;const n=asDate(today()),q=asDate(d);mon=(n.getFullYear()-q.getFullYear())*12+n.getMonth()-q.getMonth();const za=old?[]:predbehl(v,prev);put(id,v);for(const y of za)h.put('telo-predbeh',y.k,y.v);
-    const ci=cile().find(c=>c.k===h.plain(x.n)&&!c.s),spl=ci&&v.w>=ci.w;if(spl){const{k,...o}=ci;h.put('telo-cilpr',k,{...o,s:d})}h.redraw();
-    if(!old&&(!prev||w>prev.w))return h.slava({t:spl?'🎯 Cíl splněný!':prev?'Nový rekord!':'První PR je tam',n:x.n,w:kg(v.w),d:prev?`O ${kg(Math.round((v.w-prev.w)*100)/100)} víc než minule.`:'Od teď je co překonávat.',s:h.pic(ex(x)),c:h.gc(x.g),za:za.map(y=>y.j),cil:spl},d);
+    const prev=groups().find(y=>y.k===kl(x))?.b,id=old?.id||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v={...x,w:Math.round(w*100)/100,d};
+    g.close();on=d;const n=asDate(today()),q=asDate(d);mon=(n.getFullYear()-q.getFullYear())*12+n.getMonth()-q.getMonth();const za=old?[]:predbehl(v,prev),ci=cile().find(c=>kl(c)===kl(x)&&!c.s);put(id,v);for(const y of za)h.put('telo-predbeh',y.k,y.v);
+    const spl=ci&&v.w>=ci.w;if(spl){const{k,...o}=ci;h.put('telo-cilpr',k,{...o,s:d})}h.redraw();
+    if(!old&&(!prev||w>prev.w))return h.slava({t:spl?'🎯 Cíl splněný!':prev?'Nový rekord!':'První PR je tam',n:x.n,w:kg(v.w),d:prev?`O ${kg(Math.round((v.w-prev.w)*100)/100)} víc než minule.`:'Od teď je co překonávat.',s:h.pic(ex(x)),c:h.gc(x.g),za:za.map(y=>y.j),cil:spl});
     h.toast('Uloženo',old?()=>{put(id,own(old));h.redraw()}:()=>{put(id,null);h.redraw()})};
   g.showModal();if(!o.n&&!old)$('#r-e').focus()}
 function detail(k){
   const x=groups().find(y=>y.k===k);if(!x)return;const g=$('#udlg');let b=0;const l=x.l.map(y=>{const z=b?Math.round((y.w-b)*100)/100:null;b=Math.max(b,y.w);return{...y,z}}).reverse();
-  g.innerHTML=`<div class="shr"><div class="cvh">${h.mini(ex(x.b))}<div class="x"><h2>${esc(x.n)}</h2><p class="rdv"><b class="num">${kg(x.b.w)}</b> ${dm(x.b.d)}</p></div></div><h3>Historie</h3><ul class="ibl">${l.map(y=>`<li><span class="x">${kr(y.d)}</span><b class="num">${kg(y.w)}</b><small class="num ${y.z>0?'up':''}">${y.z===null?'první':y.z>0?'+'+f(y.z):''}</small><button class="bare" data-red="${y.id}" aria-label="Upravit PR z ${dm(y.d)}">Upravit</button></li>`).join('')}</ul><div class="row" style="margin-top:14px"><button class="x" data-ux>Zavřít</button><button class="x go" data-radd>Přidat PR</button></div><button class="tsave" data-rcl>${cile().some(c=>c.k===x.k)?'Upravit cíl':'Nastavit cíl'}</button></div>`;
-  g.onclick=e=>{const s=e.target.closest('button')?.dataset;if(!s)return;if('ux'in s)return g.close();if('rcl'in s){g.close();return cilDlg(x.k,{n:x.n,g:x.b.g,p:x.b.p})}if('radd'in s){g.close();return dlg({n:x.n,g:x.b.g,p:x.b.p})}if(s.red){const o=x.l.find(y=>y.id===s.red);g.close();if(o)dlg(o,o)}};
+  g.innerHTML=`<div class="shr"><div class="cvh">${h.mini(ex(x.b))}<div class="x"><h2>${esc(x.n)}</h2><p class="rdv"><b class="num">${kg(x.b.w)}</b> ${dm(x.b.d)}</p></div></div><h3>Historie</h3><ul class="ibl">${l.map(y=>`<li><span class="x">${kr(y.d)}</span><b class="num">${kg(y.w)}</b><small class="num ${y.z>0?'up':''}">${y.z===null?'první':y.z>0?'+'+f(y.z):''}</small>${y.c?`<button class="bare" data-rcv="${esc(y.c)}" aria-label="PR z tréninku ${dm(y.d)}, otevřít cvik">Z tréninku</button>`:`<button class="bare" data-red="${y.id}" aria-label="Upravit PR z ${dm(y.d)}">Upravit</button>`}</li>`).join('')}</ul><div class="row" style="margin-top:14px"><button class="x" data-ux>Zavřít</button><button class="x go" data-radd>Přidat PR</button></div><button class="tsave" data-rcl>${cile().some(c=>kl(c)===x.k)?'Upravit cíl':'Nastavit cíl'}</button></div>`;
+  g.onclick=e=>{const s=e.target.closest('button')?.dataset;if(!s)return;if('ux'in s)return g.close();if(s.rcv){g.close();return h.go('cvik-'+s.rcv)}if('rcl'in s){g.close();return cilDlg(x.k,{n:x.n,g:x.b.g,p:x.b.p})}if('radd'in s){g.close();return dlg({n:x.n,g:x.b.g,p:x.b.p})}if(s.red){const o=x.l.find(y=>y.id===s.red);g.close();if(o)dlg(o,o)}};
   g.showModal()}
 function click(b){const s=b.dataset;
   if('rnew'in s){dlg({d:s.rnew});return true}
@@ -150,10 +174,10 @@ function click(b){const s=b.dataset;
   if(s.rt){cast=s.rt;h.store.set('rt',cast);const y=scrollY;screen();scrollTo(0,y);$(`[data-rt=${cast}]`)?.focus({preventScroll:true});return true}
   if('rcil'in s){cilDlg(s.rcil);return true}
   if('rpl'in s){pridejStupne();return true}
-  if(s.radd){const b_=desky()[+s.radd];if(b_)dlg({n:b_.n,g:b_.g,p:b_.p});return true}
+  if(s.radd){const d=desky()[+s.radd],x=d&&groups().find(y=>y.k===kl(d)),b_=x?{n:x.n,g:x.b.g,p:x.b.p}:d;if(b_)dlg({n:b_.n,g:b_.g,p:b_.p});return true}
   if(s.rzru){const o=vlast(),set=l=>{h.put('telo-nastaveni','rkz',l.length?l:null);h.redraw()};set(o.filter(x=>x.n!==s.rzru));h.toast('Stupně odebrané, rekordy zůstaly',()=>set(o));return true}
-  if('rh'in s){hvezda(s.rh);return true}
+  if('rvse'in s){vse=!vse;const y=scrollY;screen();if(vse)scrollTo(0,y);return true}
   if(s.rday||s.rmon){if(s.rday)on=s.rday;else{mon=Math.max(0,mon+ +s.rmon);on=''}const y=scrollY;screen();scrollTo(0,y);return true}
   return false}
-return{screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
+return{nejl,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
 };
