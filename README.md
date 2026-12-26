@@ -19,7 +19,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `cteni/v1/` | čtečka textu [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0) a český model, stahuje se až při prvním použití |
 | `figury.js` | kreslené ukázky cviků |
 | `uloziste.js` | ukládání do telefonu |
-| `prehled.js` | dlouhodobé grafy v Souhrnu tréninku |
+| `prehled.js` | dlouhodobé grafy v Tréninky > Souhrn |
 | `profil.js` | jméno a profilovka, ikona nebo vlastní fotka; kamarádi ji vidí jen po povolení |
 | `uspechy.js` | série zapisování, XP, levely a odznaky, vše spočítané ze zápisů |
 | `nastaveni.js` | nastavení: profil, základní údaje, co je vidět |
