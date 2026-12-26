@@ -28,7 +28,7 @@ cil:{n:'Jak cvičíš?',t:'Podle rozdělení ti aplikace řekne, co je dneska na
   o:()=>{const o=raw('profil');return`<div class="four">${vyb('v-c','Můj cíl',o.cil,Object.entries(CIL))}${vyb('v-t','Tréninků týdně',o.tydne,[1,2,3,4,5,6,7].map(x=>[x,x]))}</div><p class="uvl" id="v-rl">Rozdělení tréninku</p><div class="uvr" role="group" aria-labelledby="v-rl">${h.deleni().map(([k,n,p,on])=>`<button data-vr="${k}" aria-pressed="${on}"><b>${esc(n)}</b><small>${esc(p)}</small></button>`).join('')}</div>`},
   uloz:()=>{putAll([['telo-profil','cil',v('#v-c')||null],['telo-profil','tydne',+v('#v-t')||null]]);const b=d().querySelector('[data-vr][aria-pressed=true]');if(b)h.rozdel(b.dataset.vr)}},
 konec:{n:()=>h.jmeno()?`Hotovo, ${esc(h.jmeno())}!`:'Hotovo!',t:'Teď se podívej, jak se s aplikací cvičí, a vyber si první cviky.',
-  o:()=>`<div class="ufi g0"><svg viewBox="0 0 120 120" aria-hidden="true">${FIG.draw('bench',.5)}</svg></div>`}};
+  o:()=>`<div class="ufi g0"><svg viewBox="0 0 120 120" aria-hidden="true">${FIG.draw('bench',.5)}</svg></div>${!h.kam().on()?'':h.kam().pozvan()?`<section class="fbox uvc"><b>Pozval tě kamarád</b><p>Spojte se a po prvním tréninku dostanete oba XP.</p><button class="tsave" data-vi>Přidat kamaráda</button></section>`:'<button class="bare" data-vi>Mám kód od kamaráda</button>'}`}};
 function kresli(){
   const k=K[i],x=KROKY[k],posl=k==='konec';if(!znovu)store.set('uvod',i+1);
   d().innerHTML=`<form class="uin" novalidate><div class="upr" role="img" aria-label="Krok ${i+1} z ${K.length}">${K.map((_,j)=>`<i class="${j<=i?'on':''}"><b></b></i>`).join('')}</div>
@@ -52,6 +52,7 @@ d().addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if('vz'in s){i--;kresli()}else if('vp'in s)dalsi();else if('vx'in s){zavri();h.toast('Úvod najdeš v Nastavení, Průvodce aplikací')}
   else if(s.uc)h.ucet().start(s.uc);else if(s.vr){for(const x of d().querySelectorAll('[data-vr]'))x.setAttribute('aria-pressed',x===b)}
   else if('vf'in s){KROKY.kdo.uloz();h.profil()}
+  else if('vi'in s){zavri();h.kamaradi()}
   else if('vu'in s){zavri();h.ukazka(cviky)}else if('vk'in s){zavri();cviky()}});
 $('#acdlg').addEventListener('close',()=>{if(d().open&&K[i]==='ucet'&&h.ucet().me())poUctu()});
 $('#jdlg').addEventListener('close',()=>{if(d().open&&K[i]==='kdo')kresli()});

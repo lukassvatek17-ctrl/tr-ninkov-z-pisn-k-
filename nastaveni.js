@@ -54,7 +54,7 @@ const looks=()=>`<p class="dim tsub">Co chceš vidět. Vypnuté se jen schová, 
   ${upo().replace('Co ti má chodit','Upozornění')}`;
 function other(){
   const go=(a,t,s)=>`<li><button class="ex" ${a}><span class="x"><b>${t}</b><small>${s}</small></span><span class="dim">›</span></button></li>`;
-  return`<section class="fbox"><ul class="rows">${go('data-sdlg','Rozdělení tréninku','Push, Pull, Legs nebo jiné')}${go('data-rzp','Plán tréninků','co který den cvičíš a kdy máš volno')}${go('data-zaloha','Záloha','uložit nebo obnovit zápisy')}</ul></section>`;
+  return`<section class="fbox"><ul class="rows">${h.kam().on()?go('data-go="kamaradi"','Pozvat kamaráda do aplikace','100 XP, až zapíše první trénink'):''}${go('data-sdlg','Rozdělení tréninku','Push, Pull, Legs nebo jiné')}${go('data-rzp','Plán tréninků','co který den cvičíš a kdy máš volno')}${go('data-zaloha','Záloha','uložit nebo obnovit zápisy')}</ul></section>`;
 }
 function screen(){
   $('#app').innerHTML=`${h.nav('set')}<main class="in vaha nast"><h1 class="ih">${icon(ofTab('ns'),'hi ')}Nastavení</h1><div class="seg nsg" role="group" aria-label="Nastavení">${[['p','Profil'],['z','Zobrazení'],...(h.kam().on()?[['s','Soukromí']]:[]),['d','Ostatní'],['r','Uživatelské rozhraní'],['n','Průvodce aplikací']].map(([k,l])=>`<button data-nt="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>${tab==='p'?profile():tab==='z'?looks():tab==='s'?privacy():tab==='r'?h.rozhrani.html():tab==='n'?h.pruvodce.html():other()}</main>`;
