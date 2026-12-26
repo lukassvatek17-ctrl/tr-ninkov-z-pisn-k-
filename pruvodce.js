@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Měří se délka tréninku. Začne tlačítkem Začít trénink a skončí nahoře přes Ukončit trénink. Vidíš ji ve shrnutí, v Kalendáři i v Souhrnu a jde opravit.',
+    'Po každé zapsané sérii běží odpočet pauzy. Jeho délku i pípnutí nastavíš v Nastavení, Zobrazení. Odpočet i měření jdou vypnout, každé zvlášť.',
     'InBody: každé číslo opravíš klepnutím, u částí těla je Pod, Normální nebo Nad jako na listu a postava je i pro tuk.',
     'List InBody nahraješ jako obrázek i PDF. Dole v Nahrané skeny ho podle data zase otevřeš. Ke skenu se zapíše i čas měření.',
     'Výběr cviku je všude stejný jako v Cvičení: Moje cviky, Knihovna a Oblíbené. Partie najdeš v Knihovně. Platí to při skládání tréninku, výměně cviku, v PR i ve výzvách.',
@@ -89,6 +91,7 @@ const L=[
     ['Nastav <b>váhu</b> a <b>opakování</b>.',()=>mob(0,[hl('Bench'),tx('Váha (kg)'),z('mk-w','<span>−</span>','<b>60</b>',T('<span>+</span>')),tx('1. série'),z('mk-w','<span>−</span>','<b>10</b>','<span>+</span>')])],
     ['Dej <b>Uložit cvik</b>. Příště uvidíš, jestli jsi lepší.',()=>mob(0,[tx('2. série'),z('mk-w','<span>−</span>','<b>10</b>','<span>+</span>'),z('mk-l','▲ Lepší než minule'),T(btn('Uložit cvik'))])]],[
     'Zelená je zlepšení proti minule, červená slabší výkon. Vyšší váha je vždycky zlepšení, při stejné váze rozhodují opakování.',
+    'Jakmile zapíšeš opakování, spustí se nahoře odpočet pauzy. Můžeš si přidat 30 sekund, nebo ho přeskočit. Na konci to pípne, když je aplikace otevřená.',
     'Když máš otevřený rozjetý trénink nebo cvik z něj, displej nezhasne. Po 10 minutách bez dotyku zhasne normálně. Vypneš to v Nastavení, Zobrazení.',
     'Každá série může mít jinou váhu. Série jde přidat i ubrat.',
     'Starší zápis opravíš v historii pod cvikem.',
@@ -125,6 +128,9 @@ const L=[
     'Pořadí cviků změníš tak, že cvik podržíš a přetáhneš, nebo šipkami v úpravě tréninku.',
     'Další cvik přidáš v otevřeném tréninku dole tlačítkem Přidat cvik.',
     'Je stroj obsazený? Tlačítkem se šipkami u cviku ho vyměníš nebo vynecháš jen pro dnešek. Na výběr máš svoje cviky i celou knihovnu.',
+    'Klepni na Začít trénink a nahoře se začne měřit čas. Když to zapomeneš, spustí se s první zapsanou sérií.',
+    'Čas běží, i když aplikaci zavřeš. Zastavíš ho přes Ukončit trénink, nebo se zastaví sám po posledním cviku. Když zapomeneš, uloží se čas do posledního zápisu.',
+    'Délku opravíš nebo dopíšeš ve shrnutí a v Kalendáři u hotového tréninku. Kamarádi ji vidí, jen když jim ukazuješ cviky a tréninky.',
     'Když máš hotové všechny cviky, ukáže se shrnutí a co zkusit příště.']],
   ['📅','Naplánuj si týden','cviky',[
     ['Pod svými tréninky dej <b>Naplánovat tréninky</b>.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],0),z('mk-2','<span class="mk-c k0"><b>Push A</b></span>','<span class="mk-c k1"><b>Pull A</b></span>'),T(ob('Naplánovat tréninky'))])],

@@ -43,7 +43,7 @@ async function send(force){
   if(!force&&store.get('kam-posl','')===s)return share2(j);
   store.set('kam-posl',await push(j,[up('kody/'+j.kod,{uid:j.uid,n:j.n})],c)?s:'');await share2(j);
 }
-const SD=[['o','Osobní rekordy (PR)'],['c','Cviky, váhy a tréninky po dnech'],['p','Plán tréninků na další dny'],['w','Váha těla'],['j','Jídlo a makra'],['i','InBody, svaly a tuk'],['z','Přátele a můžou mě najít přátelé přátel']];
+const SD=[['o','Osobní rekordy (PR)'],['c','Cviky, váhy a tréninky po dnech, i jak dlouho trvaly'],['p','Plán tréninků na další dny'],['w','Váha těla'],['j','Jídlo a makra'],['i','InBody, svaly a tuk'],['z','Přátele a můžou mě najít přátelé přátel']];
 let denied=false;
 /* Přátelé pro profil: počet vždy, jména jen když to má zapnuté majitel profilu i ten přítel (klíč z).
    Kód se posílá kvůli tlačítku Přidat, bez něj služba žádost nepřijme. V aplikaci se neukazuje. */
@@ -213,7 +213,7 @@ let tyd={w:0,d:'',m:new Map()},cilD='';const pond=d=>{const x=asDate(d);return k
 // Otevře kamaráda rovnou na jednom dni, vede sem upozornění
 function ukaz(u,d){const x=cache().l.find(y=>y.uid===u&&y.ok);if(!x)return toast('Tenhle kamarád už v seznamu není');conf='';profile(x.id,d)}
 function dny(d){
-  const m=new Map(),add=(l,pl)=>{for(const x of arr(l))if(day(x[0])&&typeof x[1]==='string'&&!m.has(x[0]))m.set(x[0],{n:x[1].slice(0,40),c:/^(k[0-8fx]|r)$/.test(x[2])?x[2]:'kx',x:arr(x[3]).filter(y=>typeof y[0]==='string').slice(0,30),pl})};
+  const m=new Map(),add=(l,pl)=>{for(const x of arr(l))if(day(x[0])&&typeof x[1]==='string'&&!m.has(x[0]))m.set(x[0],{n:x[1].slice(0,40),c:/^(k[0-8fx]|r)$/.test(x[2])?x[2]:'kx',x:arr(x[3]).filter(y=>typeof y[0]==='string').slice(0,30),pl,m:!pl&&Number.isInteger(x[4])&&x[4]>0&&x[4]<=600?x[4]:0})};
   add(d.t);add(d.p,1);if(!Array.isArray(d.t)&&!Array.isArray(d.p))return'';
   tyd={w:m.has(cilD)?Math.round((asDate(pond(cilD))-asDate(pond(today())))/6048e5):0,d:m.has(cilD)?cilD:m.has(today())?today():[...m.keys()].filter(k=>k<today()).sort().at(-1)||'',m,p:Array.isArray(d.p),t:Array.isArray(d.t),cv:cviky(d)};
   return`<h3 class="ih">${h.ik('tg')}Tréninky po dnech</h3><div class="tcal tyd" id="fdn">${tydny()}</div>`}
@@ -223,7 +223,7 @@ function tydny(){
   return`<div class="row pn"><button data-fw="-1" ${tyd.t&&tyd.w>-3?'':'disabled'} aria-label="Předchozí týden">‹</button><b class="x">${tyd.w===0?'Tento týden':tyd.w===1?'Příští týden':tyd.w===-1?'Minulý týden':s(mon)+' – '+s(shift(mon,6))}</b><button data-fw="1" ${tyd.w<(tyd.p?2:0)?'':'disabled'} aria-label="Další týden">›</button></div>
   <div class="cal">${L.map(l=>`<span>${l}</span>`).join('')}${ds.map(k=>{const y=tyd.m.get(k);return`<button class="num ${y?y.c==='r'?'rest'+(y.pl?' fut':''):(y.pl?'pln ':'on ')+y.c:''} ${k===T?'now':''}" data-fd="${k}" aria-pressed="${k===o}" aria-label="${day(k)} ${y?(y.pl?'v plánu ':'')+esc(y.n):'nic'}">${+k.slice(8)}<small>${y?esc(y.n==='Full body'?'Full':y.n):''}</small></button>`}).join('')}</div>
   <div class="leg lst"><span><i></i>Hotové</span>${tyd.p?'<span><i class="pl"></i>Naplánované</span>':''}</div>${tyd.p?'':'<p class="dim note">Svůj plán kamarád nesdílí.</p>'}
-  ${o?`<p class="den">${asDate(o).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'}).replace(/^./,c=>c.toUpperCase())}: ${x?(x.pl?'v plánu ':'')+esc(x.n):o>T?tyd.p?'nic v plánu':'plán neukazuje':'nic'}</p>${x?.x.length?`<ul class="tcv">${x.x.map(y=>{const c=tyd.cv(y[0].slice(0,60)),l=arr(y[1]).slice(0,10).map(s=>[num(s[0])?s[0]:null,num(s[1])?s[1]:null]);return`<li>${kresba(c)}<div class="x"><b>${esc(c.name)}</b>${h.serie(l,c.group,sets(y[1]))}</div></li>`}).join('')}</ul>`:''}`:'<p class="den dim">Klepni na den a uvidíš cviky.</p>'}`}
+  ${o?`<p class="den">${asDate(o).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'}).replace(/^./,c=>c.toUpperCase())}: ${x?(x.pl?'v plánu ':'')+esc(x.n)+(x.m?', '+h.delka(x.m):''):o>T?tyd.p?'nic v plánu':'plán neukazuje':'nic'}</p>${x?.x.length?`<ul class="tcv">${x.x.map(y=>{const c=tyd.cv(y[0].slice(0,60)),l=arr(y[1]).slice(0,10).map(s=>[num(s[0])?s[0]:null,num(s[1])?s[1]:null]);return`<li>${kresba(c)}<div class="x"><b>${esc(c.name)}</b>${h.serie(l,c.group,sets(y[1]))}</div></li>`}).join('')}</ul>`:''}`:'<p class="den dim">Klepni na den a uvidíš cviky.</p>'}`}
 // Přátelé kamaráda: kdo je a tlačítko, které pošle žádost
 function okruh(x,d){
   if(!Array.isArray(d.f)||!num(d.f[0]))return'';const m=ja().uid,mam=cache().l,ids=new Set(),l=arr(d.f[1]).map(([n,u,k])=>({n:nick(n),u:String(u),k:String(k)})).filter(y=>y.n&&CODE.test(y.k)&&/^\w{10,60}$/.test(y.u)&&!ids.has(y.u)&&ids.add(y.u)),c=Math.max(l.length,Math.floor(d.f[0])),z=c-l.length;
