@@ -7,7 +7,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const NOVE=[
   ['26. 12. 2026',[
     'Při tréninku nezhasne displej. Vypneš to v Nastavení, Zobrazení.',
-    'Záložky dole mají nové názvy a kreslené ikonky: Tréninky a cviky jsou teď Cvičení, Tréninky jsou Kalendář. Čárové ikonky vrátíš v Nastavení, Uživatelské rozhraní.',
+    'Záložky dole mají nové názvy: Tréninky a cviky jsou teď Cvičení, Tréninky jsou Kalendář. Ikonky můžou být čárové, kreslené nebo emoji, vybereš si v Nastavení, Uživatelské rozhraní.',
     'Cvičení je přehlednější: nahoře je jeden přepínač Tréninky, Moje cviky, Knihovna. Oblíbené jsou na konci partií a Push, Pull, Legs pod tlačítkem Filtr.',
     'Karta Dnes je na řadě je malá a má rovnou tlačítko Začít. Šipkou ji rozbalíš.',
     'V Nastavení, Zobrazení jde vypnout jen Kamarádi, nebo jen Úspěchy.',
