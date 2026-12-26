@@ -24,7 +24,7 @@ function html(ss){
   const done=[1,2,3,4].map(i=>plus(now,-7*i)).filter(d=>d>=first),cnt=d=>ss.filter(x=>monday(x.d)===d).length,avg=done.length?done.reduce((a,d)=>a+cnt(d),0)/done.length:null;
   const rec=ss.filter(x=>x.d>plus(today(),-30)).flatMap(x=>x.items).filter(x=>h.record(x.ex,x.e)).length;
   const card=(v,l,s='')=>`<div><b class="num">${v}</b>${l}${s?`<small>${s}</small>`:''}</div>`;
-  let o=KARTA('vy:cisla',`<div class="facts">${card(f(ss.length),h.word(ss.length,'trénink','tréninky','tréninků')+' celkem')}${card(f(st.n),h.word(st.n,'týden','týdny','týdnů')+' v řadě',st.best>st.n?`nejvíc ${st.best}`:'')}${avg===null?'':card(f(Math.round(avg*10)/10),'tréninku týdně',done.length>1?`za poslední ${done.length} týdny`:'za minulý týden')}${card(f(rec),h.word(rec,'rekord','rekordy','rekordů')+' za 30 dní')}</div>`),mx='',mxs='';
+  let o=KARTA('vy:cisla',`<div class="facts">${card(f(ss.length),h.word(ss.length,'trénink','tréninky','tréninků')+' celkem')}${card(f(st.n),h.word(st.n,'týden','týdny','týdnů')+' v řadě',st.best>st.n?`nejvíc ${st.best}`:'')}${avg===null?'':card(f(Math.round(avg*10)/10),'tréninku týdně',done.length>1?`za poslední ${done.length} týdny`:'za minulý týden')}${(q=>q?card(h.mereni().txt(q.m),'průměrný trénink',`z ${q.n} změřených`):'')(h.mereni().prumer(ss.map(x=>x.d)))}${card(f(rec),h.word(rec,'rekord','rekordy','rekordů')+' za 30 dní')}</div>`),mx='',mxs='';
   const list=[];for(let d=first>plus(now,-7*(WEEKS-1))?first:plus(now,-7*(WEEKS-1));d<=now;d=plus(d,7)){const T=h.totals(ss,{a:d,b:plus(d,6)});list.push({d,t:T.days.length,kg:T.kg,by:T.by})}
   const run=[];
   if(wk.size>1&&list.filter(x=>x.t).length>1){
@@ -32,6 +32,8 @@ function html(ss){
     if(A.some(x=>x.v)){o+=bars('kg','Zvednuté kilogramy po týdnech',A,fk);run.push(()=>wire('kg',A,fk))}
     o+=bars('tr','Tréninky po týdnech',B,ft,'<p class="dim note">Klepnutím na sloupec uvidíš přesné číslo.</p>');run.push(()=>wire('tr',B,ft));
   }else o+='<p class="empty">Grafy po týdnech se ukážou, až budeš mít tréninky aspoň ze dvou týdnů.</p>';
+  // čas cvičení po týdnech, jen když je z čeho
+  {const M=h.mereni(),C=list.map(x=>({d:x.d,v:M.prumer(ss.filter(y=>monday(y.d)===x.d).map(y=>y.d))?.s||0})),fm=v=>v?M.txt(v):'nezměřeno';if(C.filter(x=>x.v).length>1){o+=bars('cas','Čas cvičení po týdnech',C,fm);run.push(()=>wire('cas',C,fm))}}
   // maximum
   const c=h.exs().map(ex=>({ex,p:h.entries(ex).filter(e=>e.d).map(e=>({d:e.d,y:half(orm(e))})).filter(x=>x.y>0)})).filter(x=>x.p.length>=MIN).sort((a,b)=>b.p.length-a.p.length).slice(0,8);
   mx='<h2>Odhad maxima na jedno opakování</h2>';

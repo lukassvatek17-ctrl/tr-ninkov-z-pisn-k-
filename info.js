@@ -43,6 +43,7 @@ const K={
   'su:deleni':['','Kolikrát jsi měl který den tréninku a kolikrát volno.','Naplánuj si týden'],
   'su:partie':['','Kolik sérií jsi udělal na kterou partii.','Zapiš cvik'],
   vy:['','Dlouhodobý pohled na tvoje tréninky. Klepnutím do grafu uvidíš přesné číslo.','Zapiš cvik'],
+  'vy:cas':['','Kolik času jsi každý týden cvičil. Počítají se jen tréninky, u kterých je délka.','Slož si trénink'],
   'vy:max':['','Kolik bys asi zvedl jednou. Je to jen odhad ze zapsaných sérií, nezkoušej to kvůli němu.','Zadej svoje PR'],
   'us:hero':['Tvůj level','Level roste za XP. XP dostaneš za tréninky, zápisy a odznaky.','XP, levely a odznaky'],
   'us:cisla':['Série, odznaky a tréninky','Kolik dní po sobě něco zapisuješ, kolik máš odznaků a tréninků celkem.','XP, levely a odznaky'],
