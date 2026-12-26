@@ -6,6 +6,10 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'InBody je přehlednější: nahoře vidíš poslední a další měření, pod tím osu a kalendář. Klepni na měření a ukážou se jeho čísla se změnou proti předchozímu.',
+    'Termín dalšího měření si nastavíš sám přes Změnit datum. V Upravit sken opravíš i datum měření, které už je uložené.',
+    'Když kamarád odcvičí trénink a sdílí svoje cviky, uvidíš to ve zvonečku. Klepnutím se jeho trénink otevře.',
+    'Svůj kód najdeš zase i v Přidat kamaráda.',
     'Části na všech záložkách jdou sbalit klepnutím na nadpis. Po otevření aplikace jsou sbalené, ať je to přehledné. V Nastavení, Zobrazení si vybereš, jestli mají být rozbalené nebo tak, jak jsi je nechal.',
     'Podrž záložku dole nebo část na obrazovce a pusť: ukáže se, k čemu je. V Nastavení, Zobrazení to jde vypnout.',
     'Záložky dole přeházíš přímo v liště: podrž záložku a táhni ji do strany. Přesouvat jdou i části v Nastavení.',
@@ -169,7 +173,11 @@ const L=[
   ['🍗','Jídlo a InBody','vaha',[
     ['V Těle otevři <b>Jídlo</b> a nastav si denní makra.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],2,2),rad('Bílkoviny','150 g'),rad('Sacharidy','300 g'),rad('Tuky','70 g')])],
     ['V <b>Dnes</b> nahraj screenshot z Kalorických tabulek.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],0),tx('Jídlo'),T(btn('Nahrát screenshot')),ob('Zapsat ručně')])],
-    ['Máš InBody? Dej <b>Přidat nový sken</b> a zkontroluj čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),T(btn('Přidat nový sken')),rad('Svaly','35,0 kg'),rad('Tuk','15,0 %')])]],[
+    ['Máš InBody? Dej <b>Přidat nový sken</b> a zkontroluj čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),T(zl('Přidat nový sken')),rad('Svaly','35,0 kg'),rad('Tuk','15,0 %')])],
+    ['Klepni na <b>měření</b> v ose nebo v kalendáři a uvidíš jeho čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),hl('Kdy jsi byl na měření'),z('mk-q','<span>1</span>','<span>2</span>',T('<span>3</span>'),'<span>?</span>'),rad('Svaly','+0,5 kg'),rad('Tuk','−0,8 %')])]],[
+    'Další měření se počítá samo, 4 týdny po posledním skenu. Přes Změnit datum si dáš vlastní termín. Platí do dalšího skenu, pak se zase počítá samo.',
+    'Špatné datum u skenu opravíš tak, že sken vybereš a dáš Upravit sken. Když v ten den už jiný sken je, nic se nepřepíše.',
+    'Všechna čísla ze skenu uvidíš šipkou u něj nebo tlačítkem Všechna čísla. Níž je graf, postava s čísly pro ruce, nohy a trup a tabulka všech skenů.',
     'Jednou týdně ti aplikace poradí, jestli kalorie přidat nebo ubrat podle toho, jestli nabíráš, udržuješ nebo hubneš. Je to orientační rada, ne lékařská.',
     'InBody umí přečíst obrázek listu InBody 270. Čte se přímo v telefonu a uloží se, až hodnoty zkontroluješ.']],
   ['🎮','XP, levely a odznaky','uspechy',[
@@ -181,6 +189,7 @@ const L=[
     ['Klepni nahoře na <b>zvoneček</b>.',()=>mob(0,[z('mk-up','<b>Level 5</b>','<span>🔥 7</span>',T('<span>🔔</span>')),hl('Tréninkový zápisník')])],
     ['Pozvánku <b>přijmeš</b> rovnou tam.',()=>mob(-1,[hl('Upozornění'),tx('Petra tě zve na Pull, st 16. 12.'),dva(T(btn('Přijmout')),ob('Odmítnout'))])]],[
     'Upozornění se ukážou, když aplikaci otevřeš. Na zamčený telefon nechodí.',
+    'Dozvíš se tu i to, že kamarád odcvičil. Klepni a otevře se jeho trénink. Funguje to, když kamarád sdílí svoje cviky.',
     'Které chceš, vybereš dole v Upozorněních nebo v Nastavení, Zobrazení.']],
   ['🎛️','Schovej, co nechceš','',[
     ['Nahoře v Nastavení otevři <b>Zobrazení</b>.',()=>mob(5,[hl('Nastavení'),seg(['Profil','Zobrazení','Ostatní'],0,1)])],
