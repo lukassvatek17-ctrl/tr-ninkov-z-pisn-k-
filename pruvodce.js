@@ -12,6 +12,8 @@ const NOVE=[
     'V Kalendáři i ve shrnutí je změna přímo u série, ve které nastala: +1 opak. nebo +5 kg. Série beze změny nemá nic.',
     'Naplánované jsou v Kalendáři hned nad Hotovými a mají stejné karty, jen nevýrazné.',
     'Tlačítko Zpět je u cviku i tréninku nahoře v liště a zůstává vidět, i když posouváš nebo běží pauza.',
+    'Měřený čas patří vždycky jen jednomu tréninku. Nový začne od nuly, i když jsi ten den už jeden odcvičil.',
+    'Dva tréninky v jednom dni mají v Kalendáři každý svoji kartu se svými cviky, názvem a délkou.',
     'Délka tréninku se po Ukončit trénink sama nezmění, ani když pak něco zapíšeš nebo opravíš. Pokračovat jde jen tlačítkem Ještě cvičím.',
     'Když je stejný cvik ve dvou trénincích, hotový je jen v tom, který jsi ten den jel.',
     'Při přidávání do tréninku vidíš i cviky, které už v něm jsou, se štítkem. Skryté cviky jsou v okně na konci a přidáním se vrátí. Je jedno, jestli napíšeš tbar, t-bar nebo t bar.',
@@ -162,6 +164,7 @@ const L=[
     'Klepni na Začít trénink a nahoře se začne měřit čas. Když to zapomeneš, spustí se s první zapsanou sérií.',
     'Čas běží, i když aplikaci zavřeš. Ukončíš ho tlačítkem Ukončit trénink dole pod cviky, po posledním cviku běží dál. Když zapomeneš, po hodině a půl bez zápisu se uloží čas do posledního zápisu.',
     'Potřebuješ si odskočit? Dej nahoře Pozastavit. Ten čas se do délky nepočítá a poběží dál po Pokračovat, nebo až zapíšeš další sérii.',
+    'Čas patří jen tomu tréninku, který jsi zahájil. Další trénink ten samý den začne od nuly. Když jsi ukončil omylem, dej ve shrnutí Ještě cvičím, měří se dál ten stejný.',
     'Délku opravíš nebo dopíšeš ve shrnutí a v Kalendáři u hotového tréninku. Kamarádi ji vidí, jen když jim ukazuješ cviky a tréninky.',
     'Když máš hotové všechny cviky, ukáže se shrnutí a co zkusit příště.']],
   ['📅','Naplánuj si týden','cviky',[
