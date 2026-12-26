@@ -57,17 +57,24 @@ function sync(force){
     await Promise.all(l.filter(x=>x.ok).map(async x=>{try{x.d=await get('lide/'+x.uid);x.n=x.d.n}catch(e){if(e.k!=='neni'&&e.k!=='nesmi')throw e;x.d=null}
       try{x.z=zvan(await get('spolecne/'+x.id))}catch(e){if(e.k!=='neni'&&e.k!=='nesmi')throw e;x.z=null}
       if(x.z?.ok)h.spolu(x.z.d,x.uid,x.n)}));
-    if(ja()?.uid===uid){store.set('kam',{uid,l,at:Date.now()});at=Date.now();err='';news(old.l,l,!!old.at)}
+    if(ja()?.uid===uid){odmitl(l);store.set('kam',{uid,l,at:Date.now()});at=Date.now();err='';news(old.l,l,!!old.at)}
   }catch(e){err=e.k||'jina'}finally{running=null;h.redraw()}})();
 }
 // Po uložení zápisu se výsledky pošlou s malým zpožděním, ať se nevolá po každém klepnutí
 const later=()=>{if(!on()||!ja())return;clearTimeout(st);st=setTimeout(()=>sync(),6000)};
 function news(old,l,known){
-  if(!known)return;const was=id=>old.find(x=>x.id===id);
+  if(!known)return;const was=id=>old.find(x=>x.id===id),ev=[];
+  for(const x of l){const o=was(x.id);
+    if(x.ok&&x.moje&&o&&!o.ok)ev.push({i:'lide',n:`${x.n} tě má v kamarádech`,g:'kamaradi'});
+    if(x.z?.ok&&x.z.od!==x.uid&&o?.z&&!o.z.ok)ev.push({i:'srdce',n:`${x.n} s tebou jde cvičit`,s:`${x.z.n}, ${den(x.z.d)}`,g:'treninky'});
+    if(x.ne&&!o?.ne)ev.push({i:'srdce',n:`Pozvánka odmítnutá: ${x.n}`,s:`${x.ne.n}, ${den(x.ne.d)}`,g:'kamaradi'});
+    if(x.ok&&x.p===today()&&o?.p!==x.p)ev.push({i:'lide',n:`Podpora od: ${x.n} 💪`,g:'kamaradi'})}
+  if(ev.length)h.upo(...ev);
   const r=l.find(x=>!x.ok&&!x.moje&&!was(x.id));if(r)return toast(`${r.n} si tě chce přidat do kamarádů`,()=>h.go('kamaradi'),'Ukázat');
   const a=l.find(x=>x.ok&&x.moje&&was(x.id)&&!was(x.id).ok);if(a)return toast(`${a.n} tě má v kamarádech`,()=>h.go('kamaradi'),'Ukázat');
   const z=l.find(x=>ceka(x)&&!ceka(was(x.id)));if(z)return toast(`${z.n} tě zve na trénink`,()=>h.go('kamaradi'),'Ukázat');
-  const y=l.find(x=>x.z?.ok&&x.z.od!==x.uid&&was(x.id)?.z&&!was(x.id).z.ok);if(y)return toast(`♥ ${y.n} s tebou jde cvičit`);
+  const y=l.find(x=>x.z?.ok&&x.z.od!==x.uid&&was(x.id)?.z&&!was(x.id).z.ok);if(y)return toast(`♥ ${y.n} s tebou jde cvičit`,()=>h.go('kamaradi'),'Ukázat');
+  const o=l.find(x=>x.ne&&!was(x.id)?.ne);if(o)return toast(`Pozvánka odmítnutá: ${o.n}`,()=>h.go('kamaradi'),'Ukázat');
   const p=l.find(x=>x.ok&&x.p===today()&&was(x.id)?.p!==x.p);if(p)toast(`💪 Podpora od: ${p.n}`,()=>h.go('kamaradi'),'Ukázat');
 }
 const wait=()=>!on()?0:ja()?cache().l.filter(x=>!x.ok&&!x.moje||ceka(x)).length:store.get('kam-pozvan','')?1:0;
@@ -80,8 +87,16 @@ function zvan(o){
 }
 const plati=x=>x?.ok&&x.z&&!x.z.ok&&x.z.d>=today(),ceka=x=>!!plati(x)&&x.z.od===x.uid;
 const kdy=d=>d===today()?'dnes':d===key(shift(asDate(today()),1))?'zítra':asDate(d).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'});
+const zadosti=l=>l.map(x=>`<section class="fbox ask"><h2>${esc(x.n)} si tě chce přidat</h2><p>Po potvrzení uvidíte navzájem svoje výsledky. Potvrď jen toho, koho znáš.</p><div class="two"><button class="go" data-k="yes" data-id="${x.id}">Potvrdit</button><button data-k="no" data-id="${x.id}">Odmítnout</button></div></section>`).join('');
+const den=d=>asDate(d).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'});
 const zve=()=>!on()||!ja()?'':cache().l.filter(ceka).map(x=>`<section class="fbox zve"><h2><span class="hrt">♥</span> ${esc(x.n)} tě zve na trénink</h2><p><b>${esc(x.z.n)}</b>, ${kdy(x.z.d)}</p><p class="dim">${x.z.x.map(y=>esc(y[0])).join(', ')}</p><div class="two"><button class="go" data-sk="ano" data-id="${x.id}">Přijmout</button><button data-sk="ne" data-id="${x.id}">Odmítnout</button></div></section>`).join('');
-const setZ=(id,z)=>{const c=cache();for(const x of c.l)if(x.id===id)x.z=z;store.set('kam',c)};
+// Odmítnutí pozvánku ve službě smaže. Pozná se tak, že moje čekající pozvánka zmizela, aniž bych ji zrušil tady.
+function odmitl(l){for(const x of l){const o=cache().l.find(y=>y.id===x.id);if(!x.ok||!o)continue;
+  if(!x.z&&plati(o)&&o.z.od!==x.uid)x.ne={n:o.z.n,d:o.z.d};else if(!x.z&&o.ne?.d>=today())x.ne=o.ne}}
+// Moje pozvánky a společné tréninky, které teprve budou, i s odpovědí
+const stavy=fr=>fr.filter(x=>!ceka(x)&&(x.z?.d>=today()||x.ne)).map(x=>{const z=x.z||x.ne,[c,t]=x.ne&&!x.z?['ne','✕ Odmítnuto']:x.z.ok?['ano','✓ Přijato']:['','Čeká na odpověď'];
+  return`<div class="row snt fbox"><span class="x">${esc(x.n)}: ${esc(z.n)}, ${kdy(z.d)}<small class="odp ${c}">${t}</small></span>${c==='ano'?'':`<button class="bare" data-sk="${c?'skryt':'zrus'}" data-id="${x.id}">${c?'Skrýt':'Zrušit'}</button>`}</div>`}).join('');
+const setZ=(id,z)=>{const c=cache();for(const x of c.l)if(x.id===id){x.z=z;delete x.ne}store.set('kam',c)};
 // Okno s výběrem kamaráda a dne
 function pozvat(t){
   if(!ja()||!cache().l.some(x=>x.ok)){h.go('kamaradi');return toast(ja()?'Nejdřív si přidej kamaráda':'Nejdřív si zapni kamarády')}
@@ -95,15 +110,15 @@ function pozvat(t){
     // Nejdřív stav ve službě, ať se nepřepíše jeho pozvánka ani už přijatý trénink
     try{let z=null;try{z=zvan(await get('spolecne/'+id))}catch(e){if(e.k!=='neni')throw e}
       const x=cache().l.find(y=>y.id===id);if(!x)return g.close();if(z?.ok)h.spolu(z.d,x.uid,x.n);if(z&&ceka({...x,z})){setZ(id,z);h.redraw(true);return err(`${x.n} tě už zve na ${z.n}. Odpověz nejdřív na tu pozvánku.`)}
-      const o={od:ja().uid,d,t:JSON.stringify(t),ok:false};await commit([up('spolecne/'+id,o)]);setZ(id,zvan(o));g.close();toast(`Pozvánka odeslaná, ${x.n} ji uvidí v aplikaci`)}
+      const o={od:ja().uid,d,t:JSON.stringify(t),ok:false};await commit([up('spolecne/'+id,o)]);setZ(id,zvan(o));h.upo({i:'srdce',n:`Pozvánka odeslaná: ${x.n}`,s:`${t.n}, ${den(d)}`,g:'kamaradi',r:1});g.close();toast(`Pozvánka odeslaná, ${x.n} ji uvidí v aplikaci`)}
     catch(e){err(e.k==='sit'?'Nejsi na internetu. Zkus to, až budeš.':e.k==='nesmi'?'Tohle služba zatím nepovoluje.':HL[e.k]||HL.jina)}};
   g.showModal();
 }
 function odpoved({sk,id}){
-  const x=cache().l.find(y=>y.id===id),z=x?.z;if(!z)return;
-  if(sk!=='ano')return act(async()=>{await commit([del('spolecne/'+id)]);setZ(id,null)},sk==='zrus'?'Pozvánka zrušená':'Pozvánka odmítnutá');
+  const x=cache().l.find(y=>y.id===id),z=x?.z;if(sk==='skryt'){setZ(id,null);return h.redraw(true)}if(!z)return;
+  if(sk!=='ano')return act(async()=>{await commit([del('spolecne/'+id)]);setZ(id,null);h.upo({i:'srdce',n:`${sk==='zrus'?'Pozvánka zrušená':'Pozvánka odmítnutá tebou'}: ${x.n}`,s:`${z.n}, ${den(z.d)}`,g:'kamaradi',r:1})},sk==='zrus'?'Pozvánka zrušená':'Pozvánka odmítnutá');
   let go='';act(async()=>{try{await commit([up('spolecne/'+id,{ok:true},['ok'])])}catch(e){if(e.k==='neni'||e.k==='nesmi'||e.k==='zmena'){setZ(id,null);throw say('Pozvánka už neplatí.')}throw e}
-    setZ(id,{...z,ok:true});h.spolu(z.d,x.uid,x.n);go=await h.prijmi(z)}).then(()=>{if(go){h.go('trenink-'+go);setTimeout(()=>toast(`Trénink ${z.n} máš připravený, doplň svoje váhy`),80)}});
+    setZ(id,{...z,ok:true});h.spolu(z.d,x.uid,x.n);h.upo({i:'srdce',n:`Jdeš cvičit s: ${x.n}`,s:`${z.n}, ${den(z.d)}`,g:'treninky',r:1});go=await h.prijmi(z)}).then(()=>{if(go){h.go('trenink-'+go);setTimeout(()=>toast(`Trénink ${z.n} máš připravený, doplň svoje váhy`),80)}});
 }
 
 /* ---------- obrazovka ---------- */
@@ -121,8 +136,8 @@ function body(){
   const j=ja();if(!j)return intro();
   const c=cache(),mine={uid:j.uid,n:j.n,d:card(j),me:1},fr=c.l.filter(x=>x.ok),ask=c.l.filter(x=>!x.ok&&!x.moje),sent=c.l.filter(x=>!x.ok&&x.moje),all=[mine,...fr].sort((a,b)=>week(b).wx-week(a).wx||week(b).wt-week(a).wt||a.n.localeCompare(b.n,'cs')),top=Math.max(1,...all.map(x=>week(x).wx)),sum=all.reduce((s,x)=>s+week(x).wt,0),goal=3*all.length;
   return`${err?`<p class="er" role="alert">${HL[err]||HL.jina}</p>`:''}
-  ${ask.map(x=>`<section class="fbox ask"><h2>${esc(x.n)} si tě chce přidat</h2><p>Po potvrzení uvidíte navzájem svoje výsledky. Potvrď jen toho, koho znáš.</p><div class="two"><button class="go" data-k="yes" data-id="${x.id}">Potvrdit</button><button data-k="no" data-id="${x.id}">Odmítnout</button></div></section>`).join('')}
-  ${zve()}${fr.filter(x=>plati(x)&&!ceka(x)).map(x=>`<div class="row snt fbox"><span class="x">${esc(x.n)}: ${esc(x.z.n)}, ${kdy(x.z.d)}<small>Pozvánka čeká na přijetí</small></span><button class="bare" data-sk="zrus" data-id="${x.id}">Zrušit</button></div>`).join('')}
+  ${zadosti(ask)}
+  ${zve()}${stavy(fr)}
   ${fr.length?`<h2>Žebříček týdne</h2><section class="fbox"><ol class="zeb">${all.map((x,i)=>{const w=week(x),pos=all.findIndex(y=>week(y).wx===w.wx)+1;const t=x.me?'div':'button';return`<li class="${x.me?'ja':''}"><${t} class="zr" ${x.me?'':`data-k="kdo" data-id="${x.id}"`}><b class="num ps">${pos}.</b>${x.me?h.av(x.n):face(x)}<span class="x"><b>${esc(x.n)}${x.me?' <small>ty</small>':''}</b><span class="xpb"><i style="width:${(w.wx/top*100).toFixed(0)}%"></i></span></span><b class="num">${f(w.wx)} XP</b></${t}></li>`}).join('')}</ol><p class="dim note">Počítají se XP za zápisy a tréninky od pondělí. Trénink nejvýš 5× týdně, takže odpočinek tě o výhru nepřipraví.</p></section>
   <section class="fbox"><div class="row"><h2 class="x">Společná výzva</h2><b class="num">${f(Math.min(sum,goal))} z ${f(goal)}</b></div><p>${sum>=goal?'Splněno, dali jste to dohromady.':`Dejte tenhle týden dohromady ${pl(goal,'trénink','tréninky','tréninků')}.`}</p><span class="xpb"><i style="width:${Math.min(100,sum/goal*100).toFixed(0)}%"></i></span></section>
   <h2>Kamarádi</h2>${fr.map(x=>{const d=x.d,q=x.ja===today();return`<section class="fbox kam"><div class="row"><button class="kdo x" data-k="kdo" data-id="${x.id}">${face(x)}<span class="x"><b>${esc(x.n)}</b><small>${d?`Level ${f(d.l)}, ${pl(live(x),'den','dny','dní')} v řadě`:'Výsledky teď nejsou k dispozici'}</small>${x.p===today()?'<small class="ok">💪 Dnes tě podporuje</small>':''}<small class="lnk">Zobrazit profil</small></span></button><button data-k="palec" data-id="${x.id}" ${q?'disabled':''} aria-label="Podpořit ${esc(x.n)}">💪${q?' ✓':''}</button></div></section>`}).join('')}`:`<section class="fbox"><h2>Zatím tu nikdo není</h2><p>Pošli kamarádovi svůj kód, nebo zadej ten jeho. Druhý to pak potvrdí.</p></section>`}
@@ -211,5 +226,5 @@ const share=()=>ja()?!!ja().f:null,setShare=v=>{save({...ja(),f:v});later()};
 const priv=()=>{const j=ja();return j&&{n:j.n,r:!!j.r,f:!!j.f,...Object.fromEntries(SD.map(([k])=>[k,!!j.v?.[k]])),denied}};
 function setPriv(k,x){const j=ja();if(!j)return;vis=null;save(k==='r'||k==='f'?{...j,[k]:x}:{...j,v:{...(j.v||{}),[k]:x}});later()}
 function setNick(t){const n=nick(t),j=ja();if(!n||!j)return false;nm='';save({...j,n});later();return true}
-return{zve,pozvat,odpoved,SD,priv,setPriv,setNick,share,setShare,on,screen,click,input,sync,back,later,wait,invite,typing:()=>/^k-[nk]$/.test(document.activeElement?.id||'')};
+return{zadosti:()=>!on()||!ja()?'':zadosti(cache().l.filter(x=>!x.ok&&!x.moje)),cekaji:()=>!on()||!ja()?'':stavy(cache().l.filter(x=>plati(x))),zve,pozvat,odpoved,SD,priv,setPriv,setNick,share,setShare,on,screen,click,input,sync,back,later,wait,invite,typing:()=>/^k-[nk]$/.test(document.activeElement?.id||'')};
 };
