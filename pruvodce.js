@@ -6,10 +6,17 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Moje tréninky jsou šablony. Když ji zahájíš, vezme se kopie na ten den: co v něm přidáš, odebereš, vyměníš nebo přesuneš, platí jen pro ten den. Šablonu změníš jen v Moje tréninky.',
+    'Zahájit trénink je velké tlačítko v Moje tréninky. Klepni a vyber šablonu. Když máš na dnešek trénink v plánu, začneš na kartě Dnes je na řadě a tlačítko tam není. Chceš jiný? Otevři jeho šablonu a dej Zahájit trénink.',
+    'Všude je přesný název tréninku, třeba Pull B místo Pull. Pro jeden den ho přepíšeš v otevřeném tréninku nebo v Kalendáři přes Změnit název. Úprava šablony odjeté dny nepřejmenuje.',
+    'V Kalendáři i ve shrnutí je změna přímo u série, ve které nastala: +1 opak. nebo +5 kg. Série beze změny nemá nic.',
+    'Naplánované jsou v Kalendáři hned nad Hotovými a mají stejné karty, jen nevýrazné.',
+    'Tlačítko Zpět je u cviku i tréninku nahoře v liště a zůstává vidět, i když posouváš nebo běží pauza.',
+    'Délka tréninku se po Ukončit trénink sama nezmění, ani když pak něco zapíšeš nebo opravíš. Pokračovat jde jen tlačítkem Ještě cvičím.',
     'Když je stejný cvik ve dvou trénincích, hotový je jen v tom, který jsi ten den jel.',
     'Při přidávání do tréninku vidíš i cviky, které už v něm jsou, se štítkem. Skryté cviky jsou v okně na konci a přidáním se vrátí. Je jedno, jestli napíšeš tbar, t-bar nebo t bar.',
     'Hotové tréninky v Kalendáři mají čárku v barvě svého druhu. Nahoře je datum, pod ním název tréninku, třeba Pull B, a pak doba trvání. Název jde změnit po rozbalení.',
-    'V otevřeném tréninku cvik přidáš nebo košem odebereš jen pro ten den. Uložený trénink zůstane stejný.',
+    'V otevřeném tréninku cvik přidáš nebo košem odebereš jen pro ten den. Šablona zůstane stejná.',
     'Série, kterou jsi ještě nejel, je vybledlá s opakováním z minula. Klepnutím ztmavne a započítá se, dalším klepnutím to zrušíš. Vybledlé série se neukládají.',
     'Trénink skončí, až zmáčkneš Ukončit trénink. Po posledním cviku už se sám neukončí.',
     'V Kalendáři v části Hotové jde každý trénink sbalit šipkou, název a datum zůstanou vidět. Cvik jde přidat i k dnešku.',
@@ -123,7 +130,7 @@ const L=[
     ['Vyber, co s ním chceš udělat.',()=>mob(0,[hl('Bench'),T(rad('Upravit cvik','›')),rad('Přidat do PR','🏆'),rad('Přidat do tréninku','›'),rad('Smazat cvik','✕')])],
     ['Když ho podržíš a <b>táhneš</b>, přesuneš ho jinam.',()=>mob(0,[hl('Push A'),rad('1. Tlaky','✓','ok'),T(rad('2. Bench','↕')),rad('3. Motýlek','')])]],[
     'Nabídka funguje v Moje cviky, v Oblíbených, v otevřeném tréninku, v Knihovně i v Kalendáři.',
-    'V otevřeném tréninku cvik odebereš jen pro dnešek nebo natrvalo, nebo ho pro dnešek vyměníš. Samotný cvik i zápisy zůstanou.',
+    'V otevřeném tréninku cvik vyměníš nebo odebereš jen pro dnešek, v šabloně natrvalo. Samotný cvik i zápisy zůstanou.',
     'Skrýt cvik nechá zápisy schované a kdykoliv ho vrátíš. Smazat cvik se vždycky nejdřív zeptá.',
     'V Knihovně podržením přidáš cvik rovnou do tréninku.']],
   ['🧩','Rozbal a přeskládej části','',[
@@ -145,10 +152,12 @@ const L=[
     ['V části <b>Tréninky</b> dej <b>Přidat trénink</b>.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],0),hl('Moje tréninky'),T(zl('Přidat trénink'))])],
     ['Vyber <b>druh</b>. Podle něj má trénink barvu.',()=>mob(0,[hl('Nový trénink'),z('mk-q',T('<span class="k0">Push</span>'),'<span class="k1">Pull</span>','<span class="k2">Legs</span>','<span class="k3">Upper</span>'),pole('','Push A')])],
     ['Naklikej <b>cviky</b> a ulož.',()=>mob(0,[seg(['Moje cviky','Knihovna','Oblíbené'],0),dva(T(cv('bench','Bench',2)),cv('press','Tlaky',1)),btn('Uložit trénink')])],
-    ['Při cvičení je jen <b>odškrtáváš</b>.',()=>mob(0,[hl('Push A'),rad('Bench','✓','ok'),rad('Tlaky','✓','ok'),T(rad('Motýlek','›')),rad('Triceps','›')])]],[
+    ['Dej <b>Zahájit trénink</b>, vyber ho a jen <b>odškrtávej</b>.',()=>mob(0,[hl('Push A'),rad('Bench','✓','ok'),rad('Tlaky','✓','ok'),T(rad('Motýlek','›')),rad('Triceps','›')])]],[
     'Cviky vybíráš ze svých, z celé knihovny nebo z oblíbených. Partie, které k tréninku patří, jsou v Moje cviky nahoře. Hledání prohledá všechno najednou.',
     'Pořadí cviků změníš tak, že cvik podržíš a přetáhneš, nebo šipkami v úpravě tréninku.',
-    'Další cvik přidáš v otevřeném tréninku dole. Jen dnes platí pro ten den, Natrvalo ho přidá do uloženého tréninku.',
+    'Trénink v Moje tréninky je šablona, nic se v něm neodškrtává. Zahájíš ho tlačítkem Zahájit trénink nebo z karty Dnes je na řadě.',
+    'V rozjetém tréninku dole přidáš cvik jen pro ten den. Natrvalo ho přidáš v šabloně.',
+    'Dnešní trénink otevřeš znovu tlačítkem v Moje tréninky nebo v Kalendáři, i když je hotový.',
     'Je stroj obsazený? Tlačítkem se šipkami cvik vyměníš a košem odebereš, obojí jen pro dnešek. Když už byl hotový, smaže se i jeho dnešní zápis. Na výběr máš svoje cviky i celou knihovnu.',
     'Klepni na Začít trénink a nahoře se začne měřit čas. Když to zapomeneš, spustí se s první zapsanou sérií.',
     'Čas běží, i když aplikaci zavřeš. Ukončíš ho tlačítkem Ukončit trénink dole pod cviky, po posledním cviku běží dál. Když zapomeneš, po hodině a půl bez zápisu se uloží čas do posledního zápisu.',

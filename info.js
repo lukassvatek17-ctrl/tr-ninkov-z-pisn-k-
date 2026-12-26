@@ -12,7 +12,7 @@ const ZAL={
   set:['Nastavení','Profil, co chceš vidět, barvy, soukromí a průvodce aplikací.','Schovej, co nechceš']};
 // Přepínače nahoře na záložkách, klíč je atribut:hodnota
 const PRE={
-  'lt:m':['Tréninky','Sestavy cviků, které cvičíš najednou, třeba Push A. Klepni na trénink a jdi podle něj.','Slož si trénink'],
+  'lt:m':['Tréninky','Šablony tréninků, třeba Push A. Klepni na šablonu, uprav ji nebo podle ní zahaj trénink. Co změníš při cvičení, platí jen pro ten den.','Slož si trénink'],
   'cvv:m':['Moje cviky','Cviky, které cvičíš. Klepni na cvik a zapiš, kolik jsi zvedl.','Zapiš cvik'],
   'cvv:k':['Knihovna','Všechny cviky s obrázky. Klepnutím na + si cvik přidáš.','Začni tady'],
   'go:treninky':['Zápisy','Kalendář a seznam hotových i naplánovaných tréninků.','Naplánuj si týden'],
@@ -36,7 +36,7 @@ const K={
   cv:['','Tvoje cviky na tuhle partii. Klepnutím cvik otevřeš a zapíšeš.','Zapiš cvik'],
   'log:mesic':['','Měsíc na jeden pohled. Plná barva je hotový trénink, obrys je plán. Klepni na den a trénink si naplánuj nebo dopiš.','Naplánuj si týden'],
   'log:plan':['','Co tě čeká, od nejbližšího dne. Tlačítkem Změnit trénink přeplánuješ.','Naplánuj si týden'],
-  'log:hotove':['','Všechny odcvičené tréninky a volné dny. Klepnutím na cvik uvidíš jeho historii.','Zapiš cvik'],
+  'log:hotove':['','Všechny odcvičené tréninky a volné dny. U série vidíš změnu proti minule. Klepnutím na cvik uvidíš jeho historii.','Zapiš cvik'],
   'log:cisla':['Posledních 30 dní','U kolika cviků ses zlepšil, zůstal stejný nebo zvedl míň než minule.','Zapiš cvik'],
   su:['','Shrnutí za vybrané období. Nahoře si přepneš trénink, týden nebo měsíc.','Zapiš cvik'],
   'su:ohled':['','Minulý měsíc v kostce: kolikrát jsi cvičil, kde ses nejvíc posunul a jaká padla PR. Klepnutím na řádek přejdeš na cvik nebo rekordy.','Zapiš cvik'],

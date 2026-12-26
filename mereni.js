@@ -17,9 +17,8 @@ const bezi=()=>!!B&&dt();
 /* ---------- délka tréninku ---------- */
 // p: trénink, sam: spustilo se to samo první zapsanou sérií
 function zacni(p='',sam=0){if(!dt()||B||h.den())return false;const t=Date.now(),v=raw(today());B={d:today(),z:t,a:t,p,...(sam?{u:1}:{}),...(isN(v?.m)?{b:v.m}:{})};pred=null;uloz();kresli();return true}
-// Něco se zapsalo. Když se cvičí ještě chvíli po ukončení, čas se protáhne.
-function akt(){const t=Date.now();if(B){B.a=t;uloz();return}
-  const d=today(),v=raw(d);if(dt()&&!h.den()&&v&&!v.r&&isN(v.k)&&t>v.k&&t-v.k<60*MIN){put('telo-casy',d,{...v,m:Math.min(MAX,v.m+Math.round((t-v.k)/MIN)),k:t})}}
+// Něco se zapsalo. Hotová délka se už nemění, dál se měří jen po Ještě cvičím.
+function akt(){if(B){B.a=Date.now();uloz()}}
 // Zapíše délku a vrátí minuty, 0 když není co uložit
 function uloz_(k){const o=B,byl=raw(o.d)||null;B=null;uloz();O=null;store.set('odpocet',null);kresli();
   const n=Math.max(0,Math.round((Math.min(k,o.s||k)-o.z-(o.o||0))/MIN)),m=Math.min(MAX,(o.b||0)+n);if(!h.ma(o.d)||n<1||o.u&&n<MALO){pred={o,byl};return 0}
@@ -46,6 +45,8 @@ function okno(d,pak){
   g.showModal()}
 /* ---------- pauza ---------- */
 function pauzaGo(){if(!pz())return;const l=pauza();O={k:Date.now()+l*1000,l};store.set('odpocet',O);try{zvuk??=new AudioContext();zvuk.resume()}catch{}kresli()}
+// Zahájil se jiný trénink, než běží. Ten běžící se přepne, jen když v něm ještě nic není.
+function prepni(p){if(!B||h.stav(B)?.h&&B.p!==p)return;B.p=p;uloz();stuj(false);kresli()}
 const pauzaStop=()=>{O=null;store.set('odpocet',null);kresli()};
 function pip(){if(!pipa())return;try{navigator.vibrate?.([200,100,200])}catch{}if(zvuk)try{for(const t of[0,.28]){const o=zvuk.createOscillator(),g=zvuk.createGain(),n=zvuk.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.35,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.2);o.connect(g).connect(zvuk.destination);o.start(n);o.stop(n+.22)}}catch{}}
 // Zapsaná série: první spustí měření, každá odpočet
@@ -77,5 +78,5 @@ const posun=n=>put('telo-nastaveni','pzs',Math.min(600,Math.max(30,pauza()+n)));
 const radek=d=>{if(!dt())return'';const m=min(d);return`<div class="row mrd"><span class="x">Délka tréninku${m?` <b class="num">${txt(m)}</b>`:''}</span><button class="bare" data-mo>${m?'Opravit':'Dopsat délku'}</button></div>${pred?.o.d===d&&!B&&d===today()?'<button class="bare rmday" data-mpk>Ještě cvičím, pokračovat</button>':''}`};
 // Průměr za vybrané dny
 const prumer=l=>{const x=l.map(min).filter(isN);return x.length?{n:x.length,s:x.reduce((a,b)=>a+b,0),m:Math.round(x.reduce((a,b)=>a+b,0)/x.length)}:null};
-return{zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
+return{prepni,zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
 };
