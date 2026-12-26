@@ -6,10 +6,11 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Když trénink běží, vidíš nahoře na každé záložce jeho název, čas a kruh, který se plní hotovými cviky. Klepnutím ho otevřeš, vedle ho jde pozastavit.',
     'Zeď kamarádů: v Kamarádech si ji zapni a kamarádi uvidí tvoje nová PR a vyhrané výzvy. Pod nimi jde dát reakci nebo napsat komentář.',
     'Napsat tvůrci: v Nastavení, Ostatní pošleš nápad nebo chybu. Přečte si to jen tvůrce aplikace.',
     'Chybí ti u staršího skenu InBody tuk nebo jiná čísla? Pod postavou dej Nahrát tento sken a chybějící čísla se z listu doplní. Co už máš vyplněné, zůstane.',
-    'Měří se délka tréninku. Začne tlačítkem Začít trénink a skončí nahoře přes Ukončit trénink. Vidíš ji ve shrnutí, v Kalendáři i v Souhrnu a jde opravit.',
+    'Měří se délka tréninku. Začne tlačítkem Začít trénink a skončí přes Ukončit trénink dole pod cviky. Vidíš ji ve shrnutí, v Kalendáři i v Souhrnu a jde opravit.',
     'Po každé zapsané sérii běží odpočet pauzy. Jeho délku i pípnutí nastavíš v Nastavení, Zobrazení. Odpočet i měření jdou vypnout, každé zvlášť.',
     'InBody: každé číslo opravíš klepnutím, u částí těla je Pod, Normální nebo Nad jako na listu a postava je i pro tuk.',
     'List InBody nahraješ jako obrázek i PDF. Dole v Nahrané skeny ho podle data zase otevřeš. Ke skenu se zapíše i čas měření.',
@@ -18,7 +19,7 @@ const NOVE=[
     'Termín dalšího měření si nastavíš sám přes Změnit datum. V Upravit sken opravíš i datum měření, které už je uložené.',
     'Když kamarád odcvičí trénink a sdílí svoje cviky, uvidíš to ve zvonečku. Klepnutím se jeho trénink otevře.',
     'Svůj kód najdeš zase i v Přidat kamaráda.',
-    'Části na všech záložkách jdou sbalit klepnutím na nadpis. Po otevření aplikace jsou sbalené, ať je to přehledné. V Nastavení, Zobrazení si vybereš, jestli mají být rozbalené nebo tak, jak jsi je nechal.',
+    'Části na všech záložkách jdou sbalit klepnutím na nadpis. Kdo s aplikací začíná, má všechno rozbalené. V Nastavení, Zobrazení si vybereš, jestli mají být rozbalené nebo tak, jak jsi je nechal.',
     'Podrž záložku dole nebo část na obrazovce a pusť: ukáže se, k čemu je. V Nastavení, Zobrazení to jde vypnout.',
     'Záložky dole přeházíš přímo v liště: podrž záložku a táhni ji do strany. Přesouvat jdou i části v Nastavení.',
     'U kamaráda v Tréninky po dnech má každý cvik barvu partie a obrázek, série jsou v políčkách a hotové dny poznáš od naplánovaných. Stejná políčka máš i v Kalendáři.',
@@ -111,7 +112,7 @@ const L=[
     ['Klepni na <b>nadpis</b> a část se rozbalí. Druhým klepnutím ji sbalíš.',()=>mob(1,[hl('Kalendář'),T(rad('Přehled měsíce','⌄')),rad('Naplánované','3 dny ⌄'),rad('Hotové','12 tréninků ⌄')])],
     ['Nevíš, co to je? <b>Podrž</b> to a <b>pusť</b>.',()=>mob(1,[hl('Přehled měsíce'),tx('Plná barva je hotový trénink, obrys je plán.'),btn('Rozumím')])],
     ['Podrž a <b>táhni</b>, a část přesuneš jinam.',()=>mob(1,[rad('Přehled měsíce','⌄'),T(rad('Hotové','↑')),rad('Naplánované','⌄')])]],[
-    'Po otevření aplikace jsou části sbalené. V Nastavení, Zobrazení vybereš, jestli mají zůstat, jak jsi je nechal, nebo být všechny rozbalené.',
+    'V Nastavení, Zobrazení vybereš, jestli mají být části po otevření aplikace sbalené, rozbalené, nebo jak jsi je nechal.',
     'Vedle nadpisu sbalené části je to hlavní, třeba 2 z 9 nebo 1 čeká. Žádosti a pozvánky, na které máš odpovědět, zůstávají vidět pořád.',
     'Stejně funguje i lišta dole: podržením zjistíš, k čemu záložka je, a tažením do strany změníš pořadí.',
     'Cviky mají po podržení nabídku úprav. Info po podržení vypneš v Nastavení, Zobrazení.',
@@ -132,7 +133,8 @@ const L=[
     'Další cvik přidáš v otevřeném tréninku dole tlačítkem Přidat cvik.',
     'Je stroj obsazený? Tlačítkem se šipkami u cviku ho vyměníš nebo vynecháš jen pro dnešek. Na výběr máš svoje cviky i celou knihovnu.',
     'Klepni na Začít trénink a nahoře se začne měřit čas. Když to zapomeneš, spustí se s první zapsanou sérií.',
-    'Čas běží, i když aplikaci zavřeš. Zastavíš ho přes Ukončit trénink, nebo se zastaví sám po posledním cviku. Když zapomeneš, uloží se čas do posledního zápisu.',
+    'Čas běží, i když aplikaci zavřeš. Ukončíš ho tlačítkem Ukončit trénink dole pod cviky, nebo se zastaví sám po posledním cviku. Když zapomeneš, uloží se čas do posledního zápisu.',
+    'Potřebuješ si odskočit? Dej nahoře Pozastavit. Ten čas se do délky nepočítá a poběží dál po Pokračovat, nebo až zapíšeš další sérii.',
     'Délku opravíš nebo dopíšeš ve shrnutí a v Kalendáři u hotového tréninku. Kamarádi ji vidí, jen když jim ukazuješ cviky a tréninky.',
     'Když máš hotové všechny cviky, ukáže se shrnutí a co zkusit příště.']],
   ['📅','Naplánuj si týden','cviky',[
