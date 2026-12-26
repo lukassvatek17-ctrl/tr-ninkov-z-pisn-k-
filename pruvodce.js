@@ -6,8 +6,11 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Když je stejný cvik ve dvou trénincích, hotový je jen v tom, který jsi ten den jel.',
+    'Při přidávání do tréninku vidíš i cviky, které už v něm jsou, se štítkem. Skryté cviky jsou v okně na konci a přidáním se vrátí. Je jedno, jestli napíšeš tbar, t-bar nebo t bar.',
+    'Hotové tréninky v Kalendáři mají čárku v barvě svého druhu. Nahoře je datum, pod ním název tréninku, třeba Pull B, a pak doba trvání. Název jde změnit po rozbalení.',
     'V otevřeném tréninku cvik přidáš nebo košem odebereš jen pro ten den. Uložený trénink zůstane stejný.',
-    'Klepni na sérii a zapíšou se opakování z minula. Dalším klepnutím to zrušíš.',
+    'Série, kterou jsi ještě nejel, je vybledlá s opakováním z minula. Klepnutím ztmavne a započítá se, dalším klepnutím to zrušíš. Vybledlé série se neukládají.',
     'Trénink skončí, až zmáčkneš Ukončit trénink. Po posledním cviku už se sám neukončí.',
     'V Kalendáři v části Hotové jde každý trénink sbalit šipkou, název a datum zůstanou vidět. Cvik jde přidat i k dnešku.',
     'Měsíční ohlédnutí: na začátku nového měsíce ti zvoneček dá vědět a v Kalendáři, Souhrn, Měsíc uvidíš, kolikrát jsi cvičil, kde ses zlepšil a jaká padla PR. Upozornění jde vypnout pod zvonečkem.',
