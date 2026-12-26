@@ -48,7 +48,7 @@ function vyvoj(l){
   return`<span class="vyv"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M${xy.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}"/></svg>${xy.map(([x,y],i)=>`<i class="${i===xy.length-1?'ted':''}" style="left:${x.toFixed(1)}%;top:${(y*2.5).toFixed(1)}%"></i>`).join('')}</span>`}
 function karta(x){
   const T=x.k?'button':'div',c=x.k&&cile().find(y=>kl(y)===x.k&&!y.s),v=vyvoj(x.l),p=c?Math.max(0,Math.min(100,(x.b.w-(c.z||0))/(c.w-(c.z||0))*100)):0;
-  return`<li><${T} class="pk ${h.gc(x.b.g)}" ${x.k?`data-rk="${esc(x.k)}"`:''}><span class="pkh"><span class="x"><span class="rn">${esc(x.n)}</span><b class="num">${f(x.b.w)}<small>kg</small></b></span>${h.pic(ex(x.b))}</span><span class="pkc"><span class="num">📅 ${dm(x.b.d)}, ${pred(x.b.d)}</span>${x.z?`<span class="lep num">📈 +${f(x.z)} kg od ${kr(x.o)}</span>`:'<span>🌱 první PR</span>'}</span>${v}${c?`<span class="pkg"><span class="clb"><i style="width:${p.toFixed(0)}%"></i></span><small>🎯 cíl ${kg(c.w)} do ${kr(c.d)}, ${zbyva(c,x)}</small></span>`:''}</${T}></li>`}
+  return`<li ${x.k?`data-karta="pr:${esc(x.k)}"`:''}><${T} class="pk ${h.gc(x.b.g)}" ${x.k?`data-rk="${esc(x.k)}"`:''}><span class="pkh"><span class="x"><span class="rn">${esc(x.n)}</span><b class="num">${f(x.b.w)}<small>kg</small></b></span>${h.pic(ex(x.b))}</span><span class="pkc"><span class="num">📅 ${dm(x.b.d)}, ${pred(x.b.d)}</span>${x.z?`<span class="lep num">📈 +${f(x.z)} kg od ${kr(x.o)}</span>`:'<span>🌱 první PR</span>'}</span>${v}${c?`<span class="pkg"><span class="clb"><i style="width:${p.toFixed(0)}%"></i></span><small>🎯 cíl ${kg(c.w)} do ${kr(c.d)}, ${zbyva(c,x)}</small></span>`:''}</${T}></li>`}
 let vse=false;
 /* ---------- kamarádi ---------- */
 // Co odejde, když to člověk povolí: [název, partie, kresba, [[kg, datum]…]]
@@ -100,7 +100,7 @@ function deska(b,i){
 function desky(){const l=[...TRI,...vlast()];return[...l,...groups().filter(x=>!l.some(b=>vsechny(b,[x.b]).length)).map(x=>({n:x.n,g:x.b.g,p:x.b.p,m:1}))]}
 function spolu(){
   const fr=h.friends(),ne=fr.filter(x=>!Array.isArray(x.o)).length;
-  return`${sdilet()}${fr.length?'':`<section class="fbox"><p>Zatím tu jsi jen ty. Přidej si kamarády a uvidíš, kdo zvedne víc.</p><button class="go tsave" data-go="kamaradi">Přidat kamarády</button></section>`}${desky().map(deska).join('')}${fr.length?'<p class="dim note">Klepni na hráče a uvidíš jeho kartu.</p>':''}<button class="ybtn rpl" data-rpl>+ Přidat stupně pro další cvik</button>${ne?`<p class="dim note">${pl(ne,'kamarád rekordy neukazuje','kamarádi rekordy neukazují','kamarádů rekordy neukazuje')}. Zapíná se to přepínačem Ukázat kamarádům.</p>`:''}`}
+  return`${sdilet()}${fr.length?'':`<section class="fbox"><p>Zatím tu jsi jen ty. Přidej si kamarády a uvidíš, kdo zvedne víc.</p><button class="go tsave" data-go="kamaradi">Přidat kamarády</button></section>`}${desky().map((b,i)=>KARTA('rk:'+esc(h.plain(b.n)),deska(b,i))).join('')}${fr.length?'<p class="dim note">Klepni na hráče a uvidíš jeho kartu.</p>':''}<button class="ybtn rpl" data-rpl>+ Přidat stupně pro další cvik</button>${ne?`<p class="dim note">${pl(ne,'kamarád rekordy neukazuje','kamarádi rekordy neukazují','kamarádů rekordy neukazuje')}. Zapíná se to přepínačem Ukázat kamarádům.</p>`:''}`}
 function pridejStupne(){h.pick(h.exs(),null,y=>{const e=y.id?h.ex(y.id):h.kat(y.k);if(!e)return;
   const o=vlast(),n={n:e.name.slice(0,60),g:e.group,p:e.pic||''};if(h.lift(e)||o.some(x=>h.plain(x.n)===h.plain(n.n)))return h.toast('Tyhle stupně už tu máš');if(o.length>=20)return h.toast('Víc než 20 dalších stupňů přidat nejde');
   const set=l=>{h.put('telo-nastaveni','rkz',l);h.redraw()};set([...o,n]);h.toast('Stupně přidané: '+n.n,()=>set(o))})}
@@ -132,8 +132,8 @@ function cilDlg(k,zac){
 const poTerminu=()=>h.hid('tp')||h.hid('rm')?null:cile().filter(c=>!c.s&&c.d<today()&&!h.store.get('cil-po',[]).includes(c.k+'|'+c.d)).map(c=>{const m=groups().find(x=>x.k===kl(c))?.b.w||0;return{k:c.k,n:c.n,w:c.w,d:c.d,m,x:Math.round((c.w-m)*100)/100}})[0]||null;
 const videno=c=>h.store.set('cil-po',[...h.store.get('cil-po',[]),c.k+'|'+c.d].slice(-50));
 function smazCil(k){const o=h.raw('cilpr')[k];if(!o)return;h.put('telo-cilpr',k,null);h.redraw();h.toast('Cíl smazaný',()=>{h.put('telo-cilpr',k,o);h.redraw()})}
-function moje(){const g=groups(),l=vse?g:g.slice(0,6);
-  return g.length?`<div class="row hsr"><h2 class="x">${EM('max')}Moje maxima</h2>${h.sr('rk-vse','Moje maxima')}</div>${h.zab('rk-vse')?'':`<ul class="pks">${l.map(karta).join('')}</ul>${g.length>6?`<button class="tsave" data-rvse>${vse?'Ukázat jen 6 nejtěžších':`Ukázat všech ${g.length}`}</button>`:''}<p class="dim note">Klepni na kartu a uvidíš historii. Když v tréninku zvedneš víc, nové PR se zapíše samo.</p>`}${sdilet()}${cileHtml()}${cal()}`:`<section class="fbox rpr">${h.art('pohar')}<h2>Zatím žádný PR</h2><p>Vyber cvik, napiš kila a den, kdy to padlo. Série tu nejsou, jen tvoje maximum.</p><button class="go tsave" data-rnew="">Přidat první PR</button></section>${cileHtml()}${sdilet()}`}
+function moje(){const g0=groups(),g=h.serad(g0,x=>x.k,'pr'),l=vse?g:g.slice(0,6);
+  return g.length?`${KARTA('rm:max',`<div class="row hsr"><h2 class="x">${EM('max')}Moje maxima</h2>${h.sr('rk-vse','Moje maxima')}</div>${h.zab('rk-vse')?'':`<ul class="pks">${l.map(karta).join('')}</ul>${g.length>6?`<button class="tsave" data-rvse>${vse?'Ukázat jen 6':`Ukázat všech ${g.length}`}</button>`:''}<p class="dim note">Klepni na kartu a uvidíš historii. Když v tréninku zvedneš víc, nové PR se zapíše samo.</p>`}`)}${sdilet()}${KARTA('rm:cile',cileHtml())}${KARTA('rm:kal',cal())}`:`<section class="fbox rpr">${h.art('pohar')}<h2>Zatím žádný PR</h2><p>Vyber cvik, napiš kila a den, kdy to padlo. Série tu nejsou, jen tvoje maximum.</p><button class="go tsave" data-rnew="">Přidat první PR</button></section>${cileHtml()}${sdilet()}`}
 function screen(){
   const c=casti(),t=c.some(x=>x[0]===cast)?cast:c[0]?.[0]||'m';
   $('#app').innerHTML=`${h.head('rek')}<main class="in vaha rekz"><div class="row rh">${h.hd('tp','Rekordy','x')}<button class="ybtn" data-rnew="">Přidat PR</button></div>${c.length>1?`<div class="seg" role="group" aria-label="Rekordy">${c.map(([k,l])=>`<button data-rt="${k}" aria-pressed="${k===t}">${l}</button>`).join('')}</div>`:''}${t==='k'?spolu():moje()}</main>`}
@@ -205,5 +205,5 @@ function click(b){const s=b.dataset;
   if('rvse'in s){vse=!vse;const y=scrollY;screen();if(vse)scrollTo(0,y);return true}
   if(s.rday||s.rmon){if(s.rday)on=s.rday;else{mon=Math.max(0,mon+ +s.rmon);on=''}const y=scrollY;screen();scrollTo(0,y);return true}
   return false}
-return{poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
+return{klice:()=>groups().map(x=>x.k),poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
 };

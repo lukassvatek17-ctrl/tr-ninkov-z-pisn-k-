@@ -31,6 +31,7 @@ const poradi=l=>{const o=String(D.lista||'').split(','),i=x=>{const n=o.indexOf(
 const make=h=>{
 const{$,esc,store,toast,raw,putAll,NAV}=h;
 function apply(){D=Object.fromEntries(Object.entries(raw('rozhrani')).filter(([,v])=>typeof v==='string'&&v));store.set('rozhrani',D);nastav()}
+const get=k=>D[k],klice=()=>Object.keys(D),uloz=(k,v)=>{putAll([['telo-rozhrani',k,v||null]]);apply()};
 function zmen(o,text){const stare=Object.fromEntries(Object.keys(o).map(k=>[k,D[k]||null])),dej=x=>{putAll(Object.entries(x).map(([k,v])=>['telo-rozhrani',k,v||null]));apply();h.redraw()};dej(o);if(text)toast(text,()=>dej(stare))}
 const seg=(k,l)=>`<div class="seg" role="group">${l.map(([v,n])=>`<button data-rzk="${k}" data-v="${v}" aria-pressed="${(D[k]||'')===v}">${n}</button>`).join('')}</div>`;
 const emoRad=(typ,l)=>`<div class="bvl">${l.map(([k,e,n])=>`<button data-rze="${typ}_${k}"><i class="rze">${e}</i><span>${esc(n)}</span></button>`).join('')}</div>`;
@@ -42,6 +43,7 @@ function html(){
   <section class="fbox"><h2>Emoji u nadpisů</h2>${seg('em',[['','Zapnuté'],['n','Vypnuté']])}${D.em==='n'?'':`<p class="dim note">Klepni na nadpis a vyber mu jiné emoji.</p>${emoRad('h',Object.entries(NADP).map(([k,[e,n]])=>[k,emo(D['h_'+k])||e,n]))}`}</section>
   <section class="fbox"><h2>Pořadí záložek dole</h2><ul class="rows rzp">${nav.map((x,i)=>`<li class="row"><b class="x">${esc(x[2])}${h.vidi(x)?'':' <small class="dim">vypnutá</small>'}</b><button data-rzm="${x[0]}" data-o="-1" ${i?'':'disabled'} aria-label="${esc(x[2])} doleva">↑</button><button data-rzm="${x[0]}" data-o="1" ${i<nav.length-1?'':'disabled'} aria-label="${esc(x[2])} doprava">↓</button></li>`).join('')}</ul><p class="dim note">Nahoře je záložka, která bude dole úplně vlevo. Řádek můžeš i podržet a přetáhnout.</p></section>
   <section class="fbox"><h2>Co se otevře první</h2><div class="chips rzs" role="group" aria-label="První obrazovka">${st.map(([v,n])=>`<button data-rzk="start" data-v="${v}" aria-pressed="${(D.start||'')===v}">${esc(n)}</button>`).join('')}</div></section>
+  <section class="fbox"><h2>Pořadí karet</h2><p>Kartu na kterékoliv záložce podrž a přetáhni, kam chceš.</p><button class="tsave" data-rzk0 ${klice().some(k=>k.startsWith('kp_'))?'':'disabled'}>Vrátit karty na původní místa</button></section>
   <button class="tsave" data-rzr>Vrátit celé rozhraní na původní</button>`}
 function okno(k){
   const typ=k[0],id=k.slice(2),vy=typ==='t'?ZAL[id]:NADP[id]?.[0],jm=typ==='t'?NAV.find(x=>x[0]===id)?.[2]:NADP[id]?.[1];if(!vy||!jm)return;const g=$('#ydlg'),akt=emo(D[k])||vy;
@@ -54,11 +56,12 @@ function click(b){const s=b.dataset;
   if(s.rze){okno(s.rze);return true}
   if(s.rzm){const l=poradi(NAV).map(x=>x[0]),i=l.indexOf(s.rzm),j=i+ +s.o;if(j<0||j>=l.length)return true;[l[i],l[j]]=[l[j],l[i]];const v=l.join();zmen({lista:v===NAV.map(x=>x[0]).join()?null:v});
     const q=o=>document.querySelector(`[data-rzm="${s.rzm}"][data-o="${o}"]:not(:disabled)`);(q(s.o)||q(-s.o))?.focus({preventScroll:true});return true}
+  if('rzk0'in s){zmen(Object.fromEntries(klice().filter(k=>k.startsWith('kp_')).map(k=>[k,null])),'Karty jsou na původních místech');return true}
   if('rzr'in s){const o=D,vr=h.barvy.vse();zmen(Object.fromEntries(Object.keys(o).map(k=>[k,null])));toast('Rozhraní je zase původní',()=>{vr();zmen(o)});return true}
   return h.barvy.click(b)}
 // Přetažení v seznamu pořadí
 function presunZ(a,b){const v=presun(poradi(NAV).map(x=>x[0]),a,b).join();zmen({lista:v===NAV.map(x=>x[0]).join()?null:v})}
-return{apply,html,click,presun:presunZ};
+return{apply,html,click,get,klice,uloz,presun:presunZ};
 };
 return{make,EM,zal,kres,poradi,start:()=>typeof D.start==='string'&&/^[a-z]+$/.test(D.start)?D.start:''};
 })(),EM=ROZHRANI.EM;

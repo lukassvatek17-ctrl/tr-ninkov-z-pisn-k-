@@ -1,20 +1,22 @@
 /* Přetahování prstem: podržením položky se zvedne a jde přesunout, za úchyt (data-grip) hned. Obyčejné posouvání a klepnutí funguje dál.
-   seznamy: [{sel: výběr seznamu, item: výběr položek v něm, done(z, na, seznam)}]; z a na jsou pořadí mezi položkami. */
+   seznamy: [{sel: výběr seznamu, item: výběr položek v něm, done(z, na, seznam), mala: 1 zmenší položky při tažení, krome: výběr míst, odkud se netáhne}]; z a na jsou pořadí mezi položkami. */
 const TAZENI=seznamy=>{
 const DRZ=380,HNUTI=9;let p=null,klid=0;
 const najdi=t=>{for(const s of seznamy){const ul=t.closest?.(s.sel);if(!ul)continue;const li=[...ul.querySelectorAll(s.item)].find(x=>x.contains(t));if(li)return{s,ul,li}}return null};
 const bod=e=>[e.clientX+scrollX,e.clientY+scrollY],mista=l=>l.map(x=>{const r=x.getBoundingClientRect();return{x:r.left+scrollX,y:r.top+scrollY,w:r.width,h:r.height}});
 function zvedni(){
   const l=[...p.ul.querySelectorAll(p.s.item)];if(!p.ul.isConnected||l.length<2)return konec();
+  // Velké karty se na chvíli smrsknou na nadpis, ať je vidět, kam je dát. Zvednutá zůstane pod prstem.
+  if(p.s.mala){p.y0=scrollY;p.ul.classList.add('mala');const r=p.li.getBoundingClientRect();scrollBy(0,r.top+r.height/2-p.cy)}
   p.l=l;p.z=p.na=l.indexOf(p.li);p.m=mista(l);
   // Posun se zadává v jednotkách prvku, které zvětšení písma mění
   p.li.style.transform='translateY(100px)';p.k=(p.li.getBoundingClientRect().top+scrollY-p.m[p.z].y)/100||1;p.li.style.transform='';
-  p.mriz=p.m.some((a,i)=>p.m.some((b,j)=>j>i&&Math.abs(a.y-b.y)<4));p.zvednuto=true;p.b0=p.bod;
+  p.mriz=p.m.some((a,i)=>p.m.some((b,j)=>j>i&&Math.abs(a.y-b.y)<4));p.zvednuto=true;if(p.s.mala){p.bod=[p.sx+scrollX,p.cy+scrollY];p.b0=[p.bod[0],p.m[p.z].y+p.m[p.z].h/2];p.my=p.cy}else p.b0=p.bod;
   p.ul.classList.add('tahne');p.li.classList.add('tah');getSelection()?.removeAllRanges();navigator.vibrate?.(18);p.raf=requestAnimationFrame(jed);posun()}
 function posun(){
   const{m,z,l}=p,dx=p.mriz?p.bod[0]-p.b0[0]:0,dy=p.bod[1]-p.b0[1],cx=m[z].x+m[z].w/2+dx,cy=m[z].y+m[z].h/2+dy;let na=z;
   if(p.mriz){let d=1/0;m.forEach((r,i)=>{const q=Math.hypot(r.x+r.w/2-cx,r.y+r.h/2-cy);if(q<d){d=q;na=i}})}
-  else{const nad=m[z].y+dy,pod=nad+m[z].h;for(let i=0;i<z;i++)if(nad<m[i].y+m[i].h/2){na=i;break}if(na===z)for(let i=l.length-1;i>z;i--)if(pod>m[i].y+m[i].h/2){na=i;break}}
+  else if(p.my===undefined||Math.abs(p.cy-p.my)>HNUTI){p.my=undefined;const nad=m[z].y+dy,pod=nad+m[z].h;for(let i=0;i<z;i++)if(nad<m[i].y+m[i].h/2){na=i;break}if(na===z)for(let i=l.length-1;i>z;i--)if(pod>m[i].y+m[i].h/2){na=i;break}}
   p.na=na;const por=l.map((_,i)=>i);por.splice(z,1);por.splice(na,0,z);let y=m[0].y;
   por.forEach((i,j)=>{const c=p.mriz?m[j]:{x:m[i].x,y};if(!p.mriz)y+=m[i].h+(j<l.length-1?m[j+1].y-m[j].y-m[j].h:0);if(i!==z)l[i].style.transform=c.x===m[i].x&&Math.abs(c.y-m[i].y)<1?'':`translate(${(c.x-m[i].x)/p.k}px,${(c.y-m[i].y)/p.k}px)`;else p.cil=c});
   p.li.style.transform=`translate(${dx/p.k}px,${dy/p.k}px) scale(1.03)`}
@@ -26,9 +28,10 @@ function jed(){
   p.raf=requestAnimationFrame(jed)}
 function konec(ulozit){
   if(!p)return;const q=p;p=null;clearTimeout(q.t);if(!q.zvednuto)return;cancelAnimationFrame(q.raf);klid=performance.now()+250;
-  for(const x of q.l)x.style.transform='';q.ul.classList.remove('tahne');q.li.classList.remove('tah');
-  if(ulozit&&q.na!==q.z&&q.ul.isConnected)q.s.done(q.z,q.na,q.ul,q.l)}
-document.addEventListener('pointerdown',e=>{if(p)return konec();if(!e.isPrimary||e.button)return;const n=najdi(e.target);if(!n||e.target.closest('input,select,textarea'))return;
+  for(const x of q.l)x.style.transform='';q.ul.classList.remove('tahne','mala');q.li.classList.remove('tah');
+  const jo=ulozit&&q.na!==q.z&&q.ul.isConnected;if(jo)q.s.done(q.z,q.na,q.ul,q.l);
+  if(q.s.mala){if(jo&&q.li.isConnected)scrollBy(0,q.li.getBoundingClientRect().top-Math.max(120,Math.min(q.cy-40,innerHeight*.5)));else scrollTo(0,q.y0)}}
+document.addEventListener('pointerdown',e=>{if(p)return konec();if(!e.isPrimary||e.button)return;const n=najdi(e.target);if(!n||e.target.closest('input,select,textarea')||n.s.krome&&e.target.closest(n.s.krome))return;
   p={...n,id:e.pointerId,bod:bod(e),cy:e.clientY,sx:e.clientX,sy:e.clientY};if(e.target.closest('[data-grip]'))zvedni();else p.t=setTimeout(zvedni,DRZ)});
 document.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;p.cy=e.clientY;p.bod=bod(e);if(p.zvednuto)posun();else if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>HNUTI)konec()});
 document.addEventListener('pointerup',e=>{if(p&&e.pointerId===p.id)konec(true)});document.addEventListener('pointercancel',e=>{if(p&&e.pointerId===p.id)konec()});

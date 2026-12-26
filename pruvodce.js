@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Karty si přeskládáš na všech záložkách: kartu podrž a přetáhni. Platí to i pro Moje PR. Původní pořadí vrátíš v Nastavení, Uživatelské rozhraní.',
     'Na výzvu klepneš a uvidíš podrobnosti. Dokud ji kamarád nepřijal, můžeš ji upravit.',
     'PR smažeš celé: klepni na jeho kartu a dej Smazat PR. Tréninky zůstanou.',
     'Cviky na nohy mají místo fialové hnědou.',
@@ -161,6 +162,7 @@ const L=[
     'Změnit jde každý druh tréninku i partie, pozadí, záhlaví, tlačítka, karta Dnes je na řadě, žlutý pruh s rámečky a každá záložka dole.',
     'Barvy se mění jen u tebe. Kamarádi mají svoje.',
     'Moc světlý nebo tmavý odstín aplikace trochu upraví, aby se text dobře četl.',
+    'Karty na záložkách přeskládáš tak, že kartu podržíš a přetáhneš. Při tažení se všechny zmenší, ať je vidět, kam ji dát.',
     'K původní barvě se vrátíš u každé zvlášť. Úplně dole jde vrátit celé rozhraní na původní.',
     'Ikonky záložek můžou být čárové, kreslené nebo emoji. U emoji klepni na záložku a vyber jiné.',
     'Vybereš i emoji u nadpisů, co se otevře první a v jakém pořadí jsou záložky dole.']],
