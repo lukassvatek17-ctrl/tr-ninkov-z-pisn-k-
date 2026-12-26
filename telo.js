@@ -7,8 +7,9 @@ const STRAVA=false;
 const PH={bulk:{n:'Bulk',eat:250,r1:150,r2:350,lo:.15,hi:.3,r:'+0,15 až +0,3 kg',low:'pomalu',high:'rychle'},udrz:{n:'Udržování',eat:0,r1:-100,r2:100,lo:-.15,hi:.15,r:'nejvýš 0,15 kg nahoru nebo dolů',low:'ubývá',high:'přibývá'},cut:{n:'Cut',eat:-400,r1:-750,r2:-350,lo:-.7,hi:-.3,r:'−0,3 až −0,7 kg',low:'moc rychle',high:'pomalu'}};
 const H0='0000-00-00';
 let data={},B=null,mon=0,span=store.get('telo-graf','1'),editId=null;
-const sg=(x,n=2)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toLocaleString('cs-CZ',{minimumFractionDigits:0,maximumFractionDigits:n});
-const kg=x=>x.toLocaleString('cs-CZ',{minimumFractionDigits:1,maximumFractionDigits:2});
+const CIS=new Map(),cis=(a,b)=>{const k=a+'|'+b;let x=CIS.get(k);if(!x)CIS.set(k,x=new Intl.NumberFormat('cs-CZ',{minimumFractionDigits:a,maximumFractionDigits:b}));return x};
+const sg=(x,n=2)=>(x>0?'+':x<0?'−':'')+cis(0,n).format(Math.abs(x));
+const kg=x=>cis(1,2).format(x);
 const dm=d=>{const x=asDate(d);return x.getDate()+'. '+(x.getMonth()+1)+'.'},dmy=d=>d===H0?'bez data':dm(d)+' '+d.slice(0,4);
 const s=x=>isN(x)?String(x).replace('.',','):'';
 // Uložené záznamy i to, co ještě čeká na odeslání
@@ -408,8 +409,8 @@ function body(){
   const mac=st[st.length-1],mm=mac?[['Bílkoviny',mac.v.b,4],['Sacharidy',mac.v.s,4],['Tuky',mac.v.t,9]]:[],full=mm.length&&mm.every(x=>isN(x[1])),sum=mm.reduce((a,x)=>a+x[1]*x[2],0);
   // Pod číslem změna proti předchozímu skenu: zlepšení zelené s fajfkou, zhoršení červené, údaje bez jasného směru šedé
   const c=(x,k)=>{const v=x.v[k],p=isN(v)&&x.d!==H0?ib.filter(q=>q.d!==H0&&q.d<x.d&&isN(q.v[k])).pop():null,z=p?r2(v-p.v[k]):null,g=SMER(k),t=z&&g?z*g>0?1:-1:0;
-    return`<td>${isN(v)?f(v):typeof v==='string'?esc(v):'–'}${z===null?'':`<small class="${t>0?'up':t<0?'dn':''}">${z?`<span aria-hidden="true">${z>0?'▲':'▼'} </span>${sg(z)}${t>0?' ✓':''}<span class="vh">${t>0?' lepší':t<0?' horší':''}</span>`:'beze změny'}</small>`}</td>`};
-  const table=(cols)=>`<div class="tw"><table><thead><tr><th>Sken</th>${cols.map(x=>`<th>${x[2]===0?x[1]:`<button class="bare ibq" data-ibh="${x[0]}" aria-label="${x[1]}, vysvětlení">${x[1]}${INF}</button>`}</th>`).join('')}</tr></thead><tbody>${[...ib].reverse().map(x=>`<tr><th><button class="bare" data-ibs="${x.d}">${dmy(x.d)}</button></th>${cols.map(q=>c(x,q[0])).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return`<td>${isN(v)?f(v)+JED(k):typeof v==='string'?esc(v):'–'}${z===null?'':`<small class="${t>0?'up':t<0?'dn':''}">${z?`<span aria-hidden="true">${z>0?'▲':'▼'} </span>${sg(z)}${JED(k)}${t>0?' ✓':''}<span class="vh">${t>0?' lepší':t<0?' horší':''}</span>`:'beze změny'}</small>`}</td>`};
+  const table=(cols)=>`<div class="tw"><table><thead><tr><th>Sken</th>${cols.map(x=>`<th>${x[2]===0?x[1]:`<button class="bare ibq" data-ibh="${x[0]}" aria-label="${x[1]}, vysvětlení">${x[1]}${INF}</button>`}</th>`).join('')}</tr></thead><tbody>${[...ib].reverse().map(x=>`<tr><th><button class="bare" data-ibs="${x.d}">${dmy(x.d).replace(/20(\d\d)$/,'$1')}</button></th>${cols.map(q=>c(x,q[0])).join('')}</tr>`).join('')}</tbody></table></div>`;
   const facts={v:`<div class="six st hl">${card(lk?kg(lk.avg)+' kg':'–','průměr týdne',lk?`od ${dm(lk.d)}`:'až po 4 váženích')}${card(lk&&lk.z!==null?sg(lk.z)||'0':'–','změna (kg)','proti minulému',lk&&lk.z!==null?'w-'+lk.k:'')}${card(lw?kg(lw.v)+' kg':'–','naposledy',lw?dm(lw.d):'')}</div>`};
   const tips=()=>`${KARTA('tj:makra',`<details><summary>Jak se makra měnila</summary><ul class="rows">${[...cl].reverse().map(({d,v})=>`<li><button class="ex" data-tdlg="cile" data-id="${d}"><span class="x"><b class="num">${f(v.kcal)} kcal</b><small>${mk(v)?mk(v)+'<br>':''}od ${dmy(d)}${v.note?', '+esc(v.note):''}</small></span></button></li>`).join('')}</ul></details>`)}
   ${KARTA('tj:kdy',`<details><summary>Kdy kalorie měnit</summary><ul class="tips"><li>Važ se každé ráno po záchodě, rozhoduje průměr týdne, ne jeden den.</li>${pn===PH.bulk?'<li>Cíl je růst o 0,15 až 0,3 kg za týden.</li><li>Když průměr nevyroste aspoň o 0,15 kg, přidej 100 kcal, to je 25 g sacharidů.</li><li>Když roste dva týdny po sobě o víc než 0,3 kg, uber 100 až 150 kcal, taky ze sacharidů.</li>':pn===PH.cut?'<li>Cíl je pokles o 0,3 až 0,7 kg za týden. První týden často zmizí víc, je to hlavně voda.</li><li>Když dva týdny po sobě klesá míň než o 0,3 kg, uber 100 kcal, to je 25 g sacharidů.</li><li>Když dva týdny po sobě klesá o víc než 0,7 kg, přidej 100 kcal, ať neztrácíš svaly.</li><li>Pod bazál nechoď.</li>':'<li>Cíl je, aby se průměr nehýbal o víc než 0,15 kg za týden.</li><li>Když dva týdny po sobě roste víc, uber 100 kcal, to je 25 g sacharidů.</li><li>Když dva týdny po sobě klesá víc, přidej 100 kcal.</li>'}<li>Měň jednu věc najednou a nech ji běžet aspoň 1 až 2 týdny.</li></ul></details>`)}
@@ -520,6 +521,8 @@ const LAST=[['Složení těla',[['vaha_kg','Váha','kg'],['svaly_kg','Kosterní 
   ['Energie a doporučení z listu',[['bmr_kcal','Bazál','kcal'],['prijem_kcal','Doporučený příjem','kcal'],['cil_kg','Cílová váha','kg'],['zmena_vaha','Změna váhy','kg'],['zmena_tuk','Změna tuku','kg'],['zmena_svaly','Změna svalů','kg']]]];
 // Kam se má údaj hýbat: 1 nahoru, -1 dolů, 0 samo o sobě nic neříká
 const SMER=k=>/^tuk_(ruka|noha|trup)/.test(k)?-1:/^(ruka|noha|trup)/.test(k)?1:LAST.flatMap(x=>x[1]).find(x=>x[0]===k)?.[3]||0;
+// Jednotka za číslo do tabulky, pevná mezera drží číslo s jednotkou pohromadě
+const JED=k=>{const u=/_pct$/.test(k)?'%':/^(tuk_)?(ruka|noha|trup)/.test(k)?'kg':LAST.flatMap(x=>x[1]).find(x=>x[0]===k)?.[2]||'';return!u||u==='úroveň'?'':u==='°'?u:'\u00a0'+u};
 const LEG='Pod číslem je změna proti předchozímu skenu: <span class="t-up">zelená s ✓ je zlepšení</span>, <span class="t-dn">červená zhoršení</span>, šedá nic neznamená.';
 // Obrazovka InBody: vybraný sken (null = poslední), měsíc kalendáře (null = podle skenu), co je v grafu a u postavy
 let ibSel=null,ibMes=null,ibGraf='svaly_kg',ibCast='';
@@ -585,7 +588,7 @@ function ibHtml(ib,li,table){
   const x=ib.find(q=>q.d===ibSel)||li||ib.at(-1),b=bmr();
   return`<button class="ibp" data-tdlg="inbody"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>Přidat nový sken</b><small>z fotky listu nebo ručně</small></span></button>
   ${x?`${KARTA('ti:kdy',kdyHtml(ib,x,li))}${KARTA('ti:posl',skenHtml(ib,x,li))}${KARTA('ti:graf',grafHtml(),li&&isN(li.v.svaly_kg)?f(li.v.svaly_kg)+' kg svalů':'')}${KARTA('ti:casti',castiHtml(x,table,li),'svaly a tuk')}${KARTA('ti:skeny',`<section class="fbox"><h2>Tabulka všech skenů</h2><p class="dim note">Klepni na název nahoře a uvidíš, co znamená a jaké rozmezí je dobré. ${LEG}</p>
-  ${table([['vaha_kg','Váha'],['svaly_kg','Kosterní svaly'],['tuk_kg','Tuk kg'],['tuk_pct','Tuk %'],['bez_tuku_kg','Bez tuku'],['voda_l','Voda l'],['skore','Skóre'],['utrobni_tuk','Útrobní'],['bmr_kcal','BMR'],['pas_boky','Pas/boky'],...[['bilkoviny_kg','Bílkoviny'],['mineraly_kg','Minerály'],['bmi','BMI'],['smi','SMI'],['obezita_pct','Obezita %'],['faze','Fáze °'],['prijem_kcal','Příjem'],['cil_kg','Cíl kg']].filter(([k])=>ib.some(q=>isN(q.v[k])))])}
+  ${table([['vaha_kg','Váha'],['svaly_kg','Kosterní svaly'],['tuk_kg','Tuk v kg'],['tuk_pct','Tuk v %'],['bez_tuku_kg','Bez tuku'],['voda_l','Voda'],['skore','Skóre'],['utrobni_tuk','Útrobní tuk (úroveň)'],['bmr_kcal','Bazál'],['pas_boky','Pas/boky'],...[['bilkoviny_kg','Bílkoviny'],['mineraly_kg','Minerály'],['bmi','BMI'],['smi','SMI'],['obezita_pct','Obezita'],['faze','Fázový úhel'],['prijem_kcal','Příjem'],['cil_kg','Cílová váha']].filter(([k])=>ib.some(q=>isN(q.v[k])))])}
 </section>`,String(ib.length))}${KARTA('ti:soubory',soubHtml(ib),(n=>n?String(n):'')(ib.filter(q=>SKENY.meta(q.d)).length))}`:KARTA('ti:nic','<section class="fbox"><p>Zatím žádný sken. Po prvním tu uvidíš svaly, tuk, kalendář měření a kdy jít znovu.</p></section>')}
   ${KARTA('ti:bazal',`<section class="fbox"><h2>Bazál</h2>${bmrHtml(b)}</section>`,b?f(b.v)+' kcal':'')}${KARTA('ti:rady',RADY)}`}
 const GM=[['b','Bílkoviny (g)'],['s','Sacharidy (g)'],['t','Tuky (g)'],['vl','Vláknina (g)'],['cu','Cukry (g)'],['sul','Sůl (g)']];
