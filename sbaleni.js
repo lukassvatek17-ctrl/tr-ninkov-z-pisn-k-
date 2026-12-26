@@ -1,6 +1,6 @@
 /* Sbalování částí na všech záložkách. Část má klíč, šipku (data-zab) a řádek s nadpisem, na který jde klepnout celý.
    Po otevření aplikace je všechno sbalené, nový uživatel to má rozbalené (uvod.js uloží r). V Nastavení > Zobrazení jde vybrat i všechno rozbalené (r) nebo tak, jak to člověk nechal (n).
-   Kde se část sama vykresluje sbalená, ptá se přes je(k). Ostatním kartám doplní šipku uprav(karta) a obsah jen schová, takže se nic nepřekresluje. */
+   Kde se část sama vykresluje sbalená, ptá se přes je(k). Karta s data-ven je rozbalená pořád. Ostatním kartám doplní šipku uprav(karta) a obsah jen schová, takže se nic nepřekresluje. */
 const SBALENI=h=>{
 const{store,esc}=h,KLIDOVA=30*6e4;
 // z: jsou části normálně sbalené, x: klíče, které jsou opačně
@@ -25,7 +25,7 @@ function nastav(c,z){
   c.classList.toggle('sbal',z);b.setAttribute('aria-expanded',!z);b.setAttribute('aria-label',(z?'Rozbalit':'Sbalit')+': '+b.dataset.n);b.firstChild.innerHTML=sip(z);
   if(!z)for(const x of c.querySelectorAll(POSUV))if(posun.has(x))x.scrollLeft=posun.get(x)}
 function uprav(c){
-  if(c.querySelector('.sr'))return;const q=nadpis(c);if(!q)return;let r=q.r;const n=q.n,text=n.textContent.trim(),k='k:'+c.dataset.karta;
+  if(c.querySelector('.sr,[data-ven]'))return;const q=nadpis(c);if(!q)return;let r=q.r;const n=q.n,text=n.textContent.trim(),k='k:'+c.dataset.karta;
   if(!r){r=document.createElement('div');r.className='row';n.replaceWith(r);r.append(n);n.classList.add('x')}
   r.classList.add('sbh');for(let x=r.parentElement;x!==c;x=x.parentElement)x.classList.add('sbo');
   // V záhlaví už bývá číslo, jinak se sbalené části doplní souhrn z data-sou

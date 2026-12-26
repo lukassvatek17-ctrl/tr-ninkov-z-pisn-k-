@@ -515,6 +515,11 @@ let ibSel=null,ibMes=null,ibGraf='svaly_kg',ibCast='';
 const GRAF=[['svaly_kg','Svaly','kg','Hmotnost kosterních svalů v kg. Jsou to svaly, které zatěžuješ tréninkem, bez srdce a vnitřních orgánů.','svalů',1],['tuk_pct','Tuk','%','Kolik procent tvé váhy je tuk.','tuku',-1],['vaha_kg','Váha','kg','Váha, kterou změřil přístroj InBody.','váhy',0]];
 const mesic=(d,o=0)=>{const x=asDate(d);return key(new Date(x.getFullYear(),x.getMonth()+o,1)).slice(0,7)};
 function vyberSken(d){ibSel=d;ibMes=null;h.rozbal('k:ti:kdy',0);body();const c=$('[data-karta="ti:posl"]');c?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+// Štítek u data: Aktuální má jen nejnovější sken, od staršího vede tlačítko zpátky
+const stit=(x,li)=>!li?'':x.d===li.d?'<span class="akts">Aktuální</span>':'<span class="akts st">Starší sken</span><button class="bare" data-iba>Ukázat aktuální</button>';
+// Kdo InBody opustí nebo se do aplikace vrátí později, uvidí zase nejnovější sken
+let ibPryc=0;addEventListener('hashchange',()=>{if(!location.hash.startsWith('#vaha'))ibSel=ibMes=null});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ibPryc=Date.now();return}if(ibSel&&ibPryc&&Date.now()-ibPryc>3e5&&!document.querySelector('dialog[open]')){ibSel=ibMes=null;if(tab==='i')body()}});
 function kdyHtml(ib,x,li){
   if(!li)return`<section class="fbox ibk"><h2>Kdy jsi byl na měření</h2><p class="cekam">Sken nemá datum, proto nejde říct, kdy jít znovu.</p><button class="tsave cekam" data-tdlg="inbody" data-id="${x.d}">Doplnit datum</button></section>`;
   const T=today(),n=pristi(li.d),z=dnu(T,n),bl=n<=T,m=ibMes||mesic(x.d===H0?li.d:x.d),a=asDate(m+'-01'),len=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),dny=new Set(ib.map(q=>q.d)),
@@ -528,14 +533,14 @@ function kdyHtml(ib,x,li){
   <div class="row pn"><button data-ibm="${mesic(m+'-01',-1)}" ${m>od?'':'disabled'} aria-label="Předchozí měsíc">‹</button><b class="x">${cap(a.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}))}</b><button data-ibm="${mesic(m+'-01',1)}" ${m<ke?'':'disabled'} aria-label="Další měsíc">›</button></div>
   <div class="cal">${['Po','Út','St','Čt','Pá','So','Ne'].map(q=>`<span>${q}</span>`).join('')}${'<i></i>'.repeat((a.getDay()+6)%7)}${Array.from({length:len},den).join('')}</div>
   <div class="leg"><span><i class="sk"></i>Sken</span><span><i class="dl"></i>Další měření</span></div></section>`}
-function skenHtml(ib,x){
+function skenHtml(ib,x,li){
   const v=x.v,p0=ib.filter(q=>q.d!==H0&&q.d<x.d),pr=p0.at(-1),wish=k=>k.startsWith('zmena_'),prev=k=>[...p0].reverse().find(q=>isN(q.v[k])),miss=IB.filter(([k])=>!isN(v[k])).length;
   const zm=(k,g)=>{const p=wish(k)||!isN(v[k])?null:prev(k);if(!p)return null;const z=r2(v[k]-p.v[k]);return{z,c:z&&g?z*g>0?'up':'dn':''}};
   const row=([k,n,u,g])=>{if(!isN(v[k]))return'';const z=zm(k,g);
     return`<li><button data-ibe="${k}"><span class="x">${n}</span><b class="num">${wish(k)?sg(v[k])||'0':f(v[k])}${u?(u==='°'?'':' ')+u:''}</b><small class="num ${z?.c||''}">${z===null?'':z.z?sg(z.z):'beze změny'}</small></button></li>`};
   const hl=([k,n,u,g,c])=>{const z=zm(k,g);return`<button data-ibe="${k}" style="--q:var(--${c})" aria-label="${n}, opravit"><small>${n}</small><b class="num">${isN(v[k])?f(v[k])+`<i>${u}</i>`:'–'}</b>${z?`<span class="z num ${z.c}">${z.z?`${z.z>0?'▲':'▼'} ${sg(z.z)} ${u}`:'beze změny'}</span>`:''}</button>`};
   const cisla=LAST.map(([t,l])=>{const o=l.map(row).join('');return o?`<h3>${t}</h3><ul class="ibl ibk2">${o}</ul>`:''}).join('');
-  return`<section class="fbox ibs"><h2>Sken ${dmy(x.d)}</h2><button class="bare ibd2 cekam" data-ibk="${x.d}">${x.d===H0?'Doplnit datum a čas':v.cas?`Měřeno${casT(v)}`:'Doplnit čas měření'} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button><p class="dim note cekam">${x.d===H0?'Doplň datum v Upravit sken, ať jde porovnat s ostatními.':pr?`Změna je proti předchozímu skenu, ${rokd(pr.d)}`:'Tohle je první sken, změnu uvidíš od druhého.'}</p>
+  return`<section class="fbox ibs"><h2>Sken ${dmy(x.d)}</h2>${li?`<p class="ibst cekam">${stit(x,li)}</p>`:''}<button class="bare ibd2 cekam" data-ibk="${x.d}">${x.d===H0?'Doplnit datum a čas':v.cas?`Měřeno${casT(v)}`:'Doplnit čas měření'} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></button><p class="dim note cekam">${x.d===H0?'Doplň datum v Upravit sken, ať jde porovnat s ostatními.':pr?`Změna je proti předchozímu skenu, ${rokd(pr.d)}`:'Tohle je první sken, změnu uvidíš od druhého.'}</p>
   <div class="hlc cekam">${[['svaly_kg','Kosterní svaly','kg',1,'c1'],['tuk_pct','Tělesný tuk','%',-1,'c2'],['vaha_kg','Váha','kg',0,'c3'],['bmr_kcal','Bazál','kcal',0,'gold']].map(hl).join('')}</div>
   ${cisla?'<p class="dim note" style="margin-top:12px">Klepni na číslo a opravíš ho.</p>':''}${cisla}${miss?`<p class="dim note">Z listu tu ještě ${miss===1?'chybí 1 údaj':miss<5?`chybí ${miss} údaje`:`chybí ${miss} údajů`}. Nahraj obrázek nebo PDF tohohle listu a doplní se, vyplněná čísla zůstanou.</p>${nahraj(x.d)}`:''}
   <div class="ibb cekam"><button data-ibv><span class="mv">Všechna čísla</span><span class="mm">Méně čísel</span></button><button data-tdlg="inbody" data-id="${x.d}">Upravit sken</button></div></section>`}
@@ -547,11 +552,11 @@ function hodn(v,p,k){
   if(p)return x<80?'pod':x>160?'nad':'norm';if(!k.startsWith('ruka'))return x<90?'pod':x>110?'nad':'norm';
   return x<85?'pod':x>115?'nad':x>=90&&x<=110?'norm':''}
 const CASTI=[['ruka_l','Levá ruka'],['ruka_p','Pravá ruka'],['trup','Trup'],['noha_l','Levá noha'],['noha_p','Pravá noha']];
-function castiHtml(x,table){
+function castiHtml(x,table,li){
   const v=x.v,p=ibCast,ma=CASTI.some(([k])=>isN(v[p+k+'_kg'])||isN(v[p+k+'_pct'])),kg_=k=>v[p+k+'_kg'],pc=k=>v[p+k+'_pct'];
   const bub=([k,n])=>{const h=hodn(v,p,k);return`<button data-ibe="${p+k}" aria-label="${n}, opravit"><b class="num">${isN(kg_(k))?f(kg_(k))+' kg':'–'}</b><small>${n}</small><small class="num">${isN(pc(k))?f(pc(k))+' %':'– %'}</small><em class="${h==='norm'||!h?'':(h==='nad')===!p?'up':'dn'}">${HOD[h]||'–'}</em></button>`},syt=k=>isN(pc(k))?Math.min(1,Math.max(.3,.65+(pc(k)-100)/100)).toFixed(2):.3;
   const[lr,pr,tr,ln,pn]=CASTI;
-  return`<section class="fbox ibc"><h2>Po částech těla</h2><p class="dim note">Sken ${dmy(x.d)}</p><div class="seg" role="group" aria-label="Co ukázat na postavě"><button data-ibc="" aria-pressed="${!p}">Svaly</button><button data-ibc="tuk_" aria-pressed="${!!p}">Tuk</button></div>
+  return`<section class="fbox ibc"><h2>Po částech těla</h2><p class="ibst"><span class="dim">Sken ${dmy(x.d)}</span>${stit(x,li)}</p><div class="seg" role="group" aria-label="Co ukázat na postavě"><button data-ibc="" aria-pressed="${!p}">Svaly</button><button data-ibc="tuk_" aria-pressed="${!!p}">Tuk</button></div>
   <div class="tel" style="--q:var(--${p?'c2':'c1'})"><div class="tc">${bub(lr)}${bub(ln)}</div><div class="tr"><svg viewBox="0 0 128 224" aria-hidden="true"><circle cx="64" cy="18" r="15" class="hl"/><path opacity="${syt('trup')}" d="M36 38h56q9 0 8 9l-9 60H37l-9-60q-1-9 8-9z"/><path opacity="${syt('ruka_l')}" d="M23 41q-10 3-12 16L4 109q-1 7 5 8t8-6l12-48z"/><path opacity="${syt('ruka_p')}" d="M105 41q10 3 12 16l7 52q1 7-5 8t-8-6L99 63z"/><path opacity="${syt('noha_l')}" d="M38 112h24l-4 102q0 6-8 6t-8-6z"/><path opacity="${syt('noha_p')}" d="M90 112H66l4 102q0 6 8 6t8-6z"/></svg>${bub(tr)}</div><div class="tc">${bub(pr)}${bub(pn)}</div></div>
   <p class="dim note">${ma?`Pod, Normální a Nad je hodnocení z listu, a když ho sken nemá, tak podle procent. 100 % je běžná hodnota${p?', nad 160 % je tuku moc':''}. Klepni na čtvereček a číslo opravíš.`:`${p?'Tuk':'Svaly'} po částech těla v tomhle skenu chybí. Nahraj jeho list a doplní se, nebo klepni na čtvereček a opiš je.`}</p>${ma?'':nahraj(x.d)}
   <details data-keep="ibc" ${store.get('telo-ibc',false)?'open':''}><summary>Porovnat skeny</summary><p class="dim note">${p?'Tuk':'Svaly'} v procentech normy</p>${table(CASTI.map(([k,n])=>[p+k+'_pct',n]))}<p class="dim note">V kilogramech</p>${table(CASTI.map(([k,n])=>[p+k+'_kg',n]))}</details></section>`}
@@ -564,7 +569,7 @@ const RADY='<details class="fbox ibr"><summary>Aby šlo skeny porovnat</summary>
 function ibHtml(ib,li,table){
   const x=ib.find(q=>q.d===ibSel)||li||ib.at(-1),b=bmr();
   return`<button class="ibp" data-tdlg="inbody"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span><b>Přidat nový sken</b><small>z fotky listu nebo ručně</small></span></button>
-  ${x?`${KARTA('ti:kdy',kdyHtml(ib,x,li))}${KARTA('ti:posl',skenHtml(ib,x))}${KARTA('ti:graf',grafHtml(),li&&isN(li.v.svaly_kg)?f(li.v.svaly_kg)+' kg svalů':'')}${KARTA('ti:casti',castiHtml(x,table),'svaly a tuk')}${KARTA('ti:skeny',`<section class="fbox"><h2>Tabulka všech skenů</h2>
+  ${x?`${KARTA('ti:kdy',kdyHtml(ib,x,li))}${KARTA('ti:posl',skenHtml(ib,x,li))}${KARTA('ti:graf',grafHtml(),li&&isN(li.v.svaly_kg)?f(li.v.svaly_kg)+' kg svalů':'')}${KARTA('ti:casti',castiHtml(x,table,li),'svaly a tuk')}${KARTA('ti:skeny',`<section class="fbox"><h2>Tabulka všech skenů</h2>
   ${table([['vaha_kg','Váha'],['svaly_kg','Kosterní svaly'],['tuk_kg','Tuk kg'],['tuk_pct','Tuk %'],['bez_tuku_kg','Bez tuku'],['voda_l','Voda l'],['skore','Skóre'],['utrobni_tuk','Útrobní'],['bmr_kcal','BMR'],['pas_boky','Pas/boky'],...[['bilkoviny_kg','Bílkoviny'],['mineraly_kg','Minerály'],['bmi','BMI'],['smi','SMI'],['obezita_pct','Obezita %'],['faze','Fáze °'],['prijem_kcal','Příjem'],['cil_kg','Cíl kg']].filter(([k])=>ib.some(q=>isN(q.v[k])))])}
 </section>`,String(ib.length))}${KARTA('ti:soubory',soubHtml(ib),(n=>n?String(n):'')(ib.filter(q=>SKENY.meta(q.d)).length))}`:KARTA('ti:nic','<section class="fbox"><p>Zatím žádný sken. Po prvním tu uvidíš svaly, tuk, kalendář měření a kdy jít znovu.</p></section>')}
   ${KARTA('ti:bazal',`<section class="fbox"><h2>Bazál</h2>${bmrHtml(b)}</section>`,b?f(b.v)+' kcal':'')}${KARTA('ti:rady',RADY)}`}
@@ -715,6 +720,7 @@ function click(b){const q=b.dataset;
   if('accept'in q){const a=advice(weeks()),d=today();if(!a?.n)return true;const old=at('cile',d)??null;put('telo-cile',d,a.n);body();toast(`Nastaveno: ${isN(a.n.s)?f(a.n.s)+' g sacharidů, ':''}${f(a.n.kcal)} kcal`,()=>{put('telo-cile',d,old);body()});return true}
   if('food'in q){pickFood();return true}
   if(q.ibe){cisloDialog(q.ibe);return true}if(q.ibk){kdyDialog(q.ibk);return true}if(q.ibo){otevri(q.ibo);return true}if(q.ibn){pridejSoubor(q.ibn);return true}if(q.ibz){SKENY.vem(q.ibz).then(x=>x?doplnit(q.ibz,x):pridejSoubor(q.ibz),()=>pridejSoubor(q.ibz));return true}
+  if('iba'in q){ibSel=ibMes=null;const y=scrollY;body();scrollTo(0,y);return true}
   if(q.ibs){vyberSken(q.ibs);return true}
   if(q.ibm||q.ibg||'ibc'in q){if(q.ibm)ibMes=q.ibm;else if(q.ibg)ibGraf=q.ibg;else ibCast=q.ibc;const y=scrollY;body();scrollTo(0,y);return true}
   if('ibv'in q){const c=b.closest('[data-karta]');c.querySelector('.sr').click();if(c.classList.contains('sbal'))c.scrollIntoView({block:'nearest'});return true}

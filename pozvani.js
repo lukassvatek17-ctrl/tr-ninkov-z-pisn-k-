@@ -21,7 +21,8 @@ function take(l){
 const nove=()=>{if(h.off())return[];const m=h.raw('pozvani'),s=h.vidi(),fr=new Map(h.friends().map(x=>[x.uid,x]));
   return Object.entries(jeho()).flatMap(([u,l])=>fr.has(u)?l.filter(q=>q.d>=od()&&!m[q.id]&&!(s&&h.muj(q))).map(q=>({...q,u,n:fr.get(u).n})):[])};
 const pic=v=>h.mini({name:v.nm,group:v.g,pic:v.p});
-const zvou=()=>nove().map(v=>`<section class="fbox zve"><h2>${esc(v.n)} tě zve na stupně</h2><div class="cvh">${pic(v)}<p class="x"><b>${esc(v.nm)}</b><br>Kdo zvedne víc?</p></div><p class="dim">Zapíšeš svoje maximum a uvidíte, kdo vede. Kila neodejdou, dokud to nepotvrdíš.</p><div class="two"><button class="go" data-pz="ano" data-id="${v.id}">Přidat se</button><button data-pz="ne" data-id="${v.id}">Odmítnout</button></div></section>`).join('');
+const zv=v=>`<section class="fbox zve"><h2>${esc(v.n)} tě zve na stupně</h2><div class="cvh">${pic(v)}<p class="x"><b>${esc(v.nm)}</b><br>Kdo zvedne víc?</p></div><p class="dim">Zapíšeš svoje maximum a uvidíte, kdo vede. Kila neodejdou, dokud to nepotvrdíš.</p><div class="two"><button class="go" data-pz="ano" data-id="${v.id}">Přidat se</button><button data-pz="ne" data-id="${v.id}">Odmítnout</button></div></section>`,zvou=()=>nove().map(zv).join('');
+const ceka_=()=>nove().map(v=>({k:'p'+v.id,u:v.u,n:v.n,s:'tě zve na stupně: '+v.nm,h:zv(v)}));
 // Koho pozvat ke cviku b {n, g, p}
 function okno(b){
   const g=$('#ydlg'),v0={nm:b.n,g:b.g,p:b.p};
@@ -42,5 +43,5 @@ function pridat(v){
   g.showModal()}
 function click(s){const v=nove().find(x=>x.id===s.id);if(!v)return;if(s.pz==='ano')return pridat(v);
   put(v.id,{u:v.u,n:v.n,nm:v.nm,g:v.g,p:v.p,d:v.d,st:'n'});h.send('Pozvánka odmítnutá')}
-return{out,take,zvou,okno,click,count:()=>nove().length};
+return{out,take,zvou,cekaji:ceka_,okno,click,count:()=>nove().length};
 };
