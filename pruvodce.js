@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'V porovnání skenů InBody je u každého čísla změna: zelená je zlepšení, červená zhoršení. Podrž název a první řádek ti řekne, jestli je to dobré, nebo horší.',
     'U údajů InBody je malé i. Klepni na něj, nebo název podrž, a uvidíš, co znamená, jaké rozmezí je dobré pro tvůj věk a pohlaví a kde jsi ty.',
     'Sken InBody jde vybrat z nabídky přímo u čísel i u postavy. Nejnovější je první a je u něj Aktuální.',
     'Ukončit trénink je červené a Pozastavit oranžové.',
