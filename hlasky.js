@@ -2,6 +2,12 @@
    Řádek: [veličina z uspechy.js, kolik, nadpis, text, kresba, popis odznaku]. Texty nikoho nehodnotí podle váhy, jídla ani těla. */
 const HLASKY=(()=>{
 const L=[
+['predbeh',1,'Kamarád ve zpětném zrcátku','Byl to pěkný rekord. Dokud ho držel někdo jiný.','pohar','Překonej rekord kamaráda'],
+['predbeh',3,'Blinkr a levý pruh','Třetí předjetý rekord. Děkujeme, že nejezdíš pomalu vpravo.','bota','Překonej 3 rekordy kamarádů'],
+['predbeh',5,'Kamarádi tě znají zezadu','Pět rekordů předjeto. Zamávej jim aspoň.','letadlo','Překonej 5 rekordů kamarádů'],
+['predbeh',10,'Parta schovává kotouče','Deset rekordů. Začínají hledat, čím tě zdržet.','skrinka','Překonej 10 rekordů kamarádů'],
+['predbeh',25,'Pětadvacet předjetých','První řádek žebříčku ti rovnou přepíšeme na trvalý pobyt.','kral','Překonej 25 rekordů kamarádů'],
+['predlid',3,'Tři na jednoho','A stejně to nestačilo.','stroj','Překonej rekord 3 různých kamarádů'],
 ['bench',100,'Gratuluji, už jsi chlap!','Sto kilo na benchi je tam. Činka to nese statečně.','cinka','Dej 100 kg na benchi'],
 ['bench',60,'Šedesátka na benchi','Velký kotouč z každé strany. Konečně to při položení pořádně zařinčí.','kral','Dej 60 kg na benchi'],
 ['bench',140,'140 na benchi','Lavička podala stížnost. Bez úspěchu.','lavicka','Dej 140 kg na benchi'],
@@ -76,11 +82,16 @@ slon:()=>[[0,1],[104,.86]].map(([x,s])=>`<g transform="translate(${x} ${(1-s)*14
 velryba:()=>z('M20 86q6-46 78-46q62 0 78 40q14-4 18-24q14 12 8 34q-10 14-26 12q-20 34-78 34q-72 0-78-50z',B)+z('M24 98q40 30 116 16q-24 22-54 22q-50 0-62-38z','#cfe7f8')+eyes(56,78,10,'o',1.1)+mouth(56,98,'+',12)+l('M92 38q-2-20-18-24M96 38q2-20 18-24',W,5),
 letadlo:()=>z('M14 82q14-22 50-22h104l24-34h14l-10 50q-6 16-26 16H50q-30 0-36-10z',W)+z('M88 82h44l-30 48h-18z',R)+z('M96 60h30l-20-30h-12z',R)+[70,88,106,124,142].map(x=>q(x,66,9,10,B,3)).join('')+eyes(38,74,7,'o',.9)+mouth(40,86,'+',7)+l('M6 118h50M20 132h30M150 116h52',W,4),
 bota:()=>z('M40 40h40q10 34 60 40q46 6 46 34v10H40z',R)+q(34,118,158,16,W,8)+l('M84 62l16-8M96 74l16-10M110 82l14-12',W,5)+eyes(66,70,9,'o',1.1)+mouth(66,90,'o',10)+z('M62 94h9v14q-4 6-9 0z',P)+drop(30,40)+drop(98,28)+l('M4 96h20M10 112h16',K,4),
+nula:()=>q(24,96,52,44,'#b8c2d2')+q(80,72,56,68,'#ffcf2e')+q(140,108,52,32,'#c98b52')+man(108,34,'M108 48V66M108 52L88 38M108 52L128 38M108 66L98 72M108 66L118 72')+z('M166 66c16 0 22 12 22 24s-6 22-22 22-22-10-22-22 6-24 22-24z',R)+eyes(166,84,8,'x',1)+mouth(166,100,'-',7)+l('M196 62l10-10M200 78h12M140 60l-6-10',K,4),
 pohar:()=>z('M70 18h80v32q-4 40-40 42q-36-2-40-42z','#fff3b8')+l('M70 30H48q0 34 28 38M150 30h22q0 34-28 38','#fff3b8',8)+q(102,90,16,24,'#fff3b8',2)+q(78,112,64,22,K,6)+eyes(110,42,13,'-',1.5)+mouth(110,58,'+',14)+l('M24 24l10 8M18 50h14M196 24l-10 8M202 50h-14',R,4),
 stroj:()=>q(58,20,14,116,T)+q(148,20,14,116,T)+q(58,14,104,14,T)+q(82,60,56,16,R,8)+l('M110 76V116M84 40L136 50M136 40L84 50',K,6)+q(74,112,72,12,R,6)+l('M182 74q0-14 13-14t13 12q0 10-13 14v9',W,6)+c(195,112,4.5,W)+l('M14 74q0-14 13-14t13 12q0 10-13 14v9',W,6)+c(27,112,4.5,W)+eyes(110,68,10,'o',.8),
 postel:()=>q(20,52,12,86,'#9a6232')+q(188,82,12,56,'#9a6232')+q(26,98,168,26,'#9a6232',6)+q(36,74,46,26,W,12)+q(66,80,124,32,B,14)+c(64,78,15)+l('M54 78q4 4 7 0M67 78q4 4 7 0',W,2.4)+[[100,50,9],[124,34,12],[152,18,15]].map(([x,y,s])=>l(`M${x} ${y}h${s}l${-s} ${s}h${s}`,K,4)).join(''),
 vaha:()=>q(42,62,136,72,W,16)+q(78,72,64,26,'#d7ecfb',8)+l('M110 96L122 80',R,4)+c(84,110,5)+c(136,110,5)+mouth(110,114,'+',11)+l('M42 98L16 76M178 98L204 72',K,7)+q(66,34,34,16,R,8)+q(120,34,34,16,R,8)+l('M82 34V10M136 34V10',K,12)
 };
 const art=o=>`<svg class="hla" viewBox="0 -8 220 158" aria-hidden="true">${O[o]()}</svg>`;
-return{L,art,O};
+// Pro toho, koho kamarád předběhl: [nadpis, dovětek, kresba]. Kamarádské popichování, chodí jen mezi lidmi, kteří si rekordy ukazují.
+const DOLE=[['Jsi zase dole, nulo!','Zvedni se. A hlavně zvedni tu činku.','nula'],['Trůn je obsazený','Na stupínku níž je prý taky hezky.','nula'],['Slyšíš ten smích?','To se směje parta. A jedna činka.','podlaha'],['Sesazení z prvního řádku','Gauč se nabízí, ale neber to.','gauc']];
+// Pro toho, kdo kamaráda předběhl. Když tím splní i odznak, ukáže se místo nich hláška odznaku.
+const NAHORE=[['Zase nahoře, siláku!','Pohled shora ti sluší.','kral'],['Uhněte, jde první řádek','Korunu si nasaď opatrně, ať nespadne do kotoučů.','pohar'],['Kdo je tady šéf?','Řečnická otázka. Činka už přikývla.','cinka'],['Výtah nahoru','Další stanice: vrchol. Kamarádi vystupují.','letadlo']];
+return{L,art,O,DOLE,NAHORE};
 })();

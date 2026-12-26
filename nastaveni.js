@@ -2,12 +2,12 @@
    Skrytí nic nemaže: v telo/nastaveni je jen značka x_<část> = 1 a po zapnutí se zápisy zase ukážou. */
 const NASTAVENI=h=>{
 const{$,esc,f,isN,toast,put,putAll,telo,store}=h;
-const TABS=[['tl','Cviky'],['tg','Tréninky'],['tp','Rekordy'],['tv','Tělo'],['tu','Úspěchy a kamarádi']];
+const TABS=[['tl','Tréninky a cviky'],['tg','Tréninky'],['tp','Rekordy'],['tv','Tělo'],['tu','Úspěchy a kamarádi']];
 const CO=[['s','Spánek','hodiny spánku a týdenní průměr'],['j','Jídlo a kalorie','snědené jídlo, makra a týdenní rada'],['a','Aktivita','kroky a sporty'],['i','InBody','skeny, svaly a tuk']];
 let tab='p';
 // Stejné ikony a barvy jako na dolní liště a na kartách v Těle
 const UI=['data-nx',undefined,['o-us','<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"/>']];
-const IC={o:['o-pr','<path d="M8 4h8v5.500a4 4 0 0 1-8 0zM12 13.500V17M8.500 20.500h7M10 17h4v3.500h-4z"/>'],ts:['o-tr','<path d="M3.5 20.5h17M7 17v-4M12 17V5M17 17V9"/>'],m:['o-tr','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],s:['z-s',telo.ZI.s],j:['z-f',telo.ZI.f],a:['z-a',telo.ZI.a],i:['o-st','<circle cx="12" cy="5" r="2.5"/><path d="M5 10h14M12 10v5M12 15l-3.5 6M12 15l3.5 6"/>'],
+const IC={z:['o-us','<circle cx="8" cy="9" r="3"/><circle cx="16.500" cy="9" r="3"/><path d="M2.500 19c.5-3.500 2.500-5 5.500-5s5 1.500 5.500 5M15 14c3.500-.3 6 1.300 6.500 5"/>'],o:['o-pr','<path d="M8 4h8v5.500a4 4 0 0 1-8 0zM12 13.500V17M8.500 20.500h7M10 17h4v3.500h-4z"/>'],ts:['o-tr','<path d="M3.5 20.5h17M7 17v-4M12 17V5M17 17V9"/>'],m:['o-tr','<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],s:['z-s',telo.ZI.s],j:['z-f',telo.ZI.f],a:['z-a',telo.ZI.a],i:['o-st','<circle cx="12" cy="5" r="2.5"/><path d="M5 10h14M12 10v5M12 15l-3.5 6M12 15l3.5 6"/>'],
   f:['o-us','<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4-6 8-6s7 2 8 6"/>'],r:['o-us','<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/>'],w:['z-w',telo.ZI.w]};
 const icon=(x,c='')=>x?`<svg class="${c}${x[0]}" viewBox="0 0 24 24" aria-hidden="true">${x[1]}</svg>`:'',ofTab=k=>{const x=h.nav1(k);return x&&[x.c,x.i]};
 const sw=(k,l,s='',a='data-nx',on=!telo.hid(k),i=ofTab(k)||IC[k])=>`<label class="sw">${icon(i)}<span class="x"><b>${l}</b>${s?`<small>${s}</small>`:''}</span><input type="checkbox" role="switch" ${a}="${k}" ${on?'checked':''}></label>`;
@@ -37,7 +37,7 @@ function privacy(){
   const p=h.kam().priv();if(!p)return`<section class="fbox"><h2>Kamarádi jsou vypnutí</h2><p class="dim note">Nic se nikam neposílá. Když si je zapneš, vybereš si tady, co uvidí.</p><button class="go tsave" data-go="kamaradi">Zapnout kamarády</button></section>`;
   const s=(k,l)=>sw(k,l,'','data-np',p[k],k==='c'?ofTab('tl'):k==='p'?ofTab('tg'):IC[k]);
   return`<p class="dim tsub">Vidí to jen kamarádi, které máš potvrzené. Co vypneš, to se ze služby smaže.</p>
-  <section class="fbox"><h2>Co uvidí kamarádi</h2>${s('f','Profilovka')}${s('r','Poslední osobní rekordy')}${h.kam().SD.map(([k,l])=>s(k,l)).join('')}${p.denied?'<p class="er">Podrobnosti služba zatím nepovoluje, ostatní funguje dál.</p>':''}<p class="dim note">Vždy vidí přezdívku, level, XP, sérii a počet tréninků.</p></section>
+  <section class="fbox"><h2>Co uvidí kamarádi</h2>${s('f','Profilovka')}${s('r','Poslední osobní rekordy')}${h.kam().SD.map(([k,l])=>s(k,l)).join('')}${p.denied?'<p class="er">Podrobnosti služba zatím nepovoluje, ostatní funguje dál.</p>':''}<p class="dim note">Vždy vidí přezdívku, level, XP, sérii, počet tréninků a počet přátel. Přátelé se ukážou jménem, jen když to máte zapnuté oba, a jejich kamarádi ti pak můžou poslat žádost. Když to vypneš, zmizíš jim, až si tvoji kamarádi otevřou aplikaci.</p></section>
   <section class="fbox"><h2>Přezdívka</h2><div class="krs nk"><input id="n-k" maxlength="20" autocomplete="off" aria-label="Přezdívka" value="${esc(p.n)}"><button class="go" data-nk>Uložit</button></div><p id="n-ke" class="er" role="alert"></p></section>
   <section class="fbox"><ul class="rows"><li><button class="ex" data-go="kamaradi"><span class="x"><b>Kamarádi</b><small>přidat, nový kód, vypnout a smazat ze služby</small></span><span class="dim">›</span></button></li></ul></section>`;
 }
@@ -45,7 +45,8 @@ function privacy(){
 const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('tu')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
 const looks=()=>`<p class="dim tsub">Vypnuté se jen schová. Zápisy zůstanou a po zapnutí se vrátí.</p>
   <section class="fbox"><h2>Záložky dole</h2>${TABS.map(([k,l])=>sw(k,l)).join('')}</section>
-  ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Cvicích</h2>${sw('dnes','Dnes je na řadě','karta s dnešním tréninkem','data-nx',undefined,ofTab('tg'))}${sw('m','Moje tréninky','uložené sestavy cviků')}</section>`}
+  ${telo.hid('tl')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tl'),'hi ')}V Trénincích a cvicích</h2>${sw('dnes','Dnes je na řadě','karta s dnešním tréninkem','data-nx',undefined,ofTab('tg'))}${sw('m','Moje tréninky','uložené sestavy cviků')}${sw('cv','Cviky','seznam všech cviků','data-nx',undefined,ofTab('tl'))}</section>`}
+  ${telo.hid('tp')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tp'),'hi ')}V Rekordech</h2>${sw('rk','Rekordy s kamarády','stupně vítězů, kdo zvedne víc','data-nx',undefined,ofTab('tu'))}${sw('rm','Moje PR','moje stupně, kalendář a historie','data-nx',undefined,ofTab('tp'))}</section>`}
   ${telo.hid('tg')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tg'),'hi ')}V Trénincích</h2>${sw('ts','Souhrn','zlepšení, rekordy a grafy')}${sw('kal','Kalendář','přehled měsíce a plán tréninků','data-nx',undefined,ofTab('tg'))}</section>`}
   ${telo.hid('tv')?'':`<section class="fbox"><h2 class="ih">${icon(ofTab('tv'),'hi ')}V Těle</h2>${CO.map(x=>sw(...x)).join('')}</section>`}
   ${upo().replace('Co ti má chodit','Upozornění')}`;
