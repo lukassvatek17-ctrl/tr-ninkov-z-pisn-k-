@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'Počet tréninků, cviků a průměrný čas za posledních 30 dní jsou v Kalendáři nahoře velkými čísly.',
     'Moje tréninky jsou šablony. Když ji zahájíš, vezme se kopie na ten den: co v něm přidáš, odebereš, vyměníš nebo přesuneš, platí jen pro ten den. Šablonu změníš jen v Moje tréninky.',
     'Zahájit trénink je velké tlačítko v Moje tréninky. Klepni a vyber šablonu. Když máš na dnešek trénink v plánu, začneš na kartě Dnes je na řadě a tlačítko tam není. Chceš jiný? Otevři jeho šablonu a dej Zahájit trénink.',
     'Všude je přesný název tréninku, třeba Pull B místo Pull. Pro jeden den ho přepíšeš v otevřeném tréninku nebo v Kalendáři přes Změnit název. Úprava šablony odjeté dny nepřejmenuje.',
