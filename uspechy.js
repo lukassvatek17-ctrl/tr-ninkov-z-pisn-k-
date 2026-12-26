@@ -18,8 +18,9 @@ function stats(){
   for(const x of body('aktivita'))if(x.v&&typeof x.v==='object'){const v=telo.norm(x.v);if(isN(v.kr)||v.a)day(x.d).act=v}
   for(const x of body('inbody'))day(x.d).scan=1;
   for(const x of Object.values(telo.raw('pr')))if(x&&x.w>0&&typeof x.n==='string'&&x.d>='2000'&&x.d<=T)(day(x.d).pr??=[]).push(x);
+  for(const x of Object.values(telo.raw('predbeh')))if(x&&x.d>='2000'&&x.d<=T)(day(x.d).pre??=[]).push(x);
   for(const d of h.rests())day(d).rest=1;
-  const D=[...days.keys()].sort(),top=new Map(),prs=new Map(),used=new Set(),sports=new Set(),R=[],TW=monday(T),wT={},wG={},wS={},wW={};let xp=0,wx=0,run=0,prev='',kg=0,lastT='',wr=0,wp='';
+  const D=[...days.keys()].sort(),top=new Map(),prs=new Map(),lidi=new Set(),used=new Set(),sports=new Set(),R=[],TW=monday(T),wT={},wG={},wS={},wW={};let xp=0,wx=0,run=0,prev='',kg=0,lastT='',wr=0,wp='';
   for(const d of D){const x=days.get(d),w=monday(d),t=asDate(d),x0=xp;
     run=prev&&plus(prev,1)===d?run+1:1;prev=d;add('streak',d,run);x.run=run;
     if(x.vaha){xp+=XP.note;add('vazeni',d);wW[w]=(wW[w]||0)+1;if(wW[w]===7)add('tydenVah',d)}
@@ -28,6 +29,7 @@ function stats(){
     if(x.food){xp+=XP.note;add('jidlo',d);const g=telo.goalOn(d)?.v;if(g){if(isN(g.b)&&isN(x.food.b)&&x.food.b>=g.b*.9)add('bilk',d);if(Math.abs(x.food.kcal-g.kcal)<=g.kcal*.05)add('kcal',d)}}
     if(x.act){xp+=XP.note;add('aktiv',d);if(x.act.kr>=1e4)add('kroky',d);if(isN(x.act.kr))add('krokymax',d,x.act.kr);for(const a of x.act.a||[]){add('sp_'+a.dr,d);if(!sports.has(a.dr)){sports.add(a.dr);add('sporty',d)}}}
     if(x.rest){xp+=XP.note;add('rest',d)}
+    if(x.pre)for(const y of x.pre){add('predbeh',d);lidi.add(y.u);add('predlid',d,lidi.size)}
     if(x.pr){let z=0;for(const y of [...x.pr].sort((a,b)=>a.w-b.w)){const k=h.plain(y.n),o=prs.get(k)||0;if(o&&y.w>o)z=1;if(y.w>o)prs.set(k,y.w);const u=h.lift({name:y.n,group:y.g,pic:y.p});if(u)add(u,d,y.w);add('max',d,y.w);add('pr',d)}if(z)xp+=XP.rec}
     if(x.train){const it=x.train.items;wT[w]=(wT[w]||0)+1;xp+=wT[w]<=5?XP.train:XP.more;add('trenink',d);
       if(wT[w]===1){wr=wp&&plus(wp,7)===w?wr+1:1;wp=w;add('tydny',d,wr)}

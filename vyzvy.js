@@ -43,7 +43,7 @@ function card(v){
   const bar=(n,x,me)=>`<li class="${me?'ja':''}"><span class="x"><b>${esc(n)}</b><span class="xpb"><i style="width:${x>0?(x/top*100).toFixed(0):0}%"></i></span></span><b class="num">${p1(x)}</b></li>`;
   return`<section class="fbox vyz"><div class="cvh">${pic(v)}<h2 class="x">${esc(v.nm)}</h2><small class="dim">${v.st!=='a'?`s kamarádem ${esc(v.n)}`:end?'skončilo '+dm(v.do):zb?`ještě ${pl(zb,'den','dny','dní')}`:'končí dnes'}</small></div>${v.st==='a'?`<ul class="vyl">${bar('Ty',a,1)}${bar(v.n,b)}</ul>`:''}<p class="${v.st==='n'?'dim':''}">${esc(st)}${v.st==='a'&&!q?' <span class="dim">Druhá strana výzvu teď neukazuje.</span>':''}${xp?` <b>${xp}</b>`:''}</p><button class="bare" data-vy="konec" data-id="${v.id}">${v.st==='z'?'Zrušit':v.st==='n'||end?'Skrýt':'Ukončit výzvu'}</button></section>`}
 const shown=()=>{const u=new Set(h.friends().map(x=>x.uid));return mine().filter(v=>u.has(v.u)&&v.st!=='x'&&!v.s&&!(v.st==='n'&&!v.my)&&v.do>=plus(today(),-14)).sort((a,b)=>a.do<b.do?-1:1)};
-const html=()=>`<h2>Kdo se víc zlepší</h2>${shown().map(card).join('')}<section class="fbox"><p>Vyzvi kamaráda na jeden cvik. Vyhraje, kdo se víc zlepší v procentech, takže je jedno, kdo zvedá víc.</p><p class="dim">Výhra ${XPV.w} XP, remíza ${XPV.d}, prohra ${XPV.l}. Zapisovat musí oba a odmění se nejvýš ${CAP} výzvy za měsíc.</p><button class="go tsave" data-vy="nova">Nová výzva</button></section>`;
+const html=()=>`<h2>⚔️ Kdo se víc zlepší</h2>${shown().map(card).join('')}<section class="fbox"><p>Vyzvi kamaráda na jeden cvik. Vyhraje, kdo se víc zlepší v procentech, takže je jedno, kdo zvedá víc.</p><p class="dim">Výhra ${XPV.w} XP, remíza ${XPV.d}, prohra ${XPV.l}. Zapisovat musí oba a odmění se nejvýš ${CAP} výzvy za měsíc.</p><button class="go tsave" data-vy="nova">Nová výzva</button></section>`;
 /* ---------- okna a odpovědi ---------- */
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const list=()=>h.exs().map(ex=>({ex,d:h.entries(ex).filter(rep).at(-1)?.d})).sort((a,b)=>(a.d===undefined)-(b.d===undefined)||((a.d||'')<(b.d||'')?1:-1)).map(x=>x.ex);
@@ -55,8 +55,8 @@ const info=o=>o?.id?h.ex(o.id):o?.k?h.kat(o.k):null;
 function pole(g,l,o,done){const b=g.querySelector('#v-e'),draw=()=>{const x=info(o);b.innerHTML=x?`${h.mini(x)}<b>${esc(x.name)}</b><small>Změnit</small>`:'<b>Vybrat cvik</b>'};draw();b.onclick=()=>h.pick(l,o?.id,x=>{o=x;draw();done(o)})}
 const POLE='<button class="cvb" id="v-e" type="button"></button>';
 const idOf=async o=>o.id||await h.add(o.k);
-function nova(){const fr=h.friends(),l=list();if(!fr.length)return h.toast('Nejdřív si přidej kamaráda');let o=l[0]?{id:l[0].id}:null,busy=0;
-  dlg(`<h2 id="y-t" style="margin-top:0">Nová výzva</h2><label class="f">Kamarád${sel('v-u',fr.map(x=>[x.uid,x.n]))}</label><div class="f">Cvik${POLE}</div><label class="f">Jak dlouho${sel('v-d',DOBY.map(([k,n])=>[String(k),n]),'30')}</label><p class="dim note">Začíná dnes. Cvik, který ještě nemáš, se ti přidá. U cviku bez závaží se počítají opakování. Do služby odejde název cviku, dny a tvoje zlepšení v procentech, bez vah.</p>${btn('Vyzvat')}`,async g=>{
+function nova(on){const fr=h.friends(),l=list();if(!fr.length)return h.toast('Nejdřív si přidej kamaráda');let o=l[0]?{id:l[0].id}:null,busy=0;
+  dlg(`<h2 id="y-t" style="margin-top:0">Nová výzva</h2><label class="f">Kamarád${sel('v-u',fr.map(x=>[x.uid,x.n]),on)}</label><div class="f">Cvik${POLE}</div><label class="f">Jak dlouho${sel('v-d',DOBY.map(([k,n])=>[String(k),n]),'30')}</label><p class="dim note">Začíná dnes. Cvik, který ještě nemáš, se ti přidá. U cviku bez závaží se počítají opakování. Do služby odejde název cviku, dny a tvoje zlepšení v procentech, bez vah.</p>${btn('Vyzvat')}`,async g=>{
     const u=fr.find(x=>x.uid===$('#v-u').value),d=+$('#v-d').value;if(!u||busy)return;if(!o)return h.toast('Vyber cvik');
     if(o.id&&mine().some(v=>v.u===u.uid&&v.e===o.id&&(v.st==='a'||v.st==='z')&&v.do>=today()))return h.toast('Tuhle výzvu už spolu máte');
     busy=1;const ex=h.ex(await idOf(o));if(!ex)return busy=0;
@@ -68,7 +68,7 @@ function prijmout(v){const l=list(),m=l.find(x=>plain(x.name)===plain(v.nm))||v.
     if(busy)return;if(!o)return h.toast('Vyber cvik');busy=1;const ex=h.ex(await idOf(o));if(!ex)return busy=0;g.close();put(v.id,{u:v.u,n:v.n,e:ex.id,nm:v.nm,g:v.g,p:v.p,od:v.od,do:v.do,st:'a'});h.upo({i:'pohar',n:`Jdeš do výzvy s: ${v.n}`,s:v.nm,g:'kamaradi',r:1});h.send('Výzva přijatá')});
   pole($('#ydlg'),l,o,x=>o=x)}
 function click(s){
-  if(s.vy==='nova')return nova();
+  if(s.vy==='nova')return nova(s.id);
   const n=nove().find(x=>x.id===s.id);
   if(s.vy==='ano')return n&&prijmout(n);
   if(s.vy==='ne'){if(!n)return;put(n.id,{u:n.u,n:n.n,nm:n.nm,g:n.g,p:n.p,od:n.od,do:n.do,st:'n'});return h.send('Výzva odmítnutá')}
