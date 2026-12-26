@@ -227,14 +227,21 @@ function actDialog(d,add){
     if(q.ax){A.splice(+q.ax,1);list();return live()}if('gx'in q)dl.close();if('adel'in q)save(null,'Zápis dne smazán')};
   dl.firstChild.onsubmit=e=>{e.preventDefault();const{o,bad}=read(),er=t=>$('#g-err').textContent=t;if(bad.length)return er('Zkontroluj '+bad.join(' a ')+'.');const no=o.a?.find(x=>!isN(x.m)&&!isN(x.tk));if(no)return er(`Doplň délku, nebo spálené kcal (${ACT[no.dr].n.toLowerCase()}).`);save(o,'Uloženo')};
 }
-// Ukazatel se stupnicí: zelené pásmo je ideál, značka je skutečnost. Co je mimo stupnici, zůstane na jejím kraji.
-function gauge(v,lo,hi,a,b,c,l,fm,W){
+// Ukazatel se stupnicí: zelené pásmo je ideál, značka je skutečnost. Co je mimo stupnici, zůstane na jejím kraji. N: vysvětlení nuly, s ním je i hodnota napsaná nad značkou.
+function gauge(v,lo,hi,a,b,c,l,fm,W,N=''){
   const X=x=>(Math.max(0,Math.min(1,(x-a)/(b-a)))*100).toFixed(1),T=[];
-  for(const x of[lo,hi,0,a,b])if(x>=a&&x<=b&&!((x===a&&v<a)||(x===b&&v>b))&&T.every(y=>Math.abs(X(x)-X(y))>=13))T.push(x);
+  for(const x of[lo,hi,0,a,b])if(x>=a&&x<=b&&T.every(y=>Math.abs(X(x)-X(y))>=13))T.push(x);
   const mid=(x,y)=>((+X(x)+ +X(y))/2).toFixed(1);
-  return`<div class="gau" role="img" aria-label="${l}"><i class="gz" style="left:${X(lo)}%;width:${(X(hi)-X(lo)).toFixed(1)}%"></i>${a<0&&b>0?`<i class="g0" style="left:${X(0)}%"></i>`:''}${v===null?'':`<i class="gm ${c}" style="left:${X(v)}%"></i>`}</div>
-  <div class="gx num" aria-hidden="true">${T.map(x=>`<span class="${x===lo||x===hi?'z-ok':''}" style="left:${X(x)}%">${fm(x)||'0'}</span>`).join('')}</div><div class="gx gw" aria-hidden="true">${[[a,lo,W[0],''],[lo,hi,'ideál','z-ok'],[hi,b,W[1],'']].map(([x,y,t,k])=>`<span class="${k}" style="left:${mid(x,y)}%">${t}</span>`).join('')}</div>`;
+  return`${N&&v!==null?`<div class="gx gv num" aria-hidden="true"><b class="${c}" style="left:${X(v)}%;transform:translateX(-${X(v)}%)">${v<a?'‹ ':''}${fm(v)||'0'}${v>b?' ›':''}</b></div>`:''}<div class="gau" role="img" aria-label="${l}"><i class="gz" style="left:${X(lo)}%;width:${(X(hi)-X(lo)).toFixed(1)}%"></i>${a<0&&b>0?`<i class="g0" style="left:${X(0)}%"></i>`:''}${v===null?'':`<i class="gm ${c}" style="left:${X(v)}%"></i>`}</div>
+  <div class="gx num" aria-hidden="true">${T.map(x=>`<span class="${x===lo||x===hi?'z-ok':''}" style="left:${X(x)}%">${fm(x)||'0'}</span>`).join('')}</div><div class="gx gw" aria-hidden="true">${[[a,lo,W[0],''],[lo,hi,'ideál','z-ok'],[hi,b,W[1],'']].map(([x,y,t,k])=>`<span class="${k}" style="left:${mid(x,y)}%">${t}</span>`).join('')}</div>${N?`<p class="gn"><i></i>${N}</p>`:''}`;
 }
+// Osa kalorií, společná pro den i pro průměr: vlevo snědeno míň, vpravo víc, než se spálilo
+const osa=(z,ph,l,N)=>{const P=PH[ph],q=z===null?null:band(z,ph);return gauge(z===null?null:r50(z),P.r1,P.r2,Math.min(P.r1-350,-100),Math.max(P.r2+350,250),q?.c,l,x=>sg(x,0),ph==='cut'?['moc','málo']:['málo','moc'],N)};
+// Co která pásma osy znamenají, podle fáze
+const PASMA={bulk:['na nabírání svalů je to málo.','svaly mají z čeho růst a tuku přibývá málo.','víc se ukládá do tuku.'],udrz:['váha půjde spíš dolů.','váha se drží.','váha půjde spíš nahoru.'],cut:['hubneš moc rychle a můžeš přijít i o svaly.','tuk ubývá a svaly spíš zůstanou.','hubnutí půjde pomalu. Nad 0 spíš přibíráš.']};
+let denF='';
+function osaInfo(){if(!denF)return'Kolik jsi snědl a spálil a jestli to sedí k tvému cíli. Je to odhad.';const P=PH[denF],[a,b,c]=PASMA[denF],cut=denF==='cut';
+  return`Osa ukazuje, o kolik jsi snědl víc nebo míň, než jsi spálil. Kolečko jsi ty, na 0 jsi snědl přesně tolik, co jsi spálil.\n${cut?'Moc':'Málo'} (pod ${sg(P.r1,0)}): ${a}\nIdeál (${sg(P.r1,0)} až ${sg(P.r2,0)}): ${b}\n${cut?'Málo':'Moc'} (nad ${sg(P.r2,0)}): ${c}\nSpáleno je jen odhad a jeden den nic neznamená, důležitý je průměr za týden.`}
 /* Bulk, nebo cut podle posledního InBody. Hranice tuku pro muže: do 10 % nabírat, od 20 % shazovat (rippedbody.com/cut-or-bulk), ženy o 8 víc;
    10 až 16 % spíš bulk, mezi 16 a 20 % se drží současná fáze. Podváha (BMI pod 18,5) nebo málo tuku nikdy nedostane radu hubnout. Fázi jen doporučí, nepřepíná ji. */
 const STARY=90;
@@ -268,7 +275,7 @@ function stateHtml(ws,g){
   const turn=t&&real!==ph&&(t.q.k==='ok'||ph==='bulk'&&t.q.z>P.hi||ph==='cut'&&t.q.z!==null&&t.q.z<P.lo),off=t&&t.n>2&&real!==ph&&!turn;
   const w=t&&(gr.k==='ok'?['z-ok','ideál']:turn?['z-near','kolísá']:t.n<3?['z-near','zatím krátce']:['z-bad',gr.l]),line=(l,v,m)=>`<div class="row gl"><span class="x">${l}</span><b class="num ${m?m[0]:''}">${v}</b>${m?`<span class="zt ${m[0]}">${m[1]}</span>`:''}</div>`;
   return`<section class="fbox faze"><h2>Moje fáze</h2><div class="seg" role="group" aria-label="Fáze">${Object.entries(PH).map(([k,x])=>`<button data-ph="${k}" aria-pressed="${k===ph}">${x.n}</button>`).join('')}</div>
-  <div class="gb kcg">${z===null?line('Průměr kalorií','–')+`<p class="dim note">${!inn?'Nastav si denní makra.':!b?'Zadej bazál, pak to spočítám.':`Odhad zatím nejde udělat, máš ${u.n===1?'jen 1 den':u.n?`jen ${u.n} ${u.n<5?'dny':'dnů'}`:'zatím žádné dny'} s kroky. ${u.n<FULL?`Zapiš níž ještě ${word3(FULL-u.n,'1 den',`${FULL-u.n} dny`,`${FULL-u.n} dnů`)}`:'Zapiš níž ještě den'}${u.free?'':', aspoň jeden bez tréninku'}.`}</p>${b?'':'<button class="tsave" data-tdlg="bmr">Zadat bazál</button>'}`:line('Průměr kalorií',`${balT(z)} kcal`,[q.c,q.t])}${gauge(z,P.r1,P.r2,Math.min(P.r1-350,-100),Math.max(P.r2+350,100),q?.c,`Průměr kalorií${z===null?'':' '+balT(z)}, ideál ${ideal(ph)}`,x=>sg(x,0),ph==='cut'?['moc','málo']:['málo','moc'])}${z===null?'':`<p class="dim gt">Na den, ze ${u.n} zapsaných dnů za 4 týdny</p>`}</div>
+  <div class="gb kcg">${z===null?line('Průměr kalorií','–')+`<p class="dim note">${!inn?'Nastav si denní makra.':!b?'Zadej bazál, pak to spočítám.':`Odhad zatím nejde udělat, máš ${u.n===1?'jen 1 den':u.n?`jen ${u.n} ${u.n<5?'dny':'dnů'}`:'zatím žádné dny'} s kroky. ${u.n<FULL?`Zapiš níž ještě ${word3(FULL-u.n,'1 den',`${FULL-u.n} dny`,`${FULL-u.n} dnů`)}`:'Zapiš níž ještě den'}${u.free?'':', aspoň jeden bez tréninku'}.`}</p>${b?'':'<button class="tsave" data-tdlg="bmr">Zadat bazál</button>'}`:line('Průměr kalorií',`${balT(z)} kcal`,[q.c,q.t])}${osa(z,ph,`Průměr kalorií${z===null?'':' '+balT(z)}, ideál ${ideal(ph)}`,'0: snědeno stejně jako spáleno')}${z===null?'':`<p class="dim gt">Na den, ze ${u.n} zapsaných dnů za 4 týdny</p>`}</div>
   <div class="gb">${t?line('Váha za týden',`${sg(t.z)||'0'} kg`,w):line('Váha za týden','–')}${gauge(t?t.z:null,P.lo,P.hi,Math.min(r2(P.lo-.35),-.1),Math.max(r2(P.hi+.35),.1),t&&w[0],`Váha za týden${t?` ${sg(t.z)||'0'} kg`:''}, cíl ${P.r}`,x=>sg(x),ph==='cut'?['rychle','pomalu']:ph==='bulk'?['pomalu','rychle']:['ubývá','přibývá'])}<p class="dim gt">${t?`Průměr za ${t.w===1?'poslední týden':`${t.w} ${t.w<5?'týdny':'týdnů'}`}${turn?`, minulý ${sg(t.q.z)} kg`:''}`:'Ukážu po dvou celých týdnech vážení.'}</p></div>
   ${off?`<p class="warn"><b>Nesedí to s fází.</b> Máš nastaveno ${P.n}, ale váha ${real==='bulk'?'roste':real==='cut'?'klesá':'stojí'}.</p>`:''}
   ${d!==null&&d<0?`<p class="warn"><b>Jíš o ${f(-d)} kcal míň, než je bazál.</b> To je na delší dobu moc málo.</p>`:''}
@@ -366,10 +373,11 @@ function tilesHtml(d){
 function dayHtml(d){
   if(hid('j'))return'';const noA=hid('a');
   const c=spend(),a=acts().find(x=>x.d===d)?.v,g=goalOn(d),fd=at('strava',d),ate1=real(d)!==null,x=dayBalance(a||{},d,c),ph=phaseOn(d),P=PH[ph],q=x.z==null?null:band(x.z,ph),need=!g&&!ate1?'Nastav si denní makra.':!c.b?'Zadej bazál, pak to spočítám.':!massOn(d)?'Zapiš ranní váhu, pak to spočítám.':!a?.a&&!isN(a?.kr)?'Zapiš aktivitu a uvidíš, jestli jsi v plusu.':'Doplň u aktivity kroky.';
+  denF=q&&!noA?ph:'';
   const eatM=GM.slice(0,3).some(([k])=>isN(fd?.[k])),mac=!eatM?'':GM.slice(0,3).map(([k,l])=>{const v=fd?.[k],t=g?.v[k];return isN(v)||isN(t)?`<div class="mb"><div class="row"><span class="x">${l.replace(' (g)','')}</span><span class="num">${isN(v)?`<b>${f(v)}</b>${isN(t)?` z ${f(t)}`:''}`:`cíl <b>${f(t)}</b>`} g</span></div><div class="xb"><i class="c-${k}" style="width:${isN(v)&&t?Math.min(100,v/t*100).toFixed(0):0}%"></i></div></div>`:''}).join('');
   const rest=GM.slice(3).filter(([k])=>isN(fd?.[k])||isN(g?.v[k])).map(([k,l])=>`${l.replace(' (g)','')} ${isN(fd?.[k])?f(fd[k])+(isN(g?.v[k])?` z ${f(g.v[k])}`:''):f(g.v[k])} g`).join(' · ');
   return`<section class="fbox daycard"><div class="row gl"><h2 class="x">Výsledek dne</h2>${q&&!noA?`<b class="num ${q.c}">${balT(x.z)} kcal</b><span class="zt ${q.c}">${q.t}</span>`:''}</div>
-  ${noA?'':q?gauge(x.z,P.r1,P.r2,Math.min(P.r1-350,-100),Math.max(P.r2+350,100),q.c,`${balT(x.z)} kcal, ideál ${ideal(ph)}`,x=>sg(x,0),ph==='cut'?['moc','málo']:['málo','moc']):`<p class="dim note">${need}</p>${c.b?'':'<button class="tsave" data-tdlg="bmr">Zadat bazál</button>'}`}
+  ${noA?'':q?osa(x.z,ph,`${balT(x.z)} kcal, ideál ${ideal(ph)}, 0 znamená snědeno stejně jako spáleno`,'0: snědeno stejně jako spáleno'):`<p class="dim note">${need}</p>${c.b?'':'<button class="tsave" data-tdlg="bmr">Zadat bazál</button>'}`}
   <div class="six two"><div><b class="num">${x.inn===null?'–':f(x.inn)}</b>${ate1?'snědeno':'jídlo podle maker'}</div>${noA?`<div><b class="num">${isN(g?.v.kcal)?f(g.v.kcal):'–'}</b>cíl</div>`:`<div><b class="num">${x.out==null?'–':'~'+f(r50(x.out))}</b>spáleno</div>`}</div>
   ${mac?`<div class="mbs">${mac}</div>${rest?`<p class="dim note">${rest}</p>`:''}`:g&&mk(g.v)?`<p class="mno"><b>${ate1?'Makra tenhle den nemáš zapsaná.':'Cíl na den'}</b><span class="num">${mk(g.v)}</span></p>`:''}
   <button class="bare" data-tdlg="cile" ${at('cile',today())?`data-id="${today()}"`:''} style="padding-inline:0">${g?'Změnit denní makra':'Nastavit denní makra'}</button></section>`;
@@ -749,5 +757,5 @@ function input(t){if(t.id==='t-sp'){$('#e-sp').textContent='';return true}if(t.i
   if(k==='d'){if(!t.value||t.value>today())return true;openW=false;const n=form(t.value);if(B.dw&&!n.w){n.w=B.w;n.dw=1}if(B.df&&!n.wasf){for(const x of['kcal','b','s','t'])n[x]=B[x];n.df=1}B=n;keep();screen();return true}
   B[k]=t.value;B[k==='w'?'dw':'df']=1;keep();return true}
 const sel=()=>{if(tab!=='d')return null;B=B||store.get('telo-form',null)||form(today());return B.d},openDay=d=>{openS=false;tab='d';B=form(d);openW=false;keep();screen();scrollTo(0,0)};
-return{zmena,udaj:k=>udaje.otevri(k),sel,openDay,ZI,goalOn,norm,food:l=>{tab='d';screen();foodScan(l,1)},log,plot,day,raw,hid,bmr,screen,body,notice,seenAdv,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
+return{zmena,osaInfo,udaj:k=>udaje.otevri(k),sel,openDay,ZI,goalOn,norm,food:l=>{tab='d';screen();foodScan(l,1)},log,plot,day,raw,hid,bmr,screen,body,notice,seenAdv,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
 };

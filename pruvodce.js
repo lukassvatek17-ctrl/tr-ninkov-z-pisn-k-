@@ -6,6 +6,10 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['26. 12. 2026',[
+    'V Záloze jde načíst i soubor s jedním cvikem k vrácení. Přidá se jen ten cvik, ostatní zápisy zůstanou.',
+    'Když přidáš z knihovny skrytý cvik a hned dáš Vrátit, zase se jen skryje.',
+    'Velká činka za hlavu má novou kresbu vleže na lavici i s popisem. V Knihovně je vedle té ve stoje.',
+    'Osa ve Výsledku dne má čísla na obou koncích a u kolečka tvoji hodnotu. Podrž kartu a uvidíš, co znamená málo, ideál a moc.',
     'V Přehledu měsíce je pod názvem měsíce počet hotových tréninků a rest days. Naplánované se nepočítají.',
     'Souhrn, Vývoj i ohlédnutí počítají dva tréninky v jednom dni jako dva. Do série, levelu a XP se dál počítá den.',
     'Když začneš cvičit před půlnocí a první cvik uložíš až po ní, trénink i s délkou patří k novému dni.',
@@ -236,6 +240,7 @@ const L=[
     ['Máš InBody? Dej <b>Přidat nový sken</b> a zkontroluj čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),T(zl('Přidat nový sken')),rad('Svaly','35,0 kg'),rad('Tuk','15,0 %')])],
     ['Klepni na <b>měření</b> v ose nebo v kalendáři a uvidíš jeho čísla.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),hl('Kdy jsi byl na měření'),z('mk-q','<span>1</span>','<span>2</span>',T('<span>3</span>'),'<span>?</span>'),rad('Svaly','+0,5 kg'),rad('Tuk','−0,8 %')])],
     ['Nevíš, co číslo znamená? Klepni na <b>i</b>, nebo název podrž.',()=>mob(3,[seg(['Dnes','Váha','Jídlo','InBody'],3),T(rad('SMI ⓘ','8,4')),hl('Index svalů'),tx('Svaly rukou a nohou na výšku. Dobré je 7 a víc.')])]],[
+    'Osa ve Výsledku dne: na 0 jsi snědl stejně, jako jsi spálil. Vlevo jsi snědl míň, vpravo víc a zelená je ideál pro tvoji fázi. Šipka u čísla znamená, že jsi mimo osu.',
     'Rozmezí u údajů InBody se řídí věkem, pohlavím a výškou z Nastavení. U každého je napsaný zdroj. Kde spolehlivé rozmezí není, ukáže se jen vysvětlení. Je to orientační, ne lékařská rada.',
     'Další měření se počítá samo, 4 týdny po posledním skenu. Přes Změnit datum si dáš vlastní termín. Platí do dalšího skenu, pak se zase počítá samo.',
     'Špatné datum u skenu opravíš tak, že sken vybereš a dáš Upravit sken. Když v ten den už jiný sken je, nic se nepřepíše.',

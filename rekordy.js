@@ -5,7 +5,8 @@ const REKORDY=h=>{
 const{$,esc,f,pl,today,asDate,key,shift,num,plain}=h,D=/^\d{4}-\d\d-\d\d$/,pad=n=>String(n).padStart(2,'0');
 const podle=(a,b)=>a.d<b.d?-1:a.d>b.d?1:a.w-b.w||(a.id<b.id?-1:1);
 const rucni=()=>Object.entries(h.raw('pr')).filter(([,v])=>v&&typeof v==='object'&&typeof v.n==='string'&&v.w>0&&D.test(v.d)).map(([id,v])=>({id,...v})).sort(podle);
-const ex=x=>({name:x.n,group:x.g,pic:x.p});
+// Kresba podle toho, jakou má cvik teď; uložená je jen pro cviky, které už v Moje cviky nejsou
+const ex=x=>({name:x.n,group:x.g,pic:h.vse().find(e=>e.pic&&h.plain(e.name)===h.plain(x.n))?.pic||x.p});
 /* Podle čeho se pozná tentýž cvik: bench, dřep a mrtvý tah i pod různým názvem (Bench, Bench press), ostatní podle názvu.
    Varianta, na které se zvedá jinak, má vlastní rekord. */
 const JINAK=/pauz|sumo|sirok|uzk|podhmat|natazen|rumun|jedne noze|deficit|podlozk|zvysen|blok|front|predn|nad hlav|vyskok|bez zateze|trap|kettle|sikm|negativ|gum|retez/;

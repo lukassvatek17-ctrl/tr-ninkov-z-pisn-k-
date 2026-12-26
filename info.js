@@ -69,7 +69,7 @@ const K={
   'td:s':['','Zapiš, kolik hodin jsi spal. Doporučuje se aspoň 7.','Hlídej váhu a spánek'],
   'td:f':['','Co jsi dnes snědl. Stačí nahrát screenshot z Kalorických tabulek.','Jídlo a InBody'],
   'td:a':['','Kroky a sport. Podle nich se odhadne, kolik jsi spálil.','Jídlo a InBody'],
-  'td:den':['','Kolik jsi snědl a spálil a jestli to sedí k tvému cíli. Je to odhad.','Jídlo a InBody'],
+  'td:den':['',()=>h.osa(),'Jídlo a InBody'],
   'td:rada':['Rada na tento týden','Jestli jíst víc, míň nebo stejně. Počítá se z tvojí váhy.','Jídlo a InBody'],
   'td:spt':['','Spánek po dnech. Zelená je 7 hodin a víc, čára je průměr.','Hlídej váhu a spánek'],
   tv:['','Jak se tvoje váha mění. Rozhoduje průměr týdne, ne jeden den.','Hlídej váhu a spánek'],
@@ -105,11 +105,11 @@ function najdi(t){
   const m=v('.dnes',['Dnes je na řadě','Trénink, který máš dnes dělat podle plánu nebo podle pořadí. Tlačítkem Začít ho rovnou otevřeš.','Naplánuj si týden'])||v('.plans button',['Trénink','Sestava cviků. Klepnutím ji otevřeš a cvičíš podle ní. Podržením a tažením změníš pořadí.','Slož si trénink'])||v('header.top .week,header.top .wnav',['Týden nahoře','Co jsi který den cvičil a co máš v plánu. Šipkami listuješ po týdnech.','Naplánuj si týden']);if(m)return m;
   const c=t.closest('[data-karta]'),x=c&&text(c.dataset.karta);if(!x)return null;
   const nad=x[0]||c.querySelector('h2,summary b,summary,.pru b,b')?.textContent.trim()||'';
-  return{nf:[nad,...x.slice(1)],el:c,karta:1,sb:!!c.querySelector('.sr,.pru')}}
+  return{nf:[nad,typeof x[1]==='function'?x[1]():x[1],x[2]],el:c,karta:1,sb:!!c.querySelector('.sr,.pru')}}
 function otevri(c){
   if(c.ud)return h.udaj(c.ud);
   const[n,t,p]=c.nf,g=$('#idlg'),tip=c.karta?(c.sb?'Klepnutím na nadpis část rozbalíš nebo sbalíš. ':'')+'Když ji podržíš a táhneš, přesuneš ji jinam.':c.zal?'Když záložku podržíš a táhneš do strany, změníš pořadí.':'';
-  g.innerHTML=`<h2 id="i-t" tabindex="-1">${esc(n)}</h2><p>${esc(t)}</p>${tip?`<p class="drt">${tip}</p>`:''}<div class="row" style="margin-top:16px">${p?'<button class="x" data-i="p">Víc v průvodci</button>':''}<button class="x go" data-i="ok">Rozumím</button></div>`;
+  g.innerHTML=`<h2 id="i-t" tabindex="-1">${esc(n)}</h2><p style="white-space:pre-line">${esc(t)}</p>${tip?`<p class="drt">${tip}</p>`:''}<div class="row" style="margin-top:16px">${p?'<button class="x" data-i="p">Víc v průvodci</button>':''}<button class="x go" data-i="ok">Rozumím</button></div>`;
   g.onclick=e=>{if(e.target===g)return g.close();const b=e.target.closest('button');if(!b)return;g.close();if(b.dataset.i==='p')h.pruvodce(p)};
   g.showModal();$('#i-t').focus({preventScroll:true})}
 return{najdi,otevri,temata:()=>[...new Set([...Object.values(ZAL),...Object.values(PRE),...Object.values(K)].map(x=>x[2]).filter(Boolean))]};
