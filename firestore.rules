@@ -52,6 +52,18 @@ service cloud.firestore {
       allow delete: if inn() && me() == v;
     }
 
+    // Pozvánka na společný trénink: název a cviky bez vah. Jedna na dvojici, potvrdit ji může jen ten pozvaný.
+    match /spolecne/{w} {
+      function spolu() { return inn() && exists(path('pratele', w)) && get(path('pratele', w)).data.ok == true && me() in get(path('pratele', w)).data.lide; }
+      allow get, delete: if spolu();
+      allow create, update: if spolu() && request.resource.data.keys().hasOnly(['od', 'd', 't', 'ok']) && request.resource.data.keys().hasAll(['od', 'd', 't', 'ok'])
+        && request.resource.data.od == me() && request.resource.data.ok == false
+        && request.resource.data.d is string && request.resource.data.d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.t is string && request.resource.data.t.size() <= 8000;
+      allow update: if spolu() && resource.data.od != me() && resource.data.ok == false && request.resource.data.ok == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']);
+    }
+
     // Kód vede jen k přezdívce. Vypsat kódy nejde, musí ho člověk dostat.
     match /kody/{k} {
       allow get: if inn();
