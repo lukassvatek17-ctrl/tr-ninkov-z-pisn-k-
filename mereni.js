@@ -33,8 +33,8 @@ function ukonci(){if(!B)return;if(!h.ma(B.d))return nic();const d=B.d,m=uloz_(Da
   if(!m)toast('Bylo to jen chvilku, délka se neuložila',()=>okno(d),'Dopsat');h.konec(d)}
 function nic(){const g=$('#mdlg');g.innerHTML='<h2 style="margin-top:0">Nemáš nic zapsané</h2><p>V tomhle tréninku zatím není uložený žádný cvik, takže není co uložit.</p><button class="go tsave" data-mx>Pokračovat v tréninku</button><button class="tsave" data-mzah>Zahodit trénink</button>';
   g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.close();if('mzah'in b.dataset&&B){uloz_(Date.now());h.redraw();toast('Trénink zahozený',zpet)}};g.showModal()}
-// Docvičený poslední cvik tréninku
-const hotovo=d=>{if(B?.d===d)uloz_(Date.now());else{O=null;store.set('odpocet',null);kresli()}};
+// Po posledním cviku už není na co odpočítávat. Trénink běží dál, ukončí ho jen tlačítko.
+const bezPauzy=()=>{O=null;store.set('odpocet',null);kresli()};
 function hlidej(){if(!B||!h.hotova())return;if(!dt()){B=null;uloz();return kresli()}if(Date.now()-(B.s||B.a)<(B.s?STOJI:ZAPOMEN))return;
   const d=B.d,stal=B.s,m=uloz_(B.s||B.a);h.redraw();if(m)toast(`Trénink zůstal běžet. Uložilo se ${txt(m)}, do ${stal?'pozastavení':'posledního zápisu'}.`,()=>okno(d),'Opravit')}
 // Ruční oprava
@@ -77,5 +77,5 @@ const posun=n=>put('telo-nastaveni','pzs',Math.min(600,Math.max(30,pauza()+n)));
 const radek=d=>{if(!dt())return'';const m=min(d);return`<div class="row mrd"><span class="x">Délka tréninku${m?` <b class="num">${txt(m)}</b>`:''}</span><button class="bare" data-mo>${m?'Opravit':'Dopsat délku'}</button></div>${pred?.o.d===d&&!B&&d===today()?'<button class="bare rmday" data-mpk>Ještě cvičím, pokračovat</button>':''}`};
 // Průměr za vybrané dny
 const prumer=l=>{const x=l.map(min).filter(isN);return x.length?{n:x.length,s:x.reduce((a,b)=>a+b,0),m:Math.round(x.reduce((a,b)=>a+b,0)/x.length)}:null};
-return{zacni,akt,ukonci,hotovo,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
+return{zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
 };
