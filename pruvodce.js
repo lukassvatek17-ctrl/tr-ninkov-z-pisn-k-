@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'Měsíční přehled do PDF: v Souhrnu, Měsíc úplně dole. Grafy, zlepšení, rekordy, partie, deník tréninků a tvoje tělo, když ho zapisuješ.',
+    'V Doma s vlastní vahou je 23 nových cviků, třeba angličák, medvědí chůze, kliky obloukem, zakopávání s ručníkem nebo přítahy pod stolem. Každý má kresbu, postup a svaly.',
     'Políčka partií nahoře v Moje cviky a v Knihovně přesuneš podržením a tažením do strany. V Knihovně stejně přesuneš i cviky v partii. Pořadí si aplikace pamatuje.',
     'Filtr umí část svalu: vyber partii, dej Filtr a pak třeba Horní záda, Zadní stehna, Horní hrudník nebo Velkou hlavu bicepsu. Cvik je tam, kde zatěžuje nejvíc.',
     'Pod tlačítkem Filtr jde řadit cviky podle abecedy. Tvoje pořadí se tím nesmaže, přepneš se na něj zpátky.',
@@ -226,7 +228,7 @@ const L=[
     'Na datum naplánuješ jeden konkrétní den a ten má vždycky přednost. Po týdnech se opakuje, dokud ho nezměníš.',
     'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
-    'V Kalendáři je hotový den celý barevný a naplánovaný má barevný obrys. Naplánované dny jsou i v seznamu pod měsícem a tlačítkem Změnit je přeplánuješ. Jsou tam i zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy. Měsíční ohlédnutí je tam v části Měsíc u každého minulého měsíce.']],
+    'V Kalendáři je hotový den celý barevný a naplánovaný má barevný obrys. Naplánované dny jsou i v seznamu pod měsícem a tlačítkem Změnit je přeplánuješ. Jsou tam i zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy. Měsíční ohlédnutí je tam v části Měsíc u každého minulého měsíce. Úplně dole v části Měsíc je Vytvořit měsíční přehled do PDF: kalendář, cvik měsíce, zlepšení, rekordy, partie a deník tréninků. Údaje z Tělo se přidají, jen když nějaké máš, a jdou vypnout. PDF vzniká jen v telefonu a sám rozhodneš, jestli ho uložíš, nebo někomu pošleš.']],
   ['🏆','Zadej svoje PR','rekordy',[
     ['Otevři <b>Rekordy</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],2)],
     ['Dej <b>Přidat PR</b>.',()=>mob(2,[hl('Rekordy'),T(zl('Přidat PR')),seg(['S kamarády','Moje PR'],1)])],
