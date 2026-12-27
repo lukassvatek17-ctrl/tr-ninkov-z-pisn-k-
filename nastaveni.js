@@ -78,5 +78,5 @@ function click(b){const s=b.dataset;if(h.rozhrani.click(b))return true;if(s.nt){
 function change(t){if('pip'in(t.dataset||{})){put('telo-nastaveni','pzz',t.checked?null:0);return}const q=t.dataset?.np;if(q){h.kam().setPriv(q,t.checked);return redraw()}const k=t.dataset?.nx;if(!k)return;
   // Zapnutí celé záložky, kterou schovaly vypnuté obě půlky, zapne i je
   const n=telo.raw('nastaveni'),l=k==='tu'&&t.checked&&n.x_us===1&&n.x_ka===1?['tu','us','ka']:[k];putAll(l.map(x=>['telo-nastaveni','x_'+x,t.checked?null:1]));h.changed();if(t.checked&&(k==='tu'||k==='ka'))h.kam().sync()}
-return{upo,prof:()=>{tab='p'},ukaz:k=>{tab=k},ik:k=>icon(ofTab(k)||IC[k],'hi '),screen,redraw,click,change,busy:()=>!!document.activeElement?.id?.startsWith('n-')};
+return{since,cil:k=>CIL[k]||'',upo,prof:()=>{tab='p'},ukaz:k=>{tab=k},ik:k=>icon(ofTab(k)||IC[k],'hi '),screen,redraw,click,change,busy:()=>!!document.activeElement?.id?.startsWith('n-')};
 };
