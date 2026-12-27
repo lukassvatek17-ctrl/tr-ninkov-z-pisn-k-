@@ -36,7 +36,7 @@ const K={
   cv:['','Tvoje cviky na tuhle partii. Klepnutím cvik otevřeš a zapíšeš.','Zapiš cvik'],
   'log:mesic':['','Měsíc na jeden pohled. Pod názvem měsíce je, kolik máš tréninků a rest days. Plná barva je hotový trénink, obrys je plán. Klepni na den a trénink si naplánuj nebo dopiš.','Naplánuj si týden'],
   'log:plan':['','Co tě čeká, od nejbližšího dne. Tlačítkem Změnit trénink přeplánuješ.','Naplánuj si týden'],
-  'log:hotove':['','Všechny odcvičené tréninky a volné dny. Dva tréninky v jednom dni mají každý svoji kartu a svoji délku. U série vidíš změnu proti minule. Klepnutím na cvik uvidíš jeho historii.','Zapiš cvik'],
+  'log:hotove':['','Všechny odcvičené tréninky a volné dny. Dva tréninky v jednom dni mají každý svoji kartu a svoji délku. U série vidíš změnu proti minule, u cviku jetého dvakrát za den proti prvnímu tréninku. Klepnutím na cvik uvidíš jeho historii.','Zapiš cvik'],
   'log:cisla':['Zlepšení od začátku','Kolikrát ses od prvního tréninku u cviku zlepšil, zůstal stejný nebo zvedl míň než minule.','Zapiš cvik'],
   su:['','Shrnutí za vybrané období. Nahoře si přepneš trénink, týden nebo měsíc.','Zapiš cvik'],
   'su:ohled':['','Minulý měsíc v kostce: kolikrát jsi cvičil, kde ses nejvíc posunul a jaká padla PR. Klepnutím na řádek přejdeš na cvik nebo rekordy.','Zapiš cvik'],
@@ -99,10 +99,10 @@ function najdi(t){
   if(h.hid('inf')||!t.closest)return null;
   const n=t.closest('nav.main button');if(n){const x=ZAL[h.nav(n.dataset.go)];return x&&{nf:x,el:n,zal:1}}
   const u=t.closest('#app [data-ibh],#app [data-ibe]');if(u)return{nf:[],ud:u.dataset.ibh||u.dataset.ibe,el:u};
-  if(!t.closest('#app')||t.closest('.plot,.wbars,.tw,.chart,[contenteditable]'))return null;
+  if(!t.closest('#app')||t.closest('.plot,.wbars,.tw,.vos,[contenteditable]'))return null;
   const b=t.closest('.seg button');if(b){const d=b.dataset,k=['lt','cvv','rt','tt','nt','go'].find(x=>d[x]!==undefined),x=k&&PRE[k+':'+d[k]];return x?{nf:x,el:b}:null}
   const v=(s,x)=>{const el=t.closest(s);return el&&{nf:x,el}};
-  const m=v('.dnes',['Dnes je na řadě','Trénink, který máš dnes dělat podle plánu nebo podle pořadí. Tlačítkem Začít ho rovnou otevřeš.','Naplánuj si týden'])||v('.plans button',['Trénink','Sestava cviků. Klepnutím ji otevřeš a cvičíš podle ní. Podržením a tažením změníš pořadí.','Slož si trénink'])||v('header.top .week,header.top .wnav',['Týden nahoře','Co jsi který den cvičil a co máš v plánu. Šipkami listuješ po týdnech.','Naplánuj si týden']);if(m)return m;
+  const m=v('.dnes',['Dnes je na řadě','Trénink, který máš dnes dělat podle plánu nebo podle pořadí. Tlačítkem Začít ho rovnou otevřeš. Když na dnešek nic není, vybereš si ze šablon.','Naplánuj si týden'])||v('.plans button',['Trénink','Sestava cviků. Klepnutím ji otevřeš a cvičíš podle ní. Podržením a tažením změníš pořadí.','Slož si trénink'])||v('header.top .week,header.top .wnav',['Týden nahoře','Co jsi který den cvičil a co máš v plánu. Šipkami listuješ po týdnech.','Naplánuj si týden']);if(m)return m;
   const c=t.closest('[data-karta]'),x=c&&text(c.dataset.karta);if(!x)return null;
   const nad=x[0]||c.querySelector('h2,summary b,summary,.pru b,b')?.textContent.trim()||'';
   return{nf:[nad,typeof x[1]==='function'?x[1]():x[1],x[2]],el:c,karta:1,sb:!!c.querySelector('.sr,.pru')}}

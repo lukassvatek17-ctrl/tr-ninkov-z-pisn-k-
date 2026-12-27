@@ -5,7 +5,15 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
+  ['27. 12. 2026',[
+    'Na dnešek nemáš nic v plánu? Karta Dnes ti nabídne vybrat si trénink ze svých šablon. Trénink, který máš v plánu na jiný den, už se dnes nenabízí.',
+    'Rest day v Hotových podrž a pusť: smažeš ho, nebo místo něj zapíšeš trénink.',
+    'Nové odznaky za počet otevření aplikace. Počítá se od téhle verze a jsou bez XP.',
+  ]],
   ['26. 12. 2026',[
+    'Graf Vývoj opakování má čáry s hodnotami a jde posouvat do strany. Stejná váha stojí u sebe, nová začíná o kus dál a zlaté je to, co přibylo proti minule. Klepnutím ho zvětšíš.',
+    'Stejný cvik můžeš zapsat ve dvou trénincích za den. Ve druhém začneš s prázdnými sériemi, minule jsou čísla z prvního a první zápis zůstane.',
+    'Podrž trénink a pusť: uvidíš popis a pod ním Upravit a Smazat. Funguje to v Moje tréninky i v Kalendáři u všech karet v Naplánovaných a Hotových, také u rest day.',
     'V Záloze jde načíst i soubor s jedním cvikem k vrácení. Přidá se jen ten cvik, ostatní zápisy zůstanou.',
     'Když přidáš z knihovny skrytý cvik a hned dáš Vrátit, zase se jen skryje.',
     'Velká činka za hlavu má novou kresbu vleže na lavici i s popisem. V Knihovně je vedle té ve stoje.',
@@ -135,12 +143,15 @@ const L=[
     'Když máš otevřený rozjetý trénink nebo cvik z něj, displej nezhasne. Po 10 minutách bez dotyku zhasne normálně. Vypneš to v Nastavení, Zobrazení.',
     'Každá série může mít jinou váhu. Série jde přidat i ubrat.',
     'Starší zápis opravíš v historii pod cvikem.',
+    'Graf Vývoj opakování je u cviku nad historií. Sloupce jsou série, vlevo jsou opakování, dole datum a nad skupinou váha. Zlatý kus s +1 je navíc proti minule, čárkovaný s −1 chybí. Porovnávají se jen série se stejnou váhou.',
+    'Klepni na graf nebo na Zvětšit a uvidíš všechny tréninky. Starší najdeš posunutím do strany, klepnutím na trénink ho porovnáš s předchozím.',
     'Název, obrázek nebo partii změníš přes Upravit cvik. Tam se dá cvik i smazat. Nejrychleji to jde podržením cviku.']],
-  ['👆','Uprav nebo přesuň cvik','cviky',[
+  ['👆','Uprav nebo přesuň cvik a trénink','cviky',[
     ['<b>Podrž</b> cvik a <b>pusť</b>.',()=>mob(0,[hl('Moje cviky'),dva(T(cv('bench','Bench',2)),cv('fly','Motýlek',2)),tx('podrž chvilku a pusť')])],
     ['Vyber, co s ním chceš udělat.',()=>mob(0,[hl('Bench'),T(rad('Upravit cvik','›')),rad('Přidat do PR','🏆'),rad('Přidat do tréninku','›'),rad('Smazat cvik','✕')])],
     ['Když ho podržíš a <b>táhneš</b>, přesuneš ho jinam.',()=>mob(0,[hl('Push A'),rad('1. Tlaky','✓','ok'),T(rad('2. Bench','↕')),rad('3. Motýlek','')])]],[
-    'Nabídka funguje v Moje cviky, v Oblíbených, v otevřeném tréninku, v Knihovně i v Kalendáři.',
+    'U tréninku to jde stejně: podrž ho v Moje tréninky nebo v Kalendáři a uvidíš popis, Upravit a Smazat. U smazání je vždy napsané, co zmizí a co zůstane.',
+    'Nabídka cviku funguje v Moje cviky, v Oblíbených, v otevřeném tréninku, v Knihovně i v Kalendáři.',
     'V otevřeném tréninku cvik vyměníš nebo odebereš jen pro dnešek, v šabloně natrvalo. Samotný cvik i zápisy zůstanou.',
     'Skrýt cvik nechá zápisy schované a kdykoliv ho vrátíš. Smazat cvik se vždycky nejdřív zeptá.',
     'V Knihovně podržením přidáš cvik rovnou do tréninku.']],
@@ -167,6 +178,7 @@ const L=[
     'Cviky vybíráš ze svých, z celé knihovny nebo z oblíbených. Partie, které k tréninku patří, jsou v Moje cviky nahoře. Hledání prohledá všechno najednou.',
     'Pořadí cviků změníš tak, že cvik podržíš a přetáhneš, nebo šipkami v úpravě tréninku.',
     'Trénink v Moje tréninky je šablona, nic se v něm neodškrtává. Zahájíš ho tlačítkem Zahájit trénink nebo z karty Dnes je na řadě.',
+    'Když máš stejný cvik ve dvou trénincích za den, zapíše se do každého zvlášť. Ve druhém se porovnává s tím prvním.',
     'V rozjetém tréninku dole přidáš cvik jen pro ten den. Natrvalo ho přidáš v šabloně.',
     'Dnešní trénink otevřeš znovu tlačítkem v Moje tréninky nebo v Kalendáři, i když je hotový.',
     'Je stroj obsazený? Tlačítkem se šipkami cvik vyměníš a košem odebereš, obojí jen pro dnešek. Když už byl hotový, smaže se i jeho dnešní zápis. Na výběr máš svoje cviky i celou knihovnu.',
@@ -181,7 +193,7 @@ const L=[
     ['Vyber <b>Po týdnech</b> nebo <b>Na datum</b>.',()=>mob(-1,[hl('Plán tréninků'),seg(['Na datum','Po týdnech'],1,1),rad('Pondělí','Push'),rad('Úterý','Pull')])],
     ['Klepni na den a vyber, <b>co budeš cvičit</b>.',()=>mob(-1,[T(rad('Pondělí','Push')),z('mk-q','<span class="k0">Push</span>','<span class="k7">Záda</span>','<span class="k2">Legs</span>','<span>Volno</span>'),rad('Úterý','Pull')])],
     ['Jen na pár týdnů? <b>Vybrat týdny</b> a klepni na první a poslední.',()=>mob(-1,[z('mk-q','<span>Pořád</span>',T('<span>+ Vybrat týdny</span>')),z('mk-t7',...Array.from({length:21},(_,i)=>`<span class="${i>6?'on':''}">${i+4}</span>`))])]],[
-    'Žlutá karta Dnes je na řadě ti pak ukáže, co tě dnes čeká.',
+    'Žlutá karta Dnes je na řadě ti pak ukáže, co tě dnes čeká. Když na dnešek nic v plánu není a trénink, který by přišel na řadu, máš naplánovaný na jindy, vybereš si v ní ze šablon.',
     'Na datum naplánuješ jeden konkrétní den a ten má vždycky přednost. Po týdnech se opakuje, dokud ho nezměníš.',
     'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
@@ -252,7 +264,8 @@ const L=[
     ['Za tréninky, zlepšení a zápisy dostáváš <b>XP</b>.',()=>mob(4,[z('mk-v','5'),hl('Level 5'),z('mk-ba','<i></i>'),tx('Ještě 40 XP do levelu 6')],4)],
     ['Klepni na <b>odznak</b> a uvidíš, co je potřeba.',()=>mob(4,[seg(['Přehled','Odznaky','Kamarádi'],1),z('mk-od',T('<span>🏅</span>'),'<span>🔥</span>','<span>💪</span>','<span class="ne">🏆</span>','<span class="ne">🎯</span>','<span class="ne">⚡</span>')])]],[
     'Plamínek nahoře počítá dny po sobě, kdy něco zapíšeš. Volný den do nich patří taky.',
-    'Většina odznaků má víc stupňů. Přesná čísla XP jsou v Přehledu.']],
+    'Většina odznaků má víc stupňů. Přesná čísla XP jsou v Přehledu.',
+    'Odznaky jsou i za to, kolikrát aplikaci otevřeš. Počítá se spuštění a návrat, když jsi byl aspoň minutu jinde. XP za ně nejsou.']],
   ['🔔','Upozornění','upozorneni',[
     ['Klepni nahoře na <b>zvoneček</b>.',()=>mob(0,[z('mk-up','<b>Level 5</b>','<span>🔥 7</span>',T('<span>🔔</span>')),hl('Tréninkový zápisník')])],
     ['Pozvánku <b>přijmeš</b> rovnou tam.',()=>mob(-1,[hl('Upozornění'),tx('Petra tě zve na Pull, st 16. 12.'),dva(T(btn('Přijmout')),ob('Odmítnout'))])]],[

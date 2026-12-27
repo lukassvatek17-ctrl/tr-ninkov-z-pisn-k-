@@ -12,7 +12,7 @@ function srovnej(p){
   const l=k.map(jm),v=serad(l,o);if(v.every((x,i)=>x===l[i]))return;
   const by=new Map(k.map(x=>[jm(x),x])),cil=deti.map(x=>x.dataset.karta?by.get(v.shift()):x);
   // Přesun v dokumentu by shodil kurzor a posunutí grafů do strany
-  const f=document.activeElement,fok=p.contains(f)?f:null,pos=k.flatMap(x=>[...x.querySelectorAll('.wbars,.tw,.plot,.chart,.chips')]).filter(x=>x.scrollLeft).map(x=>[x,x.scrollLeft]);
+  const f=document.activeElement,fok=p.contains(f)?f:null,pos=k.flatMap(x=>[...x.querySelectorAll('.wbars,.tw,.plot,.vos,.chips')]).filter(x=>x.scrollLeft).map(x=>[x,x.scrollLeft]);
   cil.forEach((x,i)=>{if(p.children[i]!==x)p.insertBefore(x,p.children[i])});
   for(const[x,s]of pos)x.scrollLeft=s;if(fok&&document.activeElement!==fok)fok.focus({preventScroll:true})}
 const vse=()=>{for(const p of new Set([...document.querySelectorAll('#app [data-karta]')].map(x=>x.parentElement)))srovnej(p);h.po?.()};
