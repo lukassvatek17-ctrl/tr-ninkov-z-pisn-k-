@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'Podrž partii (třeba Záda) a pusť: změníš její barvu v celé aplikaci, nebo ji na čas skryješ. V Knihovně jde skrýt každé políčko, nebo nechat jen jedno, třeba Doma s vlastní vahou.',
     'Knihovna má políčko Vše: všechny cviky najednou, i při výběru do tréninku. Filtr podle části svalu a abeceda platí na celou Knihovnu.',
     'Úvod v PDF: první strana je o tobě. Jméno, profilovka, jak dlouho cvičíš a tvůj cíl z Nastavení, Profil. Věk, výška a váha jdou vypnout.',
     'Přehled do PDF od začátku cvičení: v Souhrnu, Vývoj úplně dole. Síla cviků v čase, rekordy, všechny měsíce, partie a tělo, když ho zapisuješ.',
@@ -151,6 +152,7 @@ const L=[
     ['Hotovo. Teď si z nich slož trénink a jdi makat.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],0),z('mk-k','<small>Dnes je na řadě</small>','<b>Push A</b>',btn('Začít trénink'))])]],[
     'Aplikace funguje i bez internetu. Zápisy jsou uložené v tvém telefonu.',
     'Cvik z knihovny se přidá do Moje cviky a v knihovně zůstane s označením ✓ Máš. Klepnutím na ✓ Máš ho zase odebereš. Zápisy se neztratí, po novém přidání se vrátí. Když je u štítku číslo, patří ke kartě víc tvých cviků a klepnutí odebere všechny. Klepnutím na + se všechny zase vrátí.',
+    'Partii skryješ, když ji podržíš a dáš Skrýt partii. Zmizí i s cviky, zápisy a tréninky zůstanou. V Knihovně jde skrýt jen tam: Skrýt v Knihovně, nebo Nechat v Knihovně jen tohle. Vrátíš je tlačítkem Skryté partie nebo v Nastavení, Zobrazení. Hledání najde i skryté cviky.',
     'Odebrané a skryté cviky najdeš v Moje cviky úplně dole pod tlačítkem Skryté cviky. U každého je Vrátit. Jen jeden cvik skryješ, když ho podržíš a dáš Skrýt cvik.',
     'Když cvik v knihovně není, dej nahoře v ní Vytvořit vlastní cvik. Když ho hledáš a nic se nenajde, nabídne se rovnou i s názvem. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
     'V hledání můžeš psát česky i anglicky.',
@@ -322,6 +324,7 @@ const L=[
     'Světlý režim zapneš úplně nahoře v části Režim, nebo ho necháš přepínat podle telefonu.',
     'Barvy se mění jen u tebe. Kamarádi mají svoje.',
     'Moc světlý nebo tmavý odstín aplikace trochu upraví, aby se text dobře četl.',
+    'Barvu partie změníš i přímo: podrž ji kdekoliv v aplikaci a dej Změnit barvu.',
     'Karty na záložkách přeskládáš tak, že kartu podržíš a přetáhneš. Při tažení se všechny zmenší, ať je vidět, kam ji dát.',
     'K původní barvě se vrátíš u každé zvlášť. Úplně dole jde vrátit celé rozhraní na původní.',
     'Ikonky záložek můžou být čárové, kreslené nebo emoji. U emoji klepni na záložku a vyber jiné.',
