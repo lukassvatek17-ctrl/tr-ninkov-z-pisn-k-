@@ -13,18 +13,21 @@ const add=(...l)=>{l=l.filter(x=>!off(kind(x)));if(!l.length)return;const t=Date
 // Než přijde první upozornění, jsou v seznamu poslední získané odznaky
 const seed=()=>off('uo')?[]:h.badges().sort((a,b)=>a.at<b.at?1:-1).slice(0,5).map(x=>({t:+asDate(x.at),i:'odznak',n:'Odznak: '+x.name,s:x.d,b:x.id,r:1,den:1}));
 const plan=()=>{const p=off('up')?null:h.plan(),k=p&&p.n+'|'+today();return p&&{...p,k,nove:store.get('upo-plan','')!==k}};
-const count=()=>(off('uk')?0:h.kam().wait())+(plan()?.nove?1:0)+(list()||[]).filter(x=>!x.r&&videt(x)).length;
+// Číslo na zvonečku je jen to, co přibylo od posledního otevření seznamu (upo-vid: t kdy, w kolik čekalo pozvánek, p který plán). V seznamu zůstává všechno.
+const ceka=()=>off('uk')?0:h.kam().wait(),videno=()=>store.get('upo-vid',null)||{};
+const uvidel=()=>store.set('upo-vid',{t:Date.now(),w:ceka(),p:plan()?.k||''});
+const count=()=>{const v=videno(),w=ceka(),p=plan();if(w<(v.w||0))store.set('upo-vid',{...v,w});return Math.max(0,w-(v.w||0))+(p?.nove&&p.k!==v.p?1:0)+(list()||[]).filter(x=>!x.r&&videt(x)&&!(x.t<=v.t)).length};
 const bell=on=>{if(h.hid('upo')&&!on)return'';const n=count();return`<button class="bell" data-go="upozorneni" ${on?'aria-current="page"':''} aria-label="Upozornění${n?', nových '+n:''}">${svg(BELL)}${n?`<i>${n>9?'9+':n}</i>`:''}</button>`};
 const kdy=x=>{const d=new Date(x.t),k=key(d),c=x.den?'':' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});return(k===today()?'Dnes':k===key(shift(asDate(today()),-1))?'Včera':d.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'}))+c};
 const row=(x,i,time)=>`<li><button class="upo ${x.r?'':'nove'} ${I[x.i]?x.i:''}" data-ur="${i}">${svg(I[x.i]||BELL)}<span class="x"><b>${esc(x.n)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${time?`<small class="dim">${time}</small>`:''}</span>${x.r?'':'<i class="tecka" aria-label="nepřečtené"></i>'}</button></li>`;
 function screen(){
-  if(!list())store.set('upo',seed());
+  if(!list())store.set('upo',seed());uvidel();
   const l=list().map((x,i)=>({...x,ix:i})).filter(videt),p=plan(),k=h.kam(),P=p?row({i:'kal',n:'Dnes tě čeká '+p.n,s:'Podle tvého plánu'+(p.s?', s kamarádem: '+p.s:''),r:!p.nove},'plan'):'',ul=(x,add)=>x||add?`<ul class="upl">${add||''}${x}</ul>`:'',rows=q=>q.map(x=>row(x,x.ix,kdy(x))).join('');
   const nw=l.filter(x=>!x.r),old=l.filter(x=>x.r),c=off('uk')?'':k.zve()+k.zadosti()+k.cekaji(),n=nw.length+(p?.nove?1:0);
   $('#app').innerHTML=`${h.nav('upo')}<main class="in ach upoz"><h1 class="ih">${svg(BELL).replace('<svg','<svg class="hi" style="--k:var(--goldt)"')}Upozornění</h1>${c}${n?`<h2>Nepřečtené</h2>${ul(rows(nw),p?.nove&&P)}${n>1?'<button class="tsave" data-ua>Označit vše jako přečtené</button>':''}`:''}${old.length||p&&!p.nove?`<h2>Přečtené</h2>${ul(rows(old),!p?.nove&&P)}${old.length?'<button class="tsave" data-uv>Vymazat přečtené</button>':''}`:n||c?'':h.hid('upo')?'<p class="dim">Upozornění máš vypnutá.</p>':'<p class="dim">Zatím tu nic není. Uvidíš tu pozvánky, tréninky kamarádů, trénink podle plánu a nové odznaky.</p>'}${h.sw()}</main>`;
   h.bar();
 }
-// Přečtené je až to, na co se klepne
+// Číslo zmizí otevřením seznamu, přečtené je až to, na co se klepne
 function click(b){const s=b.dataset,redraw=()=>{const y=scrollY;screen();scrollTo(0,y)};
   if(s.k)return h.kam().click(b);
   if(s.ur==='plan'){const p=plan();if(p){store.set('upo-plan',p.k);h.bar();h.go(p.g)}else redraw();return true}

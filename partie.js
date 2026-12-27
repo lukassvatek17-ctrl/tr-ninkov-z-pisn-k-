@@ -1,6 +1,6 @@
 /* Nabídka po podržení partie (Záda, Ramena…) nebo políčka v Knihovně (Vše, Nejčastější, Doma…): barva, cviky z Knihovny a skrytí.
    Skrýt jde dvojím způsobem, v telo/nastaveni jako ostatní vypínače: x_g<pořadí> = partie není vidět nikde, x_kn<pořadí nebo písmeno> = jen políčko v Knihovně.
-   Nic se nemaže: zápisy, tréninky i součty počítají dál se vším a hledání cvik najde. Doma s vlastní vahou ukazuje svoje cviky i ze skrytých partií. */
+   Nic se nemaže: zápisy, tréninky i součty počítají dál se vším a hledání cvik najde. Doma ukazuje svoje cviky i ze skrytých partií. */
 const PARTIE=h=>{
 const{GROUPS,VSE,TOPS,DOMA,VLAST,toast,telo}=h,Z={[VSE]:'a',[TOPS]:'t',[DOMA]:'d',[VLAST]:'v'},je=g=>GROUPS.includes(g),kl=g=>'g'+GROUPS.indexOf(g),kn=g=>'kn'+(je(g)?GROUPS.indexOf(g):Z[g]);
 const skr=g=>je(g)&&telo.hid(kl(g)),knS=g=>skr(g)||(je(g)||g in Z)&&telo.hid(kn(g)),vsechny=()=>[VSE,TOPS,DOMA,...GROUPS,...(h.vlastni()?[VLAST]:[])];

@@ -412,6 +412,7 @@ function body(){
   const w=weights(),lw=w[w.length-1],ws=weeks(),pn=PH[phaseOn(today())],adv=advice(ws),lk=ws.filter(x=>x.n>=4).pop(),g=goalOn(today()),ib=log('inbody'),li=ib.filter(x=>x.d!==H0).pop(),st=log('strava'),cl=log('cile');
   $('#t-sub').textContent=lw?`Naposledy ${kg(lw.v)} kg, ${lw.d===today()?'dnes':dmy(lw.d)}`:'Zapiš první ranní váhu.';
   const card=(v,l,m,c='')=>`<div class="${c}"><b class="num">${v}</b>${l}<small>${m}</small></div>`;
+  const kPrum=!h.nast('vk_prum'),kOds=!h.nast('vk_ods');
   const n=new Date(),m0=new Date(n.getFullYear(),n.getMonth()-mon,1),len=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),lead=(m0.getDay()+6)%7;
   const inM=w.filter(x=>x.d.slice(0,7)===key(m0).slice(0,7)),vals=inM.map(x=>x.v),lo=Math.min(...vals),hi=Math.max(...vals),by=new Map(w.map(x=>[x.d,x.v])),ate=new Set(STRAVA?st.map(x=>x.d):[]);
   const mac=st[st.length-1],mm=mac?[['Bílkoviny',mac.v.b,4],['Sacharidy',mac.v.s,4],['Tuky',mac.v.t,9]]:[],full=mm.length&&mm.every(x=>isN(x[1])),sum=mm.reduce((a,x)=>a+x[1]*x[2],0);
@@ -430,16 +431,16 @@ function body(){
   else el.innerHTML=tab==='d'?den:tab==='t'?`${KARTA('tj:rada',`<div id="t-adv">${eatHtml(adv)}</div>`)}${KARTA('tj:faze',hid('i')?'':radaHtml())}${hid('a')?'':KARTA('tj:stav',stateHtml(ws,g),pn.n)+KARTA('tj:akt',actHtml())}${tips()}  ${STRAVA?`<h2>Strava</h2>${st.length?`${full&&sum?`<p class="dim">Rozdělení energie ${dmy(mac.d)}</p><div class="mac" aria-hidden="true">${mm.map((x,i)=>`<i class="c${i+1}" style="flex-grow:${x[1]*x[2]}"></i>`).join('')}</div><div class="leg">${mm.map((x,i)=>`<span><i class="c${i+1}"></i>${x[0]} ${f(x[1])} g, ${Math.round(x[1]*x[2]/sum*100)} %</span>`).join('')}</div>`:''}
   <ul class="rows">${st.slice(-14).reverse().map(({d,v})=>{const q=goalOn(d);return`<li><button class="ex" data-day-open="${d}"><span class="x"><b class="num">${isN(v.kcal)?f(v.kcal)+' kcal':'kcal nezapsány'}</b><small>${dmy(d)}${isN(v.b)||isN(v.s)||isN(v.t)?`, B ${f(v.b)} · S ${f(v.s)} · T ${f(v.t)} g`:''}</small></span>${q&&isN(v.kcal)?`<span class="dim num">${v.kcal===q.v.kcal?'přesně cíl':sg(v.kcal-q.v.kcal)+' proti cíli'}</span>`:''}</button></li>`}).join('')}</ul>`:'<p class="dim">Zatím nic zapsaného.</p>'}`:''}`:tab==='v'?`${KARTA('tv:cisla',facts.v)}${KARTA('tv:tyden',hid('j')?plainWeek(ws):'')}
   ${KARTA('tv:vyvoj',`<section class="fbox"><h2>Vývoj váhy</h2><div class="seg" role="group" aria-label="Období grafu">${[['1','Měsíc'],['3','3 měsíce'],['0','Vše']].map(([k,l])=>`<button data-span="${k}" aria-pressed="${k===span}">${l}</button>`).join('')}</div>
-  <p class="read num" id="r-w"></p><div class="plot" id="p-w"></div><div class="leg"><span><i class="c1"></i>Ranní váha</span><span><i class="c2"></i>Průměr týdne</span></div><details><summary>Jak graf číst</summary><p>Každý pruh je jeden týden, dole je datum pondělí.${span==='1'?' Nahoře je průměr týdne a rozdíl proti minulému.':''}</p></details></section>`,lw?kg(lw.v)+' kg':'')}
+  <p class="read num" id="r-w"></p><div class="plot" id="p-w"></div><div class="leg">${grafCo()==='p'?'':'<span><i class="c1"></i>Ranní váha</span>'}${grafCo()==='d'?'':'<span><i class="c2"></i>Průměr týdne</span>'}</div><details><summary>Jak graf číst</summary><p>Každý pruh je jeden týden, dole je datum pondělí.${span==='1'&&grafCo()!=='d'?' Nahoře je průměr týdne a rozdíl proti minulému.':''}</p></details></section>`,lw?kg(lw.v)+' kg':'')}
   ${KARTA('tv:cil',cilHtml(ws))}
   ${KARTA('tv:kal',`<section class="fbox"><h2>Kalendář vah</h2><div class="row pn" style="margin:0"><button data-mon="1" ${w[0]&&w[0].d<key(m0)?'':'disabled'}>‹ Starší</button><b class="x" style="text-align:center">${cap(m0.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'}))}</b><button data-mon="-1" ${mon?'':'disabled'}>Novější ›</button></div>
-  <div class="cal wcal">${['Po','Út','St','Čt','Pá','So','Ne','Týden'].map(x=>`<span>${x}</span>`).join('')}${Array.from({length:Math.ceil((lead+len)/7)},(_,r)=>{
+  <div class="cal wcal ${kPrum?'':'bezt'} ${kOds?'':'bezo'}">${['Po','Út','St','Čt','Pá','So','Ne',...(kPrum?['Týden']:[])].map(x=>`<span>${x}</span>`).join('')}${Array.from({length:Math.ceil((lead+len)/7)},(_,r)=>{
     const q=ws.find(x=>x.d===key(shift(m0,r*7-lead)));
     return Array.from({length:7},(_,c)=>{const i=r*7+c-lead;if(i<0||i>=len)return'<i></i>';const d=key(shift(m0,i)),v=by.get(d);
       return`<button data-day-open="${d}" ${d>today()?'disabled':''} class="num ${isN(v)?'h'+(hi>lo?Math.min(5,1+Math.floor((v-lo)/(hi-lo)*5)):3):''} ${d===today()?'now':''}" aria-label="${dmy(d)}${isN(v)?', '+kg(v)+' kg':', bez váhy'}${ate.has(d)?', strava zapsaná':''}"><small>${i+1}${ate.has(d)?' •':''}</small>${isN(v)?kg(v):''}</button>`}).join('')
-      +(q?`<div class="wk num w-${q.k}"><b>${kg(q.avg)}</b>${q.z===null?'':sg(q.z)}</div>`:'<div></div>')}).join('')}</div>
-  <div class="leg"><span class="scale">nižší <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i> vyšší váha</span></div>
-  <details><summary>Co znamenají barvy</summary><p>Vpravo je průměr týdne a o kolik kg je to víc nebo míň než minulý týden. <b class="t-ok">Zelená</b> je v cíli fáze, oranžová a červená mimo něj. Teď je cíl ${pn.r}. Klepnutím na den ho otevřeš a opravíš.</p></details></section>`,cap(m0.toLocaleDateString('cs-CZ',{month:'long'})))}
+      +(!kPrum?'':q?`<div class="wk num w-${q.k}"><b>${kg(q.avg)}</b>${q.z===null?'':sg(q.z)}</div>`:'<div></div>')}).join('')}</div>
+  ${kOds?`<div class="leg"><span class="scale">nižší <i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><i class="h5"></i> vyšší váha</span></div>`:''}
+  ${kPrum?`<details><summary>Co znamenají barvy</summary><p>Vpravo je průměr týdne a o kolik kg je to víc nebo míň než minulý týden. <b class="t-ok">Zelená</b> je v cíli fáze, oranžová a červená mimo něj. Teď je cíl ${pn.r}. Klepnutím na den ho otevřeš a opravíš.</p></details>`:''}</section>`,cap(m0.toLocaleDateString('cs-CZ',{month:'long'})))}
   ${KARTA('tv:tydny',ws.length?`<section class="fbox"><h2>Průměry po týdnech</h2><ul class="rows">${ws.slice(-8).reverse().map(x=>`<li><span class="x"><b class="num">${kg(x.avg)} kg</b><small>${dm(x.d)} – ${dm(key(shift(asDate(x.d),6)))}, ${x.n}× váženo</small></span><span class="num">${x.z===null?'':sg(x.z)+' kg'}</span><span class="tag w-${x.k}">${x.l}</span></li>`).join('')}</ul></section>`:'',ws.length?kg(ws.at(-1).avg)+' kg':'')}
 `:ibHtml(ib,li,table);
   $('.osa [aria-pressed=true]')&&(o=>{const p=o.querySelector('[aria-pressed=true]');o.scrollLeft=p.dataset.ibs===li?.d?1e4:p.offsetLeft-o.clientWidth/2+p.offsetWidth/2})($('.osa'));
@@ -449,7 +450,7 @@ function body(){
 const day=d=>Math.round(asDate(d).getTime()/864e5);
 function plot(box,read,series,o){
   const el=$(box);if(!el)return;const pts=series.flatMap(q=>q.pts);if(!pts.length){el.textContent='Zatím žádná data.';return}
-  const W=el.clientWidth||340,HH=o.h||(o.weeks?260:220),l=40,r=o.weeks?4:14,b=26,t=o.weeks&&(W-44)/o.weeks.length>=44?48:16,xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=o.x0??Math.min(...xs),x1=o.x1??Math.max(...xs),wk=o.weeks||[];
+  const W=el.clientWidth||340,HH=o.h||(o.weeks?260:220),l=40,r=o.weeks?4:14,b=26,t=o.weeks&&(W-44)/o.weeks.length>=44?48:16,xs=pts.map(p=>p.x),ys=[...pts.map(p=>p.y),...(isN(o.cil)?[o.cil]:[])],x0=o.x0??Math.min(...xs),x1=o.x1??Math.max(...xs),wk=o.weeks||[];
   const st=o.step||((Math.max(...ys)-Math.min(...ys))>4?2:1)*.5,y0=o.zero?0:Math.floor((Math.min(...ys)-.1)/st)*st,y1=Math.ceil((Math.max(...ys)+.1)/st)*st;
   const X=x=>o.weeks?l+(x-x0+.5)/(x1-x0+1)*(W-l-r):x1>x0?l+(x-x0)/(x1-x0)*(W-l-r-12)+6:(W+l)/2,Y=y=>t+(y1-y)/(y1-y0)*(HH-t-b);let g='';
   const ww=wk.length?(W-l-r)/wk.length:0,every=Math.ceil(46/(ww||46));
@@ -460,6 +461,7 @@ function plot(box,read,series,o){
   // Datum s rokem je dlouhé: poslední a první zůstanou, mezi ně jen co se vejde
   if(o.rok){const v=[...T].sort((a,b)=>b-a),k=[];for(const x of[v[0],v.at(-1),...v.slice(1,-1)])if(x!==undefined&&!k.includes(x)&&k.every(y=>Math.abs(X(x)-X(y))>=74))k.push(x);T.splice(0,T.length,...k.sort((a,b)=>a-b))}
   if(!o.weeks)T.forEach((x,i)=>{g+=`<text x="${X(x)}" y="${HH-6}" text-anchor="${T.length>1&&i===0?'start':T.length>1&&i===T.length-1?'end':'middle'}">${lab(x)}</text>`});
+  if(isN(o.cil))g+=`<line x1="${l}" x2="${W-r}" y1="${Y(o.cil)}" y2="${Y(o.cil)}" class="cilc"/><text x="${W-r-4}" y="${Y(o.cil)-6}" text-anchor="end" class="cilt">cíl ${f(o.cil)} kg</text>`;
   for(const q of series){if(q.bars)for(const s of q.pts)g+=`<line x1="${X(Math.max(s.x,x0))}" x2="${X(Math.min(s.e,x1))+(s.e>s.x?0:4)}" y1="${Y(s.y)}" y2="${Y(s.y)}" stroke="var(--${q.c})" stroke-width="4" stroke-linecap="round"/>`;
     else{if(q.plocha&&q.pts.length>1)g+=`<polygon points="${X(q.pts[0].x)},${HH-b} ${q.pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')} ${X(q.pts.at(-1).x)},${HH-b}" fill="var(--${q.c})" opacity=".16"/>`;g+=`<polyline points="${q.pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')}" fill="none" stroke="var(--${q.c})" stroke-width="2" stroke-linejoin="round"/>`+q.pts.map((p,i,l)=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="var(--${q.c})"/>`+(o.labels&&(l.length<7||i%Math.ceil(l.length/5)===(l.length-1)%Math.ceil(l.length/5))?`<text class="v" x="${X(p.x)}" y="${Y(p.y)-10}" text-anchor="${p.x===x0?'start':p.x===x1?'end':'middle'}">${f(p.y)}</text>`:'')).join('')}}
   el.innerHTML=`<svg width="${W}" height="${HH}" role="img" aria-label="${esc(o.label)}">${g}<line class="cr" y1="${t}" y2="${HH-b}" hidden/></svg>`;
@@ -488,8 +490,8 @@ function draw(){
   if(q.length){
     // Každý týden má svůj pruh od pondělí do neděle, i když v něm žádná váha není
     const wl=[];for(let d=monday(q[0].d);d<=q[q.length-1].d;d=key(shift(asDate(d),7)))wl.push(ws.find(x=>x.d===d)||{d});
-    const a=day(wl[0].d);
-    plot('#p-w','#r-w',[{c:'c1',pts:q.map(x=>({x:day(x.d),y:x.v,d:x.d}))},{c:'c2',bars:1,pts:wl.filter(x=>x.avg).map(x=>({x:day(x.d),e:day(x.d)+6,y:x.avg}))}],{weeks:wl,x0:a,x1:a+wl.length*7-1,label:'Graf ranní váhy a týdenních průměrů, rozdělený po týdnech',read:p=>{const k=ws.find(x=>x.d===monday(p.d));return`${dmy(p.d)}: ${kg(p.y)} kg${k?', průměr týdne '+kg(k.avg)+' kg':''}`}})}
+    const a=day(wl[0].d),co=grafCo();
+    plot('#p-w','#r-w',[...(co==='p'?[{c:'c2',pts:wl.filter(x=>x.avg).map(x=>({x:day(x.d)+3,y:x.avg,d:x.d}))}]:[{c:'c1',pts:q.map(x=>({x:day(x.d),y:x.v,d:x.d}))}]),...(co?[]:[{c:'c2',bars:1,pts:wl.filter(x=>x.avg).map(x=>({x:day(x.d),e:day(x.d)+6,y:x.avg}))}])],{cil:h.nast('vg_cil')&&isN(raw('profil').cilv)?raw('profil').cilv:null,weeks:co==='d'?wl.map(x=>({d:x.d})):wl,x0:a,x1:a+wl.length*7-1,label:'Graf ranní váhy a týdenních průměrů, rozdělený po týdnech',read:p=>{if(co==='p')return`Týden od ${dmy(p.d)}: průměr ${kg(p.y)} kg`;const k=ws.find(x=>x.d===monday(p.d));return`${dmy(p.d)}: ${kg(p.y)} kg${k?', průměr týdne '+kg(k.avg)+' kg':''}`}})}
   else if($('#p-w'))$('#p-w').textContent='V tomhle období není žádná váha.';
   // Každé číslo má svůj graf, na jedné ose by se nedalo porovnat
   if($('#p-i')){const g=GRAF.find(q=>q[0]===ibGraf),l=log('inbody').filter(x=>x.d!==H0&&isN(x.v[ibGraf])),y=l.map(x=>x.v[ibGraf]),z=Math.max(...y)-Math.min(...y);
@@ -731,6 +733,20 @@ const P=(d,k)=>({
   strava:()=>!hid('j')&&at('strava',d)&&[{i:'up',t:'Upravit jídlo',s:isN(at('strava',d).kcal)?f(at('strava',d).kcal)+' kcal':'',f:()=>foodForm(d)},{i:'sm',t:'Smazat jídlo',z:1,f:()=>zmena_('strava',d,null,'Jídlo smazané')}],
   spanek:()=>isN(at('spanek',d))&&[{i:'up',t:'Upravit spánek',s:hod(at('spanek',d)),f:()=>klep({spd:d})},{i:'sm',t:'Smazat spánek',z:1,f:()=>zmena_('spanek',d,null,'Spánek smazaný')}],
   aktivita:()=>at('aktivita',d)&&[{i:'up',t:'Upravit kroky a aktivity',f:()=>dialog('aktivita',d)},{i:'sm',t:'Smazat kroky a aktivity',z:1,f:()=>zmena_('aktivita',d,null,'Kroky a aktivity smazané')}]}[k]()||[]);
+// Co je v grafu Vývoj váhy: '' váha i průměr týdne, d jen váha, p jen průměry týdnů
+const grafCo=()=>h.nast('vg_co')||'';
+// Úpravy jednotlivých karet v nabídce po podržení (upravy.js)
+function karta(id){
+  const v=(k,x,t)=>{h.rozbal('k:'+id,0);h.nastav(k,x,t)},dnes_=()=>({i:'up',t:isN(at('vaha',today()))?'Opravit dnešní váhu':'Zapsat dnešní váhu',f:()=>{openDay(today());openW=true;screen();$('#t-w')?.focus()}});
+  if(id==='tv:kal'){const p=!h.nast('vk_prum'),o=!h.nast('vk_ods');return[dnes_(),...(mon?[{i:'ca',t:'Zpátky na tento měsíc',f:()=>{mon=0;const y=scrollY;body();scrollTo(0,y)}}]:[]),
+    {i:p?'mi':'pl',t:p?'Skrýt průměr týdne':'Ukázat průměr týdne',s:p?'Dny budou větší':'Sloupec vpravo a změna proti minulému týdnu',f:()=>v('vk_prum',p?'0':null,p?'Průměr týdne skrytý':'Průměr týdne je zpátky')},
+    {i:o?'mi':'pl',t:o?'Vypnout odstíny podle váhy':'Zapnout odstíny podle váhy',s:o?'':'Čím vyšší váha, tím tmavší den',f:()=>v('vk_ods',o?'0':null,o?'Odstíny vypnuté':'Odstíny zapnuté')}]}
+  if(id==='tv:vyvoj'){const c=grafCo(),g=raw('profil').cilv,z=!!h.nast('vg_cil'),V=[['','Váha i průměr týdne'],['d','Jen ranní váha'],['p','Jen průměry týdnů']];
+    return[{i:'tr',t:'Co graf ukazuje',s:V.find(x=>x[0]===c)[1],dal:1,f:()=>h.nabidka('Co graf ukazuje','',V.map(x=>({i:x[0]===c?'ob':'tr',t:x[1],s:x[0]===c?'Vybráno teď':'',f:()=>v('vg_co',x[0]||null,'Graf: '+x[1])})))},
+      isN(g)?{i:z?'mi':'pl',t:z?'Skrýt čáru cílové váhy':'Ukázat čáru cílové váhy',s:f(g)+' kg',f:()=>v('vg_cil',z?null:'1',z?'Čára cíle skrytá':'Čára cíle v grafu')}:{i:'pl',t:'Nastavit cílovou váhu',s:'Pak ji můžeš mít i v grafu',f:cil_},dnes_()]}
+  if(id==='tv:cil'){const g=raw('profil').cilv;return isN(g)?[{i:'up',t:'Změnit cíl',f:cil_},{i:'sm',t:'Smazat cíl',z:1,f:()=>{const d=x=>{put('telo-profil','cilv',x);const y=scrollY;body();scrollTo(0,y)};d(null);toast('Cílová váha smazaná',()=>d(g))}}]:[]}
+  return[]}
+function cil_(){h.ukaz('tv:cil');h.rozbal('k:tv:cil',0);openC=true;body();$('#t-cil')?.scrollIntoView({block:'center'});$('#t-cil')?.focus({preventScroll:true})}
 function menu(t){
   const el=s=>t.closest(s),v=(e,d,...k)=>{const l=k.flatMap(x=>P(d,x));return l.length?{el:e,me:()=>({n:denT(d),t:'',l:[...l].sort((a,b)=>!!a.z-!!b.z)})}:null};let e;
   if(e=el('.akl li')){const d=e.querySelector('[data-id]').dataset.id,i=[...e.parentElement.children].indexOf(e),o=at('aktivita',d),a=o&&norm(o).a||[],x=a[i];if(!x)return null;
@@ -779,5 +795,5 @@ function input(t){if(t.id==='t-sp'){$('#e-sp').textContent='';return true}if(t.i
   if(k==='d'){if(!t.value||t.value>today())return true;openW=false;const n=form(t.value);if(B.dw&&!n.w){n.w=B.w;n.dw=1}if(B.df&&!n.wasf){for(const x of['kcal','b','s','t'])n[x]=B[x];n.df=1}B=n;keep();screen();return true}
   B[k]=t.value;B[k==='w'?'dw':'df']=1;keep();return true}
 const sel=()=>{if(tab!=='d')return null;B=B||store.get('telo-form',null)||form(today());return B.d},openDay=d=>{openS=false;tab='d';B=form(d);openW=false;keep();screen();scrollTo(0,0)};
-return{menu,zmena,osaInfo,udaj:k=>udaje.otevri(k),sel,openDay,ZI,goalOn,norm,food:l=>{tab='d';screen();foodScan(l,1)},log,plot,day,raw,hid,bmr,screen,body,notice,seenAdv,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
+return{menu,karta,zmena,osaInfo,udaj:k=>udaje.otevri(k),sel,openDay,ZI,goalOn,norm,food:l=>{tab='d';screen();foodScan(l,1)},log,plot,day,raw,hid,bmr,screen,body,notice,seenAdv,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
 };

@@ -74,6 +74,7 @@ const K={
   'td:rada':['Rada na tento týden','Jestli jíst víc, míň nebo stejně. Počítá se z tvojí váhy.','Jídlo a InBody'],
   'td:spt':['','Spánek po dnech. Zelená je 7 hodin a víc, čára je průměr.','Hlídej váhu a spánek'],
   tv:['','Jak se tvoje váha mění. Rozhoduje průměr týdne, ne jeden den.','Hlídej váhu a spánek'],
+  'tv:vyvoj':['','Čára s body je ranní váha, silná čára průměr týdne. Rozhoduje průměr, jeden den moc neznamená. Klepnutím do grafu uvidíš přesné číslo.','Hlídej váhu a spánek'],
   'tv:cisla':['Váha v číslech','Průměr týdne, změna proti minulému a poslední vážení.','Hlídej váhu a spánek'],
   'tv:cil':['','Napiš, kolik chceš vážit, a aplikace odhadne, kdy tam budeš.','Hlídej váhu a spánek'],
   'tv:kal':['','Váha den po dni. Klepnutím na den ho otevřeš a opravíš.','Hlídej váhu a spánek'],
@@ -97,7 +98,11 @@ const K={
   'ns-s':['','Vybereš, co o tobě uvidí kamarádi.','Přidej kamaráda']};
 const text=k=>K[k]||K[k.split(':')[0]]||K[k.split(/[-:]/)[0]];
 function najdi(t){
-  if(h.hid('inf')||!t.closest)return null;
+  if(!t.closest)return null;const x=hledej(t);
+  // Vypnutá vysvětlení: úpravy zůstanou, jen bez popisu
+  if(x&&h.hid('inf'))return x.ud||!x.zal&&!x.karta&&!x.el.matches('.dnes,.week,.wnav')?null:{...x,nf:[x.nf[0],'','']};
+  return x}
+function hledej(t){
   const n=t.closest('nav.main button');if(n){const x=ZAL[h.nav(n.dataset.go)];return x&&{nf:x,el:n,zal:1}}
   const u=t.closest('#app [data-ibh],#app [data-ibe]');if(u)return{nf:[],ud:u.dataset.ibh||u.dataset.ibe,el:u};
   if(!t.closest('#app')||t.closest('.plot,.wbars,.tw,.vos,[contenteditable]'))return null;
@@ -113,5 +118,6 @@ function otevri(c){
   g.innerHTML=`<h2 id="i-t" tabindex="-1">${esc(n)}</h2><p style="white-space:pre-line">${esc(t)}</p>${tip?`<p class="drt">${tip}</p>`:''}<div class="row" style="margin-top:16px">${p?'<button class="x" data-i="p">Víc v průvodci</button>':''}<button class="x go" data-i="ok">Rozumím</button></div>`;
   g.onclick=e=>{if(e.target===g)return g.close();const b=e.target.closest('button');if(!b)return;g.close();if(b.dataset.i==='p')h.pruvodce(p)};
   g.showModal();$('#i-t').focus({preventScroll:true})}
-return{najdi,otevri,temata:()=>[...new Set([...Object.values(ZAL),...Object.values(PRE),...Object.values(K)].map(x=>x[2]).filter(Boolean))]};
+const nadpis=el=>{const x=text(el.dataset.karta);return x?.[0]||el.querySelector('h2')?.textContent.trim()||''};
+return{najdi,otevri,nadpis,temata:()=>[...new Set([...Object.values(ZAL),...Object.values(PRE),...Object.values(K)].map(x=>x[2]).filter(Boolean))]};
 };

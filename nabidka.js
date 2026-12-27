@@ -18,7 +18,7 @@ function najdiC(t){
   const k=b.querySelector('[data-krem]')?.dataset.krem||b.querySelector('[data-kadd]')?.dataset.kadd,ids=k?h.moje(k).map(e=>e.id):[];if(k)return ids.length===1?{el:b,id:ids[0]}:{el:b,k,ids};
   const q=b.matches('[data-go]')?b:b.querySelector('[data-go^="cvik-"]'),id=q?.dataset.go.slice(5);return byId(id)?{el:b,id}:null}
 const pokus=async f=>{const y=scrollY;try{await f()}catch{toast(h.NOSPACE);return false}h.refresh(true);scrollTo(0,y);return true};
-const skryt=async(e,on)=>{if(await pokus(()=>h.skryj(e.id,on)))toast(on?`Cvik skrytý: ${e.name}. Najdeš ho v partii Skryté.`:`Zpátky v Moje cviky: ${e.name}`,()=>pokus(()=>h.skryj(e.id,!on)))};
+const skryt=async(e,on)=>{if(await pokus(()=>h.skryj(e.id,on)))toast(on?`Odebráno z Moje cviky: ${e.name}. ${h.zKnihovny(e)?'V Knihovně ho zase přidáš':'Najdeš ho přes Skryté cviky'}.`:`Zpátky v Moje cviky: ${e.name}`,()=>pokus(()=>h.skryj(e.id,!on)))};
 function doTreninku(pid,id){const p=planBy(pid);if(!p||p.x.includes(id))return;const y=scrollY;putPlan(pid,{...clean(p),x:[...p.x,id]});h.refresh(true);scrollTo(0,y);
   toast(`Přidáno do tréninku ${p.n}`,()=>{const q=planBy(pid);if(q)putPlan(pid,{...clean(q),x:q.x.filter(x=>x!==id)});h.refresh(true)})}
 function odebrat(c){const p=planBy(c.plan);if(!p||p.x[c.i]===undefined)return;const old=clean(p),y=scrollY;h.zavriVyber();putPlan(c.plan,{...old,x:p.x.filter((_,i)=>i!==c.i)});h.refresh(true);scrollTo(0,y);
@@ -39,7 +39,7 @@ function otevriT(c){
 function otevri(c){
   if(c.tr)return otevriT(c);
   // Záznam na jiné záložce: {n název, t popis, l nabídka} skládá ta část aplikace, které patří
-  if(c.me){const x=c.me();return void(x&&ukaz(x.obr||'',x.n,x.t||'',x.l,c.nf?.[2]||''))}
+  if(c.me){const x=c.me();return void(x&&ukaz(x.obr||'',x.n,[x.t,c.nf?.[1]].filter(Boolean).join('\n'),[...x.l,...h.kZaznamu(c.el)],c.nf?.[2]||''))}
   const e=c.id&&byId(c.id),kat=c.k&&h.kat(c.k),p=c.plan&&planBy(c.plan),a=[],add=(i,t,f,o={})=>a.push({i,t,f,...o});
   const vyber=dej=>{const l=plans().filter(q=>!e||!q.x.includes(e.id));obsah('Do kterého tréninku?',l.map(q=>({i:'tr',t:q.n,s:h.cviku(h.pocet(q)),f:()=>dej(q.id)})))};
   if(p&&e&&!c.sab){add('sw',h.dnes()+' vyměnit',()=>h.swap(p.id,c.x),{s:'Šablona zůstane, jak je'});if(h.swapOf(p,c.x)!==0)add('mi',h.dnes()==='Dnes'?'Odebrat jen dnes':'Odebrat jen ten den',()=>h.dnesPryc(p.id,c.x))}
@@ -52,10 +52,10 @@ function otevri(c){
     if(!e.hidden&&plans().some(q=>!q.x.includes(e.id)))add('tr','Přidat do tréninku',()=>vyber(q=>doTreninku(q,e.id)),{dal:1});
   }
   if(p&&c.sab)add('mi',`Odebrat ze šablony ${p.n}`,()=>odebrat(c),{s:e?'Cvik i zápisy zůstanou':''});
-  if(e){add(e.hidden?'vr':'sk',e.hidden?'Vrátit do Moje cviky':'Skrýt cvik',()=>skryt(e,!e.hidden),{s:e.hidden?'':'Zápisy zůstanou, kdykoliv ho vrátíš'});add('sm','Smazat cvik',()=>h.smaz(e),{z:1})}
+  if(e){add(e.hidden?'vr':'sk',e.hidden?'Vrátit do Moje cviky':'Odebrat z mých cviků',()=>skryt(e,!e.hidden),{s:e.hidden?'':h.zKnihovny(e)?'Zápisy zůstanou, v Knihovně ho zase přidáš':'Zápisy zůstanou, vrátíš ho přes Skryté cviky'});add('sm','Smazat cvik',()=>h.smaz(e),{z:1})}
   else if(kat&&c.ids.length){for(const id of c.ids)add('up',byId(id).name,()=>otevri({id}),{dal:1});add('sk','Odebrat všechny z Moje cviky',()=>h.knRem(c.k),{s:'Zápisy zůstanou schované'})}
   else if(kat){add('pl','Přidat do Moje cviky',()=>h.knAdd(c.k));if(plans().length)add('tr','Přidat do tréninku',()=>vyber(async q=>{let id;if(await pokus(async()=>{[id]=await h.addKat([c.k])})&&id)doTreninku(q,id)}),{s:'Přidá se i do Moje cviky',dal:1})}
   const obsah=(t,l)=>ukaz(e||kat?h.mini(e||{name:kat.n,group:kat.g,pic:kat.p}):'',e?.name||kat?.n||c.x?.t||'Cvik',t,l);
   if(a.length)obsah('',a)}
-return{najdi,otevri,okno:(n,t,l)=>ukaz('',n,t,l)};
+return{najdi,otevri,okno:(n,t,l)=>ukaz('',n,t,l),ukaz};
 };
