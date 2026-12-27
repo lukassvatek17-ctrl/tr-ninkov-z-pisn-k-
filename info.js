@@ -13,8 +13,8 @@ const ZAL={
 // Přepínače nahoře na záložkách, klíč je atribut:hodnota
 const PRE={
   'lt:m':['Tréninky','Šablony tréninků, třeba Push A. Klepni na šablonu, uprav ji nebo podle ní zahaj trénink. Co změníš při cvičení, platí jen pro ten den.','Slož si trénink'],
-  'cvv:m':['Moje cviky','Cviky, které cvičíš. Klepni na cvik a zapiš, kolik jsi zvedl.','Zapiš cvik'],
-  'cvv:k':['Knihovna','Všechny cviky s obrázky. Klepnutím na + si cvik přidáš.','Začni tady'],
+  'cvv:m':['Moje cviky','Cviky, které cvičíš. Klepni na cvik a zapiš, kolik jsi zvedl. Malé i v rohu ti řekne, jak na něj.','Zapiš cvik'],
+  'cvv:k':['Knihovna','Všechny cviky s obrázky. Klepnutím na + si cvik přidáš, malé i ti řekne, jak se dělá.','Začni tady'],
   'go:treninky':['Zápisy','Kalendář a seznam hotových i naplánovaných tréninků.','Naplánuj si týden'],
   'go:souhrn':['Souhrn','Jak ti to jde: zlepšení, rekordy a grafy za trénink, týden nebo měsíc.','Zapiš cvik'],
   'go:uspechy':['Úspěchy','Level, XP, série dní a odznaky za to, co zapíšeš.','XP, levely a odznaky'],

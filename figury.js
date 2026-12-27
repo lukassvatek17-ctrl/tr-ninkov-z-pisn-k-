@@ -185,7 +185,7 @@ M.curl={n:'Bicepsový zdvih s velkou činkou',arc:1,a:{...stand,W:[90,87]},b:{W:
 M.curldb=X(M.curl,{n:'Bicepsový zdvih s jednoručkami',p:[['db']],c:['Lokty drž u těla.','Při zvedání vytoč dlaň nahoru.','Spouštěj pomalu do natažení.']});
 M.curlsit=X(M.curldb,{n:'Bicepsový zdvih v sedě',a:{...sit,S:[78,64],W:[84,105]},b:{W:[98,68]},p:[seat,post,backr,['db']]});
 M.curlc=X(M.curl,{n:'Bicepsový zdvih na kladce',p:[['cable',122,136,34]],c:['Postav se čelem ke spodní kladce.','Lokty u těla, zvedej jen předloktí.','Dolů pomalu, drž napětí v lanku.']});
-M.curlcs=X(M.curlc,{n:'Bicepsový zdvih na kladce v sedě',a:{...sit,S:[78,64],W:[92,102]},b:{W:[98,68]},p:[seat,post,['cable',130,134,30]]});
+M.curlcs=X(M.curlc,{n:'Bicepsový zdvih na kladce v sedě',a:{...sit,S:[78,64],W:[92,102]},b:{W:[98,68]},p:[seat,post,['cable',130,134,30]],c:['Sedni si čelem ke spodní kladce, záda rovná.','Lokty u těla, zvedej jen předloktí.','Dolů pomalu, drž napětí v lanku.']});
 const pr={H:[70,104],F:[98,138],S:[74,65]},pp=[['pad',84,82,104,96],['post',98,96,98,140],['pad',58,113,84,113],['post',70,116,70,140]];
 M.preacher={n:'Biceps na lavici',arc:1,a:{...pr,W:[108,90]},b:{W:[97,58]},p:[...pp,['bar']],c:['Paže polož celou plochou na opěrku.','Zvedej, lokty zůstávají na opěrce.','Spouštěj pomalu, dole loket nepropínej.']};
 M.preacherm=X(M.preacher,{n:'Stroj na biceps',p:[...pp,['lever',92,84]],c:['Loket zarovnej s osou stroje.','Přitáhni madla k ramenům.','Vracej pomalu skoro do natažení.']});
@@ -363,7 +363,7 @@ M.declsit={n:'Sedy lehy na šikmé lavici',a:{S:[57,104],H:[93,87],F:[130,110],W
 M.kneeup={n:'Zvedání kolen v opoře o předloktí',a:{S:[84,44],H:[84,84],F:[82,136],W:[104,65]},b:{H:[87,83],F:[106,103]},p:[['pad',71,40,71,82],['post',64,30,64,140],['pad',82,73,106,73],['post',64,76,80,76]],c:['Předloktí polož na opěrky, záda opři.','Přitáhni kolena k hrudníku.','Spouštěj pomalu, nohama nešvihej.']};
 M.tuck={n:'Přitahování kolen v sedě na lavici',a:{S:[56,78],H:[82,107],F:[133,117],W:[64,112]},b:{S:[70,69],F:[110,112]},p:[['pad',56,117,92,117],['post',64,120,64,140],['post',84,120,84,140],fl],c:['Sedni si na kraj lavice a chyť se jí.','Přitáhni kolena k hrudníku.','Natahuj nohy pomalu, nepokládej je.']};
 // Jiné nářadí u stejného pohybu
-M.bentdb=X(M.bent,{n:'Veslování s jednoručkami v předklonu',p:[['db']]});
+M.bentdb=X(M.bent,{n:'Veslování s jednoručkami v předklonu',p:[['db']],c:['Předkloň se s rovnými zády, kolena pokrčená.','Přitáhni činky k pasu, lokty podél těla.','Trup drž na místě, nepomáhej si švihem.']});
 M.deaddb=X(M.dead,{n:'Mrtvý tah s jednoručkami',p:[['db']],c:['Činky vedle nohou, záda rovná.','Zatlač nohama do země, činky veď těsně u těla.','Nahoře se narovnej, nezaklánej se.']});
 M.shrugsm=X(M.shrug,{n:'Krčení ramen na Smith machine',a:{...M.shrug.a,W:[92,89]},b:{...M.shrug.b,W:[92,80]},p:[['smith',92],['bar']]});
 M.shrugc=X(M.shrug,{n:'Krčení ramen na kladce',a:{...M.shrug.a,W:[96,86]},b:{...M.shrug.b,W:[96,77]},p:[['cable',128,136,30]],c:['Postav se čelem ke spodní kladce.','Zvedni ramena rovně k uším.','Nahoře vydrž vteřinu, nekruž rameny.']});
@@ -383,8 +383,8 @@ M.stepbw=X(M.stepup,{n:'Výstupy na bednu bez zátěže',p:[['step',84,116,44],f
 M.calfsm=X(M.calf,{n:'Lýtka na Smith machine',p:[['smith',79,'S'],['step',88,132,24],['barS']]});
 M.calfbw=X(M.calfdb,{n:'Lýtka ve stoje bez zátěže',p:[['step',88,132,24]]});
 M.rdlsm=X(M.rdl,{n:'Rumunský mrtvý tah na Smith machine',a:{...stand,W:[93,86]},b:{H:[60,90],S:[95,71],W:[93,112]},p:[['smith',93],['bar']]});
-M.goodkb=X(M.goblet,{n:'Dřep s kettlebellem před tělem',p:[['kb']]});
-M.rdlkb=X(M.rdl,{n:'Rumunský mrtvý tah s kettlebellem',p:[['kb']]});
+M.goodkb=X(M.goblet,{n:'Dřep s kettlebellem před tělem',p:[['kb']],c:['Kettlebell drž u hrudníku oběma rukama.','Dřepni mezi kolena, záda rovná.','Zvedej se přes celé chodidlo.']});
+M.rdlkb=X(M.rdl,{n:'Rumunský mrtvý tah s kettlebellem',p:[['kb']],c:['Kolena jen lehce pokrčená, záda rovná.','Tlač boky dozadu, kettlebell veď podél nohou.','Zvedni se silou zadku a zadních stehen.']});
 M.rowkb=X(M.rowdb,{n:'Přítah kettlebellu v předklonu',p:[...M.rowdb.p.slice(0,2),['kb']]});
 M.deadkb=X(M.dead,{n:'Mrtvý tah s kettlebellem',p:[['kb'],fl],c:['Kettlebell mezi chodidly, záda rovná.','Zatlač nohama do země.','Nahoře se narovnej, nezaklánej se.']});
 M.deadsm=X(M.dead,{n:'Mrtvý tah na Smith machine',a:{...M.dead.a,W:[92,125]},b:{...M.dead.b,W:[92,87]},p:[['smith',92],['bar']]});
@@ -552,7 +552,78 @@ swing|Švih s kettlebellem jednou rukou|One-Arm Kettlebell Swing
 lungesm|Výpady vzad na Smith machine|Smith Machine Reverse Lunge
 lungekb|Výpady v chůzi s kettlebelly|Kettlebell Walking Lunge
 pushdia|Kliky na triceps|Close-Grip Push-Up
-hack|Dřep na stroji s nohama široko|Wide-Stance Hack Squat`.split('\n').map(x=>x.split('|'));
+hack|Dřep na stroji s nohama široko|Wide-Stance Hack Squat
+pullup|Shyby se závažím na opasku|Weighted Pull-Up
+pullup|Shyby s pauzou nahoře|Paused Pull-Up
+chinup|Shyby podhmatem se závažím|Weighted Chin-Up
+chinup|Negativní shyby podhmatem|Negative Chin-Up
+bent|Pendlayovo veslování|Pendlay Row
+rowm|Veslování na stroji širokým úchopem|Wide-Grip Machine Row
+rowinc|Přítahy na šikmé lavici s lokty od těla|Wide-Elbow Chest-Supported Row
+backext|Zvedání trupu s kotoučem|Weighted Back Extension
+superman|Výdrž vleže na břiše|Superman Hold
+revfly|Obrácený motýlek jednou rukou|Single-Arm Reverse Pec Deck
+facepull|Tah na zadní ramena s vytočením|Face Pull with External Rotation
+lat|Částečné upažování|Lateral Raise Partials
+latc|Upažování na kladce za zády|Behind-the-Back Cable Lateral Raise
+press|Střídavé tlaky nad hlavu v sedě|Alternating Seated Dumbbell Press
+pressb|Tlak nad hlavu s pauzou u ramen|Paused Overhead Press
+bench|Bench press s pauzou nad hrudníkem|Spoto Press
+bench|Bench press s pomalým spouštěním|Tempo Bench Press
+incline|Šikmý bench úzkým úchopem|Close-Grip Incline Bench Press
+inclinedb|Střídavé šikmé tlaky s jednoručkami|Alternating Incline Dumbbell Press
+fly|Motýlek jednou rukou|Single-Arm Pec Deck
+crossmid|Kladky ze středu s překřížením rukou|Crossover Cable Fly
+pushup|Kliky se zvednutím rukou ze země|Hand-Release Push-Up
+pushup|Kliky s kotoučem na zádech|Weighted Push-Up
+pushup|Negativní kliky|Negative Push-Up
+dipchest|Kliky na bradlech na prsa se závažím|Weighted Chest Dip
+dip|Kliky na bradlech se závažím|Weighted Dip
+dip|Negativní kliky na bradlech|Negative Dip
+push1|Stahování lanka jednou rukou podhmatem|Single-Arm Reverse-Grip Pushdown
+dipb|Kliky o lavičku s kotoučem na stehnech|Weighted Bench Dip
+curldb|Bicepsový zdvih s pomalým spouštěním|Tempo Dumbbell Curl
+curlinc|Střídavý zdvih na šikmé lavici|Alternating Incline Dumbbell Curl
+preacher|Biceps na lavici úzkým úchopem|Close-Grip Preacher Curl
+preacherm|Stroj na biceps jednou rukou|Single-Arm Machine Curl
+preacherdb|Kladivový zdvih s oporou lokte|Hammer Preacher Curl
+squat|Dřep s pomalým spouštěním|Tempo Squat
+squatf|Přední dřep s překříženýma rukama|Cross-Arm Front Squat
+squatf|Přední dřep s pauzou|Paused Front Squat
+goblet|Dřep s jednoručkou a podloženými patami|Heel-Elevated Goblet Squat
+smithsq|Dřep na Smith machine s nohama vpředu|Feet-Forward Smith Machine Squat
+legext|Předkopávání s pauzou nahoře|Paused Leg Extension
+legcurl|Zakopávání v leže jednou nohou|Single-Leg Lying Leg Curl
+legcurlsit|Zakopávání v sedě jednou nohou|Single-Leg Seated Leg Curl
+calfsit|Lýtka v sedě jednou nohou|Single-Leg Seated Calf Raise
+calfpress|Lýtka na leg pressu jednou nohou|Single-Leg Calf Press
+thrust|Hip thrust s pauzou nahoře|Paused Hip Thrust
+thrust|Hip thrust s gumou nad koleny|Banded Hip Thrust
+bridge|Zvedání boků s gumou nad koleny|Banded Glute Bridge
+abd|Odnožování v předklonu|Leaning-Forward Hip Abduction
+rdldb|Rumunský mrtvý tah s oporou zadní nohy|Kickstand Romanian Deadlift
+wallsit|Sed u zdi s kotoučem|Weighted Wall Sit
+plank|Plank s kotoučem na zádech|Weighted Plank
+situp|Sedy lehy s kotoučem|Weighted Sit-Up
+crunchf|Zkracovačky s kotoučem|Weighted Crunch
+hangknee|Přitahování kolen ve visu do stran|Oblique Hanging Knee Raise
+legraise|Přednožování vleže se zvednutím boků|Leg Raise with Hip Lift
+squatbw|Dřep bez zátěže s výdrží dole|Paused Bodyweight Squat
+squatbw|Dřep bez zátěže s pomalým spouštěním|Tempo Bodyweight Squat
+lungebw|Výpady v chůzi bez zátěže|Bodyweight Walking Lunge
+lungebw|Statický výpad bez zátěže|Bodyweight Split Squat
+calfbw|Lýtka na jedné noze bez zátěže|Single-Leg Bodyweight Calf Raise
+bridge|Zvedání boků s výdrží nahoře|Glute Bridge Hold
+bridge|Zvedání boků s patami u sebe|Frog Pump
+pushup|Kliky s pauzou dole|Paused Push-Up
+pushup|Kliky s pomalým spouštěním|Tempo Push-Up
+pushup|Kliky s rukama u boků|Pseudo Planche Push-Up
+pushupkn|Úzké kliky na kolenou|Close-Grip Knee Push-Up
+pushupkn|Negativní kliky na kolenou|Negative Knee Push-Up
+climb|Pomalý horolezec|Slow Mountain Climber
+superman|Plavání na břiše|Swimmers
+bicycle|Pomalé kolo s výdrží|Slow Bicycle Crunch
+crunchf|Zkracovačky křížem|Cross-Body Crunch`.split('\n').map(x=>x.split('|'));
 const names=l=>l.includes('chu')&&l.includes('chl')?['hrudník',...l.filter(x=>!/^ch/.test(x)).map(x=>N[x])]:l.map(x=>N[x]);
 // Obrázek je uložený přímo u cviku v poli pic
 const of=ex=>M[ex.pic]?ex.pic:null;
@@ -567,5 +638,5 @@ const svg=(k,t,cls='')=>`<svg class="fig ${cls}" viewBox="${box(k)}" aria-hidden
 // Partie podle prvního hlavního svalu; podle ní se obrázky řadí ve výběru
 const PART={la:'Záda',rh:'Záda',tr:'Záda',lo:'Záda',dr:'Ramena',ds:'Ramena',df:'Ramena',chu:'Hrudník',chl:'Hrudník',te:'Triceps',bi:'Biceps',fa:'Biceps',ab:'Břicho',ob:'Břicho'};
 const part=k=>PART[U[k][0][0]]||'Nohy';
-return{M,V,U,part,of,draw,svg,box,main:k=>names(U[k][0]),side:k=>names(U[k][1])};
+return{M,V,U,N,part,of,draw,svg,box,main:k=>names(U[k][0]),side:k=>names(U[k][1])};
 })();

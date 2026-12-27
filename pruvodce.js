@@ -6,6 +6,11 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'Každý cvik má v levém rohu obrázku malé i. Klepni na něj a uvidíš, jak si nastavit stroj a sedačku, jak cvik dělat, na jaké svaly je a jaká je častá chyba. Vypneš to v Nastavení, Zobrazení, Popis u cviků.',
+    'U cviku jsou hlavní i vedlejší svaly a k nim část svalu, třeba u tricepsu dlouhá hlava. Když vedlejší sval není, je to tam napsané.',
+    'V Knihovně je přes 70 nových cviků, třeba Pendlayovo veslování, shyby se závažím nebo hip thrust s gumou.',
+    'Nová část Doma s vlastní vahou v Knihovně: jen cviky bez strojů a činek. Stačí zem, zeď a židle.',
+    'U výdrží, třeba plank nebo sed u zdi, zapisuješ vteřiny. U cviků bez závaží už aplikace neradí zvýšit váhu, ale přidat opakování nebo zkusit těžší variantu.',
     'Na dnešek nemáš nic v plánu? Karta Dnes ti nabídne vybrat si trénink ze svých šablon. Trénink, který máš v plánu na jiný den, už se dnes nenabízí.',
     'Rest day v Hotových podrž a pusť: smažeš ho, nebo místo něj zapíšeš trénink.',
     'Nové odznaky za počet otevření aplikace. Počítá se od téhle verze a jsou bez XP.',
@@ -92,7 +97,7 @@ const NOVE=[
     'Karta Dnes je na řadě je malá a má rovnou tlačítko Začít. Šipkou ji rozbalíš.',
     'V Nastavení, Zobrazení jde vypnout jen Kamarádi, nebo jen Úspěchy.',
     'V Uživatelském rozhraní má vlastní barvu každá záložka dole a taky karta Dnes je na řadě.',
-    'V Knihovně najdeš přes 300 cviků.',
+    'V Knihovně najdeš přes 400 cviků.',
     'Nahoře v průvodci je krátká animovaná ukázka, co aplikace umí. Nováčkům se ukáže sama při prvním otevření.',
     'V Knihovně cvik odebereš klepnutím na ✓ Máš. Zápisy zůstanou schované.',
     'Když ke kartě v Knihovně patří víc tvých cviků, ukáže štítek jejich počet, třeba ✓ Máš 3, a klepnutím se odeberou všechny naráz. Skryté cviky mají tlačítko Vrátit.',
@@ -126,14 +131,15 @@ const T=x=>`<span class="mk-t">${x}<i>👆</i></span>`,z=(c,...x)=>`<span class=
    Kroky mají být krátké a každý ukazuje jedno klepnutí. Vypnuté záložky se v průvodci ukazují dál, jen bez tlačítka. */
 const L=[
   ['🏁','Začni tady','cviky',[
-    ['Otevři <b>Knihovnu</b>. Je v ní přes 300 cviků.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],1,2),dva(cv('pulldown','Kladka',0),cv('row','Veslování',0))])],
+    ['Otevři <b>Knihovnu</b>. Je v ní přes 400 cviků.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],1,2),dva(cv('pulldown','Kladka',0),cv('row','Veslování',0))])],
     ['Klepni na <b>+</b> u cviků, které cvičíš.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],2),dva(cv('bench','Bench',2,T(z('mk-p','+'))),cv('squat','Dřep',5,z('mk-p','+'))),dva(cv('curl','Biceps',4,z('mk-p ok','✓')),cv('dead','Mrtvý tah',0,z('mk-p','+')))])],
     ['Hotovo. Teď si z nich slož trénink a jdi makat.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],0),z('mk-k','<small>Dnes je na řadě</small>','<b>Push A</b>',btn('Začít trénink'))])]],[
     'Aplikace funguje i bez internetu. Zápisy jsou uložené v tvém telefonu.',
     'Cvik z knihovny se přidá do Moje cviky a v knihovně zůstane s označením ✓ Máš. Klepnutím na ✓ Máš ho zase odebereš. Zápisy se neztratí, po novém přidání se vrátí. Když je u štítku číslo, patří ke kartě víc tvých cviků a klepnutí odebere všechny. Klepnutím na + se všechny zase vrátí.',
     'Odebrané a skryté cviky najdeš v Moje cviky úplně dole pod tlačítkem Skryté cviky. U každého je Vrátit. Jen jeden cvik skryješ, když ho podržíš a dáš Skrýt cvik.',
     'Když cvik v knihovně není, dej nahoře v ní Vytvořit vlastní cvik. Když ho hledáš a nic se nenajde, nabídne se rovnou i s názvem. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
-    'V hledání můžeš psát česky i anglicky.']],
+    'V hledání můžeš psát česky i anglicky.',
+    'Cvičíš doma? V Knihovně nahoře klepni na Doma s vlastní vahou. Zapisuješ jen opakování, u výdrží vteřiny, váhu nech prázdnou.']],
   ['📝','Zapiš cvik','cviky',[
     ['Klepni na cvik.',()=>mob(0,[hl('Moje cviky'),dva(T(cv('bench','Bench',2)),cv('fly','Motýlek',2)),dva(cv('press','Tlaky',1),cv('lat','Upažování',1))])],
     ['Nastav <b>váhu</b> a <b>opakování</b>.',()=>mob(0,[hl('Bench'),tx('Váha (kg)'),z('mk-w','<span>−</span>','<b>60</b>',T('<span>+</span>')),tx('1. série'),z('mk-w','<span>−</span>','<b>10</b>','<span>+</span>')])],
@@ -146,6 +152,15 @@ const L=[
     'Graf Vývoj opakování je u cviku nad historií. Sloupce jsou série, vlevo jsou opakování, dole datum a nad skupinou váha. Zlatý kus s +1 je navíc proti minule, čárkovaný s −1 chybí. Porovnávají se jen série se stejnou váhou.',
     'Klepni na graf nebo na Zvětšit a uvidíš všechny tréninky. Starší najdeš posunutím do strany, klepnutím na trénink ho porovnáš s předchozím.',
     'Název, obrázek nebo partii změníš přes Upravit cvik. Tam se dá cvik i smazat. Nejrychleji to jde podržením cviku.']],
+  ['ℹ️','Jak cvik správně dělat','cviky',[
+    ['Klepni na malé <b>i</b> v rohu obrázku.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],1),dva(cv('pulldown','Kladka',0,T(z('mk-p iv','i'))),cv('bench','Bench',2,z('mk-p iv','i')))])],
+    ['Přečti si, jak <b>nastavit stroj</b> a jak na to.',()=>mob(0,[hl('Kladka'),tx('Než začneš'),z('mk-i','Válec na stehna'),tx('Jak na to'),z('mk-i','Lokty dolů k bokům')])],
+    ['Dole je i <b>častá chyba</b>.',()=>mob(0,[hl('Kladka'),z('mk-l','Hlavní: široký sval zádový'),rad('Častá chyba',''),btn('Zavřít')])]],[
+    'Malé i je v Moje cviky, v Knihovně, při výběru cviků i v otevřeném cviku. Totéž najdeš po podržení cviku pod Jak na cvik.',
+    'Popisy jsou obecné. Každý stroj je trochu jiný, sedák a opěrky si vždycky dolaď podle sebe.',
+    'Hlavní sval dělá nejvíc práce, vedlejší pomáhá. V závorce je, která část svalu pracuje nejvíc.',
+    'U tvého vlastního cviku je popis podle obrázku, který sis k němu vybral. Bez obrázku i chybí, aplikace si nic nevymýšlí.',
+    'Malé i vypneš v Nastavení, Zobrazení, Popis u cviků.']],
   ['👆','Uprav nebo přesuň cvik a trénink','cviky',[
     ['<b>Podrž</b> cvik a <b>pusť</b>.',()=>mob(0,[hl('Moje cviky'),dva(T(cv('bench','Bench',2)),cv('fly','Motýlek',2)),tx('podrž chvilku a pusť')])],
     ['Vyber, co s ním chceš udělat.',()=>mob(0,[hl('Bench'),T(rad('Upravit cvik','›')),rad('Přidat do PR','🏆'),rad('Přidat do tréninku','›'),rad('Smazat cvik','✕')])],
