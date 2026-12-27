@@ -88,7 +88,7 @@ const K={
   'ti:graf':['','Jak se mění svaly, tuk a váha od prvního skenu.','Jídlo a InBody'],
   'ti:casti':['','Kolik svalů a tuku máš v rukou, nohách a trupu a jestli je to pod, v normě, nebo nad. Štítek Aktuální má nejnovější sken. Klepnutím číslo opravíš, podržením zjistíš, co znamená.','Jídlo a InBody'],
   'ti:skeny':['','Všechna čísla ze všech skenů vedle sebe. Klepni na datum a sken se otevře, klepni na název nahoře a uvidíš, co znamená.','Jídlo a InBody'],
-  'ti:soubory':['','Listy, které jsi nahrál, obrázky i PDF. Jsou jen v tomhle telefonu. Klepni na Otevřít a uvidíš původní list.','Jídlo a InBody'],
+  'ti:soubory':['','Listy, které jsi nahrál, obrázky i PDF. Jsou v telefonu, a když si zapneš Ukládat i na účet, tak i tam. Klepni na Otevřít a uvidíš původní list.','Jídlo a InBody'],
   'ti:rady':['Aby šlo skeny porovnat','Co dodržet před měřením, ať jsou čísla poctivá.','Jídlo a InBody'],
   'ti:bazal':['','Kolik energie tělo spálí za den samo, i když jen ležíš.','Jídlo a InBody'],
   ns:['','Část Nastavení. Klepnutím na nadpis ji rozbalíš a uvidíš, co jde změnit.','Rozbal a přeskládej části'],

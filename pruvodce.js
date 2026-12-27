@@ -5,9 +5,11 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['27. 12. 2026',['Účet: když přihlášení vyprší, uvidíš v Nastavení, kdy se to stalo a proč. A když by z telefonu zmizely všechny cviky, vrátí se samy z účtu.',
+  ['27. 12. 2026',['V Souhrnu je každý trénink, i když je v něm jen protažení, cvičení doma nebo něco mimo tvoje rozdělení.',
+    'Nahrané listy InBody jdou ukládat i na účet. Zapneš to v InBody, Nahrané skeny. Bez zapnutí zůstanou jen v telefonu.',
+    'Účet: když přihlášení vyprší, uvidíš v Nastavení, kdy se to stalo a proč. A když by z telefonu zmizely všechny cviky, vrátí se samy z účtu.',
     'V Knihovně je přes 80 nových cviků: kettlebell (turecký vztyk, přemístění, trh, větrník), silové a olympijské (nadhoz, Zercherův dřep, mrtvý tah z podložek), nošení a tahání (chůze nad hlavou, s pytlem, tahání saní, lana) a kalistenika (vzepření na hrazdě, přední a zadní váha, planche, lidská vlajka).',
-    'Nová partie Protažení: protažení a rozcvička na kyčle, ramena, hrudní páteř i nohy. Zapisuješ vteřiny, aplikace neradí přidávat a do sérií podle partií ani do součtů se nepočítá.',
+    'Nová partie Protažení: protažení a rozcvička na kyčle, ramena, hrudní páteř i nohy. Zapisuješ vteřiny, aplikace neradí přidávat. Počítá se jako trénink a v sériích podle partií má vlastní řádek.',
     'Vnitřek cviku je podle toho, co cvičíš. Farmářská chůze, nošení a saně se zapisují v metrech, výdrže a protažení ve vteřinách, ostatní na opakování. Podle toho se počítá i zlepšení a rekordy. U cviku na jednu ruku nebo nohu je napsané, že zapisuješ jednu stranu.',
     'Když ti to u cviku nesedí, dej Upravit cvik a v Do sérií se zapisuje vyber opakování, vteřiny nebo metry. Čísla zůstanou, změní se jen jednotka.',
     'V Přidat aktivitu je tlačítko Další sporty: fotbal, florbal, hokej, tenis, box, turistika, lyže, jóga a další. U každého vidíš odhad kcal za hodinu. Sporty, které zapisuješ, se ukážou rovnou nahoře.',
@@ -194,7 +196,7 @@ const L=[
     'Cvičíš doma? V Knihovně nahoře klepni na Doma. Bez vybavení tam jsou cviky, na které stačí tělo, zem, zeď a židle.',
     'Přes Co máš doma? označ vybavení: malé činky, kettlebell, gumu, batoh s knihami, hrazdu, kolečko, švihadlo, míč, popruhy, bradla, lavičku nebo velkou činku. U činek a batohu napiš, kolik váží. Řádkem pod tím si vybereš, s čím chceš cvičit teď.',
     'Co se do sérií zapisuje, pozná aplikace podle cviku: opakování, vteřiny (výdrže a protažení), nebo metry (nošení a saně). Změníš to v Upravit cvik, Do sérií se zapisuje.',
-    'Protažení je zvlášť partie. Nepočítá se do sérií podle partií ani do rozdělení tréninku a den jen s protažením ti nezruší trénink, který máš v plánu.',
+    'Protažení je zvlášť partie a počítá se jako trénink: v Souhrnu, Kalendáři, sérii dní, XP i v PDF. V sériích podle partií má vlastní řádek. Den jen s protažením ti nezruší trénink, který máš v plánu.',
     'U cviku s vlastní vahou zapisuješ jen opakování, u výdrží vteřiny. Když si přidáš činku, vestu nebo batoh, přepni na Se závažím a klepni na jeho váhu. Bez závaží a se závažím se neporovnává dohromady.',
     'Místo vyšší váhy tě aplikace vede k jednomu opakování navíc, u výdrží k pěti vteřinám. Až v první sérii dáš 12 a ve druhé 11, nabídne těžší variantu. Stupeň dolů i nahoru si vybereš v Cestě k těžšímu dole u cviku.']],
   ['📝','Zapiš cvik','cviky',[
@@ -334,7 +336,7 @@ const L=[
     'Rozmezí u údajů InBody se řídí věkem, pohlavím a výškou z Nastavení. U každého je napsaný zdroj. Kde spolehlivé rozmezí není, ukáže se jen vysvětlení. Je to orientační, ne lékařská rada.',
     'Další měření se počítá samo, 4 týdny po posledním skenu. Přes Změnit datum si dáš vlastní termín. Platí do dalšího skenu, pak se zase počítá samo.',
     'Špatné datum u skenu opravíš tak, že sken vybereš a dáš Upravit sken. Když v ten den už jiný sken je, nic se nepřepíše.',
-    'Nahrané listy jsou jen v telefonu, v záloze ani na účtu nejsou. Když měníš telefon, ulož si je jinam přes Sdílet nebo uložit. Když ke staršímu skenu přidáš jeho list, doplní se z něj chybějící čísla a ostatní zůstanou.',
+    'Nahrané listy jsou jen v telefonu. Když v Nahraných skenech zapneš Ukládat i na účet, po přihlášení se samy vrátí, i v novém telefonu. Kamarádi je neuvidí, správce aplikace by je ve službě vidět mohl. Vypnutím se kopie z účtu smažou. V záloze nejsou. Když ke staršímu skenu přidáš jeho list, doplní se z něj chybějící čísla a ostatní zůstanou.',
     'Všechna čísla ze skenu uvidíš šipkou u něj nebo tlačítkem Všechna čísla. Níž je graf, postava s čísly pro ruce, nohy a trup a tabulka všech skenů.',
     'Jednou týdně ti aplikace poradí, jestli kalorie přidat nebo ubrat podle toho, jestli nabíráš, udržuješ nebo hubneš. Je to orientační rada, ne lékařská.',
     'InBody umí přečíst obrázek nebo PDF listu InBody 270. Čte se přímo v telefonu a uloží se, až hodnoty zkontroluješ.']],
