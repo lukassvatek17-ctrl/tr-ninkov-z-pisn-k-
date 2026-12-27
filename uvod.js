@@ -1,5 +1,5 @@
 /* Úvod pro nového uživatele: účet, jméno a profilovka, údaje, jak cvičí, a co dál. Každý krok jde přeskočit, bez účtu funguje všechno.
-   Sám se ukáže jednou v nové prázdné aplikaci, potom je v Nastavení > Průvodce aplikací. Údaje se ukládají stejně jako v Nastavení, kamarádům se samy neposílají.
+   Sám se ukáže jednou v nové prázdné aplikaci, po videu (ukazka.js), potom je v Nastavení > Průvodce aplikací. Údaje se ukládají stejně jako v Nastavení, kamarádům se samy neposílají.
    Rozdělaný krok je v localStorage zapisnik-uvod, aby se po zavření nebo načtení účtu pokračovalo dál. */
 const UVOD=h=>{
 const{$,esc,f,isN,store,putAll,raw}=h,CIL={n:'Nabrat svaly',s:'Zesílit',z:'Zhubnout',u:'Udržet se',k:'Zlepšit kondici'};
@@ -27,14 +27,14 @@ cisla:{n:'Něco o tobě',t:'Aplikace z toho odhadne, kolik toho denně spálíš
 cil:{n:'Jak cvičíš?',t:'Podle rozdělení se pojmenují tréninky v kalendáři i v souhrnu.',
   o:()=>{const o=raw('profil');return`<div class="four">${vyb('v-c','Můj cíl',o.cil,Object.entries(CIL))}${vyb('v-t','Tréninků týdně',o.tydne,[1,2,3,4,5,6,7].map(x=>[x,x]))}</div><p class="uvl" id="v-rl">Rozdělení tréninku</p><div class="uvr" role="group" aria-labelledby="v-rl">${h.deleni().map(([k,n,p,on])=>`<button data-vr="${k}" aria-pressed="${on}"><b>${esc(n)}</b><small>${esc(p)}</small></button>`).join('')}</div>`},
   uloz:()=>{putAll([['telo-profil','cil',v('#v-c')||null],['telo-profil','tydne',+v('#v-t')||null]]);const b=d().querySelector('[data-vr][aria-pressed=true]');if(b)h.rozdel(b.dataset.vr)}},
-konec:{n:()=>h.jmeno()?`Hotovo, ${esc(h.jmeno())}!`:'Hotovo!',t:'Teď se podívej, jak se s aplikací cvičí, a vyber si první cviky.',
-  o:()=>`<div class="ufi g0"><svg viewBox="0 0 120 120" aria-hidden="true">${FIG.draw('bench',.5)}</svg></div>${!h.kam().on()?'':h.kam().pozvan()?`<section class="fbox uvc"><b>Pozval tě kamarád</b><p>Spojte se a po prvním tréninku dostanete oba XP.</p><button class="tsave" data-vi>Přidat kamaráda</button></section>`:'<button class="bare" data-vi>Mám kód od kamaráda</button>'}`}};
+konec:{n:()=>h.jmeno()?`Hotovo, ${esc(h.jmeno())}!`:'Hotovo!',t:'Teď si vyber první cviky.',
+  o:()=>`<div class="ufi g0">${FIG.svg('bench',.5)}</div>${!h.kam().on()?'':h.kam().pozvan()?`<section class="fbox uvc"><b>Pozval tě kamarád</b><p>Spojte se a po prvním tréninku dostanete oba XP.</p><button class="tsave" data-vi>Přidat kamaráda</button></section>`:'<button class="bare" data-vi>Mám kód od kamaráda</button>'}`}};
 function kresli(){
   const k=K[i],x=KROKY[k],posl=k==='konec';if(!znovu)store.set('uvod',i+1);
   d().innerHTML=`<form class="uin" novalidate><div class="upr" role="img" aria-label="Krok ${i+1} z ${K.length}">${K.map((_,j)=>`<i class="${j<=i?'on':''}"><b></b></i>`).join('')}</div>
     <div class="row uho">${i?'<button type="button" class="bare" data-vz>‹ Zpět</button>':''}<span class="x"></span>${posl?'':'<button type="button" class="bare" data-vx>Přeskočit vše</button>'}</div>
     <div class="uvt"><h2 id="uv-t" tabindex="-1">${typeof x.n==='function'?x.n():x.n}</h2><p>${x.t}</p></div><div class="uvo">${x.o()}<p id="v-e" class="er" role="alert"></p></div>
-    <div class="uvd">${posl?`<button type="button" class="go tsave" data-vu>▶ Ukázat, jak to funguje</button><button type="button" class="tsave" data-vk>${h.prazdno()?'Rovnou vybrat cviky':'Jít do aplikace'}</button>`:`<button class="${x.dal&&!h.ucet().me()?'':'go '}tsave">${x.dal?.()||'Pokračovat'}</button>${x.uloz?'<button type="button" class="bare" data-vp>Přeskočit</button>':''}`}</div></form>`;
+    <div class="uvd">${posl?`<button type="button" class="go tsave" data-vk>${h.prazdno()?'Vybrat první cviky':'Jít do aplikace'}</button><button type="button" class="tsave" data-vu>▶ Pustit video, jak to funguje</button>`:`<button class="${x.dal&&!h.ucet().me()?'':'go '}tsave">${x.dal?.()||'Pokračovat'}</button>${x.uloz?'<button type="button" class="bare" data-vp>Přeskočit</button>':''}`}</div></form>`;
   for(const b of d().querySelectorAll('.uvo button'))b.type='button';d().scrollTop=0;$('#uv-t').focus({preventScroll:true})}
 const dalsi=()=>{i=Math.min(K.length-1,i+1);kresli()};
 // Po přihlášení k účtu, kde už údaje jsou, se na ně znovu neptá
@@ -61,6 +61,8 @@ $('#jdlg').addEventListener('close',()=>{if(d().open&&K[i]==='kdo')kresli()});
 function poprve(){
   if(d().open||document.querySelector('dialog[open]'))return;const od=store.get('uvod',0),s=h.stav();if(s==='cekej')return;
   if(od&&h.prazdno())return spust(od-1);if(od)store.set('uvod',0);
-  if(store.get('ukazka',0))return;if(s==='ne')return void store.set('ukazka',1);spust()}
+  if(store.get('ukazka',0))return;if(s==='ne')return void store.set('ukazka',1);
+  // Nejdřív jednou video, potom nastavení. Značka hned, ať se po zavření aplikace uprostřed videa nepustí znovu a pokračuje se úvodem.
+  store.set('ukazka',1);store.set('uvod',1);h.ukazka(()=>spust(),true)}
 return{poprve,spust:()=>spust(0,true)};
 };
