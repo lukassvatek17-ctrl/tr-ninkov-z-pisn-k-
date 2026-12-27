@@ -45,8 +45,8 @@ function html(ss){
   o+=KARTA('vy:max',mx,mxs);
   const often=h.exs().map(ex=>({ex,n:h.entries(ex).filter(e=>e.d).length})).filter(x=>x.n>1).sort((a,b)=>b.n-a.n).slice(0,5);
   if(often.length>1)o+=KARTA('vy:casto',`<h2>Nejčastější cviky</h2><ul>${often.map(x=>`<li><button class="ex" data-go="cvik-${esc(x.ex.id)}"><span class="mini ${gc(x.ex.group)}">${pic(x.ex,.8)}</span><span class="x"><b>${esc(x.ex.name)}</b></span><b class="num">${x.n}×</b></button></li>`).join('')}</ul>`,often[0].ex.name);
-  const l4=list.slice(-4),G=GROUPS.filter(g=>l4.some(x=>x.by[g])),m4=Math.max(1,...l4.flatMap(x=>Object.values(x.by)));
-  if(l4.filter(x=>x.t).length>1)o+=KARTA('vy:partie',`<details><summary>Série na partii po týdnech</summary><div class="tw heat"><table><thead><tr><th>Týden od</th>${l4.map(x=>`<th>${dm(x.d)}</th>`).join('')}</tr></thead><tbody>${G.map(g=>`<tr><th>${g}</th>${l4.map(x=>{const v=x.by[g]||0;return`<td class="num" style="--p:${Math.round(v/m4*45)}%">${v||'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></details>`);
+  const l4=list.slice(-4),G=GROUPS.filter(g=>!h.skr(g)&&l4.some(x=>x.by[g])),m4=Math.max(1,...l4.flatMap(x=>Object.values(x.by)));
+  if(l4.filter(x=>x.t).length>1)o+=KARTA('vy:partie',`<details><summary>Série na partii po týdnech</summary><div class="tw heat"><table><thead><tr><th>Týden od</th>${l4.map(x=>`<th>${dm(x.d)}</th>`).join('')}</tr></thead><tbody>${G.map(g=>`<tr data-partie="${g}"><th>${g}</th>${l4.map(x=>{const v=x.by[g]||0;return`<td class="num" style="--p:${Math.round(v/m4*45)}%">${v||'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></details>`);
   return{o,wire:()=>run.forEach(x=>x())};
 }
 return{html,pick:id=>{pick=id;store.set('maximum',id)}};

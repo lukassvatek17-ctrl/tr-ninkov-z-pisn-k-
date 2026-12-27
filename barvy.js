@@ -94,6 +94,6 @@ function click(b){const s=b.dataset;
   return false}
 // Smaže všechny vlastní barvy a vrátí funkci, která je obnoví
 function vse(){const o=ulozene();zmen(Object.fromEntries(Object.keys(o).map(k=>[k,null])));return()=>zmen(o)}
-return{apply,html,click,okno,vse};
+return{apply,html,click,okno,vse,vlastni:k=>!!ulozene()[k],puvodni:k=>{zmen({[k]:null},`${JMENA[k]}: původní barva`);h.redraw()}};
 },{rezim});
 })();
