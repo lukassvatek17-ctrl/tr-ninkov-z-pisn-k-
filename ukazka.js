@@ -1,37 +1,30 @@
-/* Krátká animovaná ukázka, co aplikace umí. Nabídne ji úvod pro nové uživatele (uvod.js),
-   potom je k přehrání v Nastavení > Průvodce aplikací. Data v obrázcích jsou vymyšlená. */
+/* Video, co aplikace umí (video/ukazka-1.mp4, minuta). Nováčkům se jednou pustí samo při prvním otevření (uvod.js), potom je v Nastavení > Průvodce aplikací.
+   Čísla ve videu jsou vymyšlená. Do telefonu se neukládá, stahuje se jen při přehrání. Nové video ulož pod novým názvem, ať prohlížeč nepustí staré. */
 const UKAZKA=h=>{
-const{$}=h,{T,z,hl,btn,ob,tx,seg,cv,dva,rad,mob}=h.obr,DOBA=4400;
-// a(zpoždění, prvek): prvek přiletí až za chvíli
-const a=(d,x)=>`<span class="ua" style="--d:${d}s">${x}</span>`,po=(d,x)=>`<span class="uk" style="--d:${d}s">${x}</span>`;
-const S=[
-  ['Vítej!','Tohle je tvůj tréninkový zápisník. Za půl minuty víš, co umí.',()=>`<div class="ufi g0"><svg viewBox="0 0 120 120" id="uk-f" aria-hidden="true"></svg></div>`],
-  ['Vyber si cviky','V knihovně jich je přes 300. Klepni na + a je tvůj.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],2),dva(a(.3,cv('bench','Bench',2,z('mk-p','+')+po(1.9,z('mk-p ok','✓')))),a(.5,cv('squat','Dřep',5,z('mk-p','+')+po(2.4,z('mk-p ok','✓'))))),dva(a(.7,cv('curl','Biceps',4,z('mk-p','+'))),a(.9,cv('pulldown','Kladka',0,z('mk-p','+')+po(2.9,z('mk-p ok','✓')))))])],
-  ['Slož si trénink','V posilovně ho pak jen odškrtáváš.',()=>mob(0,[z('mk-k','<small>Dnes je na řadě</small>','<b>Push A</b>'),...['Bench','Tlaky','Triceps'].map((n,i)=>a(.4+i*.25,`<span class="mk-r"><b>${n}</b><span class="mk-uc">${po(1.5+i*.6,'✓')}</span></span>`))])],
-  ['Zapiš váhu','Hned uvidíš, jestli jsi lepší než minule.',()=>mob(0,[hl('Bench'),tx('Váha (kg)'),z('mk-w','<span>−</span>',`<b class="usw"><s>60</s><em>62,5</em></b>`,T('<span>+</span>')),a(2.1,z('mk-l','▲ Lepší než minule')),a(2.5,btn('Uložit cvik'))])],
-  ['Hlídej si pokrok','Rekordy, váhu i spánek máš na jednom místě.',()=>mob(2,[a(.3,z('mk-c g2 mk-pr',FIG.svg('bench',.8),'<b>Bench press</b>','<strong>92,5 kg</strong>','<small>🏆 nové PR</small>')),z('mk-sp ugr',...[60,78,52,84,72].map((v,i)=>`<i class="${v>=70?'ok':''}" style="height:${v*.6}px;--d:${1.3+i*.18}s"></i>`),'<em></em>')])],
-  ['Soutěž s kamarády','Kdo zvedne víc? Pošli jim odkaz a uvidíte.',()=>mob(4,[hl('Bench press'),z('mk-st ust','<span style="height:54px;--d:.8s"><b>2.</b>Honza</span>','<span style="height:80px;--d:1.3s"><b>1.</b>Petra</span>','<span style="height:44px;--d:.4s"><b>3.</b>Karel</span>'),a(2.2,rad('🔥 Série','12 dní','ok'))])],
-  ['Je celá tvoje','Barvy, písmo i záložky si nastavíš podle sebe. Návod na všechno najdeš v Nastavení, Průvodce aplikací.',()=>`<div class="uba">${mob(5,[hl('Uživatelské rozhraní'),seg(['Malé','Běžné','Větší'],1),z('mk-q','<span class="k0">Push</span>','<span class="k1">Pull</span>','<span class="k2">Legs</span>'),ob('🎨 Barvy')])}</div>`]];
-let i=0,t0=0,zb=DOBA,cas=null,stoj=false,raf=0;
-const klid=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,d=()=>$('#ukdlg');
-function kresli(){
-  const[n,t,o]=S[i],posl=i===S.length-1;
-  d().querySelector('.uin').innerHTML=`<div class="upr" aria-hidden="true">${S.map((_,j)=>`<i class="${j<i?'on':j===i?'ted':''}"><b></b></i>`).join('')}</div>
-    <div class="row uho">${posl?'':`<button class="bare" data-us aria-label="${stoj?'Přehrávat dál':'Zastavit'}">${stoj?'▶':'❚❚'}</button>`}<span class="x"></span>${posl?'':'<button class="bare" data-ux>Přeskočit</button>'}</div>
-    <div class="uob" data-ud>${o()}</div><div class="ute" aria-live="polite"><h2 id="uk-t" tabindex="-1">${n}</h2><p>${t}</p></div>
-    <div class="row uta"><button class="x" data-uz ${i?'':'disabled'}>Zpět</button><button class="x go" ${posl?'data-ux':'data-ud'}>${posl?'Jdeme na to':'Další'}</button></div>`;
-  d().classList.toggle('stoj',stoj);cancelAnimationFrame(raf);
-  const f=$('#uk-f');if(f){const z0=performance.now(),snim=n=>{if(!f.isConnected)return;if(!stoj){const p=((n-z0)%2600)/2600,q=p<.5?p*2:2-p*2;f.innerHTML=FIG.draw('pulldown',q*q*(3-2*q))}if(!klid())raf=requestAnimationFrame(snim)};snim(z0)}
-  zb=DOBA;bez()}
-// Poslední obrázek sám nezmizí a kdo má v telefonu vypnuté animace, přepíná si sám
-function bez(){clearTimeout(cas);if(stoj||klid()||i===S.length-1)return;t0=performance.now();cas=setTimeout(()=>jdi(1),zb)}
-function jdi(o){const n=Math.max(0,Math.min(S.length-1,i+o));if(n===i)return;i=n;kresli()}
-function pauza(p){if(p===stoj)return;stoj=p;if(p){clearTimeout(cas);zb=Math.max(300,zb-(performance.now()-t0))}else bez();
-  d().classList.toggle('stoj',p);const b=d().querySelector('[data-us]');if(b){b.textContent=p?'▶':'❚❚';b.setAttribute('aria-label',p?'Přehrávat dál':'Zastavit')}}
-function hraj(po){const g=d();i=0;stoj=false;g.innerHTML='<div class="uin"></div>';kresli();
-  g.onclick=e=>{const b=e.target.closest('[data-ux],[data-uz],[data-us],[data-ud]');if(!b)return;const s=b.dataset;if('ux'in s)g.close();else if('uz'in s)jdi(-1);else if('us'in s)pauza(!stoj);else jdi(1)};
-  const skryt=()=>{if(document.hidden)pauza(true)};document.addEventListener('visibilitychange',skryt);
-  g.onclose=()=>{g.onclose=null;clearTimeout(cas);cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',skryt);g.replaceChildren();po?.()};
-  g.showModal();$('#uk-t').focus({preventScroll:true})}
-return{hraj,pocet:S.length};
+const{$}=h,VIDEO='video/ukazka-1.mp4',CEKEJ=8000;
+const d=()=>$('#ukdlg');
+// Samo se nepustí bez internetu, při šetření dat a tomu, kdo má v telefonu vypnuté animace
+const samo=()=>navigator.onLine!==false&&!navigator.connection?.saveData&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+// po: co potom, i když se video přeskočí nebo nenačte. prvni: pouští se samo při prvním otevření, tedy bez zvuku, a při potížích tiše skončí.
+function hraj(po,prvni=false){
+  if(prvni&&!samo())return po?.();
+  const g=d();let cas=null,chyba=false;
+  g.innerHTML=`<div class="ukv"><video playsinline preload="auto" disablepictureinpicture aria-label="Video, co aplikace umí"></video><div class="ukh"><button data-uv></button><button data-ux>${prvni?'Přeskočit':'Zavřít'}</button></div><p class="ukz" role="status">Načítám video…</p><div class="uke" hidden><p>Video se nenačetlo. Jsi připojený k internetu?</p><button class="go tsave" data-ur>Zkusit znovu</button></div><div class="ukp" aria-hidden="true"><i></i></div></div>`;
+  const v=g.querySelector('video'),zv=g.querySelector('[data-uv]'),z=g.querySelector('.ukz'),e=g.querySelector('.uke'),li=g.querySelector('.ukp i');
+  const zvuk=()=>{zv.textContent=v.muted?'🔇 Zapnout zvuk':'🔊 Vypnout zvuk'};
+  const zavri=()=>{if(g.open)g.close()};
+  const spatne=()=>{if(chyba||!g.open)return;clearTimeout(cas);if(prvni)return zavri();chyba=true;v.pause();z.hidden=true;e.hidden=false};
+  // Čeká se jen na začátek a na zaseknutí, ne když si člověk video sám zastavil
+  const hlidej=()=>{clearTimeout(cas);if(!chyba){z.hidden=false;cas=setTimeout(spatne,CEKEJ)}},jede=()=>{clearTimeout(cas);z.hidden=true};
+  // Se zvukem prohlížeč pustí video jen po klepnutí. Když to odmítne, zkusí se bez něj a nakonec se čeká na klepnutí.
+  const pust=()=>v.play().catch(x=>{if(!g.open||x?.name!=='NotAllowedError')return;if(!v.muted){v.muted=true;return pust()}jede();z.textContent='▶ Klepni a video se pustí';z.hidden=false});
+  const start=()=>{chyba=false;e.hidden=true;z.textContent='Načítám video…';v.src=VIDEO;hlidej();pust()};
+  v.onplaying=jede;v.onwaiting=hlidej;v.onerror=spatne;v.onvolumechange=zvuk;v.onended=zavri;
+  v.ontimeupdate=()=>{li.style.transform=`scaleX(${v.duration?v.currentTime/v.duration:0})`};
+  g.onclick=x=>{const b=x.target.closest('button'),s=b?.dataset;if(!b){if(chyba)return;if(v.paused)pust();else v.pause();return}
+    if('ux'in s)zavri();else if('uv'in s){v.muted=!v.muted;if(v.paused)pust()}else if('ur'in s)start()};
+  const skryt=()=>{if(document.hidden)v.pause();else if(!chyba)pust()};document.addEventListener('visibilitychange',skryt);
+  g.onclose=()=>{g.onclose=null;clearTimeout(cas);document.removeEventListener('visibilitychange',skryt);v.onerror=null;v.pause();v.removeAttribute('src');v.load();g.replaceChildren();po?.()};
+  v.muted=prvni;zvuk();g.showModal();g.querySelector('[data-ux]').focus({preventScroll:true});start()}
+return{hraj};
 };

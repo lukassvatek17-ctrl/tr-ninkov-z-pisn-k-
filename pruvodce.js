@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['27. 12. 2026',['Kdo otevře odkaz na aplikaci uvnitř Instagramu nebo jiné aplikace, uvidí postup, jak ji otevřít v prohlížeči a nainstalovat.',
+  ['27. 12. 2026',['Nahoře v průvodci je nové video, co aplikace umí: zápis tréninku, grafy, rekordy, váha i InBody. Pustíš ho kdykoliv, zvuk jde vypnout. Do telefonu se neukládá, potřebuje internet. Nováčkům se pustí samo při prvním otevření, nahradilo dřívější animovanou ukázku.',
+    'Kdo otevře odkaz na aplikaci uvnitř Instagramu nebo jiné aplikace, uvidí postup, jak ji otevřít v prohlížeči a nainstalovat.',
     'V Souhrnu je každý trénink, i když je v něm jen protažení, cvičení doma nebo něco mimo tvoje rozdělení.',
     'Nahrané listy InBody jdou ukládat i na účet. Zapneš to v InBody, Nahrané skeny. Bez zapnutí zůstanou jen v telefonu.',
     'Účet: když přihlášení vyprší, uvidíš v Nastavení, kdy se to stalo a proč. A když by z telefonu zmizely všechny cviky, vrátí se samy z účtu.',
@@ -146,7 +147,6 @@ const NOVE=[
     'V Nastavení, Zobrazení jde vypnout jen Kamarádi, nebo jen Úspěchy.',
     'V Uživatelském rozhraní má vlastní barvu každá záložka dole a taky karta Dnes je na řadě.',
     'V Knihovně najdeš přes 500 cviků.',
-    'Nahoře v průvodci je krátká animovaná ukázka, co aplikace umí. Nováčkům se ukáže sama při prvním otevření.',
     'V Knihovně cvik odebereš klepnutím na ✓ Máš. Zápisy zůstanou a přes + se vrátí.',
     'Když ke kartě v Knihovně patří víc tvých cviků, ukáže štítek jejich počet, třeba ✓ Máš 3, a klepnutím se odeberou všechny naráz. Skryté cviky mají tlačítko Vrátit.',
     'Tvoje vlastní cviky najdeš i v Knihovně, v části Moje vlastní.',
@@ -389,7 +389,7 @@ function list(){
   const w=plain(q).split(/\s+/).filter(Boolean),l=L.map((x,i)=>[x,i]).filter(([x])=>w.every(y=>plain(x[1]+' '+x[3].map(k=>holy(k[0])).join(' ')+' '+x[4].join(' ')).includes(y)));
   return l.map(([x,k])=>navod(x,k,w.length>0&&l.length<4||open.has(k))).join('')||'<p class="dim">Nic takového tu není. Zkus jiné slovo.</p>'}
 const html=()=>`<h2 class="gti">Průvodce aplikací</h2><p class="dim tsub">Co chceš udělat? Klepni a obrázky ti ukážou kam.</p>
-  <button class="uhr" data-ukaz><i aria-hidden="true">▶</i><span class="x"><b>Přehrát krátkou ukázku</b><small>co aplikace umí, půl minuty</small></span></button>
+  <button class="uhr" data-ukaz><i aria-hidden="true">▶</i><span class="x"><b>Pustit video</b><small>co aplikace umí, minuta, stáhne asi 3 MB</small></span></button>
   <button class="tsave" data-uvod style="margin:0 0 12px">Spustit úvodní nastavení znovu</button>
   <input id="pv-q" type="search" placeholder="Hledat, třeba spánek" aria-label="Hledat v průvodci" autocomplete="off" value="${esc(q)}"><div id="pv-l">${list()}</div>
   <details class="fbox prv" id="pv-n" ${vic?'open':''}><summary><span aria-hidden="true">✨</span><b>Co je nového</b></summary>${NOVE.map(([d,l])=>`<h3>${d}</h3><ul class="tips">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`;
@@ -398,5 +398,5 @@ document.addEventListener('toggle',e=>{if(e.target.id==='pv-n')vic=e.target.open
 // Otevře jedno téma z informace po podržení
 let jdi='';const otevri=t=>{q='';vic=false;open.clear();const i=L.findIndex(x=>x[1]===t);jdi=i<0?'':String(i);if(i>=0)open.add(i)};
 const dojed=()=>{const x=jdi&&$(`[data-pv="${jdi}"]`);if(x)scrollTo(0,x.getBoundingClientRect().top+scrollY-70)};
-return{otevri,dojed,temata:()=>L.map(x=>x[1]),obr:{T,z,hl,btn,ob,tx,seg,cv,dva,rad,mob},html,reset:()=>{q='';vic=false;open.clear()}};
+return{otevri,dojed,temata:()=>L.map(x=>x[1]),html,reset:()=>{q='';vic=false;open.clear()}};
 };
