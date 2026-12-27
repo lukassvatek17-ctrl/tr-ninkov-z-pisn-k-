@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'V týdnu nahoře má naplánovaný den obrys v barvě tréninku. Po zapsání se vyplní.',
     'Série podle zápisů v Úspěších mají počet přímo v plameni a čtverečky za posledních 7 dní, u tréninku 7 týdnů. Když dnešek ještě chybí, je plamen šedý a čtvereček čárkovaný.',
     'Moje cviky a Knihovna jsou přehlednější: nahoře hledání, tlačítko filtru a nízký řádek partií, pod ním hned cviky. Filtry jsou pohromadě v jednom okně a co máš zapnuté, vidíš jako štítek s křížkem.',
     'Nový filtr Vybavení: velká činka, jednoručky, kladka, stroj, vlastní váha a další. Push, Pull, Legs jde vybrat i v Knihovně.',
