@@ -82,7 +82,7 @@ cat('Zvednuté kilogramy','plate',[
   ['bench',v=>`Dej ${f(v)} kg na benchi s velkou činkou`,[[100,'Stovka na benchi']]],
   ['kg',v=>`Zvedni dohromady ${pl(v,'tunu','tuny','tun')}`,[[10,'Dodávka'],[50,'Kamion'],[100,'Velryba'],[250,'Lokomotivy'],[500,'Letadlo'],[1000,'Tisíc tun']]]]),
 cat('Partie','body',[
-  ...GROUPS.map(g=>['g_'+g,v=>`${g}: ${pl(v,'trénink','tréninky','tréninků')}`,[[10,g],[50,g+' 50×']]]),
+  ...[...GROUPS,'Protažení'].map(g=>['g_'+g,v=>`${g}: ${pl(v,'trénink','tréninky','tréninků')}`,[[10,g],[50,g+' 50×']]]),
   ['vse',()=>'Procvič všechny partie v jednom týdnu',[[1,'Od hlavy k patě']]],
   ['cviky',v=>`Zapiš ${pl(v,'různý cvik','různé cviky','různých cviků')}`,[[10,'Zvědavý'],[25,'Pestrý jídelníček'],[50,'Encyklopedie']]]]),
 cat('Váha a InBody','scale',[

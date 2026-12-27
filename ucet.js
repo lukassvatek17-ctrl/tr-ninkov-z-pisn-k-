@@ -1,6 +1,7 @@
 /* Účet: dobrovolné ukládání všech zápisů mimo telefon. Bez účtu aplikace funguje dál a nic neposílá.
    Každý cvik a každá část Váhy je jeden dokument ucty/<uid>/d/<kolekce>-<id>, pole j = celý obsah jako text ('null' = smazáno), t = čas uložení.
    Telefon si pamatuje, co na účtu bylo naposledy (databáze zapisnik-ucet), a podle toho pozná, kdo co změnil. Sloučí se po jednotlivých dnech.
+   Soubory InBody jdou na účet jen se zapnutým telo/soubory: soubor-<datum> je popis (null obsah = smazáno), souborx-<datum>-<čas>-<číslo> kousky souboru.
    Heslo se nikam neukládá, v telefonu zůstává jen přihlášení od služby. Do zálohy nepatří. */
 const UCET=h=>{
 const{$,esc,store,toast,pl,flush}=h,{DB,DOCS,Chyba,call,auth,renew}=SLUZBA,COLS=['cviky','telo'];
@@ -35,13 +36,17 @@ async function token(){
   if(me()?.uid!==u.uid)throw new Chyba('odhlaseno');store.set('ucet',{...u,r:r.refresh_token});return keep(r).t;
 }
 const root=uid=>`${DOCS}/ucty/${uid}`;
-// Dokumenty změněné od času `from`, po stránkách
+// Obsah dokumentů podle jmen
+const docs=async(t,names)=>names.length?(await call(`${DB}${DOCS}:batchGet`,{documents:names},t,'POST',60000)).filter(x=>x.found).map(x=>x.found):[];
+const SOUB=/\/souborx?-[^/]*$/;let sbNove=false;
+// Dokumenty změněné od času `from`, po stránkách. Napřed jen jména, ať se s nimi nestahují kousky souborů.
 async function pull(uid,t,from,max=0){
   const out=[];let at='',cur=null;
   for(;;){
-    const l=await call(`${DB}${root(uid)}:runQuery`,{structuredQuery:{from:[{collectionId:'d'}],...(from?{where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:from}}}}:{}),orderBy:[{field:{fieldPath:'t'},direction:'ASCENDING'},{field:{fieldPath:'__name__'},direction:'ASCENDING'}],...(cur?{startAt:{values:cur,before:false}}:{}),limit:max||100}},t,'POST',60000);
+    const l=await call(`${DB}${root(uid)}:runQuery`,{structuredQuery:{select:{fields:[{fieldPath:'t'}]},from:[{collectionId:'d'}],...(from?{where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:from}}}}:{}),orderBy:[{field:{fieldPath:'t'},direction:'ASCENDING'},{field:{fieldPath:'__name__'},direction:'ASCENDING'}],...(cur?{startAt:{values:cur,before:false}}:{}),limit:max||100}},t,'POST',60000);
     at||=l.find(x=>x.readTime)?.readTime||'';const d=l.filter(x=>x.document).map(x=>x.document);
-    for(const x of d){const id=x.name.split('/').pop(),m=/^(cviky|telo)-([\w-]{1,64})$/.exec(id);if(!m)continue;let v;try{v=JSON.parse(x.fields.j.stringValue)}catch{continue}if(v===null||isO(v)&&(v.log==null||isO(v.log)))out.push({k:id,c:m[1],id:m[2],v,u:x.updateTime})}
+    if(d.some(x=>SOUB.test(x.name)))sbNove=true;
+    for(const x of await docs(t,d.map(x=>x.name).filter(n=>!SOUB.test(n)))){const id=x.name.split('/').pop(),m=/^(cviky|telo)-([\w-]{1,64})$/.exec(id);if(!m)continue;let v;try{v=JSON.parse(x.fields.j.stringValue)}catch{continue}if(v===null||isO(v)&&(v.log==null||isO(v.log)))out.push({k:id,c:m[1],id:m[2],v,u:x.updateTime})}
     if(max||d.length<100)return{at,l:out};const z=d.at(-1);cur=[{timestampValue:z.fields.t.timestampValue},{referenceValue:z.name}];
   }
 }
@@ -70,12 +75,53 @@ async function round(uid,all){
     await saveBase(uid,p.at||at,part.map(([k,v],i)=>[k,{v,u:r.writeResults[i].updateTime||r.commitTime}]));
   }
 }
+/* ---------- soubory InBody ---------- */
+const KUS=6e5,SBMAX=12e6,sbOn=()=>h.raw('soubory').ano===true;
+const zapis=(uid,k,v)=>({update:{name:`${root(uid)}/d/${k}`,fields:{j:{stringValue:v}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]});
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+const jmena=async(uid,t,p)=>{const out=[];let od=`${root(uid)}/d/${p}-`;for(;;){const op=(o,v)=>({fieldFilter:{field:{fieldPath:'__name__'},op:o,value:{referenceValue:v}}}),l=(await call(`${DB}${root(uid)}:runQuery`,{structuredQuery:{select:{fields:[{fieldPath:'__name__'}]},from:[{collectionId:'d'}],where:{compositeFilter:{op:'AND',filters:[op(out.length?'GREATER_THAN':'GREATER_THAN_OR_EQUAL',od),op('LESS_THAN',`${root(uid)}/d/${p}.`)]}},orderBy:[{field:{fieldPath:'__name__'},direction:'ASCENDING'}],limit:300}},t,'POST',60000)).filter(x=>x.document).map(x=>x.document.name);out.push(...l);if(l.length<300)return out;od=l.at(-1)}};
+const pryc=async(t,l)=>{for(let i=0;i<l.length;i+=200)await commit(t,l.slice(i,i+200).map(n=>({delete:n})))};
+// Platí novější: přidání i smazání má čas. Co v telefonu jen chybí a není ve smazaných, se stáhne.
+async function soubory(uid){
+  await SKENY.nacti();const t=await token();
+  if(!sbOn()){if(store.get('sb-pryc',0)){await pryc(t,[...await jmena(uid,t,'soubor'),...await jmena(uid,t,'souborx')]);store.set('sb-pryc',0)}store.set('sb-na',[]);return}
+  const uc=new Map();for(const x of await docs(t,await jmena(uid,t,'soubor')))try{const v=JSON.parse(x.fields.j.stringValue);if(isO(v))uc.set(x.name.split('/').pop().slice(7),v)}catch{}
+  const tel=new Map(SKENY.vsechny()),sm=SKENY.smazane();let kusy=null,zmena=false;const na=[];
+  const stare=async(d,nech)=>{kusy??=await jmena(uid,t,'souborx');const z=`/souborx-${d}-`;await pryc(t,kusy.filter(n=>n.includes(z)&&!(nech&&n.includes(z+nech+'-'))))};
+  for(const d of new Set([...uc.keys(),...tel.keys(),...Object.keys(sm)])){
+    if(me()?.uid!==uid||!sbOn())return;const l=tel.get(d),u=uc.get(d),uk=u?u.k||0:-1;
+    if(l&&(l.k||0)>uk){
+      if(l.s>SBMAX)continue;const f=await SKENY.vem(d);if(!f)continue;const k=l.k||0,c=Math.ceil(f.size/KUS);
+      for(let i=0;i<c;i++)await commit(await token(),[zapis(uid,`souborx-${d}-${k}-${i}`,await b64(f.slice(i*KUS,(i+1)*KUS)))]);
+      if((SKENY.meta(d)?.k||0)!==k||!SKENY.meta(d)||!sbOn())continue;
+      await commit(t,[zapis(uid,'soubor-'+d,JSON.stringify({n:l.n,t:l.t,s:l.s,k,c}))]);if(u&&!u.x)await stare(d,k);na.push(d);
+    }else if(!l&&sm[d]>uk){if(u&&!u.x){await commit(t,[zapis(uid,'soubor-'+d,JSON.stringify({x:1,k:sm[d]}))]);await stare(d)}}
+    else if(u?.x){if(l){await SKENY.smaz(d,true);zmena=true}}
+    else if(u&&(!l||(l.k||0)<uk)){
+      const b=[];for(let i=0;i<u.c;i++){const[x]=await docs(await token(),[`${root(uid)}/d/souborx-${d}-${u.k||0}-${i}`]);if(!x)break;b.push(Uint8Array.from(atob(x.fields.j.stringValue),q=>q.charCodeAt(0)))}
+      const f=new File(b,u.n,{type:u.t});if(f.size!==u.s)continue;
+      const te=SKENY.meta(d);if((te?.k||0)!==(l?.k||0)||!!te!==!!l||SKENY.smazane()[d]>uk)continue;
+      await SKENY.dej(d,f,u.k||0);zmena=true;na.push(d);
+    }else if(l&&u)na.push(d);
+  }
+  store.set('sb-na',na);if(zmena)h.soubory();
+}
+let sbG=0,sbErr='';
+// Po uložení zápisů, a jen když je co dělat. Chyba u souborů nesmí zastavit ukládání zápisů.
+async function sbKolo(uid){
+  const ma=sbOn(),p=store.get('sb-pryc',0);if(!ma&&!p){sbNove=false;return}
+  if(!p&&!sbNove&&!store.get('sb-ceka',0)&&store.get('sb-ok',0)&&store.get('sb-uid','')===uid)return;
+  const g=sbG;try{await soubory(uid);sbNove=false;sbErr='';store.set('sb-uid',uid);store.set('sb-ok',Date.now());if(g===sbG)store.set('sb-ceka',0)}catch(e){sbErr=e.k||'telefon';store.set('sb-ceka',1)}
+  h.soubory();
+}
+SKENY.priZmene(()=>{if(!me())return;sbG++;store.set('sb-ceka',1);if(sbOn())later()});
+const sbZapni=on=>{sbG++;store.set('sb-pryc',on?0:1);store.set('sb-ceka',1);h.uloz('ano',on?true:null);later()};
 const lock=fn=>navigator.locks?navigator.locks.request('zapisnik-ucet',fn):fn();
 let running=null,err='',tm,gen=0;
 function sync(){
   const u=me();if(!u||u.x)return Promise.resolve();
   return running??=(async()=>{const g=gen;draw();try{
-    await lock(async()=>{for(let i=0;;i++)try{if(me()?.uid!==u.uid)return;return await round(u.uid,i>1)}catch(e){if(i>3||e.k!=='zmena'&&e.k!=='neni')throw e}});
+    await lock(async()=>{for(let i=0;;i++)try{if(me()?.uid!==u.uid)return;await round(u.uid,i>1);return await sbKolo(u.uid)}catch(e){if(i>3||e.k!=='zmena'&&e.k!=='neni')throw e}});
     if(me()?.uid===u.uid){err='';store.set('ucet-ok',Date.now());if(g===gen)store.set('ucet-ceka',0)}
   }catch(e){err=e.k||'telefon';if(err==='znovu'&&me()?.uid===u.uid)store.set('ucet',{...me(),x:/TOKEN_EXPIRED/.test(e.m)?'heslo':/USER_/.test(e.m)?'ucet':1,xk:Date.now()});if(err==='odhlaseno')err=''}finally{running=null;draw()}})();
 }
@@ -89,13 +135,13 @@ setInterval(()=>{if(!document.hidden&&store.get('ucet-ceka',0)&&navigator.onLine
 const MSG={sit:'Nejde to bez internetu. Zkus to, až budeš připojený.',plno:'Služba má dnes plno, zkus to později.',nesmi:'Účty zatím ve službě nejsou zapnuté. Zápisy zůstaly v telefonu.',znovu:'Přihlášení vypršelo. Přihlas se znovu.',telefon:'V telefonu se to nepovedlo uložit. Zkontroluj volné místo.',jina:'Něco se nepovedlo. Zkus to znovu.'};
 const WHY={heslo:', nejspíš po změně hesla',ucet:', protože účet už ve službě není nebo je vypnutý'};
 const say=e=>{const m=e?.m||'';return/EMAIL_EXISTS/.test(m)?'S tímhle e-mailem už účet je. Klepni na Mám účet.':/INVALID_EMAIL|MISSING_EMAIL/.test(m)?'Zkontroluj e-mail.':/WEAK_PASSWORD|PASSWORD_DOES_NOT/.test(m)?'Heslo je moc jednoduché, zvol delší.':/TOO_MANY/.test(m)?'Moc pokusů za sebou. Zkus to za chvíli.':e?.k==='profil'?'E-mail nebo heslo nesedí.':MSG[e?.k]||MSG.jina};
-const login=(r,mail)=>{keep(r);err='';store.set('ucet-ok',0);store.set('ucet-ceka',1);store.set('ucet',{uid:r.localId,mail,r:r.refreshToken})};
+const login=(r,mail)=>{keep(r);err='';store.set('ucet-ok',0);store.set('ucet-ceka',1);store.set('sb-ok',0);store.set('sb-pryc',0);store.set('sb-na',[]);store.set('ucet',{uid:r.localId,mail,r:r.refreshToken})};
 let mode='',hold=null,busy=false,typed='';
 const dl=$('#acdlg');
 const pass=(l,a)=>`<label class="f">${l}<input id="u-h" type="password" autocomplete="${a}" maxlength="200"></label><label class="check"><input type="checkbox" id="u-s"><span>Ukázat heslo</span></label>`;
 const mail=()=>`<label class="f">E-mail<input id="u-m" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" value="${esc(typed||me()?.mail||'')}"></label>`;
 const foot='<p id="u-e" class="er" role="alert"></p>',shut='<button type="button" class="bare" data-u="zavri">Zavřít</button>';
-const what=`<details><summary>Co se ukládá a kdo to uvidí</summary><ul class="tips"><li>Všechno, co si zapíšeš: cviky, tréninky, váha, jídlo, spánek, InBody, údaje v profilu i profilovka.</li><li>Ukládá se to do služby Firebase od Googlu. Ostatní uživatelé se k tomu nedostanou.</li><li>Správce aplikace má ke službě přístup, takže by uložené zápisy mohl vidět. Heslo nevidí.</li><li>Účet jde kdykoliv smazat i se vším, co je na něm.</li></ul></details>`;
+const what=`<details><summary>Co se ukládá a kdo to uvidí</summary><ul class="tips"><li>Všechno, co si zapíšeš: cviky, tréninky, váha, jídlo, spánek, InBody, údaje v profilu i profilovka.</li><li>Nahrané listy InBody (PDF a obrázky) jen když si to zapneš v Nahraných skenech.</li><li>Ukládá se to do služby Firebase od Googlu. Ostatní uživatelé se k tomu nedostanou.</li><li>Správce aplikace má ke službě přístup, takže by uložené zápisy mohl vidět. Heslo nevidí.</li><li>Účet jde kdykoliv smazat i se vším, co je na něm.</li></ul></details>`;
 function form(m){
   mode=m;const F={
     novy:()=>`<h2>Založit účet</h2><p>Zápisy se budou samy ukládat i mimo telefon. V novém telefonu se jen přihlásíš.</p>${mail()}<p class="dim note">Zkontroluj ho, přijde na něj odkaz, když zapomeneš heslo.</p>${pass('Heslo, aspoň 8 znaků','new-password')}${foot}<button class="go tsave">Založit účet</button><button type="button" class="tsave" data-u="mam">Mám účet</button>${what}`,
@@ -157,5 +203,5 @@ function card(){
 function draw(){const e=$('#ust');if(e&&me()&&!me().x){const[c,t]=state();e.className=c;e.textContent=t}else h.redraw()}
 const start=k=>{if(k==='ted'){sync();return}typed='';form(k)};
 const hello=()=>{if(store.get('zprava',null)==='ucet'){store.set('zprava',null);toast('Přihlášeno, zápisy z účtu jsou v telefonu')}};
-return{on:SLUZBA.on,me,card,start,later,sync,hello,merge};
+return{sb:{on:sbOn,zapni:sbZapni,na:d=>store.get('sb-na',[]).includes(d),moc:s=>s>SBMAX,er:()=>sbErr&&(sbErr==='sit'?'Čeká na internet, pak se to uloží samo.':MSG[sbErr]||MSG.jina)},on:SLUZBA.on,me,card,start,later,sync,hello,merge};
 };
