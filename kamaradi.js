@@ -189,7 +189,7 @@ function body(){
 }
 const face=x=>h.face(x.d?.f,x.n);
 // Dnešní trénink kamaráda [datum, název, je to teprve plán], když ho ukazuje
-function dnes_(d){const t=today(),a=arr(d.t).find(x=>x[0]===t),b=arr(d.p).find(x=>x[0]===t),x=a||b;return x&&typeof x[1]==='string'?[t,x[1].slice(0,40),a?0:1,/^k[0-8fx]$/.test(x[2])?x[2]:'kx']:null}
+function dnes_(d){const t=today(),a=arr(d.t).find(x=>x[0]===t),b=arr(d.p).find(x=>x[0]===t),x=a||b;return x&&typeof x[1]==='string'?[t,x[1].slice(0,40),a?0:1,/^k[0-9fx]$/.test(x[2])?x[2]:'kx']:null}
 // Kdo vede partu podle všech XP
 const parta=(fr,me)=>{const l=[me,...fr.filter(x=>x.d)].sort((a,b)=>b.d.x-a.d.x).map(x=>({n:x.n+(x.me?' (ty)':''),w:x.d.l,u:'level',s:f(x.d.x)+' XP',t:pl(Math.max(0,Math.floor(x.d.t)||0),'trénink','tréninky','tréninků'),me:x.me,q:x.me?'':x.id,av:x.me?h.av(x.n):face(x)}));
   return`<section class="sin prt"><h2>${EM('parta')}Kdo vede partu</h2>${h.rekordy.stupne(l.slice(0,3),1)}</section>${h.rekordy.dalsi(l)}`};
@@ -231,7 +231,7 @@ let tyd={w:0,d:'',m:new Map()},cilD='';const pond=d=>{const x=asDate(d);return k
 // Otevře kamaráda rovnou na jednom dni, vede sem upozornění
 function ukaz(u,d){const x=cache().l.find(y=>y.uid===u&&y.ok);if(!x)return toast('Tenhle kamarád už v seznamu není');conf='';profile(x.id,d)}
 function dny(d){
-  const m=new Map(),add=(l,pl)=>{for(const x of arr(l))if(day(x[0])&&typeof x[1]==='string'&&!m.has(x[0]))m.set(x[0],{n:x[1].slice(0,40),c:/^(k[0-8fx]|r)$/.test(x[2])?x[2]:'kx',x:arr(x[3]).filter(y=>typeof y[0]==='string').slice(0,30),pl,m:!pl&&Number.isInteger(x[4])&&x[4]>0&&x[4]<=600?x[4]:0})};
+  const m=new Map(),add=(l,pl)=>{for(const x of arr(l))if(day(x[0])&&typeof x[1]==='string'&&!m.has(x[0]))m.set(x[0],{n:x[1].slice(0,40),c:/^(k[0-9fx]|r)$/.test(x[2])?x[2]:'kx',x:arr(x[3]).filter(y=>typeof y[0]==='string').slice(0,30),pl,m:!pl&&Number.isInteger(x[4])&&x[4]>0&&x[4]<=600?x[4]:0})};
   add(d.t);add(d.p,1);if(!Array.isArray(d.t)&&!Array.isArray(d.p))return'';
   tyd={w:m.has(cilD)?Math.round((asDate(pond(cilD))-asDate(pond(today())))/6048e5):0,d:m.has(cilD)?cilD:m.has(today())?today():[...m.keys()].filter(k=>k<today()).sort().at(-1)||'',m,p:Array.isArray(d.p),t:Array.isArray(d.t),cv:cviky(d)};
   return`<h3 class="ih">${h.ik('tg')}Tréninky po dnech</h3><div class="tcal tyd" id="fdn">${tydny()}</div>`}

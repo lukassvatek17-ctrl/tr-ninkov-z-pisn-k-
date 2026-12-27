@@ -260,6 +260,8 @@ thrusterdb:['Činky polož na ramena, dlaně k sobě, chodidla na šířku ramen
 clean:['Osa nad středem chodidel, úchop kousek vedle nohou. Technický cvik, nauč se ho s trenérem a lehkou osou.','Tahání rukama a osa daleko od těla.'],
 snatch:['Osa nad středem chodidel, hodně široký úchop. Technický cvik, nauč se ho s trenérem a lehkou osou.','Tahání rukama a osa daleko od těla.'],
 crunch:['Sedák nastav tak, aby osa stroje byla zhruba ve výšce pasu a opěrky seděly na hrudníku nebo ramenou.','Tahání rukama a nohama místo břicha.'],
+crunchpl:['Kotouče naložíš na ramena stroje. Sedni si tak, aby opěrka ležela na horní části zad, chodidla dej za válce a chyť madla u hlavy.','Tahání rukama a předklon jen v bocích. Má se kulatit břicho.'],
+crunchplo:['Nastavení je stejné jako u rovných zkracovaček. Vezmi méně kotoučů, šikmé svaly unavíš dřív.','Trhnutí do strany a zvedání zadku ze sedáku.'],
 side:['Sedák nastav tak, aby osa stroje byla ve výšce pasu. Zapři boky i stehna.','Zvedání zadku a trhavý pohyb.'],
 crunchf:['Lehni si na podložku, ruce na prsa nebo lehce k uším.','Tahání za krk a zvedání celých zad.'],
 crunchc:['Kladku dej nahoru a nasaď lano. Klekni si krok od ní na podložku.','Pohyb jen v bocích. Má se kulatit břicho.'],
@@ -477,7 +479,7 @@ ha:[['legcurl legcurls ballcurl','všechny, i krátká hlava'],['legcurlsit','v�
 gl:[['','velký sval hýžďový']],gm:[['','střední a malý sval hýžďový']],
 ca:[['calfsit','hlavně šikmý sval pod dvojhlavým'],['calf calfdb calfsm calfbw calfpress pogo svih','hlavně dvojhlavý sval lýtkový']],
 ti:[['','přední sval holenní']],lo:[['','vzpřimovače páteře']],
-ab:[['crunch crunchf crunchc declsit','spíš horní část'],['legraise hangleg hangknee toesbar revcrunch flutter kneeup','spíš spodní část'],['','celá délka']]};
+ab:[['crunch crunchpl crunchf crunchc declsit','spíš horní část'],['legraise hangleg hangknee toesbar revcrunch flutter kneeup','spíš spodní část'],['','celá délka']]};
 // Varianty, u kterých pracuje jiná část svalu než u jejich kresby: název -> [hlavní svaly, vedlejší svaly]
 const NAVODY_M={
 'Kladivový zdvih s gumou':['biceps (a pod ním hluboký sval pažní)|předloktí (sval na palcové straně)',''],

@@ -92,7 +92,10 @@ const TRI=[{t:'bench',n:'Bench press',g:'Hrudník',p:'bench'},{t:'drep',n:'Dřep
 const vlast=()=>{const l=h.raw('nastaveni').rkz;return Array.isArray(l)?l.filter(x=>x&&typeof x.n==='string'):[]};
 // Odebrané stupně: klíče v telo/nastaveni rkx. PR zůstávají, stupně se vrátí přes Přidat stupně.
 const bez=()=>{const l=h.raw('nastaveni').rkx;return Array.isArray(l)?l.filter(x=>typeof x==='string'):[]};
-const setBez=l=>h.put('telo-nastaveni','rkx',l.length?l:null);
+const setBez=l=>{const s=bez(),t=casyB();h.store.set('rkx-t',Object.fromEntries(l.filter(k=>t[k]||!s.includes(k)).map(k=>[k,t[k]||Date.now()])));h.put('telo-nastaveni','rkx',l.length?l:null)};
+// Odkaz na vrácení je na stránce jen 5 minut od odebrání, i když se aplikace mezitím zavře. Kdy se co odebralo, drží localStorage rkx-t.
+const ZPET=5*6e4,casyB=()=>{const t=h.store.get('rkx-t',null);return t&&typeof t==='object'?t:{}},cerstve=()=>{const t=casyB(),n=Date.now();return bez().filter(k=>t[k]<=n&&n-t[k]<ZPET)};let zpT;
+const zpetHtml=()=>{const l=cerstve();clearTimeout(zpT);if(!l.length)return'';const t=casyB();zpT=setTimeout(()=>{const b=document.querySelector('[data-rzpt]');if(b)b.outerHTML=zpetHtml()},Math.min(...l.map(k=>t[k]+ZPET-Date.now()))+50);return`<button class="bare" data-rzpt>Vrátit odebrané stupně (${l.length})</button>`};
 const nej=o=>cti(o).map(x=>[x.n,x.g,x.p,x.w,x.d]);
 // Nejlepší výkon člověka v tom cviku; stejný cvik se u hlavních tří pozná i pod jiným názvem
 const vsechny=(b,l)=>l.filter(x=>b.t?h.lift(ex(x))===b.t:h.plain(x.n)===h.plain(b.n)),vyk=(b,l)=>vsechny(b,l).sort((x,y)=>y.w-x.w||(x.d<y.d?-1:1))[0];
@@ -113,7 +116,7 @@ function odeberStupne(b){const o=vlast(),z=bez(),k=b.t||h.plain(b.n),v=o.filter(
   dej(b.t?o:v,[...z.filter(x=>x!==k),k]);h.toast(`Stupně odebrané: ${b.n}. PR zůstalo.`,()=>dej(o,z))}
 function spolu(){
   const fr=h.friends(),ne=fr.filter(x=>!Array.isArray(x.o)).length;
-  return`${sdilet()}${fr.length?'':`<section class="fbox"><p>Zatím tu jsi jen ty. Přidej si kamarády a uvidíš, kdo zvedne víc.</p><button class="go tsave" data-go="kamaradi">Přidat kamarády</button></section>`}${desky().map((b,i)=>KARTA('rk:'+esc(h.plain(b.n)),deska(b,i))).join('')}${fr.length?'<p class="dim note">Klepni na hráče a uvidíš jeho kartu.</p>':''}<button class="ybtn rpl" data-rpl>+ Přidat stupně pro další cvik</button>${bez().length?`<button class="bare" data-rzpt>Vrátit odebrané stupně (${bez().length})</button>`:''}${ne?`<p class="dim note">${pl(ne,'kamarád rekordy neukazuje','kamarádi rekordy neukazují','kamarádů rekordy neukazuje')}. Zapíná se to přepínačem Ukázat kamarádům, nebo kamaráda pozvi u cviku.</p>`:''}`}
+  return`${sdilet()}${fr.length?'':`<section class="fbox"><p>Zatím tu jsi jen ty. Přidej si kamarády a uvidíš, kdo zvedne víc.</p><button class="go tsave" data-go="kamaradi">Přidat kamarády</button></section>`}${desky().map((b,i)=>KARTA('rk:'+esc(h.plain(b.n)),deska(b,i))).join('')}${fr.length?'<p class="dim note">Klepni na hráče a uvidíš jeho kartu.</p>':''}<button class="ybtn rpl" data-rpl>+ Přidat stupně pro další cvik</button>${zpetHtml()}${ne?`<p class="dim note">${pl(ne,'kamarád rekordy neukazuje','kamarádi rekordy neukazují','kamarádů rekordy neukazuje')}. Zapíná se to přepínačem Ukázat kamarádům, nebo kamaráda pozvi u cviku.</p>`:''}`}
 function pridejStupne(){h.pick(h.exs(),null,y=>{const e=y.id?h.ex(y.id):h.kat(y.k);if(!e)return;
   const o=vlast(),n={n:e.name.slice(0,60),g:e.group,p:e.pic||''},z=bez(),kz=z.find(x=>x===h.plain(n.n)||x===h.lift(e));
   if(kz){const d=l=>{setBez(l);h.redraw()};d(z.filter(x=>x!==kz));if(h.lift(e)||desky().some(b=>h.plain(b.n)===h.plain(n.n)))return h.toast('Stupně jsou zpátky: '+(TRI.find(t=>t.t===kz)?.n||n.n),()=>d(z))}
@@ -228,7 +231,7 @@ function click(b){const s=b.dataset;
   if('rpl'in s){pridejStupne();return true}
   if(s.radd){const d=desky()[+s.radd],x=d&&groups().find(y=>y.k===kl(d)),b_=x?{n:x.n,g:x.b.g,p:x.b.p}:d;if(b_)dlg({n:b_.n,g:b_.g,p:b_.p});return true}
   if(s.rzru){const d=desky()[+s.rzru];if(d)odeberStupne(d);return true}
-  if('rzpt'in s){const z=bez();setBez([]);h.redraw();h.toast('Odebrané stupně jsou zpátky',()=>{setBez(z);h.redraw()});return true}
+  if('rzpt'in s){const z=bez(),l=cerstve();setBez(z.filter(k=>!l.includes(k)));h.redraw();h.toast('Odebrané stupně jsou zpátky',()=>{setBez(z);h.redraw()});return true}
   if('rvse'in s){vse=!vse;const y=scrollY;screen();if(vse)scrollTo(0,y);return true}
   if(s.rday||s.rmon){if(s.rday)on=s.rday;else{mon=Math.max(0,mon+ +s.rmon);on=''}const y=scrollY;screen();scrollTo(0,y);return true}
   return false}
