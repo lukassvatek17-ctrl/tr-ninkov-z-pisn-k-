@@ -25,5 +25,5 @@ function oznam(){
   const n=h.dny().filter(d=>d.startsWith(m)).length;if(!n)return;store.set('ohl',m);
   const pr=padla(m).length,s=mesic(m).split(' ')[0];
   h.upo({i:'mesic',n:'Ohlédnutí za '+s,s:[TR(n),pr?pl(pr,'nové PR','nová PR','nových PR'):''].filter(Boolean).join(', ')+'. Koukni, kde ses zlepšil.',g:'souhrn',m})}
-return{karta,oznam,zpatky};
+return{padla,karta,oznam,zpatky};
 };

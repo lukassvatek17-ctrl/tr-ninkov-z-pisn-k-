@@ -36,6 +36,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `karty.js` | pořadí karet na záložkách |
 | `nabidka.js` | nabídka po podržení cviku nebo tréninku |
 | `navody.js` | popis ke každému cviku: nastavení, postup, častá chyba, hlavní a vedlejší svaly i s částí svalu |
+| `mesicpdf.js` | měsíční přehled do PDF, kreslí a skládá se jen v telefonu |
 | `vyvoj.js` | graf Vývoj opakování u cviku, malý i zvětšený s osami |
 | `sbaleni.js` | sbalování částí na všech záložkách |
 | `info.js` | krátké vysvětlení po podržení části nebo záložky |
