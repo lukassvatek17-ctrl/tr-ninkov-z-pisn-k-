@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['27. 12. 2026',['V Souhrnu je každý trénink, i když je v něm jen protažení, cvičení doma nebo něco mimo tvoje rozdělení.',
+  ['27. 12. 2026',['Kdo otevře odkaz na aplikaci uvnitř Instagramu nebo jiné aplikace, uvidí postup, jak ji otevřít v prohlížeči a nainstalovat.',
+    'V Souhrnu je každý trénink, i když je v něm jen protažení, cvičení doma nebo něco mimo tvoje rozdělení.',
     'Nahrané listy InBody jdou ukládat i na účet. Zapneš to v InBody, Nahrané skeny. Bez zapnutí zůstanou jen v telefonu.',
     'Účet: když přihlášení vyprší, uvidíš v Nastavení, kdy se to stalo a proč. A když by z telefonu zmizely všechny cviky, vrátí se samy z účtu.',
     'V Knihovně je přes 80 nových cviků: kettlebell (turecký vztyk, přemístění, trh, větrník), silové a olympijské (nadhoz, Zercherův dřep, mrtvý tah z podložek), nošení a tahání (chůze nad hlavou, s pytlem, tahání saní, lana) a kalistenika (vzepření na hrazdě, přední a zadní váha, planche, lidská vlajka).',
