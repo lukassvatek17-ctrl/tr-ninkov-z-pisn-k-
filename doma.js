@@ -59,11 +59,11 @@ function vybDlg(){const g=$('#ydlg'),pocet=()=>[...h.KAT().values()].filter(jde)
   g.oncancel=()=>h.kresli();g.showModal();g.scrollTop=0;$('#y-t').focus({preventScroll:true})}
 // Horní část políčka Doma v Knihovně. Filtr: '' vše, '-' jen tělo, jinak jedna věc.
 let filtr='';const projde=x=>{const l=potreba(x);return!filtr||!l||(filtr==='-'?!l.length:l.includes(filtr))};
-const zmenFiltr=k=>{filtr=k};
+const zmenFiltr=k=>{filtr=k},moznosti=()=>{const m=moje();return m.length?[['-','Jen tělo'],...m.map(k=>[k,NAZ[k]])]:[]};
 // jen: bez cest k těžšímu, ve výběru cviků do tréninku
-function karta(jen){const m=moje();if(filtr&&filtr!=='-'&&!m.includes(filtr)||!m.length)filtr='';
+function karta(jen,bezF){const m=moje();if(filtr&&filtr!=='-'&&!m.includes(filtr)||!m.length)filtr='';
   return`<div class="dkar ${jen?'jen':''}"><button class="${m.length?'':'nove'}" data-dvy><b>${m.length?'Mám doma':'Co máš doma?'}</b><small>${m.length?esc(m.map(k=>NAZ[k]+(vahy(k).length?` ${vypis(vahy(k))} kg`:'')).join(', ')):'Činky, gumu, hrazdu, kolečko… Ukážu cviky, které s tím jdou.'}</small></button>${jen?'':'<button data-dze><b>Cesty k těžšímu</b><small>Od lehkých cviků k těžkým, krok za krokem</small></button>'}</div>
-  ${m.length?`<div class="chips dfi" role="group" aria-label="S čím cvičit">${[['','Všechno'],['-','Jen tělo'],...m.map(k=>[k,NAZ[k]])].map(([k,n])=>`<button data-dfil="${k}" aria-pressed="${filtr===k}">${n}</button>`).join('')}</div>`:''}`}
+  ${m.length&&!bezF?`<div class="chips dfi" role="group" aria-label="S čím cvičit">${[['','Všechno'],['-','Jen tělo'],...m.map(k=>[k,NAZ[k]])].map(([k,n])=>`<button data-dfil="${k}" aria-pressed="${filtr===k}">${n}</button>`).join('')}</div>`:''}`}
 const stitek=x=>{const l=potreba(x);return l?.length?`<em class="dst">${esc(l.map(k=>NAZ[k]).join(', '))}</em>`:''};
 /* Závaží u cviku: rychlý výběr vah, které má doma. U cviku s vlastní vahou se nabídne všechno, jinak jen to, s čím se cvičí. */
 function rychle(x,sVahou){const l=bez(x)&&sVahou?moje():(potreba(x)||[]).filter(mam);return l.flatMap(k=>vahy(k).map(w=>[k,w]))}
@@ -73,5 +73,5 @@ const soucet=e=>e.s.reduce((a,s)=>a+(isN(s?.r)?s.r:0),0);
 const nej=(l,fn)=>l.reduce((m,e)=>{const v=fn(e);return v>0&&(!m||v>m.v)?{v,d:e.d}:m},null);
 const maxS=e=>Math.max(0,...e.s.map(s=>isN(s?.r)?s.r:0));
 function rekordy(l){const b=l.filter(e=>!e.z);return{serie:nej(b,maxS),celkem:nej(b,soucet)}}
-return{VYB,mamNeco:()=>!!moje().length,potreba,mam,jde,bez,guma,misto,dalsi,uCviku,posun,zebDlg,vybDlg,karta,projde,zmenFiltr,stitek,vahyHtml,rekordy,soucet,mujK,zvladl};
+return{VYB,mamNeco:()=>!!moje().length,potreba,mam,jde,bez,guma,misto,dalsi,uCviku,posun,zebDlg,vybDlg,karta,projde,zmenFiltr,moznosti,filtr:()=>filtr,stitek,vahyHtml,rekordy,soucet,mujK,zvladl};
 };

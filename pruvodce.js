@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'Moje cviky a Knihovna jsou přehlednější: nahoře hledání, tlačítko filtru a nízký řádek partií, pod ním hned cviky. Filtry jsou pohromadě v jednom okně a co máš zapnuté, vidíš jako štítek s křížkem.',
+    'Nový filtr Vybavení: velká činka, jednoručky, kladka, stroj, vlastní váha a další. Push, Pull, Legs jde vybrat i v Knihovně.',
     'V Knihovně v partii Břicho přibyl pákový stroj s kotouči, rovný i šikmý: Zkracovačky na pákovém stroji a Šikmé zkracovačky na pákovém stroji. Najdeš je i přes slovo crunch.',
     'Odebraný cvik už nezůstává ve Skrytých. Zmizí z Moje cviky a najdeš ho jen v Knihovně, vlastní cviky v části Moje vlastní. Přes + se vrátí i se zápisy. Kdo chce cvik jen schovat, podrží ho a dá Skrýt cvik.',
     'Ve Skrytých cvicích je nahoře Odebrat všechny ze skrytých. Zápisy zůstanou.',
@@ -175,8 +177,10 @@ const L=[
     'Partii skryješ, když ji podržíš a dáš Skrýt partii. Zmizí i s cviky, zápisy a tréninky zůstanou. V Knihovně jde skrýt jen tam: Skrýt v Knihovně, nebo Nechat v Knihovně jen tohle. Vrátíš je tlačítkem Skryté partie nebo v Nastavení, Zobrazení. Hledání najde i skryté cviky.',
     'Odebraný cvik zmizí z Moje cviky a zůstane jen v Knihovně, vlastní v části Moje vlastní. Přes + se vrátí i se zápisy. Odebrat jde i podržením cviku a volbou Odebrat z mých cviků.',
     'Skrýt cvik je něco jiného: podrž cvik a dej Skrýt cvik. Najdeš ho v Moje cviky úplně dole pod tlačítkem Skryté cviky, u každého je Vrátit a nahoře jde odebrat všechny naráz.',
-    'Když cvik v knihovně není, dej nahoře v ní Vytvořit vlastní cvik. Když ho hledáš a nic se nenajde, nabídne se rovnou i s názvem. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
+    'Když cvik v knihovně není, dej dole v ní Vytvořit vlastní cvik. Když ho hledáš a nic se nenajde, nabídne se rovnou i s názvem. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
     'V hledání můžeš psát česky i anglicky.',
+    'Tlačítko filtru je vedle hledání, v Moje cviky i v Knihovně. V okně vybereš trénink (Push, Pull, Legs), část svalu, vybavení a řazení, dá se to i kombinovat. Číslo u volby říká, kolik cviků tam je. Zapnutý filtr zrušíš křížkem na štítku nad cviky.',
+    'Vytvořit vlastní cvik a Přidat z knihovny jsou dole pod cviky. Když něco hledáš a nenajde se to, nabídne se vytvoření i s názvem.',
     'Filtr podle části svalu je v Moje cviky i v Knihovně. Počítají se jen hlavní svaly, vedlejší ne. U bicepsu pracují vždycky obě hlavy, cvik je u té, na kterou míří víc. Vlastní cvik bez obrázku najdeš pod Bez části.',
     'Pod tlačítkem Filtr seřadíš cviky podle abecedy, nebo se vrátíš na Moje pořadí. Vlastní pořadí uděláš tak, že cvik nebo partii nahoře podržíš a přetáhneš.',
     'Klepnutím na kartu cviku v Knihovně se nic nepřidá, jen se otevře. Do Moje cviky ho dá první uložený zápis nebo tlačítko Přidat.',

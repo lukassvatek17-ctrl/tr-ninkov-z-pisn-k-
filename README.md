@@ -39,6 +39,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `navody.js` | popis ke každému cviku: nastavení, postup, častá chyba, hlavní a vedlejší svaly i s částí svalu |
 | `doma.js` | domácí cvičení: co mám doma, cesty k těžším cvikům, rekordy bez váhy |
 | `partie.js` | nabídka po podržení partie: barva, skrytí všude nebo jen v Knihovně |
+| `filtry.js` | na čem se cvik cvičí (činka, kladka, stroj…), pro okno Filtr |
 | `mesicpdf.js` | měsíční přehled do PDF, kreslí a skládá se jen v telefonu |
 | `vyvoj.js` | graf Vývoj opakování u cviku, malý i zvětšený s osami |
 | `sbaleni.js` | sbalování částí na všech záložkách |
