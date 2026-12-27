@@ -85,11 +85,14 @@ function cal(){
   <div class="cal">${['Po','Út','St','Čt','Pá','So','Ne'].map(x=>`<span>${x}</span>`).join('')}${'<i></i>'.repeat((a.getDay()+6)%7)}${Array.from({length:len},(_,i)=>{const d=m+'-'+pad(i+1),x=by.get(d);return`<button class="num ${x?'on prd '+h.gc(x[0].g):''} ${d===today()?'now':''}" ${x?`style="${pruhy(x)}" data-rday="${d}" aria-pressed="${d===on}" aria-label="${dm(d)}, ${pl(x.length,'rekord','rekordy','rekordů')}"`:d>today()?'disabled':`data-rnew="${d}" aria-label="${dm(d)}, přidat PR"`}>${i+1}<small>${x?x.length>1?x.length+'×':'★':''}</small></button>`}).join('')}</div>
   ${on?`<h3>${dm(on)}</h3><ul class="ibl">${by.get(on).map(x=>`<li class="${h.gc(x.g)}"><span class="x">${esc(x.n)}</span><b class="num">${kg(x.w)}</b></li>`).join('')}</ul>`:''}<p class="dim note">Klepni na den a přidáš PR s jeho datem.</p></section>`}
 /* ---------- rekordy s kamarády ---------- */
-/* Každý cvik má vlastní stupně: bench, dřep a mrtvý tah vždy, další si člověk přidá (telo/nastaveni rkz, log {n,g,p}).
+/* Každý cvik má vlastní stupně: bench, dřep a mrtvý tah od začátku, další si člověk přidá (telo/nastaveni rkz, log {n,g,p}).
    Cviky, ve kterých mám PR, se přidají samy (m:1) a jsou sbalené, ať se každé PR z Moje PR ukáže i tady.
    Kamarádi jsou tu jen ti, kdo rekordy ukazují; jejich nejlepší výkony drží seznam kamarádů v telefonu (x.o). */
 const TRI=[{t:'bench',n:'Bench press',g:'Hrudník',p:'bench'},{t:'drep',n:'Dřep',g:'Nohy',p:'squat'},{t:'tah',n:'Mrtvý tah',g:'Záda',p:'dead'}];
 const vlast=()=>{const l=h.raw('nastaveni').rkz;return Array.isArray(l)?l.filter(x=>x&&typeof x.n==='string'):[]};
+// Odebrané stupně: klíče v telo/nastaveni rkx. PR zůstávají, stupně se vrátí přes Přidat stupně.
+const bez=()=>{const l=h.raw('nastaveni').rkx;return Array.isArray(l)?l.filter(x=>typeof x==='string'):[]};
+const setBez=l=>h.put('telo-nastaveni','rkx',l.length?l:null);
 const nej=o=>cti(o).map(x=>[x.n,x.g,x.p,x.w,x.d]);
 // Nejlepší výkon člověka v tom cviku; stejný cvik se u hlavních tří pozná i pod jiným názvem
 const vsechny=(b,l)=>l.filter(x=>b.t?h.lift(ex(x))===b.t:h.plain(x.n)===h.plain(b.n)),vyk=(b,l)=>vsechny(b,l).sort((x,y)=>y.w-x.w||(x.d<y.d?-1:1))[0];
@@ -99,18 +102,22 @@ function poradi(b){
   return l.sort((a,b)=>b.w-a.w||(a.d<b.d?-1:1))}
 function deska(b,i){
   const k=(b.m?'rko-':'rk-')+(b.t||h.plain(b.n)),z=h.zab(k),l=poradi(b),me=l.some(x=>x.me);
-  return`<button class="pru ${h.gc(b.g)}" data-zab="${esc(k)}" aria-expanded="${!z}">${h.pic(ex(b))}<b>${esc(b.n)}</b><small>${l.length?l[0].me?'vedeš ty':'vede '+esc(l[0].n):'volno'}</small><svg class="sip" viewBox="0 0 24 24" aria-hidden="true"><path d="${z?'M5 9l7 7 7-7':'M5 15l7-7 7 7'}"/></svg></button>${z?'':`<section class="sin">${stupne(l.slice(0,3))}</section>${dalsi(l)}<button class="tsave" data-radd="${i}">${me?'Přidat nový PR':'Přidat můj PR'}</button>${h.friends().length?`<button class="tsave" data-rpz="${i}">Pozvat kamaráda na stupně</button>`:''}${b.t||b.m?'':`<button class="bare" data-rzru="${esc(b.n)}">Odebrat stupně</button>`}`}`}
+  return`<button class="pru ${h.gc(b.g)}" data-zab="${esc(k)}" aria-expanded="${!z}">${h.pic(ex(b))}<b>${esc(b.n)}</b><small>${l.length?l[0].me?'vedeš ty':'vede '+esc(l[0].n):'volno'}</small><svg class="sip" viewBox="0 0 24 24" aria-hidden="true"><path d="${z?'M5 9l7 7 7-7':'M5 15l7-7 7 7'}"/></svg></button>${z?'':`<section class="sin">${stupne(l.slice(0,3))}</section>${dalsi(l)}<button class="tsave" data-radd="${i}">${me?'Přidat nový PR':'Přidat můj PR'}</button>${h.friends().length?`<button class="tsave" data-rpz="${i}">Pozvat kamaráda na stupně</button>`:''}<button class="bare" data-rzru="${i}">Odebrat stupně</button>`}`}
 // Pro pozvání na stupně: má kamarád v tom cviku výkon, můj nejlepší výkon a nejtěžší váha ze zápisů
 const deskaZ=x=>TRI.find(t=>t.t===h.lift(ex(x))&&kl(x)===t.t)||x;
 const maVykon=(u,x)=>{const o=h.friends().find(y=>y.uid===u)?.o;return Array.isArray(o)&&!!vyk(deskaZ(x),o.map(([n,g,p,w,d])=>({n,g,p,w,d})))};
 const muj=x=>vyk(deskaZ(x),groups().map(y=>({...y.b,n:y.n})))||null;
 const zTreninku=x=>vsechny(deskaZ(x),h.vse().map(e=>({n:e.name,g:e.group,p:h.fig(e),e}))).map(y=>nejtezsi(y.e)).filter(Boolean).sort((a,b)=>b.w-a.w)[0]||null;
-function desky(){const l=[...TRI,...vlast()];return[...l,...groups().filter(x=>!l.some(b=>vsechny(b,[x.b]).length)).map(x=>({n:x.n,g:x.b.g,p:x.b.p,m:1}))]}
+function desky(){const l=[...TRI,...vlast()],z=bez();return[...l,...groups().filter(x=>!l.some(b=>vsechny(b,[x.b]).length)).map(x=>({n:x.n,g:x.b.g,p:x.b.p,m:1}))].filter(b=>!z.includes(b.t||h.plain(b.n)))}
+function odeberStupne(b){const o=vlast(),z=bez(),k=b.t||h.plain(b.n),v=o.filter(x=>h.plain(x.n)!==h.plain(b.n)),dej=(a,c)=>{h.put('telo-nastaveni','rkz',a.length?a:null);setBez(c);const y=scrollY;h.redraw();scrollTo(0,y)};
+  dej(b.t?o:v,[...z.filter(x=>x!==k),k]);h.toast(`Stupně odebrané: ${b.n}. PR zůstalo.`,()=>dej(o,z))}
 function spolu(){
   const fr=h.friends(),ne=fr.filter(x=>!Array.isArray(x.o)).length;
-  return`${sdilet()}${fr.length?'':`<section class="fbox"><p>Zatím tu jsi jen ty. Přidej si kamarády a uvidíš, kdo zvedne víc.</p><button class="go tsave" data-go="kamaradi">Přidat kamarády</button></section>`}${desky().map((b,i)=>KARTA('rk:'+esc(h.plain(b.n)),deska(b,i))).join('')}${fr.length?'<p class="dim note">Klepni na hráče a uvidíš jeho kartu.</p>':''}<button class="ybtn rpl" data-rpl>+ Přidat stupně pro další cvik</button>${ne?`<p class="dim note">${pl(ne,'kamarád rekordy neukazuje','kamarádi rekordy neukazují','kamarádů rekordy neukazuje')}. Zapíná se to přepínačem Ukázat kamarádům, nebo kamaráda pozvi u cviku.</p>`:''}`}
+  return`${sdilet()}${fr.length?'':`<section class="fbox"><p>Zatím tu jsi jen ty. Přidej si kamarády a uvidíš, kdo zvedne víc.</p><button class="go tsave" data-go="kamaradi">Přidat kamarády</button></section>`}${desky().map((b,i)=>KARTA('rk:'+esc(h.plain(b.n)),deska(b,i))).join('')}${fr.length?'<p class="dim note">Klepni na hráče a uvidíš jeho kartu.</p>':''}<button class="ybtn rpl" data-rpl>+ Přidat stupně pro další cvik</button>${bez().length?`<button class="bare" data-rzpt>Vrátit odebrané stupně (${bez().length})</button>`:''}${ne?`<p class="dim note">${pl(ne,'kamarád rekordy neukazuje','kamarádi rekordy neukazují','kamarádů rekordy neukazuje')}. Zapíná se to přepínačem Ukázat kamarádům, nebo kamaráda pozvi u cviku.</p>`:''}`}
 function pridejStupne(){h.pick(h.exs(),null,y=>{const e=y.id?h.ex(y.id):h.kat(y.k);if(!e)return;
-  const o=vlast(),n={n:e.name.slice(0,60),g:e.group,p:e.pic||''};if(h.lift(e)||o.some(x=>h.plain(x.n)===h.plain(n.n)))return h.toast('Tyhle stupně už tu máš');if(o.length>=20)return h.toast('Víc než 20 dalších stupňů přidat nejde');
+  const o=vlast(),n={n:e.name.slice(0,60),g:e.group,p:e.pic||''},z=bez(),kz=z.find(x=>x===h.plain(n.n)||x===h.lift(e));
+  if(kz){const d=l=>{setBez(l);h.redraw()};d(z.filter(x=>x!==kz));if(h.lift(e)||desky().some(b=>h.plain(b.n)===h.plain(n.n)))return h.toast('Stupně jsou zpátky: '+(TRI.find(t=>t.t===kz)?.n||n.n),()=>d(z))}
+  if(h.lift(e)||o.some(x=>h.plain(x.n)===h.plain(n.n)))return h.toast('Tyhle stupně už tu máš');if(o.length>=20)return h.toast('Víc než 20 dalších stupňů přidat nejde');
   const set=l=>{h.put('telo-nastaveni','rkz',l);h.redraw()};set([...o,n]);h.toast('Stupně přidané: '+n.n,()=>set(o))})}
 const casti=()=>[!h.hid('rk')&&h.priv()!==undefined&&['k','Rekordy s kamarády'],!h.hid('rm')&&['m','Moje PR']].filter(Boolean);
 let cast=h.store.get('rt','');
@@ -197,12 +204,20 @@ function smazPr(x,g){
   g.onclick=e=>{const s=e.target.closest('button')?.dataset;if(!s)return;if('ux'in s)return g.close();if(!('rsa'in s))return;
     const l=x.l.filter(y=>!y.c).map(({z,...y})=>[y.id,own(y)]),raw=h.raw('cilpr'),cs=c.filter(y=>y.s&&raw[y.k]&&!raw[y.k].s).map(y=>[y.k,{...raw[y.k]},y.s]);g.close();
     for(const[k,v,d]of cs)h.put('telo-cilpr',k,{...v,s:d});for(const[id]of l)put(id,null);h.redraw();
-    h.toast(`PR smazané: ${x.n}`,()=>{for(const[id,v]of l)put(id,v);for(const[k,v]of cs)h.put('telo-cilpr',k,v);h.redraw()})}}
+    h.toast(`PR smazané: ${x.n}`,()=>{for(const[id,v]of l)put(id,v);for(const[k,v]of cs)h.put('telo-cilpr',k,v);h.redraw()})};if(!g.open)g.showModal()}
 function detail(k){
   const x=groups().find(y=>y.k===k);if(!x)return;const g=$('#udlg');let b=0;const l=x.l.map(y=>{const z=b?Math.round((y.w-b)*100)/100:null;b=Math.max(b,y.w);return{...y,z}}).reverse();
   g.innerHTML=`<div class="shr"><div class="cvh">${h.mini(ex(x.b))}<div class="x"><h2>${esc(x.n)}</h2><p class="rdv"><b class="num">${kg(x.b.w)}</b> ${dm(x.b.d)}</p></div></div><h3>Historie</h3><ul class="ibl">${l.map(y=>`<li><span class="x">${kr(y.d)}</span><b class="num">${kg(y.w)}</b><small class="num ${y.z>0?'up':''}">${y.z===null?'první':y.z>0?'+'+f(y.z):''}</small>${y.c?`<button class="bare" data-rcv="${esc(y.c)}" aria-label="PR z tréninku ${dm(y.d)}, otevřít cvik">Z tréninku</button>`:`<button class="bare" data-red="${y.id}" aria-label="Upravit PR z ${dm(y.d)}">Upravit</button>`}</li>`).join('')}</ul><div class="row" style="margin-top:14px"><button class="x" data-ux>Zavřít</button><button class="x go" data-radd>Přidat PR</button></div><button class="tsave" data-rcl>${cile().some(c=>kl(c)===x.k)?'Upravit cíl':'Nastavit cíl'}</button><button class="tsave smz" data-rsm>Smazat PR</button></div>`;
   g.onclick=e=>{const s=e.target.closest('button')?.dataset;if(!s)return;if('ux'in s)return g.close();if(s.rcv){g.close();return h.go('cvik-'+s.rcv)}if('rcl'in s){g.close();return cilDlg(x.k,{n:x.n,g:x.b.g,p:x.b.p})}if('radd'in s){g.close();return dlg({n:x.n,g:x.b.g,p:x.b.p})}if('rsm'in s)return smazPr(x,g);if(s.red){const o=x.l.find(y=>y.id===s.red);g.close();if(o)dlg(o,o)}};
   g.showModal()}
+/* Podržení karty: {el, me: () => {n, t, l}} pro nabidka.js. */
+function menu(t){
+  const c=t.closest('[data-rcil]'),p=t.closest('.pk[data-rk]'),s=t.closest('[data-karta^="rk:"]');
+  if(c?.dataset.rcil){const x=cile().find(y=>y.k===c.dataset.rcil);return x&&{el:c,me:()=>({obr:h.mini(ex(x)),n:x.n,t:`Cíl ${kg(x.w)} do ${dm(x.d)}`,l:[{i:'up',t:x.s?'Nastavit nový cíl':'Upravit cíl',f:()=>cilDlg(x.k)},{i:'sm',t:'Smazat cíl',s:'PR ani zápisy se nezmění',z:1,f:()=>smazCil(x.k)}]})}}
+  const pr=(x,m='')=>{const r=x.l.filter(y=>!y.c),j=x.l.length===1&&r[0];return[{i:'up',t:j?`Upravit ${m}PR`:`Historie a úprava ${m?'mého ':''}PR`,s:kg(x.b.w)+', '+dm(x.b.d),f:()=>j?dlg(j,j):detail(x.k)},{i:'pl',t:'Přidat nový PR',f:()=>dlg({n:x.n,g:x.b.g,p:x.b.p})}]};
+  if(p){const x=groups().find(y=>y.k===p.dataset.rk);return x&&{el:p,me:()=>({obr:h.mini(ex(x.b)),n:x.n,t:'',l:[...pr(x),{i:'pr',t:cile().some(y=>kl(y)===x.k&&!y.s)?'Upravit cíl':'Nastavit cíl',f:()=>cilDlg(x.k,{n:x.n,g:x.b.g,p:x.b.p})},{i:'sm',t:'Smazat PR',s:'Zeptá se, zápisy tréninků zůstanou',z:1,f:()=>smazPr(x,$('#udlg'))}]})}}
+  if(!s)return null;const i=desky().findIndex(b=>'rk:'+h.plain(b.n)===s.dataset.karta),b=desky()[i];if(!b)return null;
+  return{el:s,me:()=>{const x=groups().find(y=>vsechny(b,[{...y.b,n:y.n}]).length);return{obr:h.mini(ex(b)),n:b.n,t:'Stupně vítězů s kamarády',l:[...(x?pr(x,'můj '):[{i:'pl',t:'Přidat můj PR',f:()=>dlg({n:b.n,g:b.g,p:b.p})}]),...(h.friends().length?[{i:'tr',t:'Pozvat kamaráda na stupně',f:()=>h.pozvi({n:b.n,g:b.g,p:b.p})}]:[]),{i:'sm',t:'Odebrat stupně',s:'Zmizí jen tahle karta. PR zůstane v Moje PR a stupně jde kdykoliv vrátit',z:1,f:()=>odeberStupne(b)}]}}}}
 function click(b){const s=b.dataset;
   if('rnew'in s){dlg({d:s.rnew});return true}
   if('rk'in s){detail(s.rk);return true}
@@ -212,9 +227,10 @@ function click(b){const s=b.dataset;
   if(s.rpz){const d=desky()[+s.rpz];if(d)h.pozvi({n:d.n,g:d.g,p:d.p});return true}
   if('rpl'in s){pridejStupne();return true}
   if(s.radd){const d=desky()[+s.radd],x=d&&groups().find(y=>y.k===kl(d)),b_=x?{n:x.n,g:x.b.g,p:x.b.p}:d;if(b_)dlg({n:b_.n,g:b_.g,p:b_.p});return true}
-  if(s.rzru){const o=vlast(),set=l=>{h.put('telo-nastaveni','rkz',l.length?l:null);h.redraw()};set(o.filter(x=>x.n!==s.rzru));h.toast('Stupně odebrané, rekordy zůstaly',()=>set(o));return true}
+  if(s.rzru){const d=desky()[+s.rzru];if(d)odeberStupne(d);return true}
+  if('rzpt'in s){const z=bez();setBez([]);h.redraw();h.toast('Odebrané stupně jsou zpátky',()=>{setBez(z);h.redraw()});return true}
   if('rvse'in s){vse=!vse;const y=scrollY;screen();if(vse)scrollTo(0,y);return true}
   if(s.rday||s.rmon){if(s.rday)on=s.rday;else{mon=Math.max(0,mon+ +s.rmon);on=''}const y=scrollY;screen();scrollTo(0,y);return true}
   return false}
-return{nove,maVykon,muj,zTreninku,zapis:(x,w,d)=>put('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{n:x.n,g:x.g,p:x.p,w,d}),klice:()=>groups().map(x=>x.k),poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,zMenu,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
+return{menu,nove,maVykon,muj,zTreninku,zapis:(x,w,d)=>{const z=bez(),k=[h.lift(ex(x)),h.plain(x.n)];if(z.some(y=>k.includes(y)))setBez(z.filter(y=>!k.includes(y)));return put('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{n:x.n,g:x.g,p:x.p,w,d})},klice:()=>groups().map(x=>x.k),poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,zMenu,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
 };

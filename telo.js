@@ -722,6 +722,28 @@ async function scan(file,kDatu){
   if(r&&kDatu)return spoj(kDatu,r,file);
   if(r)return dialog('inbody',r.date&&at('inbody',r.date)?r.date:null,r);
   bar.hidden=true;t.textContent=er;if(SKENY.pdf(file)&&/PDF/.test(er)){priloha=null;prilohaUkaz()}t.classList.add('bad');for(const b of $('#tdlg').querySelectorAll('[data-gpic],[type=submit]'))b.disabled=false;const j=$('#tdlg [data-gj]');if(j)j.hidden=!priloha}
+/* Podržení záznamu (nabidka.js): {el, me: () => {n, t, l}}. Smazání jde vždy hned vrátit, celý sken InBody se navíc zeptá. */
+const zmena_=(k,d,x,m)=>{const old=at(k,d)??null,dej=v=>{put('telo-'+k,d,v);if(k==='vaha'||k==='strava'){B=B&&!(B.d===d)?B:form(B?.d||d);keep()}const y=scrollY;screen();scrollTo(0,y)};dej(x);toast(m,()=>dej(old))};
+const klep=q=>click({dataset:q,classList:{contains:()=>false}});
+const denT=d=>d===today()?'Dnes':cap(asDate(d).toLocaleDateString('cs-CZ',{weekday:'long'}))+' '+dmy(d);
+const P=(d,k)=>({
+  vaha:()=>isN(at('vaha',d))&&[{i:'up',t:'Upravit váhu',s:kg(at('vaha',d))+' kg',f:()=>klep({dayOpen:d})},{i:'sm',t:'Smazat váhu',z:1,f:()=>zmena_('vaha',d,null,'Váha smazaná')}],
+  strava:()=>!hid('j')&&at('strava',d)&&[{i:'up',t:'Upravit jídlo',s:isN(at('strava',d).kcal)?f(at('strava',d).kcal)+' kcal':'',f:()=>foodForm(d)},{i:'sm',t:'Smazat jídlo',z:1,f:()=>zmena_('strava',d,null,'Jídlo smazané')}],
+  spanek:()=>isN(at('spanek',d))&&[{i:'up',t:'Upravit spánek',s:hod(at('spanek',d)),f:()=>klep({spd:d})},{i:'sm',t:'Smazat spánek',z:1,f:()=>zmena_('spanek',d,null,'Spánek smazaný')}],
+  aktivita:()=>at('aktivita',d)&&[{i:'up',t:'Upravit kroky a aktivity',f:()=>dialog('aktivita',d)},{i:'sm',t:'Smazat kroky a aktivity',z:1,f:()=>zmena_('aktivita',d,null,'Kroky a aktivity smazané')}]}[k]()||[]);
+function menu(t){
+  const el=s=>t.closest(s),v=(e,d,...k)=>{const l=k.flatMap(x=>P(d,x));return l.length?{el:e,me:()=>({n:denT(d),t:'',l:[...l].sort((a,b)=>!!a.z-!!b.z)})}:null};let e;
+  if(e=el('.akl li')){const d=e.querySelector('[data-id]').dataset.id,i=[...e.parentElement.children].indexOf(e),o=at('aktivita',d),a=o&&norm(o).a||[],x=a[i];if(!x)return null;
+    return{el:e,me:()=>({n:ACT[x.dr].n,t:denT(d),l:[{i:'up',t:'Upravit',f:()=>dialog('aktivita',d)},{i:'sm',t:'Smazat aktivitu',s:'Kroky zůstanou',z:1,f:()=>{const b=a.filter((_,j)=>j!==i),n={...norm(o)};if(b.length)n.a=b;else delete n.a;zmena_('aktivita',d,b.length||isN(n.kr)||isN(n.kc)?n:null,'Aktivita smazaná')}}]})}}
+  if((e=el('[data-karta^="td:"]'))&&B){const k={w:'vaha',s:'spanek',f:'strava',a:'aktivita'}[e.dataset.karta.slice(3)];if(k)return v(e,B.d,k)}
+  if(e=el('[data-day-open]'))return v(e,e.dataset.dayOpen,'vaha','strava');
+  if(e=el('[data-spd]'))return v(e,e.dataset.spd,'spanek');
+  if(e=el('[data-tdlg="aktivita"][data-id]'))return v(e,e.dataset.id,'aktivita');
+  if((e=el('.rows [data-tdlg="cile"][data-id]'))&&at('cile',e.dataset.id)){const d=e.dataset.id;return{el:e,me:()=>({n:'Denní makra',t:'Platí od '+dmy(d),l:[{i:'up',t:'Upravit makra',f:()=>dialog('cile',d)},{i:'sm',t:'Smazat makra',s:'Od toho dne budou platit předchozí',z:1,f:()=>zmena_('cile',d,null,'Makra smazaná')}]})}}
+  const d=(e=el('.ibf li'))?e.querySelector('[data-ibo],[data-ibn]')?.dataset:(e=el('[data-ibs],.ibw [data-ibk]'))?.dataset,s_=d&&(d.ibo||d.ibn||d.ibs||d.ibk),x=s_&&at('inbody',s_);if(!x)return null;
+  const m=SKENY.meta(s_),jm=s_===H0?'Sken bez data':'Sken '+dmy(s_),smaz=()=>h.nabidka('Opravdu smazat?',jm,[{i:'sm',t:'Smazat celý sken',s:m?'Všechna čísla i nahraný list':'Všechna čísla z tohohle měření',z:1,f:()=>smazSken(s_)}]);
+  return{el:e,me:()=>({n:jm,t:'',l:[...(m?[{i:'na',t:'Otevřít nahraný list',f:()=>otevri(s_)}]:[]),{i:'up',t:'Upravit čísla',f:()=>dialog('inbody',s_)},{i:'ca',t:'Změnit datum a čas',f:()=>kdyDialog(s_)},{i:'pl',t:m?'Vyměnit soubor':'Přidat soubor',f:()=>pridejSoubor(s_)},...(m?[{i:'mi',t:'Smazat jen soubor',s:'Čísla zůstanou',f:async()=>{const z=await smazSoubor(s_);toast('Soubor smazaný, čísla zůstala',async()=>{await z?.();body()})}}]:[]),{i:'sm',t:'Smazat sken',z:1,dal:1,f:smaz}]})}}
+function smazSken(id){const v=at('inbody',id);if(!v)return;put('telo-inbody',id,null);if(ibSel===id)ibSel=null;const zpet=smazSoubor(id),y=scrollY;body();scrollTo(0,y);toast('Sken smazaný',async()=>{put('telo-inbody',id,v);await(await zpet)?.();body()})}
 function click(b){const q=b.dataset;
   if(q.tsave){save(q.tsave);return true}
   if(q.tt){openS=false;ibSel=ibMes=null;const up=b.classList.contains('advl');tab=q.tt;openW=false;screen();if(up)scrollTo(0,0);return true}
@@ -757,5 +779,5 @@ function input(t){if(t.id==='t-sp'){$('#e-sp').textContent='';return true}if(t.i
   if(k==='d'){if(!t.value||t.value>today())return true;openW=false;const n=form(t.value);if(B.dw&&!n.w){n.w=B.w;n.dw=1}if(B.df&&!n.wasf){for(const x of['kcal','b','s','t'])n[x]=B[x];n.df=1}B=n;keep();screen();return true}
   B[k]=t.value;B[k==='w'?'dw':'df']=1;keep();return true}
 const sel=()=>{if(tab!=='d')return null;B=B||store.get('telo-form',null)||form(today());return B.d},openDay=d=>{openS=false;tab='d';B=form(d);openW=false;keep();screen();scrollTo(0,0)};
-return{zmena,osaInfo,udaj:k=>udaje.otevri(k),sel,openDay,ZI,goalOn,norm,food:l=>{tab='d';screen();foodScan(l,1)},log,plot,day,raw,hid,bmr,screen,body,notice,seenAdv,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
+return{menu,zmena,osaInfo,udaj:k=>udaje.otevri(k),sel,openDay,ZI,goalOn,norm,food:l=>{tab='d';screen();foodScan(l,1)},log,plot,day,raw,hid,bmr,screen,body,notice,seenAdv,click,input,set:d=>{data=d;if(B&&!B.dw&&!B.df)B=form(B.d)},merge:(k,l)=>{data[k]={...(data[k]||{}),log:{...(data[k]?.log||{}),...l}}},snap:()=>B};
 };

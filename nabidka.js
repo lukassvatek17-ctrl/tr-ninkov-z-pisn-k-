@@ -10,7 +10,7 @@ function najdiT(t){
   const r=t.closest('.restrow'),v=r?.querySelector('[data-rest]');if(v)return{el:r,tr:'r',d:v.dataset.rest};
   const o=k?.querySelector('[data-den]');return o?{el:k,tr:'h',d:o.dataset.den,p:o.dataset.dil||''}:null}
 function najdi(t){
-  const c=najdiC(t)||(t.closest?.('#app')?najdiT(t):null);if(c?.tr)c.nf=h.popis(t);return c}
+  const v=t.closest?.('#app'),c=najdiC(t)||(v?najdiT(t)||h.casti(t):null);if(c?.tr||c?.me)c.nf=h.popis(t);return c}
 function najdiC(t){
   if(!t.closest?.('#app'))return null;const l=t.closest('.plan-l li[data-i]');
   if(l){const p=planBy(h.view().id),sab=!!h.view().s,i=+l.dataset.i,x=p&&(sab?p.x:h.zaklad(p))[i];if(x===undefined||!p)return null;return{el:l,plan:p.id,sab,i,x,id:typeof x==='string'?!sab&&h.swapOf(p,x)||x:null}}
@@ -38,6 +38,8 @@ function otevriT(c){
   ukaz('',x.n,[x.d,t].filter(Boolean).join('\n'),[{i:'up',t:'Upravit trénink',s:'Cviky, série a váhy z toho dne',f:()=>h.upravO(c.d,c.p)},{i:'up',t:'Změnit název',f:()=>h.nazevO(c.d,c.p)},...(h.mereni()?[{i:'ca',t:x.m?'Opravit délku':'Dopsat délku',f:()=>h.delkaO(c.d,c.p)}]:[]),{i:'sm',t:'Smazat trénink',s:'I s tím, co jsi v něm zapsal',z:1,dal:1,f:smaz}],vic)}
 function otevri(c){
   if(c.tr)return otevriT(c);
+  // Záznam na jiné záložce: {n název, t popis, l nabídka} skládá ta část aplikace, které patří
+  if(c.me){const x=c.me();return void(x&&ukaz(x.obr||'',x.n,x.t||'',x.l,c.nf?.[2]||''))}
   const e=c.id&&byId(c.id),kat=c.k&&h.kat(c.k),p=c.plan&&planBy(c.plan),a=[],add=(i,t,f,o={})=>a.push({i,t,f,...o});
   const vyber=dej=>{const l=plans().filter(q=>!e||!q.x.includes(e.id));obsah('Do kterého tréninku?',l.map(q=>({i:'tr',t:q.n,s:h.cviku(h.pocet(q)),f:()=>dej(q.id)})))};
   if(p&&e&&!c.sab){add('sw',h.dnes()+' vyměnit',()=>h.swap(p.id,c.x),{s:'Šablona zůstane, jak je'});if(h.swapOf(p,c.x)!==0)add('mi',h.dnes()==='Dnes'?'Odebrat jen dnes':'Odebrat jen ten den',()=>h.dnesPryc(p.id,c.x))}
@@ -55,5 +57,5 @@ function otevri(c){
   else if(kat){add('pl','Přidat do Moje cviky',()=>h.knAdd(c.k));if(plans().length)add('tr','Přidat do tréninku',()=>vyber(async q=>{let id;if(await pokus(async()=>{[id]=await h.addKat([c.k])})&&id)doTreninku(q,id)}),{s:'Přidá se i do Moje cviky',dal:1})}
   const obsah=(t,l)=>ukaz(e||kat?h.mini(e||{name:kat.n,group:kat.g,pic:kat.p}):'',e?.name||kat?.n||c.x?.t||'Cvik',t,l);
   if(a.length)obsah('',a)}
-return{najdi,otevri};
+return{najdi,otevri,okno:(n,t,l)=>ukaz('',n,t,l)};
 };

@@ -17,12 +17,14 @@ function srovnej(p){
   for(const[x,s]of pos)x.scrollLeft=s;if(fok&&document.activeElement!==fok)fok.focus({preventScroll:true})}
 const vse=()=>{for(const p of new Set([...document.querySelectorAll('#app [data-karta]')].map(x=>x.parentElement)))srovnej(p);h.po?.()};
 new MutationObserver(vse).observe(document.getElementById('app'),{childList:true,subtree:true});
-function presunuto(a,b,p,l){
-  const o=p.dataset.karty,stare=h.get('kp_'+o)||null,z=l.map(jm),n=presun(z,a,b),u=ulozene(o);
+function presunuto(a,b,p,l){const o=p.dataset.karty;presunL(o,l.map(jm),a,b,h.zaklad(o),vse)}
+// o: název seznamu, z0: co je vidět, zaklad: celý seznam v původním pořadí, po: překreslení
+function presunL(o,z0,a,b,zaklad,po){
+  const stare=h.get('kp_'+o)||null,z=z0.map(cisty),n=presun(z,a,b),u=ulozene(o);
   // Karty, které teď nejsou vidět, si svoje místo nechají
-  const celek=serad([...new Set([...(h.zaklad(o)||z).map(cisty),...u])],o);let i=0;const novy=celek.map(k=>z.includes(k)?n[i++]:k);
-  const dej=v=>{h.put('kp_'+o,v);vse()};dej(novy.join('|'));h.toast('Pořadí uložené',()=>dej(stare))}
+  const celek=serad([...new Set([...(zaklad||z).map(cisty),...u])],o);let i=0;const novy=celek.map(k=>z.includes(k)?n[i++]:k);
+  const dej=v=>{h.put('kp_'+o,v);po()};dej(novy.join('|'));h.toast('Pořadí uložené',()=>dej(stare))}
 // Stejné pořadí pro seznam, ze kterého se vykreslí jen část
 const dle=(l,klic,o)=>{const by=new Map(l.map(x=>[cisty(klic(x)),x]));return serad([...by.keys()],o).map(k=>by.get(k))};
-return{vse,dle,presunuto,zmenene:()=>h.klice().filter(k=>k.startsWith('kp_'))};
+return{vse,dle,presunuto,presunL,zmenene:()=>h.klice().filter(k=>k.startsWith('kp_'))};
 };
