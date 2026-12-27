@@ -1,6 +1,6 @@
 /* Čas při tréninku: délka tréninku (od začátku po Ukončit trénink) a odpočet pauzy po zapsané sérii.
    Běžící měření i pauza jsou v telefonu uložené jako časy, takže přežijí zavření aplikace. Hotová délka je v telo/casy podle dne: {m minuty za celý den, z začátek, k konec, r=1 zapsáno ručně, t:{id tréninku nebo '-': {m,z,k,r}}}. Každý trénink má v t svoji délku. Starší den bez t má jen jednu a ta patří hlavnímu tréninku dne.
-   Běžící měření: {d den, z začátek, a poslední zápis, p trénink, s kdy se pozastavilo, o kolik ms se stálo, b minuty téhož tréninku z dřívějška (po Ještě cvičím), v=2 b patří opravdu jemu, u=1 spustilo se samo}.
+   Běžící měření: {d den, z začátek, a poslední zápis, p trénink, s kdy se pozastavilo, o kolik ms se stálo, b minuty téhož tréninku z dřívějška (po Ještě cvičím), v=2 b patří opravdu jemu, u=1 spustilo se samo (jen starší verze)}.
    Vypínají se v Nastavení: x_dt délka, x_pz pauza. Délka pauzy je v telo/nastaveni pzs (sekundy), pzz 0 je bez pípnutí. */
 const MERENI=h=>{
 const{$,esc,f,isN,store,today,toast,put}=h;
@@ -65,8 +65,8 @@ function pauzaGo(){if(!pz())return;const l=pauza();O={k:Date.now()+l*1000,l};sto
 function prepni(p){if(!B||h.stav(B)?.h&&B.p!==p)return;if(B.p!==p){B=null;zacni(p)}stuj(false);kresli()}
 const pauzaStop=()=>{O=null;store.set('odpocet',null);kresli()};
 function pip(){if(!pipa())return;try{navigator.vibrate?.([200,100,200])}catch{}if(zvuk)try{for(const t of[0,.28]){const o=zvuk.createOscillator(),g=zvuk.createGain(),n=zvuk.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.35,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.2);o.connect(g).connect(zvuk.destination);o.start(n);o.stop(n+.22)}}catch{}}
-// Zapsaná série: první spustí měření, každá odpočet
-function serie(p=''){if(h.den())return;if(!B&&(p?!cast(today(),p):!min(today())))zacni(p,1);if(B&&p&&B.p!==p&&!h.stav(B)?.h){B.p=p;delete B.b;uloz()}stuj(false);akt();pauzaGo()}
+// Zapsaná série spustí jen odpočet. Trénink zahájí výhradně tlačítko.
+function serie(p=''){if(h.den())return;if(B&&p&&B.p!==p&&!h.stav(B)?.h){B.p=p;delete B.b;uloz()}stuj(false);akt();pauzaGo()}
 /* ---------- pruh nahoře ---------- */
 // Kruh má dílek za každý cvik, hotové svítí barvou tréninku. Tečka oběhne jednou za minutu.
 function kruh(x){const c=Math.max(1,x.c),m=c>1?1.6:0,d=(on,i)=>`<circle class="${on?'on':''}" cx="26" cy="26" r="22" pathLength="${c*10}" stroke-dasharray="${10-m} ${c*10-10+m}" stroke-dashoffset="${-i*10-m/2}"/>`;

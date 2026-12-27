@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'Trénink se zahájí jen tlačítkem Začít nebo Zahájit. Klepnutím jinam na kartu si ho jen prohlédneš.',
+    'Když v otevřeném tréninku vybereš nebo vynecháš cvik s otazníkem, platí to jen pro ten den. Šablona zůstane.',
     'Karta Dnes ukazuje jen trénink, který máš na dnešek v plánu. Bez plánu si vždy vybereš ze svých šablon.',
     'V Souhrnu je Slabší než předtím hned pod největším zlepšením.',
     'Děláš cvik jinak, třeba s lepší technikou, a čísla šla dolů? Dej u něj Změnil jsem provedení. Začne se porovnávat znovu a jako zhoršení se nepočítá.',
@@ -32,7 +34,7 @@ const NOVE=[
     'Počet tréninků, cviků a průměrný čas od začátku jsou v Kalendáři nahoře velkými čísly. Od začátku se počítá i zlepšení, stejně a slabší.',
     'Naplánované mají u nadpisu oranžové kolečko a počet tréninků, hotové zelenou fajfku.',
     'Moje tréninky jsou šablony. Když ji zahájíš, vezme se kopie na ten den: co v něm přidáš, odebereš, vyměníš nebo přesuneš, platí jen pro ten den. Šablonu změníš jen v Moje tréninky.',
-    'Zahájit trénink je velké tlačítko v Moje tréninky. Klepni a vyber šablonu. Když máš na dnešek trénink v plánu, začneš na kartě Dnes je na řadě a tlačítko tam není. Chceš jiný? Otevři jeho šablonu a dej Zahájit trénink.',
+    'Zahájit trénink je na kartě Dnes nahoře. Klepni a vyber šablonu. Když máš na dnešek trénink v plánu, nabídne ti rovnou ten. Kartu můžeš v Nastavení vypnout, tlačítko pak najdeš v Moje tréninky. Chceš jiný? Otevři jeho šablonu a dej Zahájit trénink.',
     'Všude je přesný název tréninku, třeba Pull B místo Pull. Pro jeden den ho přepíšeš v otevřeném tréninku nebo v Kalendáři přes Změnit název. Úprava šablony odjeté dny nepřejmenuje.',
     'V Kalendáři i ve shrnutí je změna přímo u série, ve které nastala: +1 opak. nebo +5 kg. Série beze změny nemá nic.',
     'Naplánované jsou v Kalendáři hned nad Hotovými a mají stejné karty, jen nevýrazné.',
@@ -201,7 +203,7 @@ const L=[
     'V rozjetém tréninku dole přidáš cvik jen pro ten den. Natrvalo ho přidáš v šabloně.',
     'Dnešní trénink otevřeš znovu tlačítkem v Moje tréninky nebo v Kalendáři, i když je hotový.',
     'Je stroj obsazený? Tlačítkem se šipkami cvik vyměníš a košem odebereš, obojí jen pro dnešek. Když už byl hotový, smaže se i jeho dnešní zápis. Na výběr máš svoje cviky i celou knihovnu.',
-    'Klepni na Začít trénink a nahoře se začne měřit čas. Když to zapomeneš, spustí se s první zapsanou sérií.',
+    'Klepni na Začít trénink a nahoře se začne měřit čas. Sám se trénink nezahájí, ani když ho jen otevřeš nebo zapíšeš sérii. Zapomenutou délku dopíšeš v Kalendáři.',
     'Čas běží, i když aplikaci zavřeš. Ukončíš ho tlačítkem Ukončit trénink dole pod cviky, po posledním cviku běží dál. Když zapomeneš, po hodině a půl bez zápisu se uloží čas do posledního zápisu.',
     'Potřebuješ si odskočit? Dej nahoře Pozastavit. Ten čas se do délky nepočítá a poběží dál po Pokračovat, nebo až zapíšeš další sérii.',
     'Čas patří jen tomu tréninku, který jsi zahájil. Další trénink ten samý den začne od nuly. Když jsi ukončil omylem, dej ve shrnutí Ještě cvičím, měří se dál ten stejný.',
