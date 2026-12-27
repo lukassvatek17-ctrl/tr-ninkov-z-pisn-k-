@@ -19,6 +19,28 @@ shrimp:['Přidrž se zdi nebo dej pod zadní koleno polštář. Je to těžší 
 pogo:['Boty s měkkou podrážkou nebo podložka. Kotníky pevné, ruce podél těla.','Hluboké krčení kolen a dopad na paty.'],
 snowangel:['Na podložku na břicho, čelo míří k zemi, palce nahoru.','Švih a zakloněná hlava.'],
 tablerow:['Jen těžký stůl, který se nepřeklopí. Napřed ho zkus zatížit. Pokrčená kolena to ulehčí.','Propadlé boky a stůl, který se hýbe.'],
+gcurl:['Stoupni si doprostřed gumy. Čím širší postoj, tím větší odpor. Konce drž ve stejné výšce.','Pohyb jen v horní půlce a cuknutí gumou dolů.'],
+grow:['Gumu dej pod chodidla na šířku boků. Trup skloň aspoň do 45 stupňů.','Kulatá záda a narovnávání trupu při každém tahu.'],
+gsit:['Gumu omotej jednou kolem chodidel, ať nesklouzne. Kolena lehce pokrčená.','Zakláníš se místo toho, abys táhl lokty dozadu.'],
+gpull:['Gumu upevni nahoře tak, aby se dveře otevíraly na druhou stranu a zavřely se. Napřed zatáhni a vyzkoušej, že drží.','Krčení loktů. Pracuje pak triceps místo zad.'],
+gface:['Gumu upevni pevně zhruba ve výši očí a ustup, až je mírně napnutá.','Lokty spadnou k tělu a hlava jde dopředu.'],
+gpress:['Stoupni si na gumu oběma nohama, konce drž u ramen. Zkontroluj, že guma není natržená.','Prohnutá bedra. Zpevni břicho a zadek.'],
+glat:['Stoupni si na gumu jednou nebo oběma nohama. Vezmi lehkou.','Zvedání ramen k uším a švih trupem.'],
+gchest:['Gumu upevni za zády ve výši hrudníku, nebo ji veď jen kolem zad a konce drž v rukou.','Ramena jdou dopředu a guma tě vtáhne zpátky.'],
+gpushup:['Gumu veď přes lopatky, ne přes krk, a konce přišlápni dlaněmi.','Guma sjíždí ke krku a boky se propadají.'],
+gpush:['Gumu upevni nahoře a postav se blízko. Lokty přitiskni k tělu.','Lokty jezdí dopředu a dozadu.'],
+gover:['Gumu přišlápni zadní nohou, nebo ji upevni u země za sebou.','Lokty se rozjíždějí do stran a bedra se prohýbají.'],
+gsquat:['Guma leží pod středem chodidel, horní konec drž u ramen. Nohy na šířku ramen.','Kolena padají dovnitř.'],
+gdead:['Guma pod středem chodidel, konce drž podél nohou. Kratší úchop znamená větší odpor.','Kulatá bedra. Napřed pošli boky dozadu.'],
+gkick:['Ruce pod rameny, kolena pod boky. Gumu dej přes střed chodidla.','Prohnutá bedra na konci pohybu.'],
+gside:['Krátkou gumu dej těsně nad kolena. Zůstaň po celou dobu v mírném podřepu.','Kolena padají k sobě a chodidla se sejdou, takže guma povolí.'],
+wheelst:['Zkoušej, až zvládneš kolečko vkleče bez prohnutí. Začni proti zdi, která tě zastaví.','Prohnutá bedra. Jeď jen tak daleko, kam je udržíš rovná.'],
+svih:['Švihadlo má správnou délku, když rukojeti dosáhnou do podpaží a stojíš na jeho středu.','Vysoké skoky a točení celými pažemi.'],
+bsquat:['Do batohu dej knihy nebo lahve s vodou a zvaž ho. Těžké věci patří nahoru k lopatkám.','Batoh se houpe a táhne tě dozadu. Utáhni popruhy.'],
+blunge:['Batoh utáhni těsně k tělu. Měj po ruce zeď, kdyby ses zakymácel.','Krátký krok a předklánění trupu.'],
+bpushup:['Batoh posuň vysoko a utáhni, nejlíp i přes hrudník. Začni lehce.','Batoh sjede k hlavě a boky se propadnou.'],
+brow:['Batoh drž za poutko nebo za oba popruhy. Trup skloň aspoň do 45 stupňů.','Kulatá záda a trhání švihem.'],
+ballpush:['Čím dál od kolen míč je, tím je to těžší. Začni s míčem pod stehny.','Míč ujíždí do stran, protože břicho není pevné.'],
 pulldown:['Opěrku přitáhni těsně na stehna, ať tě závaží nezvedá. Seď čelem ke stroji, chodidla celá na zemi. Tyč chyť o něco širší než ramena.','Velký záklon a trhání trupem. Tyč netahej za hlavu, stačí pod bradu.'],
 highrow:['Sedák nastav tak, abys na madla dosáhl s nataženými pažemi nad hlavou. Opěrka má sedět na hrudníku, stehna zapři pod válce, když tam jsou.','Odlepení hrudníku od opěrky a zvedání ramen k uším.'],
 row:['Chodidla opři o plošinu a posuň se tak daleko, aby byly paže napnuté a závaží viselo nad zbytkem cihel. Trup drž kolmo.','Houpání trupem dopředu a dozadu místo práce zad.'],
@@ -265,6 +287,12 @@ lsit:['Ruce vedle boků, na bradlech nebo na kliknách je víc místa. Lehčí j
 dragon:['Lavice musí stát pevně, chyť se jí za hlavou. Těžký cvik, začni s pokrčenými koleny.','Prohnutí v bocích a rychlý pád.'],
 flutter:['Lehni si na podložku. Čím výš máš nohy, tím je to lehčí.','Zvednutá bedra a zadržený dech.']};
 const NAVODY_V={
+'Kolečko na břicho proti zdi':['Klekni si čelem ke zdi tak daleko, aby tě v krajní poloze zastavila. Postupně se od ní posouvej.'],
+'Kladivový zdvih s gumou':['Palce míří nahoru. Víc pracuje hluboký sval pažní a předloktí.'],
+'Dřep s gumou a tlakem nad hlavu':['Ze dřepu rovnou pokračuješ tlakem rukou nad hlavu.',['Stoupni si na gumu, konce drž u ramen.','Dřepni s rovnými zády.','Zvedni se a rovnou vytlač ruce nad hlavu.']],
+'Dřep s batohem před tělem':['Batoh drž v náručí na hrudníku. Trup zůstane víc zpříma a zapojí se i břicho.',['Batoh drž těsně u hrudníku.','Dřepni s rovnými zády, lokty jdou mezi kolena.','Zvedej se přes celé chodidlo.']],
+'Přítahy v popruzích jednou rukou':['Táhni jednou rukou a trup nevytáčej. Postav se víc zpříma než u obou rukou.'],
+'Shyby s gumou jako dopomocí':['Gumu uvaž na hrazdu a dej do ní koleno nebo chodidlo. Silnější guma pomáhá víc, postupně ber slabší.'],
 'Lučištnické kliky':['Ruce hodně široko. Jdeš k jedné ruce, druhá zůstává skoro natažená.',['Dlaně polož mnohem šíř než ramena.','Spusť se k jedné ruce, druhou nech nataženou.','Vytlač se do středu a strany střídej.']],
 'Kliky na jedné ruce':['Nohy dej hodně široko, volnou ruku za záda. Začni s rukou na lavici.',['Jedna dlaň pod hrudník, nohy široko od sebe.','Spouštěj se pomalu, trup nevytáčej.','Vytlač se nahoru, pak ruce vyměň.']],
 'Stěrače vleže':['Víc pracují šikmé břišní svaly. S pokrčenými koleny je to lehčí.',['Lehni si na záda, paže do stran, nohy kolmo nahoru.','Spouštěj nohy pomalu do jedné strany.','Vrať je nahoru a pokračuj na druhou stranu.']],
@@ -436,22 +464,24 @@ const NAVODY_V={
 'Zkracovačky křížem':['Rameno táhni k protějšímu kolenu a strany střídej. Víc pracují šikmé břišní svaly.',['Lehni si na záda, kolena pokrčená.','Zvedni lopatky a rameno táhni k protějšímu kolenu.','Spouštěj pomalu a strany střídej.']]};
 // Která část svalu pracuje nejvíc. NAVODY_C: sval -> [[kresby, popis], …], první shoda platí, kresby '' = všechny ostatní.
 // Podle studií: triceps nad hlavou roste nejvíc v dlouhé hlavě (Maeo 2022), lýtka ve stoje a v sedě (Kinoshita 2023), zakopávání v sedě a v leže (Maeo 2021).
-const TLAKY='sphinx burpee divebomb bearwalk plankup bench benchdb benchm smith chest chesth incline inclinedb smithinc chestup decline chestdn declinedb declinesm floorp cablepress trxpush pushup pushupkn pushupin pushupdec dipchest press pressm pressb pressdb pressbs presssm smithsh arnold landp hands pike pushpress thruster thrusterdb svend';
+const TLAKY='gchest gpushup bpushup ballpush gpress sphinx burpee divebomb bearwalk plankup bench benchdb benchm smith chest chesth incline inclinedb smithinc chestup decline chestdn declinedb declinesm floorp cablepress trxpush pushup pushupkn pushupin pushupdec dipchest press pressm pressb pressdb pressbs presssm smithsh arnold landp hands pike pushpress thruster thrusterdb svend';
 const NAVODY_C={
-te:[['over overdb overbar overbarsit overdbst overone skullbh skullinc','nejvíc dlouhá hlava'],['skull skulldb','všechny tři hlavy'],['push push1 pushsit pushrope pushcross tricm kick kickcable','všechny tři hlavy, dlouhá míň'],['dip dipm dipb closeb closesm pushdia '+TLAKY,'hlavně vnější a vnitřní hlava'],['pullover pullst pulldb benchdbn','jen dlouhá hlava']],
-bi:[['curlinc curlback','obě hlavy, spíš dlouhá'],['preacher preacherm preacherdb preacherc spider curlcon curlhigh','obě hlavy, spíš krátká'],['hammer hammerx hammersit hammerinc','a pod ním hluboký sval pažní'],['curlrev','hlavně hluboký sval pažní pod ním'],['curl curldb curlsit curlc curlcs chinup','obě hlavy']],
+te:[['over overdb overbar overbarsit overdbst overone skullbh skullinc gover','nejvíc dlouhá hlava'],['skull skulldb','všechny tři hlavy'],['push push1 pushsit pushrope pushcross tricm kick kickcable gpush','všechny tři hlavy, dlouhá míň'],['dip dipm dipb closeb closesm pushdia '+TLAKY,'hlavně vnější a vnitřní hlava'],['pullover pullst pulldb benchdbn gpull','jen dlouhá hlava']],
+bi:[['curlinc curlback','obě hlavy, spíš dlouhá'],['preacher preacherm preacherdb preacherc spider curlcon curlhigh','obě hlavy, spíš krátká'],['hammer hammerx hammersit hammerinc','a pod ním hluboký sval pažní'],['curlrev','hlavně hluboký sval pažní pod ním'],['curl curldb curlsit curlc curlcs chinup gcurl','obě hlavy']],
 fa:[['hammer hammerx hammersit hammerinc curlrev','sval na palcové straně'],['wristc','ohýbače zápěstí'],['deadhang farmer shrug shrugdb shrugsm shrugc','drží úchop']],
 chl:[['','celý, nejvíc střední část']],
 rh:[['','svaly mezi lopatkami a střední trapéz']],
-tr:[['shrug shrugdb shrugsm shrugc farmer upright uprightc uprights uprightdb clean snatch','horní část'],['yraise','spodní část'],['facepull revfly reardb rearc snowangel','střední a spodní část']],
+tr:[['shrug shrugdb shrugsm shrugc farmer upright uprightc uprights uprightdb clean snatch','horní část'],['yraise','spodní část'],['facepull revfly reardb rearc snowangel gface','střední a spodní část']],
 qu:[['legext legext1 sissy','všechny čtyři hlavy'],['','všechny hlavy, přímá míň']],
-ha:[['legcurl legcurls ballcurl','všechny, i krátká hlava'],['legcurlsit','všechny, víc než v leže'],['nordic ghr towelcurl','všechny, hodně pološlašitý sval'],['rdl rdldb rdlone rdlbw rdlsm rdlkb morning dead deaddb deadkb deadsm swing clean snatch','dlouhá hlava a vnitřní svaly']],
+ha:[['legcurl legcurls ballcurl','všechny, i krátká hlava'],['legcurlsit','všechny, víc než v leže'],['nordic ghr towelcurl','všechny, hodně pološlašitý sval'],['rdl rdldb rdlone rdlbw rdlsm rdlkb morning dead deaddb deadkb deadsm swing clean snatch gdead','dlouhá hlava a vnitřní svaly']],
 gl:[['','velký sval hýžďový']],gm:[['','střední a malý sval hýžďový']],
-ca:[['calfsit','hlavně šikmý sval pod dvojhlavým'],['calf calfdb calfsm calfbw calfpress pogo','hlavně dvojhlavý sval lýtkový']],
+ca:[['calfsit','hlavně šikmý sval pod dvojhlavým'],['calf calfdb calfsm calfbw calfpress pogo svih','hlavně dvojhlavý sval lýtkový']],
 ti:[['','přední sval holenní']],lo:[['','vzpřimovače páteře']],
 ab:[['crunch crunchf crunchc declsit','spíš horní část'],['legraise hangleg hangknee toesbar revcrunch flutter kneeup','spíš spodní část'],['','celá délka']]};
 // Varianty, u kterých pracuje jiná část svalu než u jejich kresby: název -> [hlavní svaly, vedlejší svaly]
 const NAVODY_M={
+'Kladivový zdvih s gumou':['biceps (a pod ním hluboký sval pažní)|předloktí (sval na palcové straně)',''],
+'Dřep s gumou a tlakem nad hlavu':['přední stehna (všechny hlavy, přímá míň)|zadek (velký sval hýžďový)|přední ramena','triceps|zadní stehna'],
 'Stěrače vleže':['šikmé břišní svaly|přímé břišní svaly (spíš spodní část)',''],
 'Výpad křížem vzad':['zadek (velký sval hýžďový)|boční strana zadku (střední a malý sval hýžďový)','přední stehna|zadní stehna'],
 'Zdvih nadhmatem na kladce':['předloktí (sval na palcové straně)|biceps (hlavně hluboký sval pažní pod ním)',''],
