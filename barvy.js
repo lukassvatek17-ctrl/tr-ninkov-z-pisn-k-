@@ -53,6 +53,9 @@ const ote=new Set([0]);
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.bvd;if(k!==undefined)ote[e.target.open?'add':'delete'](+k)},true);
 const VSE=['bg','head','sbg','shead','gold','btn'],vzh=()=>L?['sbg','shead','gold','btn']:['bg','head','gold','btn'],zakl=()=>[...vzh(),'dnes'];
 
+// Jedna karta ve vlastní barvě (upravy.js): lehce zabarvený podklad, rámeček, ikony, čáry v grafu a pět odstínů kalendáře vah
+function karta(x){if(!HEX.test(x))return null;const s=getComputedStyle(document.documentElement).getPropertyValue('--soft').trim(),zakl=HEX.test(s)?s:L?SOFT:'#2b2d32',t=text(x),h4=az(x,K,y=>kon(y,W)>=4.6),v={'--kb':x,'--soft':mix(zakl,x,.1),'--a':t,'--k':t,'--c1':t,'--h1':mix(x,W,.8),'--h2':mix(x,W,.55),'--h3':az(mix(x,W,.2),W,y=>kon(y,'#12151d')>=6),'--h4':h4,'--h5':mix(h4,K,.45)};
+  return{v,k:x+zakl+(L?'s':'t')}}
 return Object.assign(h=>{
 const{$,esc,store,toast,raw,putAll,GROUPS,COVER}=h;poZmene=()=>h.redraw();
 const ulozene=()=>Object.fromEntries(Object.entries(raw('barvy')).filter(([k,x])=>k in VYCH&&HEX.test(x)));
@@ -94,6 +97,6 @@ function click(b){const s=b.dataset;
   return false}
 // Smaže všechny vlastní barvy a vrátí funkci, která je obnoví
 function vse(){const o=ulozene();zmen(Object.fromEntries(Object.keys(o).map(k=>[k,null])));return()=>zmen(o)}
-return{apply,html,click,okno,vse,vlastni:k=>!!ulozene()[k],puvodni:k=>{zmen({[k]:null},`${JMENA[k]}: původní barva`);h.redraw()}};
+return{karta,odstiny:()=>PAL.k,typy:()=>[...KK,'volno'].map(k=>[k,JMENA[k]]),apply,html,click,okno,vse,vlastni:k=>!!ulozene()[k],puvodni:k=>{zmen({[k]:null},`${JMENA[k]}: původní barva`);h.redraw()}};
 },{rezim});
 })();

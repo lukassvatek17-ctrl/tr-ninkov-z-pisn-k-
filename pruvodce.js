@@ -6,6 +6,13 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'Podrž jakoukoliv kartu a pusť: nahoře zůstal popis, co to je, a pod ním jsou úpravy. Kartě změníš barvu, nebo ji skryješ. Skrytou vrátíš tlačítkem Skryté části dole na záložce nebo v Nastavení, Zobrazení.',
+    'Kalendář vah podrž a pusť: skryješ průměr týdne nebo odstíny podle váhy, změníš barvu a rovnou zapíšeš dnešní váhu.',
+    'Vývoj váhy podrž a pusť: vybereš, jestli graf ukáže ranní váhu, průměry týdnů, nebo obojí, a přidáš si do něj čáru cílové váhy.',
+    'Kartu Dnes je na řadě podrž a pusť: vybereš na dnešek jiný trénink, upravíš šablonu nebo plán týdne, změníš barvu nebo kartu skryješ. Trénink se tím nezahájí.',
+    'Podržením záložky dole nebo týdne nahoře se dostaneš i k jejich barvám.',
+    'Číslo na zvonečku zmizí, jakmile na něj klepneš. Upozornění v seznamu zůstanou, dokud si je nepřečteš.',
+    'Štítek Lepší u cviků je zelený.',
     'Podrž cvik a dej Odebrat z mých cviků. Zmizí jen z Moje cviky, zápisy zůstanou a v Knihovně ho zase přidáš.',
     'Domácí cvičení s vybavením: v Knihovně v políčku Doma klepni na Co máš doma? a označ činky, gumu, hrazdu, kolečko, batoh a další. Ukážou se cviky, které s tím jdou, a k činkám si napíšeš jejich váhy.',
     'U cviku s vlastní vahou si přepneš Bez závaží, nebo Se závažím. Každé se porovnává a má rekordy zvlášť.',
@@ -202,12 +209,14 @@ const L=[
     'Podržením upravíš nebo smažeš i PR, cíl, výzvu, váhu, jídlo, spánek, aktivitu, denní makra a sken InBody. Smazání jde hned vrátit, jen odebrání kamaráda ne, na to se napřed zeptá.']],
   ['🧩','Rozbal a přeskládej části','',[
     ['Klepni na <b>nadpis</b> a část se rozbalí. Druhým klepnutím ji sbalíš.',()=>mob(1,[hl('Kalendář'),T(rad('Přehled měsíce','⌄')),rad('Naplánované','3 dny ⌄'),rad('Hotové','12 tréninků ⌄')])],
-    ['Nevíš, co to je? <b>Podrž</b> to a <b>pusť</b>.',()=>mob(1,[hl('Přehled měsíce'),tx('Plná barva je hotový trénink, obrys je plán.'),btn('Rozumím')])],
+    ['Nevíš, co to je? <b>Podrž</b> to a <b>pusť</b>. Pod popisem jsou úpravy.',()=>mob(1,[hl('Přehled měsíce'),tx('Plná barva je hotový trénink, obrys je plán.'),rad('Změnit barvu karty',''),rad('Skrýt kartu','')])],
     ['Podrž a <b>táhni</b>, a část přesuneš jinam.',()=>mob(1,[rad('Přehled měsíce','⌄'),T(rad('Hotové','↑')),rad('Naplánované','⌄')])]],[
     'V Nastavení, Zobrazení vybereš, jestli mají být části po otevření aplikace sbalené, rozbalené, nebo jak jsi je nechal.',
     'Vedle nadpisu sbalené části je to hlavní, třeba 2 z 9 nebo 1 čeká. Žádosti a pozvánky, na které máš odpovědět, zůstávají vidět pořád.',
     'Stejně funguje i lišta dole: podržením zjistíš, k čemu záložka je, a tažením do strany změníš pořadí.',
-    'Cviky mají po podržení nabídku úprav. Info po podržení vypneš v Nastavení, Zobrazení.',
+    'Kartě změníš barvu, nebo ji skryješ. Skryté vrátíš tlačítkem Skryté části dole na záložce nebo v Nastavení, Zobrazení. Nic se nemaže.',
+    'Některé karty umí víc: Kalendář vah skryje průměr týdne nebo odstíny, Vývoj váhy ukáže jen váhu, jen průměry nebo i čáru cíle, na kartě Dnes vybereš jiný trénink.',
+    'Cviky mají po podržení svoji nabídku úprav. Samotné popisy vypneš v Nastavení, Zobrazení, úpravy zůstanou.',
     'Když si v Moje cviky vybereš partii nebo hledáš, cviky jsou vidět rovnou.',
     'Původní pořadí vrátíš v Nastavení, Uživatelské rozhraní.']],
   ['⭐','Oblíbené cviky','cviky',[
@@ -316,6 +325,7 @@ const L=[
     ['Klepni nahoře na <b>zvoneček</b>.',()=>mob(0,[z('mk-up','<b>Level 5</b>','<span>🔥 7</span>',T('<span>🔔</span>')),hl('Tréninkový zápisník')])],
     ['Pozvánku <b>přijmeš</b> rovnou tam.',()=>mob(-1,[hl('Upozornění'),tx('Petra tě zve na Pull, st 16. 12.'),dva(T(btn('Přijmout')),ob('Odmítnout'))])]],[
     'Upozornění se ukážou, když aplikaci otevřeš. Na zamčený telefon nechodí.',
+    'Červené číslo zmizí hned po otevření zvonečku. Znovu se objeví, až přijde něco nového. V seznamu zůstává všechno.',
     'Dozvíš se tu i to, že kamarád odcvičil. Klepni a otevře se jeho trénink. Funguje to, když kamarád sdílí svoje cviky.',
     'Které chceš, vybereš dole v Upozorněních nebo v Nastavení, Zobrazení.']],
   ['🎛️','Schovej, co nechceš','',[

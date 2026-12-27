@@ -39,7 +39,7 @@ function otevriT(c){
 function otevri(c){
   if(c.tr)return otevriT(c);
   // Záznam na jiné záložce: {n název, t popis, l nabídka} skládá ta část aplikace, které patří
-  if(c.me){const x=c.me();return void(x&&ukaz(x.obr||'',x.n,x.t||'',x.l,c.nf?.[2]||''))}
+  if(c.me){const x=c.me();return void(x&&ukaz(x.obr||'',x.n,[x.t,c.nf?.[1]].filter(Boolean).join('\n'),[...x.l,...h.kZaznamu(c.el)],c.nf?.[2]||''))}
   const e=c.id&&byId(c.id),kat=c.k&&h.kat(c.k),p=c.plan&&planBy(c.plan),a=[],add=(i,t,f,o={})=>a.push({i,t,f,...o});
   const vyber=dej=>{const l=plans().filter(q=>!e||!q.x.includes(e.id));obsah('Do kterého tréninku?',l.map(q=>({i:'tr',t:q.n,s:h.cviku(h.pocet(q)),f:()=>dej(q.id)})))};
   if(p&&e&&!c.sab){add('sw',h.dnes()+' vyměnit',()=>h.swap(p.id,c.x),{s:'Šablona zůstane, jak je'});if(h.swapOf(p,c.x)!==0)add('mi',h.dnes()==='Dnes'?'Odebrat jen dnes':'Odebrat jen ten den',()=>h.dnesPryc(p.id,c.x))}
@@ -57,5 +57,5 @@ function otevri(c){
   else if(kat){add('pl','Přidat do Moje cviky',()=>h.knAdd(c.k));if(plans().length)add('tr','Přidat do tréninku',()=>vyber(async q=>{let id;if(await pokus(async()=>{[id]=await h.addKat([c.k])})&&id)doTreninku(q,id)}),{s:'Přidá se i do Moje cviky',dal:1})}
   const obsah=(t,l)=>ukaz(e||kat?h.mini(e||{name:kat.n,group:kat.g,pic:kat.p}):'',e?.name||kat?.n||c.x?.t||'Cvik',t,l);
   if(a.length)obsah('',a)}
-return{najdi,otevri,okno:(n,t,l)=>ukaz('',n,t,l)};
+return{najdi,otevri,okno:(n,t,l)=>ukaz('',n,t,l),ukaz};
 };
