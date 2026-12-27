@@ -366,7 +366,7 @@ const COVER={Záda:'pulldown',Ramena:'lat',Hrudník:'bench',Triceps:'push',Bicep
 // Domácí cvičení s vlastní vahou: kresby, na které stačí tělo, zem, zeď a židle. Varianty se závažím nebo gumou se vynechají.
 const DOMA='Doma s vlastní vahou',DOMAK=new Set('pushup pushupkn pushupin pushupdec pushdia pike hands dipb squatbw lungebw bulgbw stepbw calfbw bridge bridge1 donkey wallsit pistol sissy tib jumpsq lungeside superman birddog plank sidep situp crunchf legraise climb vup deadbug bicycle hollow lsit revcrunch flutter burpee bear bearwalk revplank towelcurl rdlbw sidelegr addlie sphinx divebomb shtap plankup heeltap shrimp pogo snowangel tablerow'.split(' ')),doma=x=>DOMAK.has(x.p)&&!/kotou|gumou|závaž/.test(x.n);
 const bezZ=ex=>{const p=FIG.of(ex);return doma({p,n:ex.name})||['pullup','chinup','dip','dipchest','hangleg','hangknee','toesbar','rowinv','nordic','dragon'].includes(p)&&!/závaž/.test(ex.name)};
-const vCasti=(g,k,x)=>g===TOPS?TOP.includes(k):g===DOMA?doma(x):x.g===g;
+const vCasti=(g,k,x)=>g===VSE||(g===TOPS?TOP.includes(k):g===DOMA?doma(x):x.g===g);
 const NOPIC='<svg class="fig" viewBox="0 -14 200 160" aria-hidden="true"><path d="M60 66h80" stroke="var(--fig)" stroke-width="9"/><path d="M58 42v48M142 42v48" stroke="var(--fig)" stroke-width="15" stroke-linecap="round"/><path d="M40 52v28M160 52v28" stroke="var(--fig2)" stroke-width="11" stroke-linecap="round"/></svg>';
 const pic=(ex,t)=>{const k=FIG.of(ex);return k?FIG.svg(k,t):NOPIC};
 const isN=x=>typeof x==='number'&&isFinite(x);
@@ -710,7 +710,7 @@ const jenPoradi=()=>{if(!raz)return false;toast('Teď jsou cviky podle abecedy. 
 function setRaz(v){raz=v;store.set('raz',v);items();$(`[data-raz="${v}"]`)?.focus({preventScroll:true})}let katN=null;
 const vlastni=()=>{katN??=new Set([...KAT.values()].flatMap(x=>[plain(x.n),plain(x.e)]));return exs.filter(e=>!e.hidden&&!katN.has(plain(e.name.trim())))};
 function knihovna(words){
-  const own0=vlastni().filter(e=>words.length?jde(plain(e.name+' '+e.group+' vlastni'),words):lg===VLAST||e.group===lg),l0=[...KAT].filter(([k,x])=>words.length?jde(x.q,words):vCasti(lg,k,x));
+  const own0=vlastni().filter(e=>words.length?jde(plain(e.name+' '+e.group+' vlastni'),words):lg===VLAST||lg===VSE||e.group===lg),l0=[...KAT].filter(([k,x])=>words.length?jde(x.q,words):vCasti(lg,k,x));
   dilHtml(words.length?[]:[...l0.map(([,x])=>[x,x.g]),...own0.map(e=>[e,e.group])]);
   const own=own0.filter(e=>words.length||jeDil(e,e.group)),ownH=e=>`<li data-n="${esc(e.name)}"><button class="pc ${gc(e.group)} mam vl" data-go="cvik-${esc(e.id)}" aria-label="${esc(e.name)}, tvůj vlastní cvik, otevřít">${pic(e,.8)}<span>${esc(e.name)}</span><i aria-hidden="true">Vlastní</i></button>${navody.tlac(e,'m:'+e.id)}</li>`;
   const l=l0.filter(([,x])=>words.length||jeDil(x,x.g)),muj=mujeF(),je=g=>l.some(([,x])=>x.g===g)||own.some(e=>e.group===g);
@@ -755,7 +755,7 @@ function items(){
   // Uložení mohlo doběhnout až po odchodu na jinou obrazovku
   if(!$('#items'))return;
   if(!q)headFill();
-  const hid=exs.some(e=>e.hidden),K=kinds(),sg=K.length>1&&kindOf(split)?.g,cv=cvNow(),gs=cv==='k'?[TOPS,DOMA,...GROUPS,...(vlastni().length?[VLAST]:[])]:['Vše',...(sg||GROUPS),...(telo.hid('ob')?[]:[OBL]),...(hid&&!sg?['Skryté']:[])];if(cv==='k'){if(!gs.includes(lg))lg=GROUPS.includes(group)?group:TOPS}else if(cv==='m'&&!gs.includes(group))group='Vše';const gr=cv==='k'?lg:group;if(dilG!==cv+gr+split){dilG=cv+gr+split;dil=''}
+  const hid=exs.some(e=>e.hidden),K=kinds(),sg=K.length>1&&kindOf(split)?.g,cv=cvNow(),gs=cv==='k'?[VSE,TOPS,DOMA,...GROUPS,...(vlastni().length?[VLAST]:[])]:['Vše',...(sg||GROUPS),...(telo.hid('ob')?[]:[OBL]),...(hid&&!sg?['Skryté']:[])];if(cv==='k'){if(!gs.includes(lg))lg=GROUPS.includes(group)?group:VSE}else if(cv==='m'&&!gs.includes(group))group='Vše';const gr=cv==='k'?lg:group;if(dilG!==cv+gr+split){dilG=cv+gr+split;dil=''}
   if(!q)$('#rada').innerHTML=telo.notice();$('#rada').hidden=!!q;
   $('#zve').innerHTML=q?'':kam.zve();
   if(!q)$('#today').innerHTML=todayHtml();$('#today').hidden=!!q;
@@ -1063,12 +1063,12 @@ function editScreen(){
 /* Výběr cviku je všude stejný jako v Cvičení: Moje cviky, Knihovna a Oblíbené, partie jsou až uvnitř Knihovny.
    st {c: m, k nebo o, g: partie v Knihovně}, a: předpona tlačítek (p skládání tréninku, k okno s výběrem) */
 const vysObl=l=>!telo.hid('ob')&&l.some(e=>fav(e.id));
-const vysCast=(st,ws,a,l)=>`${l?`<div class="seg" role="group" aria-label="Odkud vybrat">${[['m','Moje cviky'],['k','Knihovna'],...(vysObl(l)?[['o',OBL]]:[])].map(([k,n])=>`<button data-${a}kc="${k}" aria-pressed="${!ws.length&&k===st.c}">${n}</button>`).join('')}</div>`:''}${!ws.length&&st.c==='k'?`<div class="tiles vch" role="group" aria-label="Partie">${radP([TOPS,DOMA,...GROUPS]).map(g=>`<button data-${a}kg="${g}" class="${COVER[g]?gc(g):g===DOMA?'dom':'all'}" aria-pressed="${g===st.g}">${COVER[g]?FIG.svg(COVER[g],.8):g===DOMA?DOMI:''}${g}</button>`).join('')}</div>`:''}`;
+const vysCast=(st,ws,a,l)=>`${l?`<div class="seg" role="group" aria-label="Odkud vybrat">${[['m','Moje cviky'],['k','Knihovna'],...(vysObl(l)?[['o',OBL]]:[])].map(([k,n])=>`<button data-${a}kc="${k}" aria-pressed="${!ws.length&&k===st.c}">${n}</button>`).join('')}</div>`:''}${!ws.length&&st.c==='k'?`<div class="tiles vch" role="group" aria-label="Partie">${radP([VSE,TOPS,DOMA,...GROUPS]).map(g=>`<button data-${a}kg="${g}" class="${COVER[g]?gc(g):g===DOMA?'dom':'all'}" aria-pressed="${g===st.g}">${COVER[g]?FIG.svg(COVER[g],.8):g===DOMA?DOMI:''}${g}</button>`).join('')}</div>`:''}`;
 // Přepínač se překreslí, řada partií zůstane posunutá
 const vysKresli=(el,html)=>{const x=el.querySelector('.vch')?.scrollLeft;el.innerHTML=html;const c=el.querySelector('.vch');if(!c)return;if(x!==undefined)c.scrollLeft=x;else c.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'})};
 // Dlaždice po partiích s nadpisy, skryté cviky až na konci. prvni: partie, které patří k tréninku, jdou nahoru. Dlaždice je [partie, html].
 const vysSeznam=(l,prvni=[])=>{const gs=[...new Set([...prvni,...GROUPS,...l.map(x=>x[0])])].filter(g=>l.some(x=>x[0]===g));return gs.map(g=>(gs.length>1?`<li class="vpt"><h3>${esc(g)}</h3></li>`:'')+l.filter(x=>x[0]===g).map(x=>x[1]).join('')).join('')};
-const vysMoje=(st,ws,l)=>l.filter(e=>ws.length?jde(hledT(e),ws):st.c==='m'||!e.hidden&&((st.c==='o'?fav(e.id):st.g===TOPS?TOP.includes(FIG.of(e)):st.g===DOMA?doma({p:FIG.of(e),n:e.name}):e.group===st.g)));
+const vysMoje=(st,ws,l)=>l.filter(e=>ws.length?jde(hledT(e),ws):st.c==='m'||!e.hidden&&((st.c==='o'?fav(e.id):st.g===VSE||(st.g===TOPS?TOP.includes(FIG.of(e)):st.g===DOMA?doma({p:FIG.of(e),n:e.name}):e.group===st.g))));
 const vysKnih=(st,ws)=>[...KAT].filter(([k,x])=>ws.length?jde(x.q,ws):st.c==='k'&&vCasti(st.g,k,x));
 const vysPrazdno=(st,ws)=>`<li class="empty">${ws.length?'Nic takového tu není. Zkus jiné slovo':st.c==='m'?'Zatím žádný svůj cvik nemáš. Vyber si v Knihovně':'Tady zatím nic není'}`;
 // Skládání tréninku. Partie v Knihovně se předvybere podle druhu tréninku.
@@ -1168,7 +1168,7 @@ function monthly(G,g){
 const perSeg=p=>`${hd('tg','Kalendář','pt')}${trSeg('sum')}<div class="seg per" role="group" aria-label="Období">${[['t','Trénink'],['w','Týden'],['m','Měsíc'],['v','Vývoj']].map(([k,l])=>`<button data-per="${k}" aria-pressed="${k===p}">${l}</button>`).join('')}</div>`;
 function trendScreen(ss){
   const x=ss.length?prehled.html(ss):null;
-  $('#app').innerHTML=`${head('sum')}<main class="in">${perSeg('v')}${title('Jak ti to jde dlouhodobě',ss.length?'Od '+esc(day(last(ss).d,{day:'numeric',month:'long',year:'numeric'})):'Ulož první cvik a tady uvidíš vývoj.')}${x?x.o:'<p class="empty">Zapiš libovolný cvik a ulož je.</p>'}</main>`;x?.wire();
+  $('#app').innerHTML=`${head('sum')}<main class="in">${perSeg('v')}${title('Jak ti to jde dlouhodobě',ss.length?'Od '+esc(day(last(ss).d,{day:'numeric',month:'long',year:'numeric'})):'Ulož první cvik a tady uvidíš vývoj.')}${x?x.o+'<button class="go tsave" data-mpdf="v">Vytvořit přehled do PDF od začátku</button><p class="dim note">Celý vývoj na pár stránkách: síla cviků, rekordy, měsíce a partie. Vznikne jen v telefonu.</p>':'<p class="empty">Zapiš libovolný cvik a ulož je.</p>'}</main>`;x?.wire();
 }
 function sumScreen(){
   const ss=sessions(),{p}=period;if(p==='v')return trendScreen(ss);if(p==='t')period.o=Math.min(period.o,Math.max(0,ss.length-1));
@@ -1381,7 +1381,7 @@ function dialog(ex,vals,nazev=''){
 }
 /* katalog hotových cviků: jde jich označit víc najednou */
 const TOP='pulldown pullup row bent dead rowdb press pressdb lat reardb bench inclinedb fly crossmid pushup dipchest push pushrope skull curl curldb hammer preacher squat legpress rdl legext legcurl calf lunge thrust plank crunchf hangleg'.split(' ');
-const DOMI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500L12 4.500l8 7M6.500 10v9.500h11V10M10 19.500v-5h4v5"/></svg>',TOPS='Nejčastější',KAT=new Map([...[...TOP,...Object.keys(FIG.M).filter(k=>!TOP.includes(k))].map(k=>[k,{p:k,n:FIG.M[k].n.replace(/ \(.*\)$/,''),e:FIG.M[k].e}]),...FIG.V.map(([p,n,e],i)=>['v'+i,{p,n,e,v:1}])].map(([k,x])=>[k,{...x,g:FIG.part(x.p),q:plain(x.n+' '+x.e+' '+FIG.part(x.p))}])),picked=new Set();let kst={c:'k',g:''},one=null; // one: výběr jediného cviku, dostane {id} mého cviku nebo {k} z katalogu
+const DOMI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500L12 4.500l8 7M6.500 10v9.500h11V10M10 19.500v-5h4v5"/></svg>',TOPS='Nejčastější',VSE='Vše',KAT=new Map([...[...TOP,...Object.keys(FIG.M).filter(k=>!TOP.includes(k))].map(k=>[k,{p:k,n:FIG.M[k].n.replace(/ \(.*\)$/,''),e:FIG.M[k].e}]),...FIG.V.map(([p,n,e],i)=>['v'+i,{p,n,e,v:1}])].map(([k,x])=>[k,{...x,g:FIG.part(x.p),q:plain(x.n+' '+x.e+' '+FIG.part(x.p))}])),picked=new Set();let kst={c:'k',g:''},one=null; // one: výběr jediného cviku, dostane {id} mého cviku nebo {k} z katalogu
 // Mám už cvik z katalogu? Vlastní cvik se stejnou kresbou platí za základní cvik; varianty se poznají jen podle názvu
 function haveF(){const names=new Set(visible().map(e=>plain(e.name.trim()))),vn=new Set(FIG.V.map(x=>plain(x[1]))),pics=new Set(visible().filter(e=>!vn.has(plain(e.name.trim()))).map(e=>FIG.of(e)));return x=>!x.v&&pics.has(x.p)||names.has(plain(x.n))||names.has(plain(x.e))}
 // Při výběru do tréninku: karta z knihovny chybí jen tehdy, když ji zastoupí můj cvik. Při hledání podle názvu, protože stejnou kresbu může mít cvik, který se jmenuje jinak.
@@ -1531,7 +1531,7 @@ $('#app').addEventListener('click',ev=>{
   if('reset'in s)return discard(s.reset||X);
   if(s.plan){const p=minuleE(byId(X));D.w=p.s.map(x=>str(x.w));D.same=new Set(D.w).size<2;D.r=p.s.map(x=>str(x.r));D.n=p.s.map((_,i)=>D.n[i]||'');D.r[+s.plan]=s.to;exScreen(byId(X),true);touch();return toast('Předvyplněno podle plánu. Po odcvičení oprav, co bylo jinak.')}
   if('vov'in s)return vyvoj.otevri();
-  if(s.mpdf)return mesicpdf.otevri(+s.mpdf);
+  if(s.mpdf)return mesicpdf.otevri(s.mpdf==='v'?'v':+s.mpdf);
   if(s.prov)return s.od?provOd(s.prov,s.od):provDlg(s.prov);
   if('pause'in s){paused=!paused;b.textContent=paused?'Přehrát':'Zastavit';return}
   if(s.w){const i=+s.w,st=byId(X).step||2.5,n=Math.max(0,Math.round(((num(D.w[i])||0)+s.by*st)*100)/100);D.w[i]=str(n);if(D.same)D.w=D.w.map(()=>D.w[0]);syncW();return touch()}
@@ -1643,22 +1643,32 @@ const vyvoj=VYVOJ({cas:()=>naCas(byId(X)),$,esc,f,isN,pl,asDate,text:e=>setsText
 const zpravD=d=>cap(day(d,{weekday:'long',day:'numeric',month:'numeric'}));
 // Podklady pro měsíční přehled do PDF: o = kolik měsíců zpátky, sTelem = i údaje z Tělo
 function mesicData(o,sTelem){
-  const ss=sessions(),g=range('m',o,ss),T=totals(ss,g);if(!T.sets)return null;
-  const B=totals(ss,range('m',o+1,ss)),R=monthly(gains(g),g),G=gains(g),n=k=>G.filter(x=>x.c?.k===k).length,mm=g.a.slice(0,7),dni=asDate(g.b).getDate(),
+  const ss=sessions(),cele=o==='v';if(cele&&!ss.length)return null;const g=cele?{a:last(ss).d,b:today(),name:''}:range('m',o,ss),T=totals(ss,g);if(!T.sets)return null;
+  const B=cele?{days:[]}:totals(ss,range('m',o+1,ss)),R=monthly(gains(g),g),G=gains(g),n=k=>G.filter(x=>x.c?.k===k).length,mm=cele?'':g.a.slice(0,7),dni=cele?Math.round((asDate(g.b)-asDate(g.a))/864e5)+1:asDate(g.b).getDate(),
     rekD=x=>{const a=entries(x.ex).filter(e=>stejE(e,x.cur)),old=a.filter(e=>e.d<g.a);return top_(old.length?old:a.filter(e=>e.d>=g.a&&e.d<=g.b).slice(0,1))},
     zlep=R.up.map(x=>({...x,p:jump(x)*100})).filter(x=>x.p>0),b=zlep[0],cm=T.days.map(x=>x.d),cas=mereni.prumer(cm),dru=new Map(),tyd=[];
   for(const x of T.days.flatMap(dily)){const k=x.t||x.n,q=dru.get(k)||{n:k,v:0,c:x.c};q.v++;dru.set(k,q)}
-  for(let d=shift(asDate(g.a),-(asDate(g.a).getDay()+6)%7);key(d)<=g.b;d=shift(d,7)){const a=key(d)<g.a?g.a:key(d),z=key(shift(d,6))>g.b?g.b:key(shift(d,6)),x=q=>{const y=asDate(q);return y.getDate()+'.'};tyd.push({n:a===z?x(a):`${x(a)} až ${x(z)}`,kg:totals(ss,{a,b:z}).kg})}
+  if(!cele)for(let d=shift(asDate(g.a),-(asDate(g.a).getDay()+6)%7);key(d)<=g.b;d=shift(d,7)){const a=key(d)<g.a?g.a:key(d),z=key(shift(d,6))>g.b?g.b:key(shift(d,6)),x=q=>{const y=asDate(q);return y.getDate()+'.'};tyd.push({n:a===z?x(a):`${x(a)} až ${x(z)}`,kg:totals(ss,{a,b:z}).kg})}
   const vm=(k,fn=v=>v)=>Object.entries(telo.raw(k)||{}).filter(([d])=>d.startsWith(mm)&&d<=today()).map(([d,v])=>({d,y:fn(v)})).filter(x=>isN(x.y)&&x.y>0).sort((a,c)=>a.d<c.d?-1:1);
   let tl=null;if(sTelem&&!telo.hid('tv')){
-    const I=telo.hid('i')?[]:Object.entries(telo.raw('inbody')||{}).filter(([d,v])=>v&&typeof v==='object'&&d<=g.b).sort((a,c)=>a[0]<c[0]?-1:1),y=I.at(-1),z=I.at(-2),r1=x=>Math.round(x*10)/10,
-      ib=y&&y[0]>=g.a?{d:y[0],od:z?.[0],l:[['Váha','vaha_kg',' kg',0],['Kosterní svaly','svaly_kg',' kg',1],['Tělesný tuk','tuk_pct',' %',-1],['Tuk','tuk_kg',' kg',-1],['Skóre InBody','skore','',1]].filter(q=>isN(y[1][q[1]])).map(([n,k,j,d])=>[n,r1(y[1][k]),z&&isN(z[1][k])?r1(y[1][k]-z[1][k]):null,j,d])}:null;
+    const I=telo.hid('i')?[]:Object.entries(telo.raw('inbody')||{}).filter(([d,v])=>v&&typeof v==='object'&&d<=g.b).sort((a,c)=>a[0]<c[0]?-1:1),y=I.at(-1),z=cele?I.length>1?I[0]:null:I.at(-2),r1=x=>Math.round(x*10)/10,
+      rada=k=>I.filter(q=>isN(q[1][k])).map(q=>({d:q[0],y:q[1][k]})),
+      ib=y&&(cele||y[0]>=g.a)?{d:y[0],od:z?.[0],g:cele&&z?[['Kosterní svaly',rada('svaly_kg'),' kg','#1f7a4a'],['Tělesný tuk',rada('tuk_pct'),' %','#b3661f']]:null,l:[['Váha','vaha_kg',' kg',0],['Kosterní svaly','svaly_kg',' kg',1],['Tělesný tuk','tuk_pct',' %',-1],['Tuk','tuk_kg',' kg',-1],['Skóre InBody','skore','',1]].filter(q=>isN(y[1][q[1]])).map(([n,k,j,d])=>[n,r1(y[1][k]),z&&isN(z[1][k])?r1(y[1][k]-z[1][k]):null,j,d])}:null;
     tl={vaha:vm('vaha'),spanek:telo.hid('s')?[]:vm('spanek'),kroky:telo.hid('a')?[]:vm('aktivita',v=>v?.kr),jidlo:telo.hid('j')?[]:vm('strava',v=>v?.kcal),inbody:ib?.l.length?ib:null};if(!tl.vaha.length&&!tl.spanek.length&&!tl.kroky.length&&!tl.jidlo.length&&!tl.inbody)tl=null}
-  return{g,T,P:B.days.length?B:null,nazev:g.name,dni,dnes:today(),bezi:o===0&&g.b>today(),jmeno:profil.jmeno(),up:n('up'),same:n('same'),down:n('down'),cmp:G.filter(x=>x.c).length,
-    rest:new Set(rests().filter(d=>d>=g.a&&d<=g.b)),best:b?{...b,od:top_([b.prev]),k:top_([b.cur]),vyvoj:entries(b.ex).filter(e=>e.d<=g.b&&stejE(e,b.cur)).slice(-9).map(e=>({e,t:top_([e])})).filter(q=>q.t).map(({e,t})=>({d:e.d,y:power(t),on:e.d>=g.a,t:t.w?`${f(t.w)} × ${f(t.r)}`:f(t.r)+(t.cas?' s':'×')}))}:null,zlep,rek:[...R.up.filter(x=>x.rec),...R.rec].map(x=>({...x,was:rekD(x)})),pr:ohlednuti.padla(mm),
+  // Od začátku: měsíce, a síla cviků s nejvíc zápisy
+  const mes=[],sila=[];if(cele){for(let m=new Date(asDate(g.a).getFullYear(),asDate(g.a).getMonth(),1);key(m)<=g.b;m=new Date(m.getFullYear(),m.getMonth()+1,1)){const t=totals(ss,{a:key(m),b:key(new Date(m.getFullYear(),m.getMonth()+1,0))});mes.push({k:key(m).slice(0,7),nazev:cap(m.toLocaleDateString('cs-CZ',{month:'long',year:'numeric'})),n:treninku(t.days),sets:t.sets,kg:t.kg,cas:mereni.prumer(t.days.map(x=>x.d))?.s||0})}
+    for(const x of G){const b=entries(x.ex).filter(e=>e.d&&stejE(e,x.cur)).map(e=>({e,t:top_([e])})).filter(q=>q.t).map(({e,t})=>({d:e.d,y:power(t),t:t.w?`${f(t.w)} × ${f(t.r)}`:f(t.r)+(t.cas?' s':'×')}));if(b.length>2)sila.push({ex:x.ex,b})}sila.sort((a,c)=>c.b.length-a.b.length||(a.ex.order||0)-(c.ex.order||0)).splice(8)}
+  const vzorek=l=>cele?l.length>9?Array.from({length:9},(_,i)=>l[Math.round(i*(l.length-1)/8)]):l:l.slice(-9);
+  // Úvodní strana: profil z Nastavení, osobní údaje jen se zaškrtnutou volbou
+  const o1=telo.raw('profil'),me=uspechy.me(),jak=nast.since(o1.od),wl=Object.entries(telo.raw('vaha')||{}).filter(([d,v])=>isN(v)&&v>0&&d<=g.b).sort((a,c)=>a[0]<c[0]?-1:1).at(-1),nejt=exs.map(x=>({x,t:top_(entries(x).filter(e=>!e.d||e.d<=g.b))})).filter(q=>q.t?.w>0).sort((a,c)=>c.t.w-a.t.w)[0],vek=isN(o1.rok)?+today().slice(0,4)-o1.rok:null,
+    kt=[vek>0&&['Věk','asi '+pl(vek,'rok','roky','let')],isN(o1.vyska)&&['Výška',f(o1.vyska)+' cm'],wl&&!telo.hid('tv')&&['Váha',f(wl[1])+' kg'],isN(o1.cilv)&&['Cílová váha',f(o1.cilv)+' kg']].filter(Boolean),
+    kdo={jak,od:jak?asDate(o1.od+'-01').toLocaleDateString('cs-CZ',{month:'numeric',year:'numeric'}).replace(' ','\u00a0'):'',prvni:last(ss).d,level:telo.hid('us')?'':`Level ${f(me.l)}, ${uspechy.rank(me.l)}`,telo:kt.length>0,
+      l:[nast.cil(o1.cil)&&['Můj cíl',nast.cil(o1.cil)],isN(o1.tydne)&&['Kolikrát týdně chci cvičit',o1.tydne+'×'],o1.kde&&['Kde cvičím',String(o1.kde)],['Rozdělení tréninku',splitName()],['Tréninků celkem',f(treninku(ss))],nejt&&['Nejtěžší série',`${setT(nejt.t)}, ${nejt.x.name}`],...(sTelem?kt:[])].filter(Boolean)};
+  return{kdo,cele,mes,sila,g,T,P:B.days.length?B:null,nazev:cele?`${datum(asDate(g.a),{day:'numeric',month:'numeric',year:'numeric'})} až ${datum(asDate(g.b),{day:'numeric',month:'numeric',year:'numeric'})}`:g.name,dni,dnes:today(),bezi:!cele&&o===0&&g.b>today(),jmeno:profil.jmeno(),up:n('up'),same:n('same'),down:n('down'),cmp:G.filter(x=>x.c).length,
+    rest:new Set(rests().filter(d=>d>=g.a&&d<=g.b)),best:b?{...b,od:top_([b.prev]),k:top_([b.cur]),vyvoj:vzorek(entries(b.ex).filter(e=>e.d&&e.d<=g.b&&stejE(e,b.cur))).map(e=>({e,t:top_([e])})).filter(q=>q.t).map(({e,t})=>({d:e.d,y:power(t),on:e.d>=g.a,k:cele,t:t.w?`${f(t.w)} × ${f(t.r)}`:f(t.r)+(t.cas?' s':'×')}))}:null,zlep,rek:[...R.up.filter(x=>x.rec),...R.rec].map(x=>({...x,was:rekD(x)})),pr:ohlednuti.padla(mm),
     druhy:[...dru.values()].sort((a,c)=>c.v-a.v),tyd,cas:cas&&{...cas,max:Math.max(...cm.map(d=>mereni.prumer([d])?.s||0))},telo:tl,
-    denik:[...T.days].reverse().flatMap(x=>dily(x).map(q=>{const m=mereni.min(x.d,q.vic?q.id:undefined),s=q.items.reduce((t,y)=>t+y.e.s.filter(z=>z&&isN(z.r)).length,0);return{den:day(x.d,{weekday:'short',day:'numeric',month:'numeric'}),n:q.n||'Trénink',c:q.c,s:pl(s,'série','série','sérií')+(isN(m)?', '+mereni.txt(m):''),x:q.items.map(y=>y.ex.name)}}))}}
-const mesicpdf=MESICPDF({$,esc,f,isN,pl,asDate,key,FIG,GROUPS,gc,setT,word,toast,dily:x=>dily(x),treninku:s=>treninku(s),cas:m=>mereni.txt(m),data:(o,t)=>mesicData(o,t)});
+    denik:cele?[]:[...T.days].reverse().flatMap(x=>dily(x).map(q=>{const m=mereni.min(x.d,q.vic?q.id:undefined),s=q.items.reduce((t,y)=>t+y.e.s.filter(z=>z&&isN(z.r)).length,0);return{den:day(x.d,{weekday:'short',day:'numeric',month:'numeric'}),n:q.n||'Trénink',c:q.c,s:pl(s,'série','série','sérií')+(isN(m)?', '+mereni.txt(m):''),x:q.items.map(y=>y.ex.name)}}))}}
+const mesicpdf=MESICPDF({$,esc,f,isN,pl,asDate,key,FIG,GROUPS,gc,setT,word,toast,dily:x=>dily(x),av:()=>profil.av(),nastaveni:()=>{nast.prof();go('nastaveni')},treninku:s=>treninku(s),cas:m=>mereni.txt(m),data:(o,t)=>mesicData(o,t)});
 // Popis cviku: tlačítko i nese m: můj cvik, nebo k: cvik z knihovny. Klepnutí se nesmí dostat na kartu pod ním.
 const navody=NAVODY({$,esc,FIG,plain,hid:()=>telo.hid('nv'),barva:p=>gc(FIG.part(p))});
 const navodK=k=>k.startsWith('m:')?byId(k.slice(2)):KAT.get(k.slice(2));

@@ -6,6 +6,9 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'Knihovna má políčko Vše: všechny cviky najednou, i při výběru do tréninku. Filtr podle části svalu a abeceda platí na celou Knihovnu.',
+    'Úvod v PDF: první strana je o tobě. Jméno, profilovka, jak dlouho cvičíš a tvůj cíl z Nastavení, Profil. Věk, výška a váha jdou vypnout.',
+    'Přehled do PDF od začátku cvičení: v Souhrnu, Vývoj úplně dole. Síla cviků v čase, rekordy, všechny měsíce, partie a tělo, když ho zapisuješ.',
     'Měsíční přehled do PDF: v Souhrnu, Měsíc úplně dole. Grafy, zlepšení, rekordy, partie, deník tréninků a tvoje tělo, když ho zapisuješ.',
     'V Doma s vlastní vahou je 23 nových cviků, třeba angličák, medvědí chůze, kliky obloukem, zakopávání s ručníkem nebo přítahy pod stolem. Každý má kresbu, postup a svaly.',
     'Políčka partií nahoře v Moje cviky a v Knihovně přesuneš podržením a tažením do strany. V Knihovně stejně přesuneš i cviky v partii. Pořadí si aplikace pamatuje.',
@@ -228,7 +231,7 @@ const L=[
     'Na datum naplánuješ jeden konkrétní den a ten má vždycky přednost. Po týdnech se opakuje, dokud ho nezměníš.',
     'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
-    'V Kalendáři je hotový den celý barevný a naplánovaný má barevný obrys. Naplánované dny jsou i v seznamu pod měsícem a tlačítkem Změnit je přeplánuješ. Jsou tam i zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy. Měsíční ohlédnutí je tam v části Měsíc u každého minulého měsíce. Úplně dole v části Měsíc je Vytvořit měsíční přehled do PDF: kalendář, cvik měsíce, zlepšení, rekordy, partie a deník tréninků. Údaje z Tělo se přidají, jen když nějaké máš, a jdou vypnout. PDF vzniká jen v telefonu a sám rozhodneš, jestli ho uložíš, nebo někomu pošleš.']],
+    'V Kalendáři je hotový den celý barevný a naplánovaný má barevný obrys. Naplánované dny jsou i v seznamu pod měsícem a tlačítkem Změnit je přeplánuješ. Jsou tam i zápisy po měsících a v Souhrnu zlepšení za měsíc a grafy. Měsíční ohlédnutí je tam v části Měsíc u každého minulého měsíce. Úplně dole v části Měsíc je Vytvořit měsíční přehled do PDF: kalendář, cvik měsíce, zlepšení, rekordy, partie a deník tréninků. Osobní údaje (věk, výška, váha, spánek, jídlo, InBody) se přidají, jen když nějaké máš, a jdou vypnout. První strana je o tobě a bere se z Nastavení, Profil, i to, jak dlouho cvičíš (Cvičím od). PDF vzniká jen v telefonu a sám rozhodneš, jestli ho uložíš, nebo někomu pošleš. Stejný přehled za celou dobu od prvního tréninku je dole v části Vývoj.']],
   ['🏆','Zadej svoje PR','rekordy',[
     ['Otevři <b>Rekordy</b>.',()=>mob(0,[hl('Cvičení'),dva(cv('bench','Bench',2),cv('squat','Dřep',5))],2)],
     ['Dej <b>Přidat PR</b>.',()=>mob(2,[hl('Rekordy'),T(zl('Přidat PR')),seg(['S kamarády','Moje PR'],1)])],
