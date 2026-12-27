@@ -5,7 +5,7 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['27. 12. 2026',[
+  ['27. 12. 2026',['Účet: když přihlášení vyprší, uvidíš v Nastavení, kdy se to stalo a proč. A když by z telefonu zmizely všechny cviky, vrátí se samy z účtu.',
     'V Knihovně je přes 80 nových cviků: kettlebell (turecký vztyk, přemístění, trh, větrník), silové a olympijské (nadhoz, Zercherův dřep, mrtvý tah z podložek), nošení a tahání (chůze nad hlavou, s pytlem, tahání saní, lana) a kalistenika (vzepření na hrazdě, přední a zadní váha, planche, lidská vlajka).',
     'Nová partie Protažení: protažení a rozcvička na kyčle, ramena, hrudní páteř i nohy. Zapisuješ vteřiny, aplikace neradí přidávat a do sérií podle partií ani do součtů se nepočítá.',
     'Vnitřek cviku je podle toho, co cvičíš. Farmářská chůze, nošení a saně se zapisují v metrech, výdrže a protažení ve vteřinách, ostatní na opakování. Podle toho se počítá i zlepšení a rekordy. U cviku na jednu ruku nebo nohu je napsané, že zapisuješ jednu stranu.',
@@ -375,6 +375,7 @@ const L=[
     ['V Nastavení, <b>Profil</b>, dej <b>Založit účet</b>.',()=>mob(5,[seg(['Profil','Zobrazení','Ostatní'],0),hl('Účet'),T(btn('Založit účet'))])],
     ['Nebo v <b>Ostatní</b> klepni na <b>Záloha</b> a soubor si ulož.',()=>mob(5,[seg(['Profil','Zobrazení','Ostatní'],2),rad('Plán tréninků','›'),T(rad('Záloha','›'))])]],[
     'S účtem se zápisy ukládají i mimo telefon a najdeš je i v novém.',
+    'Když přihlášení vyprší, třeba po změně hesla, zápisy zůstanou v telefonu a dál si zapisuješ. V Nastavení, Účet uvidíš, kdy se to stalo. Po novém přihlášení se telefon a účet spojí a při sporu platí telefon.',
     'Aplikaci neodinstaluj, dokud nemáš účet nebo zálohu. O zápisy bys přišel.']]];
 let q='',open=new Set(),vic=false;
 const vidi=k=>!k||h.jde(k),holy=t=>t.replace(/<[^>]*>/g,'');

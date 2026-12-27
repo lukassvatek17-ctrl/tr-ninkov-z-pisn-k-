@@ -50,11 +50,14 @@ const flat=d=>new Map(COLS.flatMap(c=>Object.entries(d[c]).map(([id,v])=>[c+'-'+
 const full=m=>[...m.values()].some(v=>v&&!v.smazano&&(typeof v.name==='string'||Object.values(v.log||{}).some(x=>x!=null)));
 const has=async()=>full(flat(await ULOZISTE.dump()));
 
+// Chybí úplně všechno, nebo všechny cviky, i když jich na účtu bylo víc. Smazaný cvik v telefonu zůstává s poznámkou smazano, takže tohle samo od sebe nevznikne.
+const lost=(m,d)=>m.size>0&&(!flat(d).size||!Object.keys(d.cviky).length&&[...m].filter(([k,b])=>k.startsWith('cviky-')&&b.v!=='null').length>2);
+
 // Jedno kolo: stáhnout změny, sloučit, odeslat, co je v telefonu jinak
 async function round(uid,all){
   await flush();const t=await token();let{at,m}=await readBase(uid);
-  // Prázdný telefon s pamětí účtu znamená ztracená data, ne smazání: načte se všechno znovu
-  if(all||m.size&&!flat(await ULOZISTE.dump()).size){at='';m=new Map()}
+  // Telefon bez zápisů s pamětí účtu znamená ztracená data, ne smazání: načte se všechno znovu
+  if(all||lost(m,await ULOZISTE.dump())){at='';m=new Map()}
   const p=await pull(uid,t,at&&new Date(Date.parse(at)-6e4).toISOString()),news=p.l.filter(x=>m.get(x.k)?.u!==x.u);
   await ULOZISTE.apply(news.map(x=>[x.c,x.id,l=>{const b=m.get(x.k),n=merge(b?JSON.parse(b.v):undefined,l,x.v);return same(n,l)?l:n}]));
   const nb=news.map(x=>[x.k,{v:canon(x.v),u:x.u}]);for(const[k,v]of nb)m.set(k,v);
@@ -74,7 +77,7 @@ function sync(){
   return running??=(async()=>{const g=gen;draw();try{
     await lock(async()=>{for(let i=0;;i++)try{if(me()?.uid!==u.uid)return;return await round(u.uid,i>1)}catch(e){if(i>3||e.k!=='zmena'&&e.k!=='neni')throw e}});
     if(me()?.uid===u.uid){err='';store.set('ucet-ok',Date.now());if(g===gen)store.set('ucet-ceka',0)}
-  }catch(e){err=e.k||'telefon';if(err==='znovu'&&me()?.uid===u.uid)store.set('ucet',{...me(),x:1});if(err==='odhlaseno')err=''}finally{running=null;draw()}})();
+  }catch(e){err=e.k||'telefon';if(err==='znovu'&&me()?.uid===u.uid)store.set('ucet',{...me(),x:/TOKEN_EXPIRED/.test(e.m)?'heslo':/USER_/.test(e.m)?'ucet':1,xk:Date.now()});if(err==='odhlaseno')err=''}finally{running=null;draw()}})();
 }
 // Po každém zápisu se chvíli počká, ať se neposílá po každém klepnutí
 const later=()=>{if(!me())return;gen++;store.set('ucet-ceka',1);clearTimeout(tm);tm=setTimeout(async()=>{if(running)await running;sync()},4000)};
@@ -84,6 +87,7 @@ setInterval(()=>{if(!document.hidden&&store.get('ucet-ceka',0)&&navigator.onLine
 
 /* ---------- přihlášení ---------- */
 const MSG={sit:'Nejde to bez internetu. Zkus to, až budeš připojený.',plno:'Služba má dnes plno, zkus to později.',nesmi:'Účty zatím ve službě nejsou zapnuté. Zápisy zůstaly v telefonu.',znovu:'Přihlášení vypršelo. Přihlas se znovu.',telefon:'V telefonu se to nepovedlo uložit. Zkontroluj volné místo.',jina:'Něco se nepovedlo. Zkus to znovu.'};
+const WHY={heslo:', nejspíš po změně hesla',ucet:', protože účet už ve službě není nebo je vypnutý'};
 const say=e=>{const m=e?.m||'';return/EMAIL_EXISTS/.test(m)?'S tímhle e-mailem už účet je. Klepni na Mám účet.':/INVALID_EMAIL|MISSING_EMAIL/.test(m)?'Zkontroluj e-mail.':/WEAK_PASSWORD|PASSWORD_DOES_NOT/.test(m)?'Heslo je moc jednoduché, zvol delší.':/TOO_MANY/.test(m)?'Moc pokusů za sebou. Zkus to za chvíli.':e?.k==='profil'?'E-mail nebo heslo nesedí.':MSG[e?.k]||MSG.jina};
 const login=(r,mail)=>{keep(r);err='';store.set('ucet-ok',0);store.set('ucet-ceka',1);store.set('ucet',{uid:r.localId,mail,r:r.refreshToken})};
 let mode='',hold=null,busy=false,typed='';
@@ -143,7 +147,7 @@ dl.addEventListener('click',e=>{const k=e.target.closest('[data-u]')?.dataset.u;
 
 /* ---------- v Nastavení ---------- */
 const when=t=>{const d=new Date(t),n=new Date(),hm=`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;return d.toDateString()===n.toDateString()?'dnes v '+hm:`${d.getDate()}. ${d.getMonth()+1}. v ${hm}`};
-function state(){const t=store.get('ucet-ok',0),w=store.get('ucet-ceka',0);if(me().x)return['er',MSG.znovu];if(running)return['','Ukládám…'];
+function state(){const t=store.get('ucet-ok',0),w=store.get('ucet-ceka',0);if(me().x)return['er',MSG.znovu+(me().xk?` Stalo se to ${when(me().xk)}${WHY[me().x]||''}.`:'')+' Zápisy v telefonu zůstaly.'];if(running)return['','Ukládám…'];
   if(err&&err!=='sit')return['er',MSG[err]||MSG.jina];if(w)return['',err==='sit'||!navigator.onLine?'Čeká na internet, pak se uloží samo.':'Za chvilku se uloží.'];return['ok',t?`Všechno uloženo ${when(t)}.`:'']}
 function card(){
   const u=me();if(!u)return`<section class="fbox ucet"><h2>Účet</h2><p>Založ si účet a zápisy se budou samy ukládat i mimo telefon. V novém telefonu se jen přihlásíš.</p><button class="go tsave" data-uc="novy">Založit účet</button><button class="tsave" data-uc="mam">Mám účet, přihlásit</button></section>`;
