@@ -6,6 +6,9 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'Karta Dnes ukazuje jen trénink, který máš na dnešek v plánu. Bez plánu si vždy vybereš ze svých šablon.',
+    'V Souhrnu je Slabší než předtím hned pod největším zlepšením.',
+    'Děláš cvik jinak, třeba s lepší technikou, a čísla šla dolů? Dej u něj Změnil jsem provedení. Začne se porovnávat znovu a jako zhoršení se nepočítá.',
     'Každý cvik má v levém rohu obrázku malé i. Klepni na něj a uvidíš, jak si nastavit stroj a sedačku, jak cvik dělat, na jaké svaly je a jaká je častá chyba. Vypneš to v Nastavení, Zobrazení, Popis u cviků.',
     'U cviku jsou hlavní i vedlejší svaly a k nim část svalu, třeba u tricepsu dlouhá hlava. Když vedlejší sval není, je to tam napsané.',
     'V Knihovně je přes 70 nových cviků, třeba Pendlayovo veslování, shyby se závažím nebo hip thrust s gumou.',
@@ -151,6 +154,7 @@ const L=[
     'Starší zápis opravíš v historii pod cvikem.',
     'Graf Vývoj opakování je u cviku nad historií. Sloupce jsou série, vlevo jsou opakování, dole datum a nad skupinou váha. Zlatý kus s +1 je navíc proti minule, čárkovaný s −1 chybí. Porovnávají se jen série se stejnou váhou.',
     'Klepni na graf nebo na Zvětšit a uvidíš všechny tréninky. Starší najdeš posunutím do strany, klepnutím na trénink ho porovnáš s předchozím.',
+    'Když změníš techniku nebo nastavení stroje, dej v cviku Změnil jsem provedení a vyber, od kdy. Od té doby se porovnává znovu a rekord se počítá od začátku. Staré zápisy, dřívější rekord i PR zůstanou. Vrátíš to na stejném místě.',
     'Název, obrázek nebo partii změníš přes Upravit cvik. Tam se dá cvik i smazat. Nejrychleji to jde podržením cviku.']],
   ['ℹ️','Jak cvik správně dělat','cviky',[
     ['Klepni na malé <b>i</b> v rohu obrázku.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],1),dva(cv('pulldown','Kladka',0,T(z('mk-p iv','i'))),cv('bench','Bench',2,z('mk-p iv','i')))])],
@@ -208,7 +212,7 @@ const L=[
     ['Vyber <b>Po týdnech</b> nebo <b>Na datum</b>.',()=>mob(-1,[hl('Plán tréninků'),seg(['Na datum','Po týdnech'],1,1),rad('Pondělí','Push'),rad('Úterý','Pull')])],
     ['Klepni na den a vyber, <b>co budeš cvičit</b>.',()=>mob(-1,[T(rad('Pondělí','Push')),z('mk-q','<span class="k0">Push</span>','<span class="k7">Záda</span>','<span class="k2">Legs</span>','<span>Volno</span>'),rad('Úterý','Pull')])],
     ['Jen na pár týdnů? <b>Vybrat týdny</b> a klepni na první a poslední.',()=>mob(-1,[z('mk-q','<span>Pořád</span>',T('<span>+ Vybrat týdny</span>')),z('mk-t7',...Array.from({length:21},(_,i)=>`<span class="${i>6?'on':''}">${i+4}</span>`))])]],[
-    'Žlutá karta Dnes je na řadě ti pak ukáže, co tě dnes čeká. Když na dnešek nic v plánu není a trénink, který by přišel na řadu, máš naplánovaný na jindy, vybereš si v ní ze šablon.',
+    'Žlutá karta Dnes je na řadě ti pak ukáže, co tě dnes čeká. Když na dnešek nic v plánu není, nic ti sama neurčí a vybereš si v ní trénink ze šablon.',
     'Na datum naplánuješ jeden konkrétní den a ten má vždycky přednost. Po týdnech se opakuje, dokud ho nezměníš.',
     'Do dne můžeš dát svůj trénink, nebo jen druh, třeba Záda, když ještě nevíš, co přesně to bude.',
     'Volný den se počítá do série, takže o ni kvůli odpočinku nepřijdeš.',
