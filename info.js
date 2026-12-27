@@ -69,7 +69,7 @@ const K={
   'td:w':['','Tvoje váha po ránu. Važ se každý den stejně, důležitý je průměr týdne.','Hlídej váhu a spánek'],
   'td:s':['','Zapiš, kolik hodin jsi spal. Doporučuje se aspoň 7.','Hlídej váhu a spánek'],
   'td:f':['','Co jsi dnes snědl. Stačí nahrát screenshot z Kalorických tabulek.','Jídlo a InBody'],
-  'td:a':['','Kroky a sport. Podle nich se odhadne, kolik jsi spálil.','Jídlo a InBody'],
+  'td:a':['','Kroky a sport. Podle nich se odhadne, kolik jsi spálil. Přes 30 sportů je pod Další sporty.','Jídlo a InBody'],
   'td:den':['',()=>h.osa(),'Jídlo a InBody'],
   'td:rada':['Rada na tento týden','Jestli jíst víc, míň nebo stejně. Počítá se z tvojí váhy.','Jídlo a InBody'],
   'td:spt':['','Spánek po dnech. Zelená je 7 hodin a víc, čára je průměr.','Hlídej váhu a spánek'],

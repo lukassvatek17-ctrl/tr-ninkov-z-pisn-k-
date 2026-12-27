@@ -3,10 +3,10 @@
 const FILTRY=h=>{
 const{FIG,plain}=h;
 const VYB=['Velká činka, kotouč','Jednoručky','Kettlebell','Smith machine','Kladka','Stroj','Vlastní váha','Guma','Ostatní pomůcky'],[OSA,JED,KB,MUL,KLA,STR,TEL,GUM,OST]=VYB;
-const NARADI=[[MUL,'smith'],[GUM,'guma gumaK band'],[KB,'kb'],[OST,'wheel ball strap batoh batohW svih'],[KLA,'cable rope cables low cableF ankle'],[JED,'db dbs dbv mid'],
+const NARADI=[[MUL,'smith'],[GUM,'guma gumaK band'],[KB,'kb'],[OST,'wheel ball strap batoh batohW svih pytel lana'],[KLA,'cable rope cables low cableF ankle'],[JED,'db dbs dbv mid'],
   [STR,'lever levers pads elb sled padS crpl pullover overarm lowarm tbar presarm knee belt foot plat seat'],[OSA,'bar barS barH mine wrist']].map(([n,l])=>[n,new Set(l.split(' '))]);
 // Kresby, u kterých nářadí samo nestačí
-const RUCNE={calfsit:STR,sledpush:STR,legext:STR,legext1:STR,legcurl:STR,legcurls:STR,legcurlsit:STR,bulgm:STR,svend:OSA,latsit:JED,press:JED,arnold:JED,pressbs:OSA};
+const RUCNE={calfsit:STR,sledpush:STR,sledpull:STR,legext:STR,legext1:STR,legcurl:STR,legcurls:STR,legcurlsit:STR,bulgm:STR,svend:OSA,latsit:JED,press:JED,arnold:JED,pressbs:OSA};
 const SLOVA=[[GUM,/\bgum/],[KB,/kettlebell/],[MUL,/multipres|smith/],[JED,/jednoruc/],[KLA,/\bklad(ka|ce|ky|kou|kach|ek)\b/],[OSA,/\bkotouc|velk(a|e|ou) cink|\bosou\b|\bzavaz/],[STR,/\bstroj/]],pam=new Map();
 // {p kresba nebo '', n název}; null = nejde poznat
 function vybava(p,n){const k=p+'|'+n;if(pam.has(k))return pam.get(k);const t=plain(n),m=FIG.M[p],s=SLOVA.find(([,r])=>r.test(t))?.[0];let v=s||null;

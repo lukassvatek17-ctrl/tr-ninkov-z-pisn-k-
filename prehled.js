@@ -35,7 +35,7 @@ function html(ss){
   // čas cvičení po týdnech, jen když je z čeho
   {const M=h.mereni(),C=list.map(x=>({d:x.d,v:M.prumer(ss.filter(y=>monday(y.d)===x.d).map(y=>y.d))?.s||0})),fm=v=>v?M.txt(v):'nezměřeno';if(C.filter(x=>x.v).length>1){o+=bars('cas','Čas cvičení po týdnech',C,fm);run.push(()=>wire('cas',C,fm))}}
   // maximum
-  const c=h.exs().map(ex=>({ex,p:h.entries(ex).filter(e=>e.d).map(e=>({d:e.d,y:half(orm(e))})).filter(x=>x.y>0)})).filter(x=>x.p.length>=MIN).sort((a,b)=>b.p.length-a.p.length).slice(0,8);
+  const c=h.exs().map(ex=>({ex,p:h.entries(ex).filter(e=>e.d&&!e.cas).map(e=>({d:e.d,y:half(orm(e))})).filter(x=>x.y>0)})).filter(x=>x.p.length>=MIN).sort((a,b)=>b.p.length-a.p.length).slice(0,8);
   mx='<h2>Odhad maxima na jedno opakování</h2>';
   if(c.length){const x=c.find(y=>y.ex.id===pick)||c[0],p=x.p,a=p[0],z=p[p.length-1],df=Math.round((z.y-a.y)*10)/10;mxs=`${f(z.y)} kg`;
     mx+=`<div class="chips" role="group" aria-label="Cvik">${c.map(y=>`<button data-max="${esc(y.ex.id)}" aria-pressed="${y===x}">${esc(y.ex.name)}</button>`).join('')}</div><p>Teď zhruba <b class="num">${f(z.y)} kg</b>, ${df?`o ${f(Math.abs(df))} kg ${df>0?'víc':'míň'} než ${dm(a.d)}`:`stejně jako ${dm(a.d)}`}</p><p class="read num" id="r-max"></p><div class="plot" id="p-max"></div><p class="dim note">Počítá se z váhy a opakování nejlepší série, je to jen odhad. Maximum kvůli tomu nezkoušej.</p>`;
