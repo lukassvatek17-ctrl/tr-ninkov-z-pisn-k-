@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'V Doma s vlastní vahou je 23 nových cviků, třeba angličák, medvědí chůze, kliky obloukem, zakopávání s ručníkem nebo přítahy pod stolem. Každý má kresbu, postup a svaly.',
     'Políčka partií nahoře v Moje cviky a v Knihovně přesuneš podržením a tažením do strany. V Knihovně stejně přesuneš i cviky v partii. Pořadí si aplikace pamatuje.',
     'Filtr umí část svalu: vyber partii, dej Filtr a pak třeba Horní záda, Zadní stehna, Horní hrudník nebo Velkou hlavu bicepsu. Cvik je tam, kde zatěžuje nejvíc.',
     'Pod tlačítkem Filtr jde řadit cviky podle abecedy. Tvoje pořadí se tím nesmaže, přepneš se na něj zpátky.',

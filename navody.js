@@ -2,6 +2,23 @@
    Provedení a svaly jsou u kreseb ve figury.js, tady je ke každé kresbě [nastavení, častá chyba]. Víc kreseb se stejným textem je v jednom klíči.
    VAR: varianty z knihovny (FIG.V) podle názvu, [čím se liší, vlastní provedení, když to u kresby nesedí]. */
 const NAVODY_T={
+burpee:['Místo kolem sebe aspoň na délku těla. Lehčí je bez kliku a bez výskoku.','Propadlé boky při skoku dozadu a tvrdý doskok.'],
+bear:['Ruce pod rameny, kolena pod boky, špičky opřené o zem.','Boky vystrčené vysoko nahoru a zadržený dech.'],
+bearwalk:['Ruce pod rameny, kolena pod boky. Dělej malé kroky a počítej každý krok rukou.','Boky vysoko a houpání ze strany na stranu.'],
+revplank:['Prsty na rukou míří k nohám, ruce pod rameny. Lehčí je s pokrčenými koleny.','Propadlé boky a ramena vytažená k uším.'],
+towelcurl:['Potřebuješ hladkou podlahu a ručník, na koberci vezmi igelitový sáček nebo kluzák.','Boky klesnou na zem, jakmile jdou paty od těla.'],
+rdlbw:['Přidrž se zdi nebo židle, když ztrácíš rovnováhu.','Kulatá záda a boky vytočené do strany.'],
+sidelegr:['Spodní ruku pod hlavu, horní se opři před tělem. Špička míří dopředu, ne ke stropu.','Zaklánění trupu dozadu, aby šla noha výš.'],
+addlie:['Horní nohu pokrč a chodidlo polož před spodní koleno. Pohyb je krátký.','Švih a přetočení na záda.'],
+sphinx:['Lokty pod rameny, dlaně na šířku ramen. Lehčí je na kolenou nebo o hranu lavice.','Lokty do stran a propadlé boky.'],
+divebomb:['Ruce na šířku ramen, nohy širší než boky. Jede se plynule tam i zpátky.','Boky spadnou na zem místo toho, aby se zvedal hrudník.'],
+shtap:['Ruce pod rameny. Čím širší nohy, tím snáz udržíš boky v klidu.','Boky se vytáčejí při každém dotyku.'],
+plankup:['Lokty pod rameny, nohy na šířku boků. Lehčí je na kolenou.','Kývání boků ze strany na stranu.'],
+heeltap:['Chodidla na šířku boků, jen tak daleko, abys na paty dosáhl.','Tahání za krk a lopatky položené na zemi.'],
+shrimp:['Přidrž se zdi nebo dej pod zadní koleno polštář. Je to těžší než výpad, začni mělce.','Pád na zadní koleno a pata zvednutá ze země.'],
+pogo:['Boty s měkkou podrážkou nebo podložka. Kotníky pevné, ruce podél těla.','Hluboké krčení kolen a dopad na paty.'],
+snowangel:['Na podložku na břicho, čelo míří k zemi, palce nahoru.','Švih a zakloněná hlava.'],
+tablerow:['Jen těžký stůl, který se nepřeklopí. Napřed ho zkus zatížit. Pokrčená kolena to ulehčí.','Propadlé boky a stůl, který se hýbe.'],
 pulldown:['Opěrku přitáhni těsně na stehna, ať tě závaží nezvedá. Seď čelem ke stroji, chodidla celá na zemi. Tyč chyť o něco širší než ramena.','Velký záklon a trhání trupem. Tyč netahej za hlavu, stačí pod bradu.'],
 highrow:['Sedák nastav tak, abys na madla dosáhl s nataženými pažemi nad hlavou. Opěrka má sedět na hrudníku, stehna zapři pod válce, když tam jsou.','Odlepení hrudníku od opěrky a zvedání ramen k uším.'],
 row:['Chodidla opři o plošinu a posuň se tak daleko, aby byly paže napnuté a závaží viselo nad zbytkem cihel. Trup drž kolmo.','Houpání trupem dopředu a dozadu místo práce zad.'],
@@ -248,6 +265,12 @@ lsit:['Ruce vedle boků, na bradlech nebo na kliknách je víc místa. Lehčí j
 dragon:['Lavice musí stát pevně, chyť se jí za hlavou. Těžký cvik, začni s pokrčenými koleny.','Prohnutí v bocích a rychlý pád.'],
 flutter:['Lehni si na podložku. Čím výš máš nohy, tím je to lehčí.','Zvednutá bedra a zadržený dech.']};
 const NAVODY_V={
+'Lučištnické kliky':['Ruce hodně široko. Jdeš k jedné ruce, druhá zůstává skoro natažená.',['Dlaně polož mnohem šíř než ramena.','Spusť se k jedné ruce, druhou nech nataženou.','Vytlač se do středu a strany střídej.']],
+'Kliky na jedné ruce':['Nohy dej hodně široko, volnou ruku za záda. Začni s rukou na lavici.',['Jedna dlaň pod hrudník, nohy široko od sebe.','Spouštěj se pomalu, trup nevytáčej.','Vytlač se nahoru, pak ruce vyměň.']],
+'Stěrače vleže':['Víc pracují šikmé břišní svaly. S pokrčenými koleny je to lehčí.',['Lehni si na záda, paže do stran, nohy kolmo nahoru.','Spouštěj nohy pomalu do jedné strany.','Vrať je nahoru a pokračuj na druhou stranu.']],
+'Výpady s výskokem':['Nohy vyměníš ve vzduchu.',['Klesni do výpadu.','Vyskoč a ve vzduchu vyměň nohy.','Doskoč měkce rovnou do dalšího výpadu.']],
+'Výpad křížem vzad':['Zadní noha jde šikmo za přední. Víc pracuje boční strana zadku.',['Zakroč jednou nohou šikmo za druhou.','Klesni, přední koleno drž nad špičkou.','Zvedni se přední nohou a strany střídej.']],
+'Skoky ze strany na stranu':['Přeskakuješ z jedné nohy na druhou.',['Stoj na jedné noze, lehce pokrčené.','Odraz se do strany a doskoč na druhou nohu.','Ustal se a skoč zpátky.']],
 'Stahování kladky širokým úchopem':['Tyč drž výrazně širší než ramena. Lokty jdou víc do stran a pohyb je kratší.'],
 'Stahování kladky úzkým úchopem':['Tyč drž zhruba na šířku ramen nebo úž. Lokty jdou před tělem a pohyb je delší.'],
 'Stahování kladky podhmatem':['Dlaně míří k tobě, úchop na šířku ramen. Víc pomáhá biceps.'],
@@ -413,22 +436,24 @@ const NAVODY_V={
 'Zkracovačky křížem':['Rameno táhni k protějšímu kolenu a strany střídej. Víc pracují šikmé břišní svaly.',['Lehni si na záda, kolena pokrčená.','Zvedni lopatky a rameno táhni k protějšímu kolenu.','Spouštěj pomalu a strany střídej.']]};
 // Která část svalu pracuje nejvíc. NAVODY_C: sval -> [[kresby, popis], …], první shoda platí, kresby '' = všechny ostatní.
 // Podle studií: triceps nad hlavou roste nejvíc v dlouhé hlavě (Maeo 2022), lýtka ve stoje a v sedě (Kinoshita 2023), zakopávání v sedě a v leže (Maeo 2021).
-const TLAKY='bench benchdb benchm smith chest chesth incline inclinedb smithinc chestup decline chestdn declinedb declinesm floorp cablepress trxpush pushup pushupkn pushupin pushupdec dipchest press pressm pressb pressdb pressbs presssm smithsh arnold landp hands pike pushpress thruster thrusterdb svend';
+const TLAKY='sphinx burpee divebomb bearwalk plankup bench benchdb benchm smith chest chesth incline inclinedb smithinc chestup decline chestdn declinedb declinesm floorp cablepress trxpush pushup pushupkn pushupin pushupdec dipchest press pressm pressb pressdb pressbs presssm smithsh arnold landp hands pike pushpress thruster thrusterdb svend';
 const NAVODY_C={
 te:[['over overdb overbar overbarsit overdbst overone skullbh skullinc','nejvíc dlouhá hlava'],['skull skulldb','všechny tři hlavy'],['push push1 pushsit pushrope pushcross tricm kick kickcable','všechny tři hlavy, dlouhá míň'],['dip dipm dipb closeb closesm pushdia '+TLAKY,'hlavně vnější a vnitřní hlava'],['pullover pullst pulldb benchdbn','jen dlouhá hlava']],
 bi:[['curlinc curlback','obě hlavy, spíš dlouhá'],['preacher preacherm preacherdb preacherc spider curlcon curlhigh','obě hlavy, spíš krátká'],['hammer hammerx hammersit hammerinc','a pod ním hluboký sval pažní'],['curlrev','hlavně hluboký sval pažní pod ním'],['curl curldb curlsit curlc curlcs chinup','obě hlavy']],
 fa:[['hammer hammerx hammersit hammerinc curlrev','sval na palcové straně'],['wristc','ohýbače zápěstí'],['deadhang farmer shrug shrugdb shrugsm shrugc','drží úchop']],
 chl:[['','celý, nejvíc střední část']],
 rh:[['','svaly mezi lopatkami a střední trapéz']],
-tr:[['shrug shrugdb shrugsm shrugc farmer upright uprightc uprights uprightdb clean snatch','horní část'],['yraise','spodní část'],['facepull revfly reardb rearc','střední a spodní část']],
+tr:[['shrug shrugdb shrugsm shrugc farmer upright uprightc uprights uprightdb clean snatch','horní část'],['yraise','spodní část'],['facepull revfly reardb rearc snowangel','střední a spodní část']],
 qu:[['legext legext1 sissy','všechny čtyři hlavy'],['','všechny hlavy, přímá míň']],
-ha:[['legcurl legcurls ballcurl','všechny, i krátká hlava'],['legcurlsit','všechny, víc než v leže'],['nordic ghr','všechny, hodně pološlašitý sval'],['rdl rdldb rdlone rdlsm rdlkb morning dead deaddb deadkb deadsm swing clean snatch','dlouhá hlava a vnitřní svaly']],
+ha:[['legcurl legcurls ballcurl','všechny, i krátká hlava'],['legcurlsit','všechny, víc než v leže'],['nordic ghr towelcurl','všechny, hodně pološlašitý sval'],['rdl rdldb rdlone rdlbw rdlsm rdlkb morning dead deaddb deadkb deadsm swing clean snatch','dlouhá hlava a vnitřní svaly']],
 gl:[['','velký sval hýžďový']],gm:[['','střední a malý sval hýžďový']],
-ca:[['calfsit','hlavně šikmý sval pod dvojhlavým'],['calf calfdb calfsm calfbw calfpress','hlavně dvojhlavý sval lýtkový']],
+ca:[['calfsit','hlavně šikmý sval pod dvojhlavým'],['calf calfdb calfsm calfbw calfpress pogo','hlavně dvojhlavý sval lýtkový']],
 ti:[['','přední sval holenní']],lo:[['','vzpřimovače páteře']],
 ab:[['crunch crunchf crunchc declsit','spíš horní část'],['legraise hangleg hangknee toesbar revcrunch flutter kneeup','spíš spodní část'],['','celá délka']]};
 // Varianty, u kterých pracuje jiná část svalu než u jejich kresby: název -> [hlavní svaly, vedlejší svaly]
 const NAVODY_M={
+'Stěrače vleže':['šikmé břišní svaly|přímé břišní svaly (spíš spodní část)',''],
+'Výpad křížem vzad':['zadek (velký sval hýžďový)|boční strana zadku (střední a malý sval hýžďový)','přední stehna|zadní stehna'],
 'Zdvih nadhmatem na kladce':['předloktí (sval na palcové straně)|biceps (hlavně hluboký sval pažní pod ním)',''],
 'Kladivový zdvih na kladce s lanem':['biceps (a pod ním hluboký sval pažní)|předloktí (sval na palcové straně)',''],
 'Kladivový zdvih s oporou lokte':['biceps (a pod ním hluboký sval pažní)|předloktí (sval na palcové straně)',''],
@@ -446,7 +471,7 @@ const ZN=new Map(Object.keys(FIG.M).flatMap(k=>[[plain(FIG.M[k].n.replace(/ \(.*
 for(const k in NAVODY_T)T[k]=NAVODY_T[k];for(const n in NAVODY_V)V.set(plain(n),NAVODY_V[n]);
 for(const[,x]of[...VN])VN.has(plain(x.e))||VN.set(plain(x.e),x);
 // Výdrže se nedělají na opakování, u nich se jen plynule dýchá
-const VYDRZ=new Set(['plank','sidep','wallsit','hollow','lsit','deadhang','farmer']);
+const VYDRZ=new Set(['plank','bear','revplank','sidep','wallsit','hollow','lsit','deadhang','farmer']);
 // Hlavní a vedlejší svaly kresby i s částí svalu: [[název, část], …]. U vedlejších se část píše jen u tricepsu, jinde by jen překážela.
 const cast=(k,p)=>(NAVODY_C[k]||[]).find(([l])=>!l||l.split(' ').includes(p))?.[1]||'';
 const dvoj=t=>t?t.split('|').map(x=>x.match(/^([^(]+?)(?: \((.*)\))?$/)).map(m=>[m[1],m[2]||'']):[];
