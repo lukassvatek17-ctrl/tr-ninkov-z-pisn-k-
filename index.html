@@ -93,7 +93,7 @@ dialog{border:0;border-radius:calc(16px*var(--rd,1));background:var(--bg);color:
 .card b{padding:2px 12px 0;font-weight:600;hyphens:auto;overflow-wrap:break-word}.card .bd{position:absolute;top:8px;left:8px;border-radius:calc(14px*var(--rd,1));padding:4px 10px;font-size:14px;background:#fff;color:#12151d}.card .bd.done{background:var(--gold);color:#1d1800}
 .week{display:flex;gap:6px;margin-top:14px}.week span{flex:1;text-align:center;font-size:14px;color:var(--hd)}.week i{display:block;height:10px;border-radius:5px;background:var(--hl);margin-bottom:4px}.week small{font-size:13px;white-space:nowrap}.week .on i{background:var(--gold)}.week .now{color:var(--hi);font-weight:600}
 header.exh{background:var(--tile)}header.exh .sub{color:#fff}.card .fig{height:138px;padding:6px 6px 0;margin-bottom:8px}.stage{height:215px;margin:12px auto 0}.stage .fig{height:100%}.stage{position:relative}
-.ibt{position:absolute;top:0;left:0;z-index:2;display:grid;place-items:center;width:48px;height:48px;min-height:48px;padding:0;background:none!important;color:#fff}.ibt svg{width:26px;height:26px;fill:#0005;stroke:#fff;stroke-width:2;stroke-linecap:round}.stage .ibt svg{width:30px;height:30px}.knl .ibt,#k-l .ibt{width:44px;height:44px;min-height:44px}.knl .ibt svg,#k-l .ibt svg{width:24px;height:24px}#k-l li{position:relative}#k-l li:has(.ibt) .pc i{left:auto;right:6px}.cards li:has(.ibt) .bd{position:static;align-self:flex-start;margin:8px 12px 0}.cards li:has(.ibt) .card:has(.bd) .fig{padding-top:6px}.key small{font-size:.92em;opacity:.92}
+.ibt{position:absolute;top:0;left:0;z-index:2;display:grid;place-items:center;width:48px;height:48px;min-height:48px;padding:0;background:none!important;color:#fff}.ibt svg{width:26px;height:26px;fill:#0005;stroke:#fff;stroke-width:2;stroke-linecap:round}.stage .ibt svg{width:30px;height:30px}.knl .ibt,#k-l .ibt{width:44px;height:44px;min-height:44px}.knl .ibt svg,#k-l .ibt svg{width:24px;height:24px}#k-l li{position:relative}#k-l li:has(.ibt) .pc i{left:auto;right:6px}.cards li:has(.ibt) .bd{position:static;align-self:flex-start;margin:8px 12px 0}.cards li:has(.ibt) .card:has(.bd) .fig{padding-top:6px}.slb li .bare{margin:0 0 6px;min-height:44px}.key small{font-size:.92em;opacity:.92}
 #nvdlg h2{margin:0}#nvdlg h2:focus{outline:none}#nvdlg h3{margin:18px 0 4px;font-size:18px}#nvdlg p,#nvdlg li{line-height:1.45}#nvdlg p{margin:0}#nvdlg ol{margin:0 0 6px;padding-left:22px}#nvdlg li{margin:4px 0}#nvdlg .note{margin-top:14px}.nvo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;padding:8px;border-radius:calc(16px*var(--rd,1))}.nvo .fig{height:120px}.nvs{display:flex;flex-wrap:wrap;gap:8px}.nvs span{padding:7px 12px;border-radius:calc(12px*var(--rd,1));background:var(--gold);color:#1d1800;font-weight:600;line-height:1.25}.nvs small{display:block;font-weight:500;font-size:14px}.nvs.ved span{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.nvch{margin-top:18px;padding:12px 14px;border-radius:calc(14px*var(--rd,1));background:var(--downbg);color:var(--ink)}.nvch b{color:var(--down)}.stage .two{display:grid;grid-template-columns:1fr 1fr;height:100%}
 .key{margin:10px 0 0;color:#fff}.key span{display:block}.key i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--fmus);margin-right:8px}.key .s{padding-left:21px}
 .tips{padding:0;margin:14px 0 0;display:grid;gap:6px}.tips li{padding-left:18px;position:relative}.tips li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--a)}
@@ -388,10 +388,12 @@ let drafts=store.get('drafts',{}), pending=store.get('pending',{}), group=store.
 // Historie cviku: tabulka (bez data) a pak zápisy podle data. null = smazaný zápis.
 // Zápis dne: {s série, n poznámka}. Když se cvik jel týž den ve víc trénincích, další zápisy jsou ve v:[{s,n,p}] a p:[id tréninků] říká, ke kterému který patří. i je pořadí v rámci dne.
 // Výdrže (plank, sed u zdi, vis…) se zapisují na vteřiny. Zápis je pořád číslo v r, cas je jen popisek a nikam se neukládá.
+// Změna provedení: telo/provedeni, log podle id cviku, dny oddělené čárkou, od kterých ho dělá jinak. Zápisy před a po takovém dni se spolu neporovnávají.
+const provDny=id=>String(telo.raw('provedeni')[id]||'').split(',').filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort(),era=(l,d)=>l.filter(x=>x<=d).length,eraD=(ex,d)=>era(provDny(ex.id),d),stejE=(a,b)=>(a?.era||0)===(b?.era||0);
 const DRZI=new Set(['plank','sidep','wallsit','hollow','lsit','deadhang']),DRZIN=new Set(['vydrz vleze na brise','zvedani boku s vydrzi nahore']),naCas=ex=>DRZI.has(FIG.of(ex))||DRZIN.has(plain(ex.name.trim())),jedn=u=>u?' s':' opak.';
 function entries(ex){
-  const log={...(ex.log||{}),...(pending[ex.id]||{})},u=naCas(ex)?{cas:1}:{};
-  const a=Object.keys(log).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&log[k]&&Array.isArray(log[k].s)).sort().flatMap(k=>[log[k],...(Array.isArray(log[k].v)?log[k].v:[])].filter(z=>Array.isArray(z?.s)).map((z,i)=>({...u,d:k,i,s:z.s,n:z.n||'',...(Array.isArray(z.p)?{p:z.p}:{})})));
+  const log={...(ex.log||{}),...(pending[ex.id]||{})},u=naCas(ex)?{cas:1}:{},P=provDny(ex.id),E=d=>P.length?{era:era(P,d)}:{};
+  const a=Object.keys(log).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&log[k]&&Array.isArray(log[k].s)).sort().flatMap(k=>[log[k],...(Array.isArray(log[k].v)?log[k].v:[])].filter(z=>Array.isArray(z?.s)).map((z,i)=>({...u,...E(k),d:k,i,s:z.s,n:z.n||'',...(Array.isArray(z.p)?{p:z.p}:{})})));
   if(ex.base&&Array.isArray(ex.base.s))a.unshift({...u,d:'',s:ex.base.s,n:''});
   return a;
 }
@@ -405,7 +407,7 @@ const vlast=(id,d,e)=>e.p||telo.raw('odjete')[d]?.x?.[id]||[];
 function zapisZ(ex,d,pid){const l=zeDne(ex,d),p=pid&&planBy(pid);if(!l.length||!p)return last(l)||null;return l.find(e=>vlast(ex.id,d,e).includes(pid))||(hotP(p,ex,d)?last(l):null)}
 // Vyšší váha = zlepšení. Stejná váha = rozhoduje součet opakování. Porovnávají se jen série vyplněné v obou zápisech.
 function compare(prev,cur){
-  if(!prev)return null;
+  if(!prev||!stejE(prev,cur))return null;
   let n=0,w=0,r=0,W='';const dw=[];
   for(let i=0;i<Math.min(prev.s.length,cur.s.length);i++){const a=prev.s[i],b=cur.s[i];if(a&&b&&isN(a.r)&&isN(b.r)){n++;const q=(b.w||0)-(a.w||0);dw.push(q);w+=q;r+=b.r-a.r}}
   if(!n)return null;
@@ -417,7 +419,7 @@ function compare(prev,cur){
   return{k,n,short:w?W:r?sg(r)+jedn(cur.cas):'stejně',text:parts.join(', ')||(cur.cas?'stejný čas':'stejná váha i opakování')};
 }
 // Rozdíl jedné série proti stejné sérii minule
-function setDiff(prev,cur,i){const a=prev?.s[i],b=cur.s[i];if(!a||!b||!isN(a.r)||!isN(b.r))return null;
+function setDiff(prev,cur,i){const a=prev?.s[i],b=cur.s[i];if(!a||!b||!isN(a.r)||!isN(b.r)||!stejE(prev,cur))return null;
   const w=Math.round(((b.w||0)-(a.w||0))*100)/100,r=Math.round((b.r-a.r)*100)/100,sg=x=>(x>0?'+':'−')+f(Math.abs(x));
   return{k:w>0?'up':w<0?'down':r>0?'up':r<0?'down':'same',cas:cur.cas,a,b,w,r,short:w?sg(w)+' kg':r?sg(r):'stejně'}}
 const setList=(prev,cur)=>{const l=cur.s.map((_,i)=>[i,setDiff(prev,cur,i)]),w=l[0][1]?.w;
@@ -443,14 +445,16 @@ const raise=(ex,e)=>{const g=e?.cas?Math.max(60,ex.goal||0):ex.goal||12,[a,b]=e?
 const over=(a,b)=>!b||(a.w||0)>(b.w||0)||(a.w||0)===(b.w||0)&&a.r>b.r;
 const top_=l=>{let t=null;for(const e of l)for(const s of e.s)if(s&&isN(s.r)&&s.r>=1&&over(s,t))t={w:s.w,r:s.r,d:e.d,...(e.cas?{cas:1}:{})};return t};
 const setT=s=>isN(s.w)&&s.w?f(s.w)+' kg × '+f(s.r)+(s.cas?' s':''):s.cas?f(s.r)+' s':pl(s.r,'opakování','opakování','opakování');
-function record(ex,e){const was=top_(entries(ex).filter(x=>pred_(x,e.d,e.i))),now=top_([e]);return was&&now&&over(now,was)?{was,now}:null}
+// Po změně provedení se rekord počítá znovu, ten dřívější zůstává vidět v detailu
+function record(ex,e){const n=eraD(ex,e.d),was=top_(entries(ex).filter(x=>pred_(x,e.d,e.i)&&(x.era||0)===n)),now=top_([e]);return was&&now&&over(now,was)?{was,now}:null}
 // Stagnace: tři poslední zápisy po sobě bez zlepšení. Po schválně lehčím tréninku se mlčí.
-function stuck(ex,d){const a=entries(ex).filter(e=>e.d<d),n=a.length;if(n<4)return null;
+function stuck(ex,d){const u=eraD(ex,d),a=entries(ex).filter(e=>e.d<d&&(e.era||0)===u),n=a.length;if(n<4)return null;
   if(![1,2,3].every(i=>a[n-i].d&&['same','down'].includes(compare(a[n-i-1],a[n-i])?.k)))return null;
   const w=e=>Math.max(0,...e.s.map(s=>s?.w||0)),x=w(a[n-1]),st=ex.step||2.5;if(x<w(a[n-2])*.95)return null;
   return{t:'Třikrát bez zlepšení',d:`Dej si jeden lehčí trénink${x?`, třeba ${f(Math.floor(x*.9/st)*st||x)} kg`:''}, nebo na čas zkus jiný cvik.`}}
 function goal(ex,p,d){
   if(!p)return{t:'První zápis',d:naCas(ex)?'Zapiš, kolik vteřin vydržíš.':bezZ(ex)?'Zapiš, kolik jich zvládneš. Váhu nech prázdnou.':'Zvol váhu, se kterou zvládneš všechny série.'};
+  if((p.era||0)!==eraD(ex,d))return{t:'Nové provedení',d:'Zapiš, kolik dáš. Příště se porovná s tímhle.'};
   const s=p.s.filter(Boolean),g=ex.goal||12;
   // Bez závaží není co zvyšovat, místo váhy přidává opakování, čas nebo těžší variantu
   if(raise(ex,p))return s.some(x=>x.w)?{up:1,t:'Zvyš váhu',d:''}:{t:'Už ti to jde',d:p.cas?'Přidej pár vteřin, nebo zkus těžší variantu.':'Přidej opakování, nebo zkus těžší variantu.'};
@@ -1151,7 +1155,7 @@ function totals(ss,g){let sets=0,reps=0,kg=0;const days=ss.filter(x=>x.d>=g.a&&x
   return{days,sets,reps,kg:Math.round(kg),by}}
 // Každý cvik v období: poslední zápis proti poslednímu před obdobím, jinak proti prvnímu v období
 function gains(g){return exs.map(ex=>{const a=entries(ex),inn=a.filter(e=>e.d&&e.d>=g.a&&e.d<=g.b);if(!inn.length)return null;
-  const cur=last(inn),prev=last(a.filter(e=>e.d<g.a))||(inn.length>1?inn[0]:null);return{ex,cur,prev,c:compare(prev,cur)}}).filter(Boolean)}
+  const cur=last(inn),I=inn.filter(e=>stejE(e,cur)),prev=last(a.filter(e=>e.d<g.a&&stejE(e,cur)))||(I.length>1?I[0]:null);return{ex,cur,prev,c:compare(prev,cur)}}).filter(Boolean)}
 // Měsíc: o kolik procent se cvik posunul vzhledem ke své váze, jen kvůli pořadí v seznamu
 const power=q=>(q.w||0)>0?q.w*(1+q.r/30):q.r;
 function jump({prev,cur}){const l=cur.s.map((_,i)=>[prev.s[i],cur.s[i]]).filter(([a,b])=>a&&b&&isN(a.r)&&isN(b.r)&&power(a)>0&&!a.w===!b.w);return l.length?l.reduce((t,[a,b])=>t+power(b)/power(a)-1,0)/l.length:0}
@@ -1159,7 +1163,7 @@ function jump({prev,cur}){const l=cur.s.map((_,i)=>[prev.s[i],cur.s[i]]).filter(
 const FEW=4;
 function monthly(G,g){
   const end=key(shift(asDate(g.b),1)),up=[],rec=[],stay=[],used=new Set();
-  for(const x of G){const a=entries(x.ex),inn=a.filter(e=>e.d&&e.d>=g.a&&e.d<=g.b),old=a.filter(e=>e.d<g.a),was=top_(old.length?old:inn.slice(0,1)),now=top_(inn);
+  for(const x of G){const a=entries(x.ex).filter(e=>stejE(e,x.cur)),inn=a.filter(e=>e.d&&e.d>=g.a&&e.d<=g.b),old=a.filter(e=>e.d<g.a),was=top_(old.length?old:inn.slice(0,1)),now=top_(inn);
     const y={...x,rec:was&&now&&over(now,was)?now:null,st:!raise(x.ex,x.cur)&&!!stuck(x.ex,end)};
     const to=x.c?.k==='up'?up:y.rec?rec:y.st?stay:null;if(to){to.push(y);used.add(x.ex.id)}}
   up.sort((a,b)=>jump(b)-jump(a));return{up,rec,stay,used,recs:rec.length+up.filter(x=>x.rec).length};
@@ -1178,11 +1182,14 @@ function sumScreen(){
   const hd=!T?.sets?(p==='t'?'Zatím žádný trénink':'V tomhle období není trénink'):!cmp?'Příště už uvidíš porovnání':few&&!up?'Na hodnocení je brzo':up?`Zlepšení u ${up} z ${cviku2(cmp)}`:'Tentokrát bez zlepšení';
   const row=x=>`<li><button class="ex" data-go="cvik-${esc(x.ex.id)}"><span class="mini ${gc(x.ex.group)}">${pic(x.ex,.8)}</span><span class="x"><b>${esc(x.ex.name)}</b><small class="num">${esc(x.c?setList(x.prev,x.cur)||(x.cur.cas?'stejný čas':'stejná váha i opakování'):setsText(x.cur))}</small>${x.rec?`<small class="num mrec">★ Rekord ${esc(setT(x.rec))}</small>`:''}${x.st&&x.c?.k==='up'?'<small style="display:block">Teď třikrát bez zlepšení</small>':''}</span>${tag(x.c)}</button></li>`;
   const sek=(t,l)=>KARTA('su:'+plain(t),sec(t,l),cviku(l.length)),sec=(t,l)=>l.length?`<h2>${t}</h2><ul>${l.map(row).join('')}</ul>`:'';
+  // Slabší: když cvik dělá schválně jinak, není to zhoršení
+  const jinak=x=>row(x).replace('</li>',`<button class="bare" data-prov="${esc(x.ex.id)}" data-od="${odKdy(x)}">Změnil jsem provedení</button></li>`);
+  const slab=()=>{const l=G.filter(x=>x.c?.k==='down'&&!M?.stay.some(y=>y.ex.id===x.ex.id));return l.length?KARTA('su:slabsi nez predtim',`<h2>Slabší než předtím</h2><ul class="slb">${l.map(jinak).join('')}</ul><p class="dim note">Děláš cvik jinak než dřív, třeba s lepší technikou? Klepni na Změnil jsem provedení a začne se porovnávat znovu.</p>`,cviku(l.length)):''};
   const month=()=>{const{up,rec,stay,recs}=M,TOPN=5,b=up[0];
     const lead=few?`V tomhle měsíci ${word(treninku(T.days),'je','jsou','je')} jen ${pl(treninku(T.days),'trénink','tréninky','tréninků')}, na hodnocení je to málo.`
       :[b&&`Nejvíc ses posunul u cviku ${b.ex.name} (${b.c.short}).`,recs&&`Máš ${pl(recs,'nový rekord','nové rekordy','nových rekordů')}.`,stay.length&&`${pl(stay.length,'cvik stojí','cviky stojí','cviků stojí')} na místě.`].filter(Boolean).join(' ');
-    return[o?KARTA('su:ohled',ohlednuti.karta(g.a.slice(0,7),T,P,M),pl(treninku(T.days),'trénink','tréninky','tréninků')):lead?`<p class="mlead">${esc(lead)}</p>`:'',`${KARTA('su:nejvetsi',`${sec('Největší zlepšení',up.slice(0,TOPN))}${up.length>TOPN?`<details><summary>${pl(up.length-TOPN,'další zlepšený cvik','další zlepšené cviky','dalších zlepšených cviků')}</summary><ul>${up.slice(TOPN).map(row).join('')}</ul></details>`:''}${up.length>1?'<p class="dim note">Nahoře jsou cviky, které se posunuly nejvíc vzhledem ke své váze.</p>':''}`,up[0]?up[0].ex.name:'')}
-    ${sek('Další rekordy',rec)}${KARTA('su:stoji',stay.length?sec('Stojí na místě',stay)+'<p class="dim note">Třikrát po sobě bez zlepšení. Zkus lehčí trénink nebo na čas jiný cvik.</p>':'',cviku(stay.length))}`]};
+    return[o?KARTA('su:ohled',ohlednuti.karta(g.a.slice(0,7),T,P,M),pl(treninku(T.days),'trénink','tréninky','tréninků')):lead?`<p class="mlead">${esc(lead)}</p>`:'',`${KARTA('su:nejvetsi',`${sec('Největší zlepšení',up.slice(0,TOPN))}${up.length>TOPN?`<details><summary>${pl(up.length-TOPN,'další zlepšený cvik','další zlepšené cviky','dalších zlepšených cviků')}</summary><ul>${up.slice(TOPN).map(row).join('')}</ul></details>`:''}${up.length>1?'<p class="dim note">Nahoře jsou cviky, které se posunuly nejvíc vzhledem ke své váze.</p>':''}`,up[0]?up[0].ex.name:'')}${slab()}
+    ${sek('Další rekordy',rec)}${KARTA('su:stoji',stay.length?`<h2>Stojí na místě</h2><ul class="slb">${stay.map(x=>x.c?.k==='down'?jinak(x):row(x)).join('')}</ul>`+'<p class="dim note">Třikrát po sobě bez zlepšení. Zkus lehčí trénink nebo na čas jiný cvik.</p>':'',cviku(stay.length))}`]};
   const by=k=>G.filter(x=>(k?x.c?.k===k:!x.c)&&!M?.used.has(x.ex.id)),mx=Math.max(1,...Object.values(T?.by||{}));
   let cal='';
   const rs=new Set(rests(true)),rn=g?rests().filter(d=>d>=g.a&&d<=g.b).length:0;
@@ -1197,12 +1204,22 @@ function sumScreen(){
   <div class="row pn"><button data-step="1" ${older?'':'disabled'}>‹ Starší</button><span class="x"></span><button data-step="-1" ${o?'':'disabled'}>Novější ›</button></div>
   ${T?.sets?`${ML?ML[0]:''}${KARTA('su:cisla',`${cmp?`<div class="mix" role="img" aria-label="Lepší ${up}, stejně ${n('same')}, slabší ${n('down')}">${[['up','lepší'],['same','stejně'],['down','slabší']].filter(([k])=>n(k)).map(([k,l])=>`<div class="${k}" style="flex-grow:${n(k)}"><b class="num">${n(k)}</b>${l}</div>`).join('')}</div>`:''}
   <div class="facts">${(p==='t'?[[f(G.length),word(G.length,'cvik','cviky','cviků'),''],[f(T.sets),word(T.sets,'série','série','sérií'),''],[f(T.reps),'opakování',''],[f(T.kg)+' kg','zvednuto celkem',''],...cas]:[[f(treninku(T.days)),word(treninku(T.days),'trénink','tréninky','tréninků'),was(P&&treninku(P.days))],[f(T.sets),word(T.sets,'série','série','sérií'),was(f(P?.sets))],[f(T.reps),'opakování',was(f(P?.reps))],[f(T.kg)+' kg','zvednuto celkem',was(f(P?.kg)+' kg')],...cas]).map(([v,l,w])=>`<div><b class="num">${v}</b>${l}${w}</div>`).join('')}</div>`)}
-  ${M?ML[1]:sek('Kde ses zlepšil',by('up'))}${KARTA('su:dny',cal,pl(T.days.length,'den','dny','dní'))}
+  ${M?ML[1]:sek('Kde ses zlepšil',by('up'))+slab()}${KARTA('su:dny',cal,pl(T.days.length,'den','dny','dní'))}
   ${KARTA('su:deleni',p==='t'?'':`<h2>Rozdělení dnů</h2><div class="ppl ${kinds().length>3?'three':''}">${kinds().map(({n:k})=>`<div><b class="num">${T.days.filter(x=>dayKind(x.items).l.includes(k)).length}×</b>${esc(k)}</div>`).join('')}<div><b class="num">${rn}×</b>Rest</div></div>`)}${KARTA('su:partie',`<h2>Série podle partií</h2><div class="parts">${GROUPS.filter(x=>T.by[x]).sort((a,b)=>T.by[b]-T.by[a]).map(x=>`<div><span>${x}</span><i class="${gc(x)}" style="width:${T.by[x]/mx*100}%"></i><b class="num">${T.by[x]}</b></div>`).join('')}</div>`,pl(T.sets,'série','série','sérií'))}
-  ${sek('Stejné jako předtím',by('same'))}${sek('Slabší než předtím',by('down'))}${sek('Zatím bez porovnání',by(''))}
+  ${sek('Stejné jako předtím',by('same'))}${sek('Zatím bez porovnání',by(''))}
   <p class="dim" style="margin-top:20px">Zvednuto celkem je váha krát opakování tak, jak je zapisuješ. U cviků počítaných na jednu ruku nebo nohu je to jen jedna strana.${p!=='t'?' Porovnává se poslední zápis cviku v období s posledním před ním.':''}</p>`
   :`<p class="empty">${ss.length?'Zkus jiné období tlačítkem Starší.':'Zapiš libovolný cvik a ulož je.'}</p>${cal}${ss.length?'':'<button class="go" data-go="cviky">Vybrat cvik</button>'}`}</main>`;
 }
+// Od kterého zápisu cvik zeslábl: první slabší po tom, se kterým se období porovnává
+function odKdy({ex,prev,cur}){const l=entries(ex).filter(e=>e.d>prev.d&&e.d<=cur.d);return(l.find(e=>compare(prev,e)?.k==='down')||cur).d}
+function provZmen(id,l,text){const old=telo.raw('provedeni')[id]||null,y=scrollY,put_=v=>{put('telo-provedeni',id,v);refresh(true);scrollTo(0,y)};put_(l.length?[...new Set(l)].sort().join(','):null);toast(text,()=>put_(old))}
+const provOd=(id,d)=>provZmen(id,[...provDny(id),d],`${byId(id).name}: porovnává se znovu od ${day(d)==='Dnes'?'dneška':datum(asDate(d),{day:'numeric',month:'numeric'})}`);
+// Kdy se provedení změnilo: ode dneška, od staršího zápisu, nebo změnu zrušit
+function provDlg(id){
+  const ex=byId(id),g=$('#ydlg'),P=provDny(id),a=[...new Set(entries(ex).map(e=>e.d))],t=today(),kdy=d=>day(d)==='Dnes'?'dneška':day(d,{day:'numeric',month:'numeric',year:'numeric'}).toLowerCase(),
+    l=[...(P.includes(t)?[]:[t]),...a.slice(1).filter(d=>d&&d<t&&!P.includes(d)).slice(-4).reverse()];if(!ex)return;
+  g.innerHTML=`<h2 id="y-t" style="margin-top:0">Změnil jsem provedení</h2><p>${esc(ex.name)}: od kdy ho děláš jinak?</p><p class="dim note">Od toho dne se porovnává znovu a rekord se počítá od začátku. Staré zápisy, dřívější rekord i PR zůstanou.</p>${l.map((d,i)=>`<button class="tsave ${i?'':'go'}" data-pd="${d}">Od ${esc(kdy(d))}</button>`).join('')}${P.map(d=>`<button class="tsave" data-pz="${d}">Zrušit změnu od ${esc(kdy(d))}</button>`).join('')}<button class="bare" data-dc>Zavřít</button>`;
+  g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;g.close();if(s.pd)provOd(id,s.pd);else if(s.pz)provZmen(id,P.filter(d=>d!==s.pz),`${ex.name}: změna provedení zrušená`)};g.showModal()}
 const cviku2=n=>n+' '+(n===1?'cviku':'cviků');
 
 /* ---------- zápis cviku ---------- */
@@ -1248,7 +1265,7 @@ function series(n){
   if(D.r.length<2)return;const id=X,had=D.r.at(-1).trim()||D.n.at(-1).trim();D.w.pop();D.r.pop();D.n.pop();show();
   if(had)toast('Série odebraná',()=>{if(X!==id||view().v!=='ex')return;D=JSON.parse(keep);show()});
 }
-const cur=()=>({...(naCas(byId(X))?{cas:1}:{}),s:D.r.map((_,i)=>({w:num(D.same?D.w[0]:D.w[i]),r:num(D.r[i]),n:D.n[i].trim()}))});
+const cur=()=>({...(naCas(byId(X))?{cas:1}:{}),era:eraD(byId(X),dDate()),s:D.r.map((_,i)=>({w:num(D.same?D.w[0]:D.w[i]),r:num(D.r[i]),n:D.n[i].trim()}))});
 const dDate=()=>D.date||today();
 // Zpětný zápis: vybraný den platí pro všechny cviky, dokud ho člověk neukončí, nejdéle do půlnoci
 let den=(x=>x&&x.k===today()&&/^\d{4}-\d\d-\d\d$/.test(x.d)&&x.d<today()?x.d:null)(store.get('zpetne',null));
@@ -1287,7 +1304,7 @@ function live(){
   const ex=byId(X);if(!ex||!$('#verdict'))return;
   const d=dDate(),e=cur(),now=menim(ex,d),p=minuleE(ex),next=now&&d===wd()&&!navrh(),g=goal(ex,p,d),pr=now&&record(ex,now);
   $('.goal').hidden=!!next;if($('#pr').hidden!==!(next&&pr)){$('#pr').hidden=!(next&&pr);if(next&&pr)$('#pr').innerHTML=`<div class="in"><b>Nový osobní rekord</b><span class="num">${setT(pr.now)}</span><small>předtím ${setT(pr.was)}</small></div>${'<i></i>'.repeat(14)}`}
-  {const b=top_(entries(ex));$('#best').innerHTML=b?`Osobní rekord <b class="num">${setT(b)}</b>${b.d?', '+day(b.d,{day:'numeric',month:'numeric',year:'numeric'}).toLowerCase():', z tabulky'}`:''}
+  {const A=entries(ex),u=eraD(ex,today()),z=u?top_(A):null,b=top_(A.filter(x=>(x.era||0)===u))||z;$('#best').innerHTML=b?`Osobní rekord <b class="num">${setT(b)}</b>${b.d?', '+day(b.d,{day:'numeric',month:'numeric',year:'numeric'}).toLowerCase():', z tabulky'}${z&&b!==z&&over(z,b)?`<br>Před změnou provedení ${setT(z)}`:''}`:''}
   nextBar(next);$('.goal').classList.toggle('up',!!g.up);
   $('#last').textContent=p?(p.d?day(p.d):'Z tabulky')+': '+setsText(p):ex.group;
   const gh=`<b>${g.up?'↑ ':''}${esc(g.t)}</b>${esc(g.d)}${g.o?`<div class="opts">${g.o.map(o=>`<button data-plan="${o.i}" data-to="${o.r}">${o.i+1}. série: ${f(o.r)}×</button>`).join('')}</div>`:''}`;
@@ -1298,17 +1315,17 @@ function live(){
     $('#l'+i).textContent=o&&(isN(o.w)||isN(o.r))?`minule ${isN(o.w)?f(o.w)+' kg':''}${ex&&naCas(ex)?`${isN(o.w)?' × ':''}${f(o.r)} s`:` × ${f(o.r)}`}`:'';
     $('#r'+i).placeholder=isN(o?.r)?str(o.r):'';$('#n'+i).placeholder=o?.n?'Minule: '+o.n:'Poznámka k sérii';
     const x=p&&setDiff(p,e,i),j=$('#j'+i);j.hidden=!x;if(x)j.innerHTML=`<span class="num">${x.w?f(x.a.w||0)+' → '+f(x.b.w||0)+' kg':f(x.a.r)+' → '+f(x.b.r)}</span>${tag({k:x.k,short:x.w||!x.r?x.short:x.short+jedn(x.cas)})}`;
-    $('#b'+i).innerHTML=naCas(ex)?'':Array.from({length:m},(_,j)=>`<i class="${isN(r)&&r>=j+1?(isN(o?.r)&&j>=o.r&&(e.s[i].w||0)>=(o.w||0)?'p':'o'):isN(r)&&r>j?'h':j<(o?.r||0)?'l':''}"></i>`).join('');
+    $('#b'+i).innerHTML=naCas(ex)?'':Array.from({length:m},(_,j)=>`<i class="${isN(r)&&r>=j+1?(isN(o?.r)&&stejE(p,e)&&j>=o.r&&(e.s[i].w||0)>=(o.w||0)?'p':'o'):isN(r)&&r>j?'h':j<(o?.r||0)?'l':''}"></i>`).join('');
   }
   const list=p?setList(p,e):'',c=compare(p,e),done=e.s.filter(x=>isN(x.r)).length;
-  const vh=done?`<div class="verdict ${c?.k||''}"><b class="num">${c?ICON[c.k]+WORD[c.k]:'Není s čím porovnat'}</b>${esc(c?(list||(naCas(ex)?'Stejný čas ve všech sériích':'Stejná váha i opakování ve všech sériích'))+(c.n<Math.max(p.s.length,e.s.length)?`${list.endsWith('.')?'':'.'} Porovnané série: ${c.n} z ${Math.max(p.s.length,e.s.length)}.`:''):'U těchto sérií minule chybí opakování. Příště už porovnání uvidíš.')}</div>`:'';
+  const vh=done?`<div class="verdict ${c?.k||''}"><b class="num">${c?ICON[c.k]+WORD[c.k]:'Není s čím porovnat'}</b>${esc(c?(list||(naCas(ex)?'Stejný čas ve všech sériích':'Stejná váha i opakování ve všech sériích'))+(c.n<Math.max(p.s.length,e.s.length)?`${list.endsWith('.')?'':'.'} Porovnané série: ${c.n} z ${Math.max(p.s.length,e.s.length)}.`:''):p&&!stejE(p,e)?'Od posledně jsi změnil provedení, takže se začíná znovu. Příště už porovnání uvidíš.':'U těchto sérií minule chybí opakování. Příště už porovnání uvidíš.')}</div>`:'';
   if($('#verdict').dataset.h!==vh){$('#verdict').dataset.h=vh;$('#verdict').innerHTML=vh}
   $('[data-save]').textContent=now?'Uložit změny':'Uložit cvik';$('[data-reset]').hidden=!navrh();
 }
 function past(){
   const ex=byId(X),a=entries(ex);$('#prb').innerHTML=rekordy.uCviku(ex);const jm=e=>{const t=e.d&&a.filter(x=>x.d===e.d).length>1&&dilX(e.d,vlast(X,e.d,e)[0])?.n;return t?`<small class="dim" style="display:block">${esc(t)}</small>`:''};const old=$('#past .vos'),zp=old?old.scrollWidth-old.clientWidth-old.scrollLeft:0;
   $('#past').innerHTML=a.length?`${vyvoj.maly(a)}${a.length<2?'<p class="dim">Po prvním uloženém tréninku tu přibude další sloupec.</p>':''}
-  <h2>Historie</h2><ul class="hist">${a.map((e,i)=>({e,c:compare(a[i-1],e)})).reverse().map(({e,c})=>`<li><div class="row"><div class="x"><b>${e.d?esc(day(e.d)):'Z tabulky'}</b>${jm(e)}</div>${tag(c)}</div><div class="per num">${e.s.map((_,i)=>{const s=e.s[i],x=setDiff(a[a.indexOf(e)-1],e,i);return s&&(isN(s.w)||isN(s.r))?`<div class="${x?.k||''}"><b>${f(s.r)}${e.cas?' s':'×'}</b>${isN(s.w)?f(s.w)+' kg':'bez váhy'}${x?`<br><span>${ICON[x.k]}${x.k==='same'?'stejně':x.short}</span>`:''}</div>`:''}).join('')}</div>${e.s.map((s,i)=>s?.n?`<p class="dim">${i+1}. série: ${esc(s.n)}</p>`:'').join('')}${e.n?`<p class="dim">${esc(e.n)}</p>`:''}${e.d?`<button class="bare" data-ed="${e.d}" data-ei="${e.i}">Upravit</button><button class="bare" data-del="${e.d}" data-ei="${e.i}">Smazat</button>`:''}</li>`).join('')}</ul>`:'';
+  <button class="tsave" data-prov="${esc(ex.id)}">Změnil jsem provedení</button><h2>Historie</h2><ul class="hist">${a.map((e,i)=>({e,c:compare(a[i-1],e),z:i>0&&!stejE(a[i-1],e)})).reverse().map(({e,c,z})=>`<li><div class="row"><div class="x"><b>${e.d?esc(day(e.d)):'Z tabulky'}</b>${jm(e)}${z?'<small class="dim" style="display:block">Odtud jiné provedení</small>':''}</div>${tag(c)}</div><div class="per num">${e.s.map((_,i)=>{const s=e.s[i],x=setDiff(a[a.indexOf(e)-1],e,i);return s&&(isN(s.w)||isN(s.r))?`<div class="${x?.k||''}"><b>${f(s.r)}${e.cas?' s':'×'}</b>${isN(s.w)?f(s.w)+' kg':'bez váhy'}${x?`<br><span>${ICON[x.k]}${x.k==='same'?'stejně':x.short}</span>`:''}</div>`:''}).join('')}</div>${e.s.map((s,i)=>s?.n?`<p class="dim">${i+1}. série: ${esc(s.n)}</p>`:'').join('')}${e.n?`<p class="dim">${esc(e.n)}</p>`:''}${e.d?`<button class="bare" data-ed="${e.d}" data-ei="${e.i}">Upravit</button><button class="bare" data-del="${e.d}" data-ei="${e.i}">Smazat</button>`:''}</li>`).join('')}</ul>`:'';
   // Graf se otevře na nejnovějších a při překreslení zůstane, kam je posunutý
   const vs=$('#past .vos');if(vs)vs.scrollLeft=vs.scrollWidth-vs.clientWidth-zp;
 }
@@ -1515,6 +1532,7 @@ $('#app').addEventListener('click',ev=>{
   if('reset'in s)return discard(s.reset||X);
   if(s.plan){const p=minuleE(byId(X));D.w=p.s.map(x=>str(x.w));D.same=new Set(D.w).size<2;D.r=p.s.map(x=>str(x.r));D.n=p.s.map((_,i)=>D.n[i]||'');D.r[+s.plan]=s.to;exScreen(byId(X),true);touch();return toast('Předvyplněno podle plánu. Po odcvičení oprav, co bylo jinak.')}
   if('vov'in s)return vyvoj.otevri();
+  if(s.prov)return s.od?provOd(s.prov,s.od):provDlg(s.prov);
   if('pause'in s){paused=!paused;b.textContent=paused?'Přehrát':'Zastavit';return}
   if(s.w){const i=+s.w,st=byId(X).step||2.5,n=Math.max(0,Math.round(((num(D.w[i])||0)+s.by*st)*100)/100);D.w[i]=str(n);if(D.same)D.w=D.w.map(()=>D.w[0]);syncW();return touch()}
   if(s.r){const i=+s.r,c=num(D.r[i]),byl=isN(c);const o=minuleE(byId(X))?.s[i]?.r,t=naCas(byId(X));D.r[i]=str(c===null?(isN(o)?o:t?30:10):Math.max(0,c+ +s.by*(t?5:1)));$('#r'+i).value=D.r[i];zapsano(byl,i);return touch()}
@@ -1626,7 +1644,7 @@ const zpravD=d=>cap(day(d,{weekday:'long',day:'numeric',month:'numeric'}));
 // Popis cviku: tlačítko i nese m: můj cvik, nebo k: cvik z knihovny. Klepnutí se nesmí dostat na kartu pod ním.
 const navody=NAVODY({$,esc,FIG,plain,hid:()=>telo.hid('nv'),barva:p=>gc(FIG.part(p))});
 const navodK=k=>k.startsWith('m:')?byId(k.slice(2)):KAT.get(k.slice(2));
-const nabidka=NABIDKA({navod:x=>telo.hid('nv')||!navody.najdi(x)?null:()=>navody.otevri(x),popis:t=>info.najdi(t)?.nf||null,pruvodce:t=>doPruvodce(t),mereni:()=>mereni.zap(),planDlg,uprav:id=>{const p=planBy(id);if(!p)return;go('sablona-'+id);setTimeout(()=>$('[data-pedit]')?.click(),60)},
+const nabidka=NABIDKA({prov:id=>provDlg(id),zapsano:e=>entries(e).length>0,navod:x=>telo.hid('nv')||!navody.najdi(x)?null:()=>navody.otevri(x),popis:t=>info.najdi(t)?.nf||null,pruvodce:t=>doPruvodce(t),mereni:()=>mereni.zap(),planDlg,uprav:id=>{const p=planBy(id);if(!p)return;go('sablona-'+id);setTimeout(()=>$('[data-pedit]')?.click(),60)},
   smazT:id=>{const p=planBy(id),old=p&&clean(p),y=scrollY;if(!p)return;if(E?.id===id){E=null;store.set('sestava',null)}putPlan(id,null);refresh(true);scrollTo(0,y);toast(`Trénink smazán: ${p.n}. Zápisy cviků zůstaly.`,()=>{putPlan(id,old);refresh(true)})},
   denPl:d=>{const v=dayVal(d);return{n:v==='r'?'Rest day':valName(v),r:v==='r',d:zpravD(d)}},
   zPlanu:d=>{const o=[['telo-naden',d,telo.raw('naden')[d]??null],['telo-rest',d,telo.raw('rest')[d]??null]],y=scrollY;setDay(d,'');refresh(true);scrollTo(0,y);toast(`Smazáno z plánu: ${zpravD(d)}`,()=>{putAll(o);refresh(true)})},

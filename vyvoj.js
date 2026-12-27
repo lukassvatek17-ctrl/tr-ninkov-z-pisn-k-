@@ -2,10 +2,10 @@
    Tréninky se stejnými váhami stojí u sebe, nová váha začíná o kus dál. Série se porovnává se stejnou sérií minule, jen když měla stejnou váhu. */
 const VYVOJ=h=>{
 const{$,esc,f,isN,pl,asDate}=h,MALO=40;
-const kg=e=>e.s.filter(s=>s&&(isN(s.w)||isN(s.r))).map(s=>s.w||0),stejne=(a,b)=>{const x=kg(a),y=kg(b),n=Math.min(x.length,y.length);return n>0&&x.slice(0,n).every((w,i)=>w===y[i])};
+const kg=e=>e.s.filter(s=>s&&(isN(s.w)||isN(s.r))).map(s=>s.w||0),stejne=(a,b)=>{if((a.era||0)!==(b.era||0))return false;const x=kg(a),y=kg(b),n=Math.min(x.length,y.length);return n>0&&x.slice(0,n).every((w,i)=>w===y[i])};
 const vaha=e=>{const l=kg(e),a=Math.min(...l),b=Math.max(...l);return!l.length||!b?'bez váhy':a===b?f(b)+' kg':l.length<5?l.map(f).join(' / ')+' kg':`${f(a)} až ${f(b)} kg`};
 const datum=(e,rok)=>{if(!e.d)return'tabulka';const d=asDate(e.d);return`${d.getDate()}. ${d.getMonth()+1}.${rok?' '+d.getFullYear():''}`};
-const rozdil=(p,e,i)=>{const a=p?.s[i],b=e.s[i];return a&&b&&isN(a.r)&&isN(b.r)&&(a.w||0)===(b.w||0)?Math.round((b.r-a.r)*100)/100:null};
+const rozdil=(p,e,i)=>{const a=p?.s[i],b=e.s[i];return a&&b&&isN(a.r)&&isN(b.r)&&(p.era||0)===(e.era||0)&&(a.w||0)===(b.w||0)?Math.round((b.r-a.r)*100)/100:null};
 const zn=x=>(x>0?'+':'−')+f(Math.abs(x));
 // Celá čísla na ose po rozumném kroku, nejvýš n dílků
 function osa(max,n){const k=[1,2,3,4,5,10,20,25,50,100,200,500].find(x=>max/x<=n)||1000,m=Math.max(1,Math.ceil(max/k));return{m:m*k,t:Array.from({length:m+1},(_,i)=>i*k)}}
@@ -19,7 +19,7 @@ const legenda=a=>{const z=a.flatMap((e,i)=>e.s.map((_,j)=>rozdil(a[i-1],e,j)||0)
 const maly=a=>`<div class="row voh"><h2 class="x">Vývoj ${h.cas()?'času':'opakování'}</h2><button data-vov>Zvětšit</button></div><div data-vov>${graf(a,0)}</div>${legenda(a.slice(-MALO))}`;
 // Porovnání vybraného tréninku s předchozím, série po sérii
 function popis(a,n){const e=a[n],p=a[n-1],v=x=>x&&(isN(x.w)||isN(x.r))?`${x.w?f(x.w)+' kg × ':''}${isN(x.r)?f(x.r)+(h.cas()?' s':x.w?'':'×'):'–'}`:'–';
-  return`<h3>${esc(datum(e,1))}${h.jmeno(e)?`, ${esc(h.jmeno(e))}`:''}</h3><p class="dim note">${!p?'První zápis, není s čím porovnat.':'Proti: '+esc(datum(p,1))+(h.jmeno(p)?`, ${esc(h.jmeno(p))}`:'')+(stejne(p,e)?'':e.s.some((_,j)=>rozdil(p,e,j)!==null)?'. Porovnávají se jen série se stejnou váhou.':'. Jiná váha, opakování se neporovnávají.')}</p><ul>${e.s.map((s,j)=>{const z=rozdil(p,e,j);return`<li><span>${j+1}. série</span><b class="num">${v(s)}</b><span class="num ${z>0?'up':z<0?'dn':''}">${z===null?v(p?.s[j])!=='–'?'předtím '+v(p.s[j]):'':z?zn(z):'stejně'}</span></li>`}).join('')}</ul>`}
+  return`<h3>${esc(datum(e,1))}${h.jmeno(e)?`, ${esc(h.jmeno(e))}`:''}</h3><p class="dim note">${!p?'První zápis, není s čím porovnat.':(p.era||0)!==(e.era||0)?'Odtud jiné provedení, s dřívějškem se neporovnává.':'Proti: '+esc(datum(p,1))+(h.jmeno(p)?`, ${esc(h.jmeno(p))}`:'')+(stejne(p,e)?'':e.s.some((_,j)=>rozdil(p,e,j)!==null)?'. Porovnávají se jen série se stejnou váhou.':'. Jiná váha, opakování se neporovnávají.')}</p><ul>${e.s.map((s,j)=>{const z=rozdil(p,e,j);return`<li><span>${j+1}. série</span><b class="num">${v(s)}</b><span class="num ${z>0?'up':z<0?'dn':''}">${z===null?v(p?.s[j])!=='–'?'předtím '+v(p.s[j]):'':z?zn(z):'stejně'}</span></li>`}).join('')}</ul>`}
 const konec=s=>{s.scrollLeft=s.scrollWidth};
 function otevri(){
   const a=h.zapisy(),g=$('#vodlg');if(!a.length)return;let n=a.length-1;

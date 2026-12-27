@@ -6,6 +6,8 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'V Souhrnu je Slabší než předtím hned pod největším zlepšením.',
+    'Děláš cvik jinak, třeba s lepší technikou, a čísla šla dolů? Dej u něj Změnil jsem provedení. Začne se porovnávat znovu a jako zhoršení se nepočítá.',
     'Každý cvik má v levém rohu obrázku malé i. Klepni na něj a uvidíš, jak si nastavit stroj a sedačku, jak cvik dělat, na jaké svaly je a jaká je častá chyba. Vypneš to v Nastavení, Zobrazení, Popis u cviků.',
     'U cviku jsou hlavní i vedlejší svaly a k nim část svalu, třeba u tricepsu dlouhá hlava. Když vedlejší sval není, je to tam napsané.',
     'V Knihovně je přes 70 nových cviků, třeba Pendlayovo veslování, shyby se závažím nebo hip thrust s gumou.',
@@ -151,6 +153,7 @@ const L=[
     'Starší zápis opravíš v historii pod cvikem.',
     'Graf Vývoj opakování je u cviku nad historií. Sloupce jsou série, vlevo jsou opakování, dole datum a nad skupinou váha. Zlatý kus s +1 je navíc proti minule, čárkovaný s −1 chybí. Porovnávají se jen série se stejnou váhou.',
     'Klepni na graf nebo na Zvětšit a uvidíš všechny tréninky. Starší najdeš posunutím do strany, klepnutím na trénink ho porovnáš s předchozím.',
+    'Když změníš techniku nebo nastavení stroje, dej v cviku Změnil jsem provedení a vyber, od kdy. Od té doby se porovnává znovu a rekord se počítá od začátku. Staré zápisy, dřívější rekord i PR zůstanou. Vrátíš to na stejném místě.',
     'Název, obrázek nebo partii změníš přes Upravit cvik. Tam se dá cvik i smazat. Nejrychleji to jde podržením cviku.']],
   ['ℹ️','Jak cvik správně dělat','cviky',[
     ['Klepni na malé <b>i</b> v rohu obrázku.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],1),dva(cv('pulldown','Kladka',0,T(z('mk-p iv','i'))),cv('bench','Bench',2,z('mk-p iv','i')))])],

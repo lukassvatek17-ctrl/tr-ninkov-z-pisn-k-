@@ -44,6 +44,7 @@ function otevri(c){
   const na=h.navod(e||kat||{});if(na&&(e||kat&&!c.ids.length))add('na','Jak na cvik',na,{s:'Nastavení, postup, svaly a častá chyba'});
   if(e){
     add('up','Upravit cvik',()=>h.dialog(e));
+    if(h.zapsano(e))add('sw','Změnil jsem provedení',()=>h.prov(e.id),{s:'Začne se porovnávat znovu'});
     if(!h.hid('ob'))add('ob',h.fav(e.id)?'Odebrat z oblíbených':'Přidat do oblíbených',()=>h.obl(e.id));
     if(!h.hid('tp')&&!h.hid('rm')){const r=h.pr(e);add('pr',r?'Ukázat PR':'Přidat do PR',()=>h.klikPr(e),{s:r?`${h.f(r.w)} kg`:''})}
     if(!e.hidden&&plans().some(q=>!q.x.includes(e.id)))add('tr','Přidat do tréninku',()=>vyber(q=>doTreninku(q,e.id)),{dal:1});

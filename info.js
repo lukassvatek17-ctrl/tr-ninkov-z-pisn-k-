@@ -40,6 +40,7 @@ const K={
   'log:cisla':['Zlepšení od začátku','Kolikrát ses od prvního tréninku u cviku zlepšil, zůstal stejný nebo zvedl míň než minule.','Zapiš cvik'],
   su:['','Shrnutí za vybrané období. Nahoře si přepneš trénink, týden nebo měsíc.','Zapiš cvik'],
   'su:ohled':['','Minulý měsíc v kostce: kolikrát jsi cvičil, kde ses nejvíc posunul a jaká padla PR. Klepnutím na řádek přejdeš na cvik nebo rekordy.','Zapiš cvik'],
+  'su:slabsi nez predtim':['','Cviky, kde poslední výkon klesl. Když jsi jen změnil techniku nebo nastavení, dej Změnil jsem provedení a nebude se to brát jako zhoršení.','Zapiš cvik'],
   'su:stoji':['','Cviky, které se třikrát po sobě nezlepšily. Zkus lehčí trénink nebo na čas jiný cvik.','Zapiš cvik'],
   'su:deleni':['','Kolikrát jsi měl který den tréninku a kolikrát volno.','Naplánuj si týden'],
   'su:partie':['','Kolik sérií jsi udělal na kterou partii.','Zapiš cvik'],
