@@ -6,6 +6,11 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'Políčka partií nahoře v Moje cviky a v Knihovně přesuneš podržením a tažením do strany. V Knihovně stejně přesuneš i cviky v partii. Pořadí si aplikace pamatuje.',
+    'Filtr umí část svalu: vyber partii, dej Filtr a pak třeba Horní záda, Zadní stehna, Horní hrudník nebo Velkou hlavu bicepsu. Cvik je tam, kde zatěžuje nejvíc.',
+    'Pod tlačítkem Filtr jde řadit cviky podle abecedy. Tvoje pořadí se tím nesmaže, přepneš se na něj zpátky.',
+    'V Rekordech podrž kartu cviku a pusť: upravíš nebo smažeš PR, v Rekordech s kamarády odebereš stupně, i Bench press, Dřep a Mrtvý tah. PR ti zůstane a stupně jdou vrátit.',
+    'Stejná nabídka po podržení je i u cílů, výzev, kamarádů, váhy, jídla, spánku, aktivit, denních maker a skenů InBody.',
     'Trénink se zahájí jen tlačítkem Začít nebo Zahájit. Klepnutím jinam na kartu si ho jen prohlédneš.',
     'Když v otevřeném tréninku vybereš nebo vynecháš cvik s otazníkem, platí to jen pro ten den. Šablona zůstane.',
     'Karta Dnes ukazuje jen trénink, který máš na dnešek v plánu. Bez plánu si vždy vybereš ze svých šablon.',
@@ -144,6 +149,8 @@ const L=[
     'Odebrané a skryté cviky najdeš v Moje cviky úplně dole pod tlačítkem Skryté cviky. U každého je Vrátit. Jen jeden cvik skryješ, když ho podržíš a dáš Skrýt cvik.',
     'Když cvik v knihovně není, dej nahoře v ní Vytvořit vlastní cvik. Když ho hledáš a nic se nenajde, nabídne se rovnou i s názvem. Uloží se do Moje cviky a ukáže se i v knihovně, v části Moje vlastní. Vidíš ho jen ty, kamarádi ne.',
     'V hledání můžeš psát česky i anglicky.',
+    'Filtr podle části svalu je v Moje cviky i v Knihovně. Počítají se jen hlavní svaly, vedlejší ne. U bicepsu pracují vždycky obě hlavy, cvik je u té, na kterou míří víc. Vlastní cvik bez obrázku najdeš pod Bez části.',
+    'Pod tlačítkem Filtr seřadíš cviky podle abecedy, nebo se vrátíš na Moje pořadí. Vlastní pořadí uděláš tak, že cvik nebo partii nahoře podržíš a přetáhneš.',
     'Cvičíš doma? V Knihovně nahoře klepni na Doma s vlastní vahou. Zapisuješ jen opakování, u výdrží vteřiny, váhu nech prázdnou.']],
   ['📝','Zapiš cvik','cviky',[
     ['Klepni na cvik.',()=>mob(0,[hl('Moje cviky'),dva(T(cv('bench','Bench',2)),cv('fly','Motýlek',2)),dva(cv('press','Tlaky',1),cv('lat','Upažování',1))])],
@@ -175,7 +182,8 @@ const L=[
     'Nabídka cviku funguje v Moje cviky, v Oblíbených, v otevřeném tréninku, v Knihovně i v Kalendáři.',
     'V otevřeném tréninku cvik vyměníš nebo odebereš jen pro dnešek, v šabloně natrvalo. Samotný cvik i zápisy zůstanou.',
     'Skrýt cvik nechá zápisy schované a kdykoliv ho vrátíš. Smazat cvik se vždycky nejdřív zeptá.',
-    'V Knihovně podržením přidáš cvik rovnou do tréninku.']],
+    'V Knihovně podržením přidáš cvik rovnou do tréninku.',
+    'Podržením upravíš nebo smažeš i PR, cíl, výzvu, váhu, jídlo, spánek, aktivitu, denní makra a sken InBody. Smazání jde hned vrátit, jen odebrání kamaráda ne, na to se napřed zeptá.']],
   ['🧩','Rozbal a přeskládej části','',[
     ['Klepni na <b>nadpis</b> a část se rozbalí. Druhým klepnutím ji sbalíš.',()=>mob(1,[hl('Kalendář'),T(rad('Přehled měsíce','⌄')),rad('Naplánované','3 dny ⌄'),rad('Hotové','12 tréninků ⌄')])],
     ['Nevíš, co to je? <b>Podrž</b> to a <b>pusť</b>.',()=>mob(1,[hl('Přehled měsíce'),tx('Plná barva je hotový trénink, obrys je plán.'),btn('Rozumím')])],
@@ -239,6 +247,7 @@ const L=[
     'Za každého nového kamaráda dostaneš 100 XP, až tvůj kód použije a zapíše první trénink. Kamarád dostane 50 XP. Počítá se nejvýš deset lidí a samotné poslání odkazu XP nedá.',
     'Když odkaz kód nepřenese, kamarád ho opíše při zapínání kamarádů.',
     'Co uvidí, vybíráš v Nastavení, Soukromí. Váha, jídlo, InBody, cviky, plán i rekordy jsou na začátku vypnuté.',
+    'Podrž kamaráda a pusť: otevřeš profil, podpoříš ho, vyzveš, nebo ho odebereš. Stejně podržením upravíš nebo zrušíš výzvu.',
     'Kdo vede partu řadí podle XP a ukazuje i počet všech odjetých tréninků. Žebříček týdne začíná každé pondělí od nuly.',
     'Kdo už aplikaci má, tomu pošli svůj kód, nebo zadej ten jeho. Obojí je pod tlačítkem Přidat.',
     'V seznamu hned vidíš, kdo dnes odcvičil a kdo to má v plánu, když to ukazuje. Vyzveš ho v jeho profilu.',

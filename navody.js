@@ -416,7 +416,7 @@ const NAVODY_V={
 const TLAKY='bench benchdb benchm smith chest chesth incline inclinedb smithinc chestup decline chestdn declinedb declinesm floorp cablepress trxpush pushup pushupkn pushupin pushupdec dipchest press pressm pressb pressdb pressbs presssm smithsh arnold landp hands pike pushpress thruster thrusterdb svend';
 const NAVODY_C={
 te:[['over overdb overbar overbarsit overdbst overone skullbh skullinc','nejvíc dlouhá hlava'],['skull skulldb','všechny tři hlavy'],['push push1 pushsit pushrope pushcross tricm kick kickcable','všechny tři hlavy, dlouhá míň'],['dip dipm dipb closeb closesm pushdia '+TLAKY,'hlavně vnější a vnitřní hlava'],['pullover pullst pulldb benchdbn','jen dlouhá hlava']],
-bi:[['curlinc','obě hlavy, spíš část u ramene'],['preacher preacherm preacherdb preacherc','obě hlavy, spíš část u lokte'],['hammer hammerx hammersit hammerinc','a pod ním hluboký sval pažní'],['curlrev','hlavně hluboký sval pažní pod ním'],['curl curldb curlsit curlc curlcs curlback curlcon curlhigh spider chinup','obě hlavy']],
+bi:[['curlinc curlback','obě hlavy, spíš dlouhá'],['preacher preacherm preacherdb preacherc spider curlcon curlhigh','obě hlavy, spíš krátká'],['hammer hammerx hammersit hammerinc','a pod ním hluboký sval pažní'],['curlrev','hlavně hluboký sval pažní pod ním'],['curl curldb curlsit curlc curlcs chinup','obě hlavy']],
 fa:[['hammer hammerx hammersit hammerinc curlrev','sval na palcové straně'],['wristc','ohýbače zápěstí'],['deadhang farmer shrug shrugdb shrugsm shrugc','drží úchop']],
 chl:[['','celý, nejvíc střední část']],
 rh:[['','svaly mezi lopatkami a střední trapéz']],
@@ -454,6 +454,21 @@ function svaly(p,n=''){
   const m=NAVODY_M[n];if(m)return{hl:dvoj(m[0]),ved:dvoj(m[1])};
   const l=ks=>{const prsa=ks.includes('chu')&&ks.includes('chl');return ks.filter(k=>!(prsa&&k==='chu')).map(k=>[prsa&&k==='chl'?'hrudník':FIG.N[k],k==='chl'&&!prsa?'':cast(k,p)])};
   return{hl:l(FIG.U[p][0]),ved:l(FIG.U[p][1]).map(([n,c])=>[n,n==='triceps'?c:''])}}
+/* Část svalu pro filtr: podle hlavních svalů cviku, vedlejší se nepočítají. Partie -> [štítek, sval, část popisu].
+   Kde se hlavní svaly nezatěžují stejně (nohy, ramena, břicho), rozhoduje ten první. Když v partii žádný hlavní sval není, platí první vedlejší. Bez kresby se nic nehádá. */
+const DIL={
+'Záda':[['Široký sval zádový','široký sval zádový'],['Horní záda','střed zad'],['Horní záda','trapézy'],['Spodní záda','spodní záda'],['Zadní ramena','zadní ramena']],
+'Ramena':[['Přední ramena','přední ramena'],['Boční ramena','střední ramena'],['Zadní ramena','zadní ramena']],
+'Hrudník':[['Horní hrudník','horní hrudník'],['Dolní hrudník','střední a spodní hrudník'],['Celý hrudník','hrudník']],
+'Triceps':[['Dlouhá hlava tricepsu','triceps','dlouhá hlava$'],['Vnější a vnitřní hlava tricepsu','triceps','vnější'],['Celý triceps','triceps','']],
+'Biceps':[['Velká (dlouhá) hlava bicepsu','biceps','spíš dlouhá'],['Malá (krátká) hlava bicepsu','biceps','spíš krátká'],['Hluboký sval pažní','biceps','pažní'],['Celý biceps','biceps',''],['Předloktí','předloktí']],
+'Nohy':[['Přední stehna','přední stehna'],['Zadní stehna','zadní stehna'],['Zadek','zadek'],['Zadek','boční strana zadku'],['Vnitřní stehna','vnitřní stehna'],['Lýtka','lýtka'],['Bérce vpředu','přední strana bérců']],
+'Břicho':[['Horní břicho','přímé břišní svaly','horní'],['Spodní břicho','přímé břišní svaly','spodní'],['Celé břicho','přímé břišní svaly',''],['Šikmé břišní svaly','šikmé břišní svaly']]};
+const DILY=[...new Set(Object.values(DIL).flat().map(x=>x[0]))],dilM=new Map();
+function dily(x,g){
+  const k=[x.p||x.pic,x.n||x.name,g].join('|');if(dilM.has(k))return dilM.get(k);
+  const y=najdi(x),kde=l=>l.map(([n,c])=>(DIL[g]||[]).find(d=>d[1]===n&&(!d[2]||new RegExp(d[2]).test(c)))?.[0]).filter(Boolean),h_=kde(y?.hl||[]),l=h_.length?h_:kde(y?.ved||[]).slice(0,1),v=[...new Set(['Nohy','Ramena','Břicho'].includes(g)?l.slice(0,1):l)];
+  dilM.set(k,v);return v}
 const veta=l=>l.map(([n,c])=>esc(n)+(c?` <small>(${esc(c)})</small>`:'')).join(', ');
 // Cvik z knihovny {p kresba, n název}, nebo můj cvik {name, pic}. Bez známé kresby a názvu popis není a nic se nehádá.
 function najdi(x){
@@ -473,5 +488,5 @@ function otevri(x){
   <div class="nvch"><b>Častá chyba</b><p>${esc(d.chyba)}</p></div>
   <p class="dim note">Stroje se liší. Sedák i opěrky dolaď tak, aby ti pohyb seděl a nic nebolelo. Když si nejsi jistý, zeptej se trenéra v posilovně.</p>`;
   g.onclick=e=>{if(e.target===g||e.target.closest('[data-nvz]'))g.close()};if(!g.open)g.showModal();g.scrollTop=0;$('#nv-t').focus({preventScroll:true})}
-return{najdi,tlac,otevri,svaly,veta};
+return{dily,DILY,najdi,tlac,otevri,svaly,veta};
 };

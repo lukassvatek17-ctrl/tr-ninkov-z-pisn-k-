@@ -106,5 +106,10 @@ function click(s){
   if(s.vy==='ano')return n&&prijmout(n);
   if(s.vy==='ne'){if(!n)return;put(n.id,{u:n.u,n:n.n,nm:n.nm,g:n.g,p:n.p,od:n.od,do:n.do,st:'n',...druhy(n)});return h.send('Výzva odmítnutá')}
   const v=mine().find(x=>x.id===s.id);if(!v)return;if(s.vy==='info')return detail(v);const kon=v.st==='a'&&(v.do<today()||v.r);put(v.id,kon?{...own(v),s:1}:{...own(v),st:'x'});h.send(v.st==='a'&&!kon?'Výzva ukončená':'Hotovo',()=>{put(v.id,own(v));h.send('Výzva vrácená')})}
-return{out,take,zvou,cekaji:ceka_,html,sou,click,count:()=>nove().length};
+// Podržení karty výzvy (nabidka.js)
+function menu(t){
+  const id=t.closest('.vyz')?.querySelector('[data-vy="info"]')?.dataset.id,v=id&&mine().find(x=>x.id===id);if(!v)return null;
+  const c=v.st==='z',kon=v.st==='n'||v.do<today()||v.r;
+  return{el:t.closest('.vyz'),me:()=>({obr:pic(v),n:v.nm,t:`Výzva s: ${v.n}`,l:[{i:'na',t:'Podrobnosti',f:()=>detail(v)},...(c&&v.my&&v.do>=today()?[{i:'up',t:'Upravit výzvu',f:()=>nova(v.u,v.id)}]:[]),{i:'sm',t:c?'Zrušit výzvu':kon?'Skrýt výzvu':'Ukončit výzvu',s:v.st==='a'&&!kon?'Přijatá výzva už se neupravuje. Ukončení jde hned vrátit':'Hned to jde vrátit',z:1,f:()=>click({vy:'konec',id:v.id})}]})}}
+return{menu,out,take,zvou,cekaji:ceka_,html,sou,click,count:()=>nove().length};
 };

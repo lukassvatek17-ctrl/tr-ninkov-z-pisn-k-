@@ -61,7 +61,7 @@ const K={
   'km:spol':['','Společný cíl celé party: kolik tréninků dáte dohromady za týden.','Porovnej se s kamarády'],
   'km:vyzvy':['Výzvy','Vyzvi kamaráda, kdo se víc zlepší, zvedne víc nebo bude víckrát cvičit. Za výhru je 100 XP.','Porovnej se s kamarády'],
   'km:profil':['Můj profil a soukromí','Tvoje přezdívka a co o tobě kamarádi uvidí.','Přidej kamaráda'],
-  rk:['','Stupně vítězů pro jeden cvik. Klepnutím je rozbalíš a přidáš svůj PR.','Porovnej se s kamarády'],
+  rk:['','Stupně vítězů pro jeden cvik. Klepnutím je rozbalíš a přidáš svůj PR, podržením je odebereš.','Porovnej se s kamarády'],
   'rm:max':['','Tvoje největší váha na jedno zvednutí u každého cviku. Klepni na kartu a uvidíš historii.','Zadej svoje PR'],
   'rm:cile':['','Napiš si, kolik chceš zvednout a do kdy. Uvidíš, kolik ještě chybí.','Zadej svoje PR'],
   'rm:kal':['','Dny, kdy padl rekord. Klepni na den a uvidíš který.','Zadej svoje PR'],
