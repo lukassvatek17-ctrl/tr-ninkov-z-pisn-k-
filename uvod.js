@@ -24,7 +24,7 @@ cisla:{n:'Něco o tobě',t:'Aplikace z toho odhadne, kolik toho denně spálíš
     if(w&&!(/^\d+(\.\d+)?$/.test(w)&&+w>=30&&+w<=300))return chyba('#v-w','Váha: napiš kila, třeba 80,5.');
     if(r&&!(/^\d{4}$/.test(r)&&+r>=y-100&&+r<=y-10))return chyba('#v-r','Rok narození: zkontroluj číslo.');
     const x=w?Math.round(w*10)/10:null;putAll([['telo-profil','vyska',a?+a:null],['telo-profil','rok',r?+r:null],['telo-profil','pohlavi',v('#v-p')||null],...(x!==null&&x!==old?[['telo-vaha',h.today(),x]]:[])])}},
-cil:{n:'Jak cvičíš?',t:'Podle rozdělení ti aplikace řekne, co je dneska na řadě.',
+cil:{n:'Jak cvičíš?',t:'Podle rozdělení se pojmenují tréninky v kalendáři i v souhrnu.',
   o:()=>{const o=raw('profil');return`<div class="four">${vyb('v-c','Můj cíl',o.cil,Object.entries(CIL))}${vyb('v-t','Tréninků týdně',o.tydne,[1,2,3,4,5,6,7].map(x=>[x,x]))}</div><p class="uvl" id="v-rl">Rozdělení tréninku</p><div class="uvr" role="group" aria-labelledby="v-rl">${h.deleni().map(([k,n,p,on])=>`<button data-vr="${k}" aria-pressed="${on}"><b>${esc(n)}</b><small>${esc(p)}</small></button>`).join('')}</div>`},
   uloz:()=>{putAll([['telo-profil','cil',v('#v-c')||null],['telo-profil','tydne',+v('#v-t')||null]]);const b=d().querySelector('[data-vr][aria-pressed=true]');if(b)h.rozdel(b.dataset.vr)}},
 konec:{n:()=>h.jmeno()?`Hotovo, ${esc(h.jmeno())}!`:'Hotovo!',t:'Teď se podívej, jak se s aplikací cvičí, a vyber si první cviky.',
