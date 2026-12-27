@@ -60,8 +60,9 @@ function vybDlg(){const g=$('#ydlg'),pocet=()=>[...h.KAT().values()].filter(jde)
 // Horní část políčka Doma v Knihovně. Filtr: '' vše, '-' jen tělo, jinak jedna věc.
 let filtr='';const projde=x=>{const l=potreba(x);return!filtr||!l||(filtr==='-'?!l.length:l.includes(filtr))};
 const zmenFiltr=k=>{filtr=k};
-function karta(){const m=moje();if(filtr&&filtr!=='-'&&!m.includes(filtr)||!m.length)filtr='';
-  return`<div class="dkar"><button class="${m.length?'':'nove'}" data-dvy><b>${m.length?'Mám doma':'Co máš doma?'}</b><small>${m.length?esc(m.map(k=>NAZ[k]+(vahy(k).length?` ${vypis(vahy(k))} kg`:'')).join(', ')):'Činky, gumu, hrazdu, kolečko… Ukážu cviky, které s tím jdou.'}</small></button><button data-dze><b>Cesty k těžšímu</b><small>Od lehkých cviků k těžkým, krok za krokem</small></button></div>
+// jen: bez cest k těžšímu, ve výběru cviků do tréninku
+function karta(jen){const m=moje();if(filtr&&filtr!=='-'&&!m.includes(filtr)||!m.length)filtr='';
+  return`<div class="dkar ${jen?'jen':''}"><button class="${m.length?'':'nove'}" data-dvy><b>${m.length?'Mám doma':'Co máš doma?'}</b><small>${m.length?esc(m.map(k=>NAZ[k]+(vahy(k).length?` ${vypis(vahy(k))} kg`:'')).join(', ')):'Činky, gumu, hrazdu, kolečko… Ukážu cviky, které s tím jdou.'}</small></button>${jen?'':'<button data-dze><b>Cesty k těžšímu</b><small>Od lehkých cviků k těžkým, krok za krokem</small></button>'}</div>
   ${m.length?`<div class="chips dfi" role="group" aria-label="S čím cvičit">${[['','Všechno'],['-','Jen tělo'],...m.map(k=>[k,NAZ[k]])].map(([k,n])=>`<button data-dfil="${k}" aria-pressed="${filtr===k}">${n}</button>`).join('')}</div>`:''}`}
 const stitek=x=>{const l=potreba(x);return l?.length?`<em class="dst">${esc(l.map(k=>NAZ[k]).join(', '))}</em>`:''};
 /* Závaží u cviku: rychlý výběr vah, které má doma. U cviku s vlastní vahou se nabídne všechno, jinak jen to, s čím se cvičí. */
