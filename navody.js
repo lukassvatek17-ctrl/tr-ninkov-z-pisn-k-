@@ -2,6 +2,49 @@
    Provedení a svaly jsou u kreseb ve figury.js, tady je ke každé kresbě [nastavení, častá chyba]. Víc kreseb se stejným textem je v jednom klíči.
    VAR: varianty z knihovny (FIG.V) podle názvu, [čím se liší, vlastní provedení, když to u kresby nesedí]. */
 const NAVODY_T={
+getup:['Začni jen s lehkou váhou nebo s botou na pěsti. Nahoře i dole potřebuješ kolem sebe místo.','Spěch a pokrčený loket. Každý krok na chvíli zastav.'],
+kbclean:['Kettlebell kousek před sebe, nohy na šířku ramen. Zapisuj jednu ruku.','Kettlebell bouchá o předloktí. Drž ho blíž u těla a ruku pod něj podsuň.'],
+kbpress:['Kettlebell leží na předloktí, zápěstí je rovné. Zapisuj jednu ruku.','Záklon v bedrech a loket daleko od těla.'],
+kbsnatch:['Nejdřív se nauč švihy a přemístění k rameni. Zapisuj jednu ruku.','Tahání rukou místo boků a tvrdý dopad na předloktí.'],
+kbhalo:['Lehký kettlebell chyť oběma rukama za ucho, dnem nahoru. Hodí se na zahřátí ramen.','Kroužení trupem místo rukama.'],
+kbwind:['Začni bez váhy. Špičky vytoč o 45 stupňů od ruky s kettlebellem.','Kulatá záda a pohled do země. Dívej se na kettlebell.'],
+jerk:['Velká činka na zemi, kolem dost místa a nejlíp gumové kotouče. Uč se to s prázdnou osou, ideálně s trenérem.','Tlačení rukama místo výrazu z nohou.'],
+zercher:['Na osu dej měkký návlek, tlačí do loktů. Vezmi ji ze stojanu ve výši pasu.','Kulatá horní záda a osa daleko od těla.'],
+deadblk:['Činku polož na podložky nebo do stojanu, osa je těsně pod koleny nebo nad nimi.','Moc velká váha a trhnutí na začátku.'],
+boxsq:['Bednu nastav tak, ať jsou stehna vodorovně. Musí stát pevně.','Dopad na bednu a povolení zad v sedu.'],
+minesq:['Jeden konec osy dej do rohu nebo do držáku, na druhý kotouč.','Předklon a zvednuté paty.'],
+hipull:['Úchop o něco širší než ramena. Pomocný cvik k přemístění, váha může být vyšší než u něj.','Krčení loktů moc brzo. Nejdřív nohy a boky, pak ramena.'],
+ohcarry:['Vyměř si rovnou trasu, třeba 20 metrů. Zapisuj metry.','Prohnutá bedra a pokrčený loket.'],
+rackcarry:['Dva kettlebelly k ramenům, předloktí u sebe. Zapisuj metry a váhu jednoho.','Záklon a lokty od těla.'],
+bagcarry:['Pytel zvedni z lavice, nebo ze země s rovnými zády. Zapisuj metry.','Záklon, aby pytel ležel na břiše.'],
+yoke:['Osu nebo jho nastav těsně pod výšku ramen. Vyměř si rovnou trasu a zapisuj metry.','Dlouhé kroky, při kterých se váha rozhoupe.'],
+sledpull:['Na saně zavěs popruhy, stůj k nim čelem. Zapisuj metry a kotouče na saních.','Napřímené nohy a trhání rukama.'],
+ropes:['Lana upevni uprostřed, postav se tak, ať jsou skoro napnutá. Zapisuj vteřiny.','Zadržený dech a práce jen rukama. Pomáhej i nohama.'],
+muscleup:['Nejdřív zvládni asi 10 čistých shybů až k hrudníku a 10 kliků na bradlech. Pomůže úchop palcem přes hrazdu.','Přetočení nejdřív jednou rukou. Vezmi si radši gumu.'],
+flever:['Začni s koleny u hrudníku, pak natáhni jednu nohu a nakonec obě. Zapisuj vteřiny.','Pokrčené lokty a propadlé boky.'],
+blever:['Nejdřív se nauč ve visu protáhnout nohy mezi rukama. Začni s koleny u hrudníku. Zapisuj vteřiny.','Prohnutá záda a zbrklý začátek bez zahřátých ramen.'],
+planche:['Zahřej si zápěstí, pomůžou nízká madla. Začni s koleny u hrudníku. Zapisuj vteřiny.','Pokrčené lokty a ramena nad dlaněmi místo před nimi.'],
+hflag:['Pevná svislá tyč nebo žebřiny. Začni s pokrčenými koleny. Zapisuj vteřiny každé strany.','Pokrčená spodní ruka a přetočený trup.'],
+hipflex:['Pod koleno dej podložku. Drž každou nohu.','Prohnutá bedra. Protažení má být vepředu na kyčli, ne v zádech.'],
+pigeon:['Pod bok si můžeš dát polštář. Drž každou nohu.','Tlak na koleno. Když bolí, dej patu blíž k tělu nebo si lehni na záda.'],
+childp:['Podložka pod kolena. Když se nedostaneš na paty, dej mezi ně polštář.','Zvednutá ramena a zadržený dech.'],
+cobra:['Lehni si na podložku. Stačí i opora o předloktí.','Zvednuté boky a záklon hlavy.'],
+catcow:['Podložka pod kolena. Pohyb jde pomalu s dechem.','Spěch a pohyb jen hlavou.'],
+downdog:['Podložka, ať ruce nekloužou. Lýtka protáhneš víc, když budeš paty střídat.','Kulatá záda jen kvůli nataženým kolenům. Radši je pokrč.'],
+hamst:['Sedni si na zem, pod zadek můžeš dát složený ručník.','Hrbení a tahání za špičky silou.'],
+butterf:['Sedni si ke zdi, když neudržíš rovná záda.','Pérování koleny a kulatá záda.'],
+quadst:['Přidrž se zdi nebo židle. Drž každou nohu.','Koleno utíká do strany a prohýbají se bedra.'],
+calfst:['Čím dál je zadní noha, tím víc to táhne. Drž každou nohu.','Zvednutá zadní pata nebo špička vytočená ven.'],
+chestst:['Stačí futro nebo roh zdi. Zkus ruku i o kus výš a níž. Drž každou stranu.','Rameno u ucha a moc prudký krok.'],
+shcross:['Jde to ve stoje i v sedě. Drž každou ruku.','Zvednuté rameno a tlak přímo na loket.'],
+tricst:['Jde to ve stoje i v sedě. Drž každou ruku.','Prohnutá bedra a tlačení hlavy dopředu.'],
+thorac:['Podložka pod kolena. Pohyb je pomalý, zapisuj vteřiny každé strany.','Otáčení v bocích místo v hrudníku.'],
+deepsq:['Když se zvedají paty, podlož je kotoučem nebo se něčeho přidrž.','Kulatá záda a kolena dovnitř.'],
+legswing:['Dobré před tréninkem nohou. Zapisuj vteřiny každé nohy.','Velký švih hned na začátku a prohýbání v bedrech.'],
+armcirc:['Dobré před tréninkem vrchu těla. Stačí 30 vteřin v každém směru.','Zvednutá ramena a moc rychlý pohyb.'],
+worldst:['Protáhne kyčle, zadní stehna i hrudní páteř najednou. Dobré před tréninkem. Strany střídej.','Spěch a propadlé zadní koleno.'],
+kneech:['Lehni si na podložku. Jde to i s jednou nohou, druhá zůstává natažená.','Zvednutá hlava a ramena.'],
+jumpjack:['Stačí kousek místa a pevné boty. Dobré na zahřátí celého těla.','Tvrdé doskoky na celá chodidla.'],
 burpee:['Místo kolem sebe aspoň na délku těla. Lehčí je bez kliku a bez výskoku.','Propadlé boky při skoku dozadu a tvrdý doskok.'],
 bear:['Ruce pod rameny, kolena pod boky, špičky opřené o zem.','Boky vystrčené vysoko nahoru a zadržený dech.'],
 bearwalk:['Ruce pod rameny, kolena pod boky. Dělej malé kroky a počítej každý krok rukou.','Boky vysoko a houpání ze strany na stranu.'],
@@ -289,6 +332,52 @@ lsit:['Ruce vedle boků, na bradlech nebo na kliknách je víc místa. Lehčí j
 dragon:['Lavice musí stát pevně, chyť se jí za hlavou. Těžký cvik, začni s pokrčenými koleny.','Prohnutí v bocích a rychlý pád.'],
 flutter:['Lehni si na podložku. Čím výš máš nohy, tím je to lehčí.','Zvednutá bedra a zadržený dech.']};
 const NAVODY_V={
+'Švih s kettlebellem nad hlavu':['Kettlebell švihneš až nad hlavu, ne jen k hrudníku. Vezmi lehčí.',['Tlač boky dozadu, záda drž rovná.','Prudce narovnej boky a nech kettlebell letět nahoru.','Nad hlavou ho zastav a kontrolovaně pusť zpátky.']],
+'Švihy s jednoručkou':['Místo kettlebellu drž jednoručku svisle za jeden konec.'],
+'Přemístění kettlebellu s tlakem nad hlavu':['Po každém přemístění k rameni přidáš jeden tlak nad hlavu.',['Kettlebell zhoupni a chyť ho u ramene.','Zpevni břicho a vytlač ho nad hlavu.','Vrať ho k rameni a zpátky mezi nohy.']],
+'Tlak s kettlebellem nad hlavu s pomocí nohou':['Krátce podřepneš a nohama pomůžeš kettlebellu nahoru. Zvládneš víc než u čistého tlaku.',['Kettlebell drž u ramene a krátce podřepni.','Prudce se narovnej a vytlač ho nad hlavu.','Spusť ho pomalu zpátky k rameni.']],
+'Dřep s dvěma kettlebelly u ramen':['V každé ruce jeden kettlebell u ramene. Mnohem víc pracuje břicho a horní záda. Zapisuj váhu jednoho.'],
+'Mrtvý tah sumo s kettlebellem':['Nohy hodně široko, špičky ven, kettlebell mezi nimi. Víc pracují vnitřní stehna a zadek.'],
+'Střídavé přítahy dvou kettlebellů':['Oba kettlebelly stojí na zemi mezi nohama. Jeden přitáhneš a do druhého se opíráš.',['Předkloň se s rovnými zády, kettlebelly na zemi.','Přitáhni jeden k boku a druhý tlač do země.','Polož ho a ruce vystřídej.']],
+'Kozácký dřep':['Nohy zůstávají široko a přesouváš se z jedné na druhou. Jdeš níž než u bočního výpadu.',['Postav se hodně široko, špičky mírně ven.','Sedni si do jedné nohy, druhá je natažená a stojí na patě.','Přesuň se nízko na druhou stranu.']],
+'Přemístění činky z visu':['Činku nepokládáš na zem, začínáš s ní nad koleny. Snazší na naučení než ze země.',['Stoj s činkou u stehen a spusť ji nad kolena.','Prudce narovnej boky a veď osu těsně u těla.','Podtoč lokty a chyť osu na ramenou.']],
+'Přemístění činky s tlakem nad hlavu':['Činku přemístíš na ramena a pak ji čistě vytlačíš, bez pomoci nohou.',['Přemísti činku ze země na ramena.','Zpevni břicho i zadek.','Vytlač ji nad hlavu a kontrolovaně spusť.']],
+'Trh z visu':['Činku nepokládáš na zem, začínáš s ní nad koleny. Snazší na naučení než ze země.',['Široký úchop, činku spusť nad kolena.','Prudce narovnej boky a veď osu těsně u těla.','Chyť ji nad hlavou v natažených pažích.']],
+'Silový trh':['Činku chytíš jen v mírném podřepu, ne v hlubokém dřepu.'],
+'Výraz do výpadu':['Jen druhá půlka nadhozu. Činku bereš ze stojanu z ramen, nohy vyskočí do výpadu.',['Činku vezmi ze stojanu na ramena.','Krátce podřepni a vyraz ji nohama nahoru.','Dopadni do výpadu s nataženými pažemi, pak srovnej nohy.']],
+'Výraz z ramen':['Po výrazu nohama ještě jednou podřepneš a činku chytíš na natažených pažích.',['Osu drž na ramenech, krátce podřepni.','Prudce ji vyraz nohama nahoru.','Podlez pod ni do podřepu a narovnej se.']],
+'Mrtvý tah z vyvýšeného postoje':['Stojíš na kotouči nebo nízké podložce, 2 až 5 cm. Dráha je delší, vezmi lehčí.'],
+'Dřep s činkou za zády ze země':['Činka leží za patami a držíš ji za zády. Víc pracují přední stehna.',['Stoupni si před činku a chyť ji za zády.','Zvedni se nohama, záda drž rovná.','Osu veď těsně za nohama a zase ji polož.']],
+'Dřep s bezpečnostní osou':['Osa s polstrováním a madly vepředu. Šetří ramena a víc zapojí horní záda.'],
+'Předklon s osou na zádech v sedě':['Sedíš na lavici, takže pracují hlavně spodní záda. Vezmi hodně lehkou činku.',['Sedni si na lavici, nohy široko, osa na zádech.','Předkláněj se s rovnými zády, kam to jde.','Pomalu se narovnej.']],
+'Tlak nad hlavu v sedě na zemi':['Sedíš na zemi s nataženýma nohama a bez opěrky. Hodně pracuje střed těla.',['Sedni si na zem, nohy natažené od sebe.','Trup drž zpříma a vytlač činku nad hlavu.','Spouštěj pomalu k ramenům.']],
+'Tlaky s velkou činkou vleže na zemi':['Velkou činku bereš ze stojanu nízko u země. Pohyb končí, když se lokty dotknou země.',['Lehni si pod činku, kolena pokrčená.','Spusť ji, až se lokty dotknou země.','Krátce zastav a vytlač nahoru.']],
+'Bench press s nohama ve vzduchu':['Nohy držíš natažené nad zemí a nepomáhají. Vezmi zhruba o pětinu méně.',['Lehni si na lavici a zvedni natažené nohy.','Lopatky stáhni, spusť činku k hrudníku.','Vytlač ji, zadek zůstává na lavici.']],
+'Bench press na prkno':['Na hrudníku leží prkno nebo podložka, takže nejdeš až dolů. Víc pracuje triceps. Potřebuješ parťáka.'],
+'Chůze s jednou činkou v ruce':['Váha je jen na jedné straně, břicho a bok ti brání v úklonu. Zapisuj metry jedné ruky.',['Činku drž v jedné ruce podél těla.','Jdi rovně, neukláněj se.','Pak činku vezmi do druhé ruky.']],
+'Držení těžkých činek na místě':['Nejdeš, jen stojíš a držíš. Dobré na úchop. Zapisuj vteřiny.',['Zvedni činky s rovnými zády.','Stoj zpříma, ramena stáhni dolů.','Drž co nejdéle a pak je polož.']],
+'Tahání saní vpřed':['Popruhy máš přes ramena nebo kolem pasu a jdeš od saní. Víc pracují zadní stehna a zadek.',['Popruhy dej přes ramena, stůj zády k saním.','Nakloň se dopředu a jdi krátkými kroky.','Tlač přes špičky, záda drž rovná.']],
+'Chůze s kotoučem v náručí':['Místo pytle obejmi velký kotouč.'],
+'Vzepření na hrazdě s gumou':['Guma na hrazdě pod chodidlem pomůže přes nejtěžší místo.'],
+'Vzepření na kruzích':['Začni s hlubokým úchopem, zápěstí přes kruh. Kruhy drž pořád u těla.'],
+'Lučištnické shyby':['Úchop hodně široko. Táhneš se k jedné ruce, druhá zůstává skoro natažená.',['Chyť hrazdu mnohem šíř než ramena.','Přitáhni se k jedné ruce, druhou nech nataženou.','Spouštěj se pomalu a strany střídej.']],
+'Výbušné shyby':['Nahoru co nejrychleji, hrudník až k hrazdě. Příprava na vzepření.'],
+'Shyby s přednosem':['Nohy držíš celou dobu natažené před sebou. Přidá se břicho.',['Vis na hrazdě a zvedni nohy do vodorovna.','Přitáhni bradu nad hrazdu, nohy neklesají.','Spouštěj se pomalu.']],
+'Shyb na jedné ruce':['Velmi těžký cvik. Nejdřív zvládni lučištnické shyby a shyby se závažím.',['Chyť hrazdu jednou rukou podhmatem.','Zpevni tělo a přitáhni se, neotáčej se.','Spouštěj se pomalu a ruce vyměň.']],
+'Stahování lopatek ve visu':['Paže zůstávají natažené, hýbou se jen lopatky. Zapisuje se na opakování.',['Vis na hrazdě s nataženými pažemi.','Stáhni lopatky dolů, tělo se kousek zvedne.','Povol zpátky do visu.']],
+'Stěrače ve visu':['Nohy zvedneš nahoru a překlápíš je ze strany na stranu. Pracují šikmé břišní svaly.',['Vis na hrazdě a zvedni nohy k hrazdě.','Překlop je pomalu na jednu stranu.','Vrať je nahoru a pokračuj na druhou.']],
+'Kliky na bradlech na kruzích':['Kruhy se hýbou, drž je u těla. Nahoře vytoč dlaně dopředu.'],
+'Přední váha s pokrčenýma nohama':['Kolena drž u hrudníku. První krok k přední váze. Zapisuj vteřiny.',['Vis na hrazdě a přitáhni kolena k hrudníku.','Zvedni boky, až jsou záda vodorovně.','Lokty natažené, vydrž a dýchej.']],
+'Planche s pokrčenýma nohama':['Kolena drž u hrudníku. První krok k planche. Zapisuj vteřiny.',['Dlaně na zem, lokty zamkni.','Nakloň ramena před dlaně a zvedni nohy.','Kolena drž u hrudníku, vydrž a dýchej.']],
+'Stojka u zdi':['Jen výdrž, bez kliku. Lepší je břichem ke zdi, tělo je pak rovnější. Zapisuj vteřiny.',['Ruce polož kousek od zdi, na šířku ramen.','Vyšlápni nohama po zdi do stojky.','Zatlač do země, zpevni břicho a dýchej.']],
+'Volná stojka':['Bez zdi. Nejdřív zvládni aspoň 30 vteřin u zdi. Zapisuj vteřiny.',['Ruce na šířku ramen, prsty roztáhni.','Vykopni do stojky a zpevni celé tělo.','Rovnováhu drž prsty, vydrž a dýchej.']],
+'Volné kliky ve stojce':['Bez opory o zeď. Nejdřív zvládni volnou stojku i kliky u zdi.',['Vykopni do volné stojky.','Spusť hlavu mírně před ruce.','Vytlač se zpět do natažených paží.']],
+'Natažení kyčle s nohou na lavici':['Nárt zadní nohy je opřený o lavici nebo zeď. Táhne mnohem víc než na zemi.',['Klekni si zády k lavici a nárt opři o ni.','Druhou nohu dej před sebe, pánev podsaď.','Narovnej trup, vydrž a vyměň nohy.']],
+'Sed 90/90 na kyčle':['Obě kolena jsou v pravém úhlu, jedno vepředu, druhé do strany.',['Sedni si, jednu nohu pokrč před sebe a druhou do strany.','Záda drž rovná a předkloň se nad přední nohu.','Vydrž a pak strany vyměň.']],
+'Dětská pozice do strany':['Ruce posuneš na jednu stranu, protáhne se bok a široký sval zádový.',['Klekni si, sedni na paty a ruce natáhni dopředu.','Obě ruce přesuň na jednu stranu.','Vydrž, dýchej do boku a vyměň strany.']],
+'Předklon k jedné noze v sedě':['Druhou nohu pokrč, chodidlo dej ke stehnu. Drž každou nohu.',['Sedni si, jedna noha natažená, druhá pokrčená.','Předkláněj se od boků k natažené noze.','Vydrž, dýchej a vyměň nohy.']],
+'Provlečení ruky pod tělem':['Ruka jde pod tělem na druhou stranu, rameno položíš na zem.',['Klekni si na všechny čtyři.','Jednu ruku provleč pod tělem a rameno polož na zem.','Vydrž, dýchej a vyměň strany.']],
+'Kývání nohou do stran':['Noha kývá před tělem doleva a doprava. Rozhýbe vnitřní stehna a boky.',['Přidrž se oběma rukama zdi, stoj čelem k ní.','Kývej volně jednou nohou před tělem do stran.','Rozsah přidávej postupně a nohy vyměň.']],
 'Kolečko na břicho proti zdi':['Klekni si čelem ke zdi tak daleko, aby tě v krajní poloze zastavila. Postupně se od ní posouvej.'],
 'Kladivový zdvih s gumou':['Palce míří nahoru. Víc pracuje hluboký sval pažní a předloktí.'],
 'Dřep s gumou a tlakem nad hlavu':['Ze dřepu rovnou pokračuješ tlakem rukou nad hlavu.',['Stoupni si na gumu, konce drž u ramen.','Dřepni s rovnými zády.','Zvedni se a rovnou vytlač ruce nad hlavu.']],
@@ -482,6 +571,24 @@ ti:[['','přední sval holenní']],lo:[['','vzpřimovače páteře']],
 ab:[['crunch crunchpl crunchf crunchc declsit','spíš horní část'],['legraise hangleg hangknee toesbar revcrunch flutter kneeup','spíš spodní část'],['','celá délka']]};
 // Varianty, u kterých pracuje jiná část svalu než u jejich kresby: název -> [hlavní svaly, vedlejší svaly]
 const NAVODY_M={
+'Kozácký dřep':['vnitřní stehna|přední stehna (všechny hlavy, přímá míň)','zadek|zadní stehna'],
+'Mrtvý tah sumo s kettlebellem':['zadek (velký sval hýžďový)|vnitřní stehna|přední stehna (všechny hlavy, přímá míň)','spodní záda|zadní stehna'],
+'Střídavé přítahy dvou kettlebellů':['široký sval zádový|střed zad (svaly mezi lopatkami a střední trapéz)','biceps|přímé břišní svaly'],
+'Dřep s činkou za zády ze země':['přední stehna (všechny hlavy, přímá míň)|zadek (velký sval hýžďový)','spodní záda|trapézy'],
+'Předklon s osou na zádech v sedě':['spodní záda (vzpřimovače páteře)','zadek'],
+'Chůze s jednou činkou v ruce':['předloktí (drží úchop)|šikmé břišní svaly','trapézy'],
+'Držení těžkých činek na místě':['předloktí (drží úchop)|trapézy (horní část)',''],
+'Tahání saní vpřed':['zadek (velký sval hýžďový)|zadní stehna','přední stehna|lýtka'],
+'Bench press na prkno':['triceps (hlavně vnější a vnitřní hlava)|hrudník (celý, nejvíc střední část)','přední ramena'],
+'Stahování lopatek ve visu':['trapézy (spodní část)|široký sval zádový','předloktí'],
+'Stěrače ve visu':['šikmé břišní svaly|přímé břišní svaly (spíš spodní část)','předloktí'],
+'Natažení kyčle ve výpadu':['ohýbače kyčle|přední stehna',''],
+'Natažení kyčle s nohou na lavici':['ohýbače kyčle|přední stehna',''],
+'Provlečení ruky pod tělem':['střed zad|zadní ramena',''],
+'Kývání nohou do stran':['vnitřní stehna|boční strana zadku',''],
+'Skákací panák':['celé tělo','lýtka|střední ramena'],
+'Kočka a kráva':['spodní záda|střed zad','přímé břišní svaly'],
+'Výpad s vytočením trupu':['ohýbače kyčle|zadní stehna|střed zad','vnitřní stehna'],
 'Kladivový zdvih s gumou':['biceps (a pod ním hluboký sval pažní)|předloktí (sval na palcové straně)',''],
 'Dřep s gumou a tlakem nad hlavu':['přední stehna (všechny hlavy, přímá míň)|zadek (velký sval hýžďový)|přední ramena','triceps|zadní stehna'],
 'Stěrače vleže':['šikmé břišní svaly|přímé břišní svaly (spíš spodní část)',''],
@@ -503,7 +610,7 @@ const ZN=new Map(Object.keys(FIG.M).flatMap(k=>[[plain(FIG.M[k].n.replace(/ \(.*
 for(const k in NAVODY_T)T[k]=NAVODY_T[k];for(const n in NAVODY_V)V.set(plain(n),NAVODY_V[n]);
 for(const[,x]of[...VN])VN.has(plain(x.e))||VN.set(plain(x.e),x);
 // Výdrže se nedělají na opakování, u nich se jen plynule dýchá
-const VYDRZ=new Set(['plank','bear','revplank','sidep','wallsit','hollow','lsit','deadhang','farmer']);
+const VYDRZ=new Set(['plank','bear','revplank','sidep','wallsit','hollow','lsit','deadhang','farmer',...'sledpush sledpull ohcarry rackcarry bagcarry yoke ropes flever blever planche hflag hipflex pigeon childp cobra catcow downdog hamst butterf quadst calfst chestst shcross tricst thorac deepsq legswing armcirc worldst kneech jumpjack'.split(' ')]);
 // Hlavní a vedlejší svaly kresby i s částí svalu: [[název, část], …]. U vedlejších se část píše jen u tricepsu, jinde by jen překážela.
 const cast=(k,p)=>(NAVODY_C[k]||[]).find(([l])=>!l||l.split(' ').includes(p))?.[1]||'';
 const dvoj=t=>t?t.split('|').map(x=>x.match(/^([^(]+?)(?: \((.*)\))?$/)).map(m=>[m[1],m[2]||'']):[];
@@ -521,24 +628,25 @@ const DIL={
 'Biceps':[['Velká (dlouhá) hlava bicepsu','biceps','spíš dlouhá'],['Malá (krátká) hlava bicepsu','biceps','spíš krátká'],['Hluboký sval pažní','biceps','pažní'],['Celý biceps','biceps',''],['Předloktí','předloktí']],
 'Nohy':[['Přední stehna','přední stehna'],['Zadní stehna','zadní stehna'],['Zadek','zadek'],['Zadek','boční strana zadku'],['Vnitřní stehna','vnitřní stehna'],['Lýtka','lýtka'],['Bérce vpředu','přední strana bérců']],
 'Břicho':[['Horní břicho','přímé břišní svaly','horní'],['Spodní břicho','přímé břišní svaly','spodní'],['Celé břicho','přímé břišní svaly',''],['Šikmé břišní svaly','šikmé břišní svaly']]};
+DIL['Protažení']=['Nohy','Záda','Ramena','Hrudník','Triceps','Břicho'].flatMap(g=>DIL[g]);DIL['Protažení'].push(['Přední stehna','ohýbače kyčle']);
 const DILY=[...new Set(Object.values(DIL).flat().map(x=>x[0]))],dilM=new Map();
 function dily(x,g){
   const k=[x.p||x.pic,x.n||x.name,g].join('|');if(dilM.has(k))return dilM.get(k);
-  const y=najdi(x),kde=l=>l.map(([n,c])=>(DIL[g]||[]).find(d=>d[1]===n&&(!d[2]||new RegExp(d[2]).test(c)))?.[0]).filter(Boolean),h_=kde(y?.hl||[]),l=h_.length?h_:kde(y?.ved||[]).slice(0,1),v=[...new Set(['Nohy','Ramena','Břicho'].includes(g)?l.slice(0,1):l)];
+  const y=najdi(x),kde=l=>l.map(([n,c])=>(DIL[g]||[]).find(d=>d[1]===n&&(!d[2]||new RegExp(d[2]).test(c)))?.[0]).filter(Boolean),h_=kde(y?.hl||[]),l=h_.length?h_:kde(y?.ved||[]).slice(0,1),v=[...new Set(['Nohy','Ramena','Břicho','Protažení'].includes(g)?l.slice(0,1):l)];
   dilM.set(k,v);return v}
 const veta=l=>l.map(([n,c])=>esc(n)+(c?` <small>(${esc(c)})</small>`:'')).join(', ');
 // Cvik z knihovny {p kresba, n název}, nebo můj cvik {name, pic}. Bez známé kresby a názvu popis není a nic se nehádá.
 function najdi(x){
   const jm=x.name??x.n,v=VN.get(plain(jm.trim())),p=x.name===undefined?x.p:FIG.of(x)||v?.p||ZN.get(plain(jm.trim())),m=FIG.M[p];if(!m||!T[p])return null;
   const vv=v&&v.p===p?V.get(plain(v.n)):null;
-  return{p,n:jm,zn:v&&v.p===p?v.n:m.n,cizi:x.name!==undefined&&!(v&&v.p===p)&&![m.n,m.e,m.n.replace(/ \(.*\)$/,'')].some(y=>plain(y)===plain(jm.trim())),lis:vv?.[0]||'',c:vv?.[1]||m.c,nas:T[p][0],chyba:T[p][1],...svaly(p,v&&v.p===p?v.n:'')}}
+  return{p,n:jm,zn:v&&v.p===p?v.n:m.n,cizi:x.name!==undefined&&!(v&&v.p===p)&&![m.n,m.e,m.n.replace(/ \(.*\)$/,'')].some(y=>plain(y)===plain(jm.trim())),lis:vv?.[0]||'',c:vv?.[1]||m.c,nas:T[p][0],chyba:T[p][1],pr:FIG.part(p)==='Protažení',...svaly(p,v&&v.p===p?v.n:m.n)}}
 const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.2v.1"/></svg>';
 const tlac=(x,kl)=>h.hid()||!najdi(x)?'':`<button type="button" class="ibt" data-nv="${esc(kl)}" aria-label="Jak na to: ${esc(x.name??x.n)}">${ico}</button>`;
 function otevri(x){
   const d=najdi(x),g=$('#nvdlg');if(!d)return;const s=l=>l.map(([y,c])=>`<span>${esc(y)}${c?`<small>${esc(c)}</small>`:''}</span>`).join('');
   g.innerHTML=`<div class="row"><h2 id="nv-t" tabindex="-1" class="x">${esc(d.n)}</h2><button data-nvz>Zavřít</button></div>${d.cizi?`<p class="dim note">Popis je podle obrázku, který u cviku máš: ${esc(d.zn)}.</p>`:''}
   <div class="nvo ${h.barva(d.p)}">${FIG.svg(d.p,0)}${FIG.svg(d.p,1)}</div>
-  <h3>Hlavní svaly</h3><p class="nvs">${s(d.hl)}</p><h3>Vedlejší svaly</h3>${d.ved.length?`<p class="nvs ved">${s(d.ved)}</p>`:'<p>Žádný výrazný, cvik míří jen na hlavní sval.</p>'}
+  <h3>${d.pr?'Co protahuje':'Hlavní svaly'}</h3><p class="nvs">${s(d.hl)}</p>${d.pr?d.ved.length?'<h3>Trochu i</h3>':'':'<h3>Vedlejší svaly</h3>'}${d.pr&&!d.ved.length?'':d.ved.length?`<p class="nvs ved">${s(d.ved)}</p>`:'<p>Žádný výrazný, cvik míří jen na hlavní sval.</p>'}
   ${d.lis?`<h3>V čem je jiný</h3><p>${esc(d.lis)}</p>`:''}
   <h3>Než začneš</h3><p>${esc(d.nas)}</p>
   <h3>Jak na to</h3><ol>${d.c.map(y=>`<li>${esc(y)}</li>`).join('')}</ol><p class="dim">${VYDRZ.has(d.p)||/výdrž/i.test(d.zn)&&/[Vv]teřin/.test(d.lis)&&/místo/.test(d.lis)?'Dýchej plynule, dech nezadržuj.':'Vydechni při námaze, nadechni se při návratu.'}</p>

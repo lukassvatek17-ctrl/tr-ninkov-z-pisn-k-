@@ -40,7 +40,7 @@ function stats(){
       const kg0=kg;let up=0,rec=0;for(const{ex,e,c}of it){if(!used.has(ex.id)){used.add(ex.id);add('cviky',d)}if(c?.k==='up'){up++;add('zlep',d)}
         if(!top.has(ex.id))top.set(ex.id,ex.base?h.best({s:ex.base.s||[]}):null);
         const b=h.best(e),o=top.get(ex.id);if(b&&(!o||h.over(b,o))){if(o){rec++;add('rekord',d);R.push({n:ex.name,w:b.w,r:b.r,d})}top.set(ex.id,b)}
-        for(const q of e.s)if(q&&isN(q.w)&&q.w>0&&isN(q.r)&&q.r>=1){add('max',d,q.w);const u=h.lift(ex);if(u)add(u,d,q.w);add('opak',d,q.r);kg+=q.w*q.r}}
+        for(const q of e.s)if(q&&isN(q.w)&&q.w>0&&isN(q.r)&&q.r>=1){add('max',d,q.w);const u=h.lift(ex);if(u)add(u,d,q.w);if(e.cas!=='m'&&ex.group!=='Protažení'){add('opak',d,q.r);kg+=q.w*q.r}}}
       add('kg',d,kg/1000);add('kgden',d,(kg-kg0)/1000);if(t.getDay()===1&&G.has('Hrudník'))add('ponhrud',d);if(t.getDay()===0)add('nedele',d);if(t.getMonth()===11&&t.getDate()===31)add('silvestr',d);
 xp+=Math.min(up,6)*XP.up+Math.min(rec,2)*XP.rec;if(rec>2)add('rek3',d);
       const cm=it.filter(y=>y.c);if(cm.length>3&&up===cm.length)add('komplet',d);

@@ -6,6 +6,11 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['27. 12. 2026',[
+    'V Knihovně je přes 80 nových cviků: kettlebell (turecký vztyk, přemístění, trh, větrník), silové a olympijské (nadhoz, Zercherův dřep, mrtvý tah z podložek), nošení a tahání (chůze nad hlavou, s pytlem, tahání saní, lana) a kalistenika (vzepření na hrazdě, přední a zadní váha, planche, lidská vlajka).',
+    'Nová partie Protažení: protažení a rozcvička na kyčle, ramena, hrudní páteř i nohy. Zapisuješ vteřiny, aplikace neradí přidávat a do sérií podle partií ani do součtů se nepočítá.',
+    'Vnitřek cviku je podle toho, co cvičíš. Farmářská chůze, nošení a saně se zapisují v metrech, výdrže a protažení ve vteřinách, ostatní na opakování. Podle toho se počítá i zlepšení a rekordy. U cviku na jednu ruku nebo nohu je napsané, že zapisuješ jednu stranu.',
+    'Když ti to u cviku nesedí, dej Upravit cvik a v Do sérií se zapisuje vyber opakování, vteřiny nebo metry. Čísla zůstanou, změní se jen jednotka.',
+    'V Přidat aktivitu je tlačítko Další sporty: fotbal, florbal, hokej, tenis, box, turistika, lyže, jóga a další. U každého vidíš odhad kcal za hodinu. Sporty, které zapisuješ, se ukážou rovnou nahoře.',
     'V týdnu nahoře má naplánovaný den obrys v barvě tréninku. Po zapsání se vyplní.',
     'Série podle zápisů v Úspěších mají počet přímo v plameni a čtverečky za posledních 7 dní, u tréninku 7 týdnů. Když dnešek ještě chybí, je plamen šedý a čtvereček čárkovaný.',
     'Moje cviky a Knihovna jsou přehlednější: nahoře hledání, tlačítko filtru a nízký řádek partií, pod ním hned cviky. Filtry jsou pohromadě v jednom okně a co máš zapnuté, vidíš jako štítek s křížkem.',
@@ -137,7 +142,7 @@ const NOVE=[
     'Karta Dnes je na řadě je malá a má rovnou tlačítko Začít. Šipkou ji rozbalíš.',
     'V Nastavení, Zobrazení jde vypnout jen Kamarádi, nebo jen Úspěchy.',
     'V Uživatelském rozhraní má vlastní barvu každá záložka dole a taky karta Dnes je na řadě.',
-    'V Knihovně najdeš přes 400 cviků.',
+    'V Knihovně najdeš přes 500 cviků.',
     'Nahoře v průvodci je krátká animovaná ukázka, co aplikace umí. Nováčkům se ukáže sama při prvním otevření.',
     'V Knihovně cvik odebereš klepnutím na ✓ Máš. Zápisy zůstanou a přes + se vrátí.',
     'Když ke kartě v Knihovně patří víc tvých cviků, ukáže štítek jejich počet, třeba ✓ Máš 3, a klepnutím se odeberou všechny naráz. Skryté cviky mají tlačítko Vrátit.',
@@ -171,7 +176,7 @@ const T=x=>`<span class="mk-t">${x}<i>👆</i></span>`,z=(c,...x)=>`<span class=
    Kroky mají být krátké a každý ukazuje jedno klepnutí. Vypnuté záložky se v průvodci ukazují dál, jen bez tlačítka. */
 const L=[
   ['🏁','Začni tady','cviky',[
-    ['Otevři <b>Knihovnu</b>. Je v ní přes 400 cviků.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],1,2),dva(cv('pulldown','Kladka',0),cv('row','Veslování',0))])],
+    ['Otevři <b>Knihovnu</b>. Je v ní přes 500 cviků.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],1,2),dva(cv('pulldown','Kladka',0),cv('row','Veslování',0))])],
     ['Klepni na <b>+</b> u cviků, které cvičíš.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],2),dva(cv('bench','Bench',2,T(z('mk-p','+'))),cv('squat','Dřep',5,z('mk-p','+'))),dva(cv('curl','Biceps',4,z('mk-p ok','✓')),cv('dead','Mrtvý tah',0,z('mk-p','+')))])],
     ['Hotovo. Teď si z nich slož trénink a jdi makat.',()=>mob(0,[seg(['Tréninky','Cviky','Knihovna'],0),z('mk-k','<small>Dnes je na řadě</small>','<b>Push A</b>',btn('Začít trénink'))])]],[
     'Aplikace funguje i bez internetu. Zápisy jsou uložené v tvém telefonu.',
@@ -188,6 +193,8 @@ const L=[
     'Klepnutím na kartu cviku v Knihovně se nic nepřidá, jen se otevře. Do Moje cviky ho dá první uložený zápis nebo tlačítko Přidat.',
     'Cvičíš doma? V Knihovně nahoře klepni na Doma. Bez vybavení tam jsou cviky, na které stačí tělo, zem, zeď a židle.',
     'Přes Co máš doma? označ vybavení: malé činky, kettlebell, gumu, batoh s knihami, hrazdu, kolečko, švihadlo, míč, popruhy, bradla, lavičku nebo velkou činku. U činek a batohu napiš, kolik váží. Řádkem pod tím si vybereš, s čím chceš cvičit teď.',
+    'Co se do sérií zapisuje, pozná aplikace podle cviku: opakování, vteřiny (výdrže a protažení), nebo metry (nošení a saně). Změníš to v Upravit cvik, Do sérií se zapisuje.',
+    'Protažení je zvlášť partie. Nepočítá se do sérií podle partií ani do rozdělení tréninku a den jen s protažením ti nezruší trénink, který máš v plánu.',
     'U cviku s vlastní vahou zapisuješ jen opakování, u výdrží vteřiny. Když si přidáš činku, vestu nebo batoh, přepni na Se závažím a klepni na jeho váhu. Bez závaží a se závažím se neporovnává dohromady.',
     'Místo vyšší váhy tě aplikace vede k jednomu opakování navíc, u výdrží k pěti vteřinám. Až v první sérii dáš 12 a ve druhé 11, nabídne těžší variantu. Stupeň dolů i nahoru si vybereš v Cestě k těžšímu dole u cviku.']],
   ['📝','Zapiš cvik','cviky',[

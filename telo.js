@@ -144,7 +144,18 @@ function trend(ws){const now=monday(today()),from=phaseFrom(),a=ws.filter(x=>x.n
 /* Aktivita po dnech: telo/aktivita, log {datum: {kr kroky, a: [{dr druh, m minuty, tk kcal z hodinek}], kc snědené kcal}}; co chybí, není zapsané, a: [] je den bez tréninku.
    Starší zápisy mají jednu aktivitu přímo v dr, m, tk (dr null = bez tréninku); čtou se dál, převede je až nové uložení dne.
    met je náročnost bez klidového výdeje, krok kolik kroků za minutu se při ní ujde (aby se nepočítaly podruhé). */
-const ACT={gym:{n:'Posilovna',met:3,krok:15},beh:{n:'Běh',met:8,krok:160},chuze:{n:'Chůze',met:2.5,krok:110},kolo:{n:'Kolo',met:6,krok:0},plav:{n:'Plavání',met:5,krok:0},sport:{n:'Jiný sport',met:5,krok:80}};
+// Náročnosti jsou podle tabulek Compendium of Physical Activities, vždy bez klidové části (o 1 méně)
+const ACT={gym:{n:'Posilovna',met:3,krok:15},beh:{n:'Běh',met:8,krok:160},chuze:{n:'Chůze',met:2.5,krok:110},kolo:{n:'Kolo',met:6,krok:0},plav:{n:'Plavání',met:5,krok:0},
+  fotbal:{n:'Fotbal',met:6.5,krok:100},florbal:{n:'Florbal',met:6.5,krok:100},basket:{n:'Basketbal',met:5.5,krok:90},volejbal:{n:'Volejbal',met:3,krok:40},hazena:{n:'Házená',met:7,krok:100},hokej:{n:'Hokej',met:7,krok:0},
+  tenis:{n:'Tenis',met:6,krok:70},badminton:{n:'Badminton',met:4.5,krok:60},squash:{n:'Squash',met:6.5,krok:70},stoltenis:{n:'Stolní tenis',met:3,krok:30},padel:{n:'Padel',met:5,krok:60},golf:{n:'Golf',met:3.8,krok:70},
+  box:{n:'Box',met:6,krok:40},bojove:{n:'Bojové sporty',met:7,krok:30},
+  turistika:{n:'Turistika',met:5,krok:100},lezeni:{n:'Lezení',met:5.5,krok:0},brusle:{n:'Kolečkové brusle',met:6,krok:0},jizda:{n:'Jízda na koni',met:4.5,krok:0},voda:{n:'Kajak a paddleboard',met:4,krok:0},
+  lyze:{n:'Lyžování a snowboard',met:4.5,krok:0},bezky:{n:'Běžky',met:7.5,krok:0},led:{n:'Bruslení na ledě',met:6,krok:0},
+  svihadlo:{n:'Švihadlo',met:10,krok:0},tanec:{n:'Tanec',met:4.5,krok:80},joga:{n:'Jóga a pilates',met:1.8,krok:0},aerobik:{n:'Aerobik a skupinové lekce',met:6,krok:80},kruhac:{n:'Kruhový trénink',met:6.5,krok:40},vesl:{n:'Veslovací trenažér',met:5.5,krok:0},elipt:{n:'Eliptický trenažér',met:4,krok:0},schody:{n:'Schody',met:7,krok:0},
+  sport:{n:'Jiný sport',met:5,krok:80}};
+// Na očích je pět základních aktivit a z ostatních ty, které člověk opravdu zapisuje. Zbytek je pod Další sporty.
+const ACTZ=['gym','beh','chuze','kolo','plav'],ACTS=[['Míč a rakety','fotbal florbal basket volejbal hazena hokej tenis badminton squash stoltenis padel golf'],['Box a bojové sporty','box bojove'],['Venku','turistika lezeni brusle jizda voda'],['Zima','lyze bezky led'],['Tanec, lekce a stroje','tanec joga aerobik kruhac svihadlo vesl elipt schody'],['Něco jiného','sport']];
+const actCasto=()=>{const n={},od=plus(today(),-120);for(const x of acts())if(x.d>=od)for(const y of x.v.a||[])if(!ACTZ.includes(y.dr))n[y.dr]=(n[y.dr]||0)+1;return Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,4)};
 // Běžný den: trávení (asi 10 % jídla), stání a drobný pohyb přidají k bazálu asi 30 %
 const BASE=1.3,KROK=.000375;
 const r10=x=>Math.round(x/10)*10,r50=x=>Math.round(x/50)*50,massOn=d=>weights().filter(x=>x.d<=d).pop()?.v||weights()[0]?.v||null,mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -197,18 +208,19 @@ function actHtml(){
   <details><summary>Jak se to počítá</summary><p><strong>Jedna červená nevadí.</strong> Den s tréninkem vychází níž než volný den, důležitý je průměr týdne.</p>
   <p><strong>Spáleno</strong> je bazál + trávení a běžný den (30 % bazálu) + kroky + každá aktivita. Rozpis uvidíš po klepnutí na den. Je to odhad, může být o 200 až 300 kcal vedle.</p>
   <p><strong>Barvy:</strong> zelená je v ideálu, oranžová do 50 kcal vedle, červená málo nebo moc. Málo na Cutu znamená malý minus. Každý den se hodnotí podle fáze, která tehdy platila.</p>
-  <p><strong>Aktivity</strong> se počítají na kilo váhy a hodinu: ${Object.values(ACT).map(x=>`${x.n.toLowerCase()} ${f(x.met)}`).join(', ')} kcal. Kcal z hodinek mají přednost. Hodinky do nich většinou počítají i klid, ten se odečte, když zadáš i minuty.</p>
+  <p><strong>Aktivity</strong> se počítají na kilo váhy a hodinu: ${ACTZ.map(k=>`${ACT[k].n.toLowerCase()} ${f(ACT[k].met)}`).join(', ')} kcal. U ostatních sportů vidíš odhad za hodinu přímo při výběru. Je pro běžné tempo, při závodě to bývá víc. Kcal z hodinek mají přednost. Hodinky do nich většinou počítají i klid, ten se odečte, když zadáš i minuty.</p>
   <p><strong>Kroky:</strong> 1 000 kroků je zhruba ${kilo} kcal. Kroky udělané při aktivitách se odečtou, aby se nepočítaly dvakrát.</p>
   <p><strong>Snědeno</strong> je číslo ze screenshotu Kalorických tabulek. Dny bez něj počítají s nastavenými makry. Rada nahoře vychází z váhy a z toho, co jsi opravdu jedl, kroky ji nemění.</p></details></section>`;
 }
 function actDialog(d,add){
-  const old=at('aktivita',d)??null,v=old?norm(old):{},dl=$('#tdlg'),g=goalOn(d),c=spend(),fo=at('strava',d);dl.dataset.kind='aktivita';
+  const old=at('aktivita',d)??null,v=old?norm(old):{},dl=$('#tdlg'),g=goalOn(d),c=spend(),fo=at('strava',d);dl.dataset.kind='aktivita';const hm=massOn(d);
   // Rozepsané aktivity jako text z políček
   let A=old?(v.a||[]).map(x=>({dr:x.dr,m:s(x.m),tk:s(x.tk)})):h.trained().includes(d)?[{dr:'gym',m:'',tk:''}]:[];
   if(add&&!A.some(x=>x.dr===add))A.push({dr:add,m:'',tk:''});
   const F=(id,l,val,ph='')=>`<label class="f">${l}<input id="g-${id}" inputmode="numeric" autocomplete="off" placeholder="${ph}" value="${s(val)}"></label>`;
   dl.innerHTML=`<form method="dialog"><h2 style="margin-top:0">${d===today()?'Dnes':cap(asDate(d).toLocaleDateString('cs-CZ',{weekday:'long'}))} ${dm(d)}</h2>${F('kr','Počet kroků',v.kr,'Třeba 8000')}
-  <div id="g-al"></div><div class="f"><span>Přidat aktivitu</span><div class="sgs">${Object.entries(ACT).map(([k,x])=>`<button type="button" data-dr="${k}">+ ${x.n}</button>`).join('')}</div></div>
+  <div id="g-al"></div><div class="f"><span>Přidat aktivitu</span><div class="sgs">${[...ACTZ,...actCasto()].map(k=>`<button type="button" data-dr="${k}">+ ${ACT[k].n}</button>`).join('')}<button type="button" class="dspb" data-dsp aria-expanded="false" aria-controls="g-dsp">Další sporty</button></div>
+  <div id="g-dsp" hidden>${ACTS.map(([n,l])=>`<h3>${n}</h3><div class="sgs">${l.split(' ').map(k=>`<button type="button" data-dr="${k}">+ ${ACT[k].n}${hm?`<small>asi ${f(r10(ACT[k].met*hm))} kcal/h</small>`:''}</button>`).join('')}</div>`).join('')}</div></div>
   ${fo?foodHtml(fo,g?.v):F('kc','Snědeno (kcal)',v.kc,g?`Podle maker ${f(g.v.kcal)}`:'')}
   <div class="act-r num" id="g-res" role="status"></div><p id="g-err" role="alert"></p><div class="row" style="margin-top:12px"><button type="submit" class="go x">Uložit</button><button type="button" data-gx>Zrušit</button></div>${old?'<button type="button" class="bare rmday" data-adel style="margin-top:10px;color:var(--down)">Smazat zápis dne</button>':''}</form>`;
   const list=()=>{$('#g-al').innerHTML=A.length?A.map((x,i)=>`<section class="sday" aria-label="${ACT[x.dr].n}"><div class="row"><b class="x">${ACT[x.dr].n}</b><button type="button" data-ax="${i}" aria-label="Odebrat: ${ACT[x.dr].n}">✕</button></div><div class="row"><label class="f">Délka (minuty)<input data-ai="${i}" data-af="m" inputmode="numeric" autocomplete="off" placeholder="Třeba 60" value="${esc(x.m)}"></label><label class="f">Spáleno (kcal)<input data-ai="${i}" data-af="tk" inputmode="numeric" autocomplete="off" placeholder="Z hodinek" value="${esc(x.tk)}"></label></div></section>`).join('')+'<p class="dim note">Spáleno vyplň, jen když ho znáš z hodinek. U posilovny bývá vyšší než ve skutečnosti. Jinak se spočítá z minut.</p>':'<p class="dim note">Zatím bez tréninku.</p>'};
@@ -223,6 +235,7 @@ function actDialog(d,add){
   dl.onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;
     // Rozepsané kroky a trénink se před přechodem na jídlo uloží
     if('fed'in q){const{o,bad}=read();if(!bad.length&&(isN(o.kr)||o.a?.length)&&JSON.stringify(o)!==JSON.stringify(old?norm(old):{})){if(o.a?.some(x=>!isN(x.m)&&!isN(x.tk)))return $('#g-err').textContent='Doplň délku tréninku, nebo spálené kcal.';put('telo-aktivita',d,o)}return foodForm(d)}
+    if('dsp'in q){const z=$('#g-dsp');z.hidden=!z.hidden;b.setAttribute('aria-expanded',!z.hidden);b.textContent=z.hidden?'Další sporty':'Skrýt další sporty';return}
     if(q.dr){if(A.length<8){A.push({dr:q.dr,m:'',tk:''});list();live();$(`[data-ai="${A.length-1}"]`,dl).focus()}return}
     if(q.ax){A.splice(+q.ax,1);list();return live()}if('gx'in q)dl.close();if('adel'in q)save(null,'Zápis dne smazán')};
   dl.firstChild.onsubmit=e=>{e.preventDefault();const{o,bad}=read(),er=t=>$('#g-err').textContent=t;if(bad.length)return er('Zkontroluj '+bad.join(' a ')+'.');const no=o.a?.find(x=>!isN(x.m)&&!isN(x.tk));if(no)return er(`Doplň délku, nebo spálené kcal (${ACT[no.dr].n.toLowerCase()}).`);save(o,'Uloženo')};
