@@ -822,5 +822,8 @@ const PART={la:'Záda',rh:'Záda',tr:'Záda',lo:'Záda',dr:'Ramena',ds:'Ramena',
 // Protažení má vlastní skupinu, i když každý cvik protahuje sval z jiné partie
 const PROT=new Set('hipflex pigeon childp cobra catcow downdog hamst butterf quadst calfst chestst shcross tricst thorac deepsq legswing armcirc worldst kneech jumpjack'.split(' '));
 const part=k=>PROT.has(k)?'Protažení':PART[U[k][0][0]]||'Nohy';
-return{M,V,U,N,part,of,draw,svg,box,main:k=>names(U[k][0]),side:k=>names(U[k][1])};
+// Poloha 0 až 1 v čase (ms), pořád dokola. Výdrž: pomalu do polohy, tam dlouho zůstat a zpátky.
+const faze=(ms,vydrz)=>{const d=vydrz?6500:3400,p=ms%d/d,[a,b,c]=vydrz?[.06,.28,.8]:[.1,.45,.58],q=p<a?0:p<b?(p-a)/(b-a):p<c?1:1-(p-c)/(1-c);return q*q*(3-2*q)};
+const PAUZA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"/></svg>',HRAJ='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.500v11l8.500-5.500z" fill="currentColor"/></svg>';
+return{M,V,U,N,faze,PAUZA,HRAJ,part,of,draw,svg,box,main:k=>names(U[k][0]),side:k=>names(U[k][1])};
 })();
