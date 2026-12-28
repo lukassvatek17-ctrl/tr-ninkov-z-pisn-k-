@@ -6,6 +6,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
   ['28. 12. 2026',['V informacích ke cviku, v Moje cviky i v Knihovně, je postava zepředu a zezadu. Hlavní svaly jsou zlaté, vedlejší zelené a pod postavou je vysvětlené, která barva je co.',
+    'Každý cvik s popisem má náročnost od 1 do 5. Čím víc barevných činek, tím je náročnější, 5 je nejvíc.',
     'Plamen nahoře vypadá stejně jako velké plameny v Sérii podle zápisů a má v sobě počet dní v řadě. Šedý je, dokud dnes nic nezapíšeš.',
     'Aplikace má novou ikonu: plamen s činkou. Na ploše telefonu se změní sama, může to pár dní trvat. Kvůli ikoně aplikaci neodinstaluj, zápisy jsou uložené v ní.',
     'Klepni na level nahoře nebo v Přehledu a uvidíš XP do detailu: kolik jich máš celkem, kolik chybí do dalšího levelu, co jde získat dnes, za co je máš a kolik přibylo který den.',
@@ -71,6 +72,7 @@ const NOVE=[
     'V Souhrnu je Slabší než předtím hned pod největším zlepšením.',
     'Děláš cvik jinak, třeba s lepší technikou, a čísla šla dolů? Dej u něj Změnil jsem provedení. Začne se porovnávat znovu a jako zhoršení se nepočítá.',
     'Každý cvik má v levém rohu obrázku malé i. Klepni na něj a uvidíš, jak si nastavit stroj a sedačku, jak cvik dělat, na jaké svaly je a jaká je častá chyba. Vypneš to v Nastavení, Zobrazení, Popis u cviků.',
+    'Náročnost 1 až 5 říká, jak těžké je naučit se cvik a udělat ho správně. Váha na čince se do ní nepočítá. Je orientační, někomu může cvik sednout víc nebo míň.',
     'Na postavě zepředu a zezadu jsou hlavní svaly zlaté a vedlejší zelené. Tmavší zlatá je část hlavního svalu, která pracuje míň, třeba přímá hlava stehna u dřepu. U protažení je zlaté to, co se protahuje nejvíc.',
     'U cviku jsou hlavní i vedlejší svaly a k nim část svalu, třeba u tricepsu dlouhá hlava. Když vedlejší sval není, je to tam napsané.',
     'V Knihovně je přes 70 nových cviků, třeba Pendlayovo veslování, shyby se závažím nebo hip thrust s gumou.',
