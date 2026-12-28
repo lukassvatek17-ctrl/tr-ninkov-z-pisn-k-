@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Oznámení o běžícím tréninku se během tréninku nepřepisuje, takže hodinky v pauze zavibrují až na jejím konci. Kolik cviků máš hotovo, je teď v oznámení Pauza skončila.',
+  ['28. 12. 2026',['U každého cviku v šabloně jde nastavit vlastní pauza po sérii. V Moje tréninky otevři šablonu a klepni na čas vpravo u cviku. Kde nic nenastavíš, platí společná pauza z Nastavení.',
+    'Oznámení o běžícím tréninku se během tréninku nepřepisuje, takže hodinky v pauze zavibrují až na jejím konci. Kolik cviků máš hotovo, je teď v oznámení Pauza skončila.',
     'Konec pauzy pípne, i když jsi zrovna v jiné aplikaci nebo máš zhasnutý displej. Pípnutí jde zvukem médií, takže zazní i při vypnutém zvonění a hudbu nezastaví. Vypneš ho v Nastavení, Zobrazení, Při tréninku.',
     'V okně Přidat cviky už pod hledáním a filtrem neprosvítají kolečka i z odrolovaných cviků.',
     'Běžící trénink vidíš nahoře v liště telefonu, i když jsi v jiné aplikaci. Klepnutím se do něj vrátíš, po ukončení zmizí. Aplikace se zeptá na povolení, když zahájíš trénink.',
@@ -238,6 +239,7 @@ const L=[
     ['Dej <b>Uložit cvik</b>. Příště uvidíš, jestli jsi lepší.',()=>mob(0,[tx('2. série'),z('mk-w','<span>−</span>','<b>10</b>','<span>+</span>'),z('mk-l','▲ Lepší než minule'),T(btn('Uložit cvik'))])]],[
     'Zelená je zlepšení proti minule, červená slabší výkon. Vyšší váha je vždycky zlepšení, při stejné váze rozhodují opakování.',
     'Jakmile zapíšeš opakování, spustí se nahoře odpočet pauzy. Můžeš si přidat 30 sekund, nebo ho přeskočit. Na konci to pípne, i když jsi v jiné aplikaci.',
+    'Každý cvik může mít svoji pauzu, třeba dřep 3 minuty a břicho 45 sekund. Nastavíš ji v šabloně klepnutím na čas vpravo u cviku, platí hned i v běžícím tréninku. Ostatní cviky mají společnou pauzu z Nastavení. Cvik vyměněný jen pro jeden den má pauzu toho původního.',
     'Když máš otevřený rozjetý trénink nebo cvik z něj, displej nezhasne. Po 10 minutách bez dotyku zhasne normálně. Vypneš to v Nastavení, Zobrazení.',
     'Každá série může mít jinou váhu. Série jde přidat i ubrat.',
     'Nechceš zapisovat čísla? Odeber všechny série a cvik se uloží jen jako odcvičený. Počítá se do tréninku a kalendáře, do grafů, rekordů a porovnání ne.',
