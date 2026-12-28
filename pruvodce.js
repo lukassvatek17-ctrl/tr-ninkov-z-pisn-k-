@@ -5,7 +5,10 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Když aplikaci někdo otevře úplně poprvé, tvůrce se dozví jen to, že ji otevřel někdo nový. Neposílá se nic o něm ani o jeho zápisech a od těch, kdo už aplikaci mají, nejde nic.',
+  ['28. 12. 2026',['Vlastní druh tréninku: když skládáš trénink, dej v části Co to je za trénink na + Vlastní, napiš název a vyber barvu. Barva pak platí na kartě, v kalendáři i v plánu. Upravíš nebo smažeš ho podržením a trénink, který ho už má, o něj nepřijde.',
+    'Pozvánku na stupně, výzvu i pozvánku na společný trénink jde po třech dnech bez odpovědi poslat znovu. Kamarád na ni dostane nové upozornění.',
+    'Zvoneček ukazuje i přidané XP: kolik jich dnes přibylo a za co, vždycky v jednom řádku za den. Vypneš to v Nastavení, Zobrazení, Upozornění.',
+    'Když aplikaci někdo otevře úplně poprvé, tvůrce se dozví jen to, že ji otevřel někdo nový. Neposílá se nic o něm ani o jeho zápisech a od těch, kdo už aplikaci mají, nejde nic.',
     'Klepnutí na upozornění otevře rovnou to, čeho se týká: příspěvek na zdi, na který ti kamarád reagoval, komentář, výzvu, profil kamaráda nebo den společného tréninku.',
     'Když skládáš trénink, přidáváš do něj cvik nebo cvik vyměňuješ, má každý cvik malé i s popisem. Tlačítko Filtr vybere cviky podle tréninku (Push, Pull, Legs), části svalu a vybavení.',
     'U cviku jde odebrat všechny série a jen ho označit za odcvičený. Klepni na Bez sérií, jen označit za odcvičený, a pak dole na Označit za odcvičený. Příště se série zase nabídnou z posledního zápisu.']],
@@ -262,6 +265,7 @@ const L=[
     ['Dej <b>Zahájit trénink</b>, vyber ho a jen <b>odškrtávej</b>.',()=>mob(0,[hl('Push A'),rad('Bench','✓','ok'),rad('Tlaky','✓','ok'),T(rad('Motýlek','›')),rad('Triceps','›')])]],[
     'Cvičíš doma? Vyber druh Doma. Ve výběru jsou hned domácí cviky a v Co máš doma? označíš činky, gumu nebo hrazdu. Ostatní cviky najdeš v dalších políčkách nebo v Moje cviky.',
     'Cviky vybíráš ze svých, z celé knihovny nebo z oblíbených. Partie, které k tréninku patří, jsou v Moje cviky nahoře. Hledání prohledá všechno najednou.',
+    'Chybí ti druh? Dej + Vlastní, napiš název, třeba Box, a vyber barvu. Upravíš nebo smažeš ho podržením.',
     'Pořadí cviků změníš tak, že cvik podržíš a přetáhneš, nebo šipkami v úpravě tréninku.',
     'Trénink v Moje tréninky je šablona, nic se v něm neodškrtává. Zahájíš ho tlačítkem Zahájit trénink nebo z karty Dnes je na řadě.',
     'Když máš stejný cvik ve dvou trénincích za den, zapíše se do každého zvlášť. Ve druhém se porovnává s tím prvním.',

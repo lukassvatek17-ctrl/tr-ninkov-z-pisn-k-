@@ -74,7 +74,7 @@ function html(){
   const s=ulozene(),akt=VZHLED.findIndex(([,v])=>vzh().every(k=>(s[k]||'')===(v[k]||'')));
   return`<section class="fbox bv"><h2>${EM('barvy')}Barvy</h2><p class="dim note">Vyber hotový vzhled, nebo klepni na jednotlivou barvu. Měníš je jen u sebe, kamarádi mají svoje.</p>
     <div class="bvz" role="group" aria-label="Hotové vzhledy">${VZHLED.map(([n,v],i)=>`<button data-bvv="${i}" aria-pressed="${i===akt}">${mob({...puvodni(),...v})}${L&&n==='Černá'?'Šedá':n}</button>`).join('')}</div>
-    ${SEK().map(([t,l],i)=>`<details class="gvi bvd" data-bvd="${i}" ${ote.has(i)?'open':''}><summary>${t}</summary><div class="bvl">${l.map(k=>`<button data-bvo="${k}"><i style="background:${ted(k)}"></i><span>${esc(JMENA[k])}</span></button>`).join('')}</div></details>`).join('')}
+    ${SEK().map(([t,l],i)=>`<details class="gvi bvd" data-bvd="${i}" ${ote.has(i)?'open':''}><summary>${t}</summary><div class="bvl">${l.map(k=>`<button data-bvo="${k}"><i style="background:${ted(k)}"></i><span>${esc(JMENA[k])}</span></button>`).join('')}${i===1?h.druhy().zive().map(x=>`<button data-drd="${x.id}"><i style="background:${svetla(x.b)}"></i><span>${esc(x.n)}</span></button>`).join('')+'<button data-drn><i>+</i><span>Přidat vlastní</span></button>':''}</div></details>`).join('')}
     ${Object.keys(s).length?'<button class="bare rmday" data-bvr>Vrátit všechny původní barvy</button>':''}</section>`}
 const ukazka=k=>druh(k)==='k'?`<span class="bvu"><span class="bvk" style="background:var(--${k})">${esc(JMENA[k])}</span></span>`:druh(k)==='g'?`<span class="bvu"><span class="pc ${k}">${h.svg(COVER[JMENA[k]],.8)}<span>${esc(JMENA[k])}</span></span></span>`:
   k==='dnes'?`<span class="bvu"><span class="dnes bvk">Dnes je na řadě</span></span>`:druh(k)==='o'?`<span class="bvu"><span class="bvk" style="background:var(--o${k})${L?';color:#fff':''}">${esc(JMENA[k])}</span></span>`:`<span class="bvu">${mob({...puvodni(),...ulozene()})}</span>`;
@@ -97,6 +97,6 @@ function click(b){const s=b.dataset;
   return false}
 // Smaže všechny vlastní barvy a vrátí funkci, která je obnoví
 function vse(){const o=ulozene();zmen(Object.fromEntries(Object.keys(o).map(k=>[k,null])));return()=>zmen(o)}
-return{karta,odstiny:()=>PAL.k,typy:()=>[...KK,'volno'].map(k=>[k,JMENA[k]]),apply,html,click,okno,vse,vlastni:k=>!!ulozene()[k],puvodni:k=>{zmen({[k]:null},`${JMENA[k]}: původní barva`);h.redraw()}};
+return{citelna:svetla,zabrane:()=>KK.map(ted),karta,odstiny:()=>PAL.k,typy:()=>[...KK,'volno'].map(k=>[k,JMENA[k]]),apply,html,click,okno,vse,vlastni:k=>!!ulozene()[k],puvodni:k=>{zmen({[k]:null},`${JMENA[k]}: původní barva`);h.redraw()}};
 },{rezim});
 })();

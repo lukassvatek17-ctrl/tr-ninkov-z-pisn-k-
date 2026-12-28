@@ -20,18 +20,18 @@ function stats(){
   for(const x of Object.values(telo.raw('pr')))if(x&&x.w>0&&typeof x.n==='string'&&x.d>='2000'&&x.d<=T)(day(x.d).pr??=[]).push(x);
   for(const x of Object.values(telo.raw('predbeh')))if(x&&x.d>='2000'&&x.d<=T)(day(x.d).pre??=[]).push(x);
   for(const d of h.rests())day(d).rest=1;
-  const D=[...days.keys()].sort(),top=new Map(),prs=new Map(),lidi=new Set(),used=new Set(),sports=new Set(),R=[],TW=monday(T),wT={},wG={},wS={},wW={};let xp=0,wx=0,run=0,prev='',kg=0,lastT='',wr=0,wp='';
+  const D=[...days.keys()].sort(),top=new Map(),prs=new Map(),lidi=new Set(),used=new Set(),sports=new Set(),R=[],TW=monday(T),wT={},wG={},wS={},wW={};const K={},dej=(k,n)=>{xp+=n;K[k]=(K[k]||0)+n};let xp=0,wx=0,run=0,prev='',kg=0,lastT='',wr=0,wp='';
   for(const d of D){const x=days.get(d),w=monday(d),t=asDate(d),x0=xp;
     run=prev&&plus(prev,1)===d?run+1:1;prev=d;add('streak',d,run);x.run=run;
-    if(x.vaha){xp+=XP.note;add('vazeni',d);wW[w]=(wW[w]||0)+1;if(wW[w]===7)add('tydenVah',d)}
-    if(x.sleep){xp+=XP.note;add('spanek',d);add('spanmax',d,x.sleep)}
-    if(x.scan){xp+=XP.scan;add('sken',d)}
-    if(x.food){xp+=XP.note;add('jidlo',d);const g=telo.goalOn(d)?.v;if(g){if(isN(g.b)&&isN(x.food.b)&&x.food.b>=g.b*.9)add('bilk',d);if(Math.abs(x.food.kcal-g.kcal)<=g.kcal*.05)add('kcal',d)}}
-    if(x.act){xp+=XP.note;add('aktiv',d);if(x.act.kr>=1e4)add('kroky',d);if(isN(x.act.kr))add('krokymax',d,x.act.kr);for(const a of x.act.a||[]){add('sp_'+a.dr,d);if(!sports.has(a.dr)){sports.add(a.dr);add('sporty',d)}}}
-    if(x.rest){xp+=XP.note;add('rest',d)}
+    if(x.vaha){dej('váha',XP.note);add('vazeni',d);wW[w]=(wW[w]||0)+1;if(wW[w]===7)add('tydenVah',d)}
+    if(x.sleep){dej('spánek',XP.note);add('spanek',d);add('spanmax',d,x.sleep)}
+    if(x.scan){dej('InBody',XP.scan);add('sken',d)}
+    if(x.food){dej('jídlo',XP.note);add('jidlo',d);const g=telo.goalOn(d)?.v;if(g){if(isN(g.b)&&isN(x.food.b)&&x.food.b>=g.b*.9)add('bilk',d);if(Math.abs(x.food.kcal-g.kcal)<=g.kcal*.05)add('kcal',d)}}
+    if(x.act){dej('aktivita',XP.note);add('aktiv',d);if(x.act.kr>=1e4)add('kroky',d);if(isN(x.act.kr))add('krokymax',d,x.act.kr);for(const a of x.act.a||[]){add('sp_'+a.dr,d);if(!sports.has(a.dr)){sports.add(a.dr);add('sporty',d)}}}
+    if(x.rest){dej('rest day',XP.note);add('rest',d)}
     if(x.pre)for(const y of x.pre){add('predbeh',d);lidi.add(y.u);add('predlid',d,lidi.size)}
-    if(x.pr){let z=0;for(const y of [...x.pr].sort((a,b)=>a.w-b.w)){const k=h.plain(y.n),o=prs.get(k)||0;if(o&&y.w>o)z=1;if(y.w>o)prs.set(k,y.w);const u=h.lift({name:y.n,group:y.g,pic:y.p});if(u)add(u,d,y.w);add('max',d,y.w);add('pr',d)}if(z)xp+=XP.rec}
-    if(x.train){const it=x.train.items;wT[w]=(wT[w]||0)+1;xp+=wT[w]<=5?XP.train:XP.more;add('trenink',d);
+    if(x.pr){let z=0;for(const y of [...x.pr].sort((a,b)=>a.w-b.w)){const k=h.plain(y.n),o=prs.get(k)||0;if(o&&y.w>o)z=1;if(y.w>o)prs.set(k,y.w);const u=h.lift({name:y.n,group:y.g,pic:y.p});if(u)add(u,d,y.w);add('max',d,y.w);add('pr',d)}if(z)dej('rekordy',XP.rec)}
+    if(x.train){const it=x.train.items;wT[w]=(wT[w]||0)+1;dej('trénink',wT[w]<=5?XP.train:XP.more);add('trenink',d);
       if(wT[w]===1){wr=wp&&plus(wp,7)===w?wr+1:1;wp=w;add('tydny',d,wr)}
       if(lastT&&(asDate(d)-asDate(lastT))/864e5>=14)add('navrat',d);lastT=d;
       const G=new Set(it.map(y=>y.ex.group));for(const g of G)add('g_'+g,d);
@@ -42,7 +42,7 @@ function stats(){
         const b=h.best(e),o=top.get(ex.id);if(b&&(!o||h.over(b,o))){if(o){rec++;add('rekord',d);R.push({n:ex.name,w:b.w,r:b.r,d})}top.set(ex.id,b)}
         for(const q of e.s)if(q&&isN(q.w)&&q.w>0&&isN(q.r)&&q.r>=1){add('max',d,q.w);const u=h.lift(ex);if(u)add(u,d,q.w);if(e.cas!=='m'&&ex.group!=='Protažení'){add('opak',d,q.r);kg+=q.w*q.r}}}
       add('kg',d,kg/1000);add('kgden',d,(kg-kg0)/1000);if(t.getDay()===1&&G.has('Hrudník'))add('ponhrud',d);if(t.getDay()===0)add('nedele',d);if(t.getMonth()===11&&t.getDate()===31)add('silvestr',d);
-xp+=Math.min(up,6)*XP.up+Math.min(rec,2)*XP.rec;if(rec>2)add('rek3',d);
+dej('zlepšení',Math.min(up,6)*XP.up);dej('rekordy',Math.min(rec,2)*XP.rec);if(rec>2)add('rek3',d);
       const cm=it.filter(y=>y.c);if(cm.length>3&&up===cm.length)add('komplet',d);
       if(t.getMonth()===0&&t.getDate()===1)add('novyrok',d);if(t.getDate()===13&&t.getDay()===5)add('patek13',d);if(t.getMonth()===1&&t.getDate()===29)add('prestup',d)}
     if(t.getMonth()===11&&t.getDate()===24)add('stedry',d);
@@ -50,13 +50,13 @@ xp+=Math.min(up,6)*XP.up+Math.min(rec,2)*XP.rec;if(rec>2)add('rek3',d);
     if(w===TW)wx+=xp-x0;
   }
   // Odměny za výzvy; den potvrzení se nepočítá jako zápis, sérii neprodlouží
-  for(const v of Object.values(telo.raw('vyzvy')).filter(v=>v&&v.r&&v.rd>='2000'&&v.rd<=T).sort((a,b)=>a.rd<b.rd?-1:1)){const g=Math.min(100,Math.max(0,+v.x||0));xp+=g;if(monday(v.rd)===TW)wx+=g;add('vyzva',v.rd);if(v.r==='w')add('vyhra',v.rd)}
+  for(const v of Object.values(telo.raw('vyzvy')).filter(v=>v&&v.r&&v.rd>='2000'&&v.rd<=T).sort((a,b)=>a.rd<b.rd?-1:1)){const g=Math.min(100,Math.max(0,+v.x||0));dej('výzvy',g);if(monday(v.rd)===TW)wx+=g;add('vyzva',v.rd);if(v.r==='w')add('vyhra',v.rd)}
   // Odměny za kamarády pozvané do aplikace. Do týdne se nepočítají, žebříček je jen za cvičení a zápisy.
-  for(const v of Object.values(telo.raw('prizval')))if(v&&v.d>='2000'&&v.d<=T)xp+=Math.min(100,Math.max(0,+v.x||0));
+  for(const v of Object.values(telo.raw('prizval')))if(v&&v.d>='2000'&&v.d<=T)dej('pozvaní kamarádi',Math.min(100,Math.max(0,+v.x||0)));
   // Otevření aplikace nejsou zápis: sérii neprodlouží a XP za ně nejsou
   let ot=0;for(const x of body('otevreni'))if(isN(x.v)&&x.v>0){ot+=x.v;add('otevreni',x.d,ot)}
   const now=days.has(T)?days.get(T).run:days.get(plus(T,-1))?.run||0;
-  return{M,xp,wT,wx,wt:Math.min(5,wT[TW]||0),R,last:D.at(-1)||'',days,now,best:M.streak?.at(-1)[1]||0,on:days.has(T)};
+  return{M,K,xp,wT,wx,wt:Math.min(5,wT[TW]||0),R,last:D.at(-1)||'',days,now,best:M.streak?.at(-1)[1]||0,on:days.has(T)};
 }
 
 /* ---------- odznaky ---------- */
@@ -128,7 +128,7 @@ let memo=null;
 function all(){
   if(memo&&memo.day===today())return memo;
   const s=stats(),got=[],rest=[];for(const a of LIST){const m=s.M[a.k]||[],v=m.length?m[m.length-1][1]:0,at=v>=a.v?m.find(x=>x[1]>=a.v)[0]:null,x={...a,now:v,at};(at?got:rest).push(x)}
-  const xp=s.xp+got.reduce((q,x)=>q+gain(x),0);
+  const oz=got.reduce((q,x)=>q+gain(x),0),xp=s.xp+oz;s.K.odznaky=oz;
   return memo={day:today(),...s,xp,got,left:rest,lv:level(xp)};
 }
 
@@ -192,11 +192,20 @@ function screen(){
 /* ---------- úvodní obrazovka a oslava ---------- */
 const chip=()=>{const a=all();return`<button class="lvb" data-go="uspechy" aria-label="Level ${a.lv.l}, série ${dny(a.now)}"><span class="lx"><b class="num">Level ${a.lv.l}</b><span class="xpb"><i style="width:${(a.lv.in/a.lv.of*100).toFixed(1)}%"></i></span></span><span class="${a.on?'on':''}">${svg('flame')}<b class="num">${f(a.now)}</b></span></button>`};
 let ct,hide;
+/* XP přidané za dnešek pro zvoneček: jeden řádek za den, který se během dne doplňuje. Smazaný zápis z něj zase ubere.
+   localStorage xp-den {d den, z součty podle druhu na začátku dne, p naposled}. Velký skok najednou je načtená záloha nebo účet, ten se nehlásí. */
+const soucet=o=>Object.values(o).reduce((a,b)=>a+b,0);
+function xpDnes(K){
+  const T=today(),s=store.get('xp-den',null),v=x=>x&&typeof x==='object'?x:{};if(!s)return store.set('xp-den',{d:T,z:K,p:K});
+  const p=v(s.p);let z=s.d===T?v(s.z):p;if(s.d===T&&JSON.stringify(p)===JSON.stringify(K))return;
+  const skok=soucet(K)-soucet(p);if(Math.abs(skok)>1000)z=K;store.set('xp-den',{d:T,z,p:K});if(telo.hid('us'))return;
+  const l=[...new Set([...Object.keys(z),...Object.keys(K)])].map(k=>[k,(K[k]||0)-(z[k]||0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),n=l.reduce((a,x)=>a+x[1],0);
+  h.upoXp(T,n,l.filter(x=>x[1]>0).map(([k,x])=>`${k} ${f(x)}`).join(', '),skok>0)}
 // Oslava jen toho, co přibylo od minula. Poprvé se dosavadní výsledky jen zapamatují.
 function cheer(){
   clearTimeout(ct);ct=setTimeout(()=>{
     if(document.querySelector('dialog[open]')||document.hidden)return cheer();
-    const a=all(),old=store.get('oslava',null),ids=a.got.map(x=>x.id);store.set('oslava',{l:Math.max(a.lv.l,old?.l||0),a:[...new Set([...(old?.a||[]),...ids])]});if(!old||telo.hid('us'))return;
+    const a=all();xpDnes(a.K);const old=store.get('oslava',null),ids=a.got.map(x=>x.id);store.set('oslava',{l:Math.max(a.lv.l,old?.l||0),a:[...new Set([...(old?.a||[]),...ids])]});if(!old||telo.hid('us'))return;
     const nw=a.got.filter(x=>!x.hl&&!old.a.includes(x.id)).sort((x,y)=>y.t-x.t),up=a.lv.l>old.l;if(!nw.length&&!up)return;
     if(h.upoOff())return;
     h.upo(...(up?[{i:'level',n:`Nový level ${a.lv.l}: ${a.lv.rank}`,g:'uspechy'}]:[]),...nw.slice(0,8).map(x=>({i:'odznak',n:'Nový odznak: '+x.name,s:x.d,b:x.id})),...(nw.length>8?[{i:'odznak',n:`A ${pl(nw.length-8,'další odznak','další odznaky','dalších odznaků')}`,g:'uspechy'}]:[]));

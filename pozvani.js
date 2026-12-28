@@ -14,6 +14,8 @@ function take(l){
   const old=jeho(),u={},ev=[];
   for(const x of l){if(x.q===null){if(old[x.u])u[x.u]=old[x.u];continue}
     const r=(Array.isArray(x.q)?x.q:[]).slice(0,40).map(radek).filter(Boolean);u[x.u]=r.filter(y=>!y.ne);
+    // Pozvánka poslaná znovu: stejný cvik, nové id a ta předchozí zmizela
+    const o=old[x.u];if(o)for(const y of u[x.u])if(y.d>=od()&&!o.some(z=>z.id===y.id)&&o.some(z=>z.nm===y.nm&&!u[x.u].some(q=>q.id===z.id))&&!(h.vidi()&&h.muj(y)))ev.push({n:`${x.n} tě znovu zve na stupně`,s:y.nm,g:'kamaradi',c:'cek',ck:'p'+y.id});
     for(const v of cekaji().filter(v=>v.u===x.u)){
       if(h.ma(x.u,v)){put(v.id,{...own(v),st:'a'});ev.push({n:`${x.n} je na stupních`,s:v.nm,g:'rekordy',c:'stupne',nm:v.nm,cg:v.g,cp:v.p})}
       else if(r.some(y=>y.ne&&y.id===v.id)){put(v.id,{...own(v),st:'n'});ev.push({n:`${x.n} teď na stupně nechce`,s:v.nm,g:'rekordy',c:'stupne',nm:v.nm,cg:v.g,cp:v.p})}}}
@@ -23,12 +25,15 @@ const nove=()=>{if(h.off())return[];const m=h.raw('pozvani'),s=h.vidi(),fr=new M
 const pic=v=>h.mini({name:v.nm,group:v.g,pic:v.p});
 const zv=v=>`<section class="fbox zve"><h2>${esc(v.n)} tě zve na stupně</h2><div class="cvh">${pic(v)}<p class="x"><b>${esc(v.nm)}</b><br>Kdo zvedne víc?</p></div><p class="dim">Zapíšeš svoje maximum a uvidíte, kdo vede. Kila neodejdou, dokud to nepotvrdíš.</p><div class="two"><button class="go" data-pz="ano" data-id="${v.id}">Přidat se</button><button data-pz="ne" data-id="${v.id}">Odmítnout</button></div></section>`,zvou=()=>nove().map(zv).join('');
 const ceka_=()=>nove().map(v=>({k:'p'+v.id,u:v.u,n:v.n,s:'tě zve na stupně: '+v.nm,h:zv(v)}));
+// Pozvánku bez odpovědi jde po třech dnech poslat znovu
+const ZNOVU=3,jdeZnovu=v=>v.d<=key(shift(asDate(today()),-ZNOVU)),kdyZ=v=>shift(asDate(v.d),ZNOVU).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'}),nid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 // Koho pozvat ke cviku b {n, g, p}
 function okno(b){
   const g=$('#ydlg'),v0={nm:b.n,g:b.g,p:b.p};
-  const kresli=()=>{const l=h.friends();g.innerHTML=`<div class="cvh">${pic(v0)}<h2 id="y-t" class="x" style="margin:0">Pozvat na stupně: ${esc(b.n)}</h2></div><ul class="rows pzl">${l.map(x=>{const v=cekaji().find(y=>y.u===x.uid&&y.nm===b.n);return`<li class="row"><b class="x">${esc(x.n)}${v?'<small class="dim">Pozvánka čeká na odpověď</small>':''}</b>${h.ma(x.uid,v0)?'<span class="dim">✓ Už tu je</span>':v?`<button data-pw="zrus" data-id="${v.id}">Zrušit</button>`:`<button class="go" data-pw="zvi" data-id="${esc(x.uid)}">Pozvat</button>`}</li>`}).join('')}</ul><p class="dim note">Kamarád pozvánku uvidí, až otevře aplikaci. Kila si zapíše sám a potvrdí, že je kamarádi uvidí.</p><p class="dim note">Do služby odejde název cviku a koho zveš, tvoje kila ne.${h.vidi()?'':' Tvoje PR teď kamarádi nevidí, zapneš to přepínačem Ukázat kamarádům.'}</p><button class="tsave" data-pw="ven">Zavřít</button>`};
+  const kresli=()=>{const l=h.friends();g.innerHTML=`<div class="cvh">${pic(v0)}<h2 id="y-t" class="x" style="margin:0">Pozvat na stupně: ${esc(b.n)}</h2></div><ul class="rows pzl">${l.map(x=>{const v=cekaji().find(y=>y.u===x.uid&&y.nm===b.n);return`<li class="row"><b class="x">${esc(x.n)}${v?`<small class="dim" style="display:block;font-weight:400">Pozvánka čeká na odpověď${jdeZnovu(v)?'':', znovu ji pošleš '+kdyZ(v)}</small>`:''}</b>${h.ma(x.uid,v0)?'<span class="dim">✓ Už tu je</span>':v?`${jdeZnovu(v)?`<button class="go" data-pw="znovu" data-id="${v.id}">Poslat znovu</button>`:''}<button data-pw="zrus" data-id="${v.id}">Zrušit</button>`:`<button class="go" data-pw="zvi" data-id="${esc(x.uid)}">Pozvat</button>`}</li>`}).join('')}</ul><p class="dim note">Kamarád pozvánku uvidí, až otevře aplikaci. Kila si zapíše sám a potvrdí, že je kamarádi uvidí.</p><p class="dim note">Do služby odejde název cviku a koho zveš, tvoje kila ne.${h.vidi()?'':' Tvoje PR teď kamarádi nevidí, zapneš to přepínačem Ukázat kamarádům.'}</p><button class="tsave" data-pw="ven">Zavřít</button>`};
   g.onclick=e=>{const s=e.target.closest('button')?.dataset;if(!s?.pw)return;if(s.pw==='ven')return g.close();
-    if(s.pw==='zrus'){const v=cekaji().find(y=>y.id===s.id);if(v){put(v.id,{...own(v),st:'x'});h.send('Pozvánka zrušená')}}
+    if(s.pw==='znovu'){const v=cekaji().find(y=>y.id===s.id);if(v&&jdeZnovu(v)){put(v.id,{...own(v),st:'x'});put(nid(),{...own(v),d:today()});h.send('Pozvánka poslaná znovu: '+v.n)}}
+    else if(s.pw==='zrus'){const v=cekaji().find(y=>y.id===s.id);if(v){put(v.id,{...own(v),st:'x'});h.send('Pozvánka zrušená')}}
     else{const x=h.friends().find(y=>y.uid===s.id);if(!x||cekaji().some(y=>y.u===x.uid&&y.nm===b.n))return;put('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),{u:x.uid,n:x.n,nm:b.n.slice(0,60),g:b.g,p:b.p||'',d:today(),st:'z',my:1});h.send('Pozvánka odeslaná: '+x.n)}
     kresli()};
   kresli();g.showModal()}
