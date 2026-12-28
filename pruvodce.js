@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['U kamaráda, který dnes odcvičil, je vlevo zelený pruh. Když má volno, je pruh v barvě rest day.',
+  ['28. 12. 2026',['Klepni na level nahoře nebo v Přehledu a uvidíš XP do detailu: kolik jich máš celkem, kolik chybí do dalšího levelu, co jde získat dnes, za co je máš a kolik přibylo který den.',
+    'U kamaráda, který dnes odcvičil, je vlevo zelený pruh. Když má volno, je pruh v barvě rest day.',
     'Počet kamarádů je vidět v Můj profil i v profilu kamaráda.',
     'V profilu kamaráda jde každá část sbalit klepnutím na nadpis, třeba Rekordy. Aplikace si to pamatuje.',
     'Vlastní druh tréninku: když skládáš trénink, dej v části Co to je za trénink na + Vlastní, napiš název a vyber barvu. Barva pak platí na kartě, v kalendáři i v plánu. Upravíš nebo smažeš ho podržením a trénink, který ho už má, o něj nepřijde.',
@@ -359,7 +360,7 @@ const L=[
     ['Za tréninky, zlepšení a zápisy dostáváš <b>XP</b>.',()=>mob(4,[z('mk-v','5'),hl('Level 5'),z('mk-ba','<i></i>'),tx('Ještě 40 XP do levelu 6')],4)],
     ['Klepni na <b>odznak</b> a uvidíš, co je potřeba.',()=>mob(4,[seg(['Přehled','Odznaky','Kamarádi'],1),z('mk-od',T('<span>🏅</span>'),'<span>🔥</span>','<span>💪</span>','<span class="ne">🏆</span>','<span class="ne">🎯</span>','<span class="ne">⚡</span>')])]],[
     'Plamínek nahoře počítá dny po sobě, kdy něco zapíšeš. Volný den do nich patří taky.',
-    'Většina odznaků má víc stupňů. Přesná čísla XP jsou v Přehledu.',
+    'Většina odznaků má víc stupňů. Podrobnosti o XP otevřeš klepnutím na level.',
     'Odznaky jsou i za to, kolikrát aplikaci otevřeš. Počítá se spuštění a návrat, když jsi byl aspoň minutu jinde. XP za ně nejsou.']],
   ['🔔','Upozornění','upozorneni',[
     ['Klepni nahoře na <b>zvoneček</b>.',()=>mob(0,[z('mk-up','<b>Level 5</b>','<span>🔥 7</span>',T('<span>🔔</span>')),hl('Tréninkový zápisník')])],

@@ -63,6 +63,7 @@ function cil(x){
 function otevri(x0){beh++;
   const l=list(),y=l?.find(z=>!z.r&&z.n===x0.n&&z.s===x0.s);if(y){y.r=1;store.set('upo',l);h.bar()}
   const x=cil(x0);if(x.c&&cesty[x.c])return cesty[x.c](x);
+  if(x.i==='xp'||x.i==='level')return h.xp();
   if(x.m)h.mesic(x.m);h.go(x.g);if(x.m)setTimeout(()=>document.querySelector('.ohl')?.scrollIntoView({block:'center'}),80);if(x.u)setTimeout(()=>h.kam().ukaz(x.u,x.d),80)}
 // Číslo zmizí otevřením seznamu, přečtené je až to, na co se klepne
 function click(b){const s=b.dataset,redraw=()=>{const y=scrollY;screen();scrollTo(0,y)};

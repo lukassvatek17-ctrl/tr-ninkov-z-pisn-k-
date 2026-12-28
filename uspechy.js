@@ -20,8 +20,8 @@ function stats(){
   for(const x of Object.values(telo.raw('pr')))if(x&&x.w>0&&typeof x.n==='string'&&x.d>='2000'&&x.d<=T)(day(x.d).pr??=[]).push(x);
   for(const x of Object.values(telo.raw('predbeh')))if(x&&x.d>='2000'&&x.d<=T)(day(x.d).pre??=[]).push(x);
   for(const d of h.rests())day(d).rest=1;
-  const D=[...days.keys()].sort(),top=new Map(),prs=new Map(),lidi=new Set(),used=new Set(),sports=new Set(),R=[],TW=monday(T),wT={},wG={},wS={},wW={};const K={},dej=(k,n)=>{xp+=n;K[k]=(K[k]||0)+n};let xp=0,wx=0,run=0,prev='',kg=0,lastT='',wr=0,wp='';
-  for(const d of D){const x=days.get(d),w=monday(d),t=asDate(d),x0=xp;
+  const D=[...days.keys()].sort(),top=new Map(),prs=new Map(),lidi=new Set(),used=new Set(),sports=new Set(),R=[],TW=monday(T),wT={},wG={},wS={},wW={};const K={},P=new Map(),dej=(k,n,d=ted)=>{xp+=n;K[k]=(K[k]||0)+n;if(!n)return;if(!P.has(d))P.set(d,{});P.get(d)[k]=(P.get(d)[k]||0)+n};let ted='',xp=0,wx=0,run=0,prev='',kg=0,lastT='',wr=0,wp='';
+  for(const d of D){const x=days.get(d),w=monday(d),t=asDate(d),x0=xp;ted=d;
     run=prev&&plus(prev,1)===d?run+1:1;prev=d;add('streak',d,run);x.run=run;
     if(x.vaha){dej('váha',XP.note);add('vazeni',d);wW[w]=(wW[w]||0)+1;if(wW[w]===7)add('tydenVah',d)}
     if(x.sleep){dej('spánek',XP.note);add('spanek',d);add('spanmax',d,x.sleep)}
@@ -50,13 +50,13 @@ dej('zlepšení',Math.min(up,6)*XP.up);dej('rekordy',Math.min(rec,2)*XP.rec);if(
     if(w===TW)wx+=xp-x0;
   }
   // Odměny za výzvy; den potvrzení se nepočítá jako zápis, sérii neprodlouží
-  for(const v of Object.values(telo.raw('vyzvy')).filter(v=>v&&v.r&&v.rd>='2000'&&v.rd<=T).sort((a,b)=>a.rd<b.rd?-1:1)){const g=Math.min(100,Math.max(0,+v.x||0));dej('výzvy',g);if(monday(v.rd)===TW)wx+=g;add('vyzva',v.rd);if(v.r==='w')add('vyhra',v.rd)}
+  for(const v of Object.values(telo.raw('vyzvy')).filter(v=>v&&v.r&&v.rd>='2000'&&v.rd<=T).sort((a,b)=>a.rd<b.rd?-1:1)){const g=Math.min(100,Math.max(0,+v.x||0));dej('výzvy',g,v.rd);if(monday(v.rd)===TW)wx+=g;add('vyzva',v.rd);if(v.r==='w')add('vyhra',v.rd)}
   // Odměny za kamarády pozvané do aplikace. Do týdne se nepočítají, žebříček je jen za cvičení a zápisy.
-  for(const v of Object.values(telo.raw('prizval')))if(v&&v.d>='2000'&&v.d<=T)dej('pozvaní kamarádi',Math.min(100,Math.max(0,+v.x||0)));
+  for(const v of Object.values(telo.raw('prizval')))if(v&&v.d>='2000'&&v.d<=T)dej('pozvaní kamarádi',Math.min(100,Math.max(0,+v.x||0)),v.d);
   // Otevření aplikace nejsou zápis: sérii neprodlouží a XP za ně nejsou
   let ot=0;for(const x of body('otevreni'))if(isN(x.v)&&x.v>0){ot+=x.v;add('otevreni',x.d,ot)}
   const now=days.has(T)?days.get(T).run:days.get(plus(T,-1))?.run||0;
-  return{M,K,xp,wT,wx,wt:Math.min(5,wT[TW]||0),R,last:D.at(-1)||'',days,now,best:M.streak?.at(-1)[1]||0,on:days.has(T)};
+  return{M,K,P,xp,wT,wx,wt:Math.min(5,wT[TW]||0),R,last:D.at(-1)||'',days,now,best:M.streak?.at(-1)[1]||0,on:days.has(T)};
 }
 
 /* ---------- odznaky ---------- */
@@ -112,7 +112,7 @@ cat('Tajné','quest',[
   ['patek13',()=>'Trénuj v pátek třináctého',[[1,'Nebojácný']]],
   ['prestup',()=>'Trénuj 29. února',[[1,'Jednou za čtyři roky']]],
   ...HLASKY.L.filter(x=>x.id!=='hl_bench-100').map(x=>[x.k,()=>x.b,[[x.v,x.t]],1])],1)];
-const ICO={dvere:'<path d="M6 20.500V4h12v16.500M3.500 20.500h17"/><path d="M14.500 12v1.500"/>',cup:'<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.500 4.500 3.700 5M16 6h3.500c0 3-1.500 4.500-3.700 5M12 14v4M8.500 20h7"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.500 0 1 0 10.5 10.500z"/>',flame:'<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.500 1 2 2 2 .5-3-.500-5 1-8z"/>',bar:'<path d="M3 12h18M6 8v8M18 8v8M9 6v12M15 6v12"/>',star:'<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>',plate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500"/><path d="M12 4v3M12 17v3"/>',body:'<circle cx="12" cy="5" r="2"/><path d="M5 9c3 1.500 11 1.500 14 0M9 10v5l-1 6M15 10v5l1 6M9 15h6"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.500 5.500 0 0 1 8 0M12 12l1.500-3"/>',fork:'<path d="M8 3v18M5 3v5a3 3 0 0 0 6 0V3M17 21v-8M17 13c-3 0-2-10 0-10z"/>',shoe:'<path d="M3 17h18v-2c0-2-4-2-6-4l-3-4-3 2-6-1zM3 14h9"/>',quest:'<path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .600-1.500 1.200-1.500 2.400M12 18v.500"/>'};
+const ICO={med:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500 5 2.500-1.500-7.500"/>',dvere:'<path d="M6 20.500V4h12v16.500M3.500 20.500h17"/><path d="M14.500 12v1.500"/>',cup:'<path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.500 4.500 3.700 5M16 6h3.500c0 3-1.500 4.500-3.700 5M12 14v4M8.500 20h7"/>',moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.500 0 1 0 10.5 10.500z"/>',flame:'<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.500 1 2 2 2 .5-3-.500-5 1-8z"/>',bar:'<path d="M3 12h18M6 8v8M18 8v8M9 6v12M15 6v12"/>',star:'<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>',plate:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500"/><path d="M12 4v3M12 17v3"/>',body:'<circle cx="12" cy="5" r="2"/><path d="M5 9c3 1.500 11 1.500 14 0M9 10v5l-1 6M15 10v5l1 6M9 15h6"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.500 5.500 0 0 1 8 0M12 12l1.500-3"/>',fork:'<path d="M8 3v18M5 3v5a3 3 0 0 0 6 0V3M17 21v-8M17 13c-3 0-2-10 0-10z"/>',shoe:'<path d="M3 17h18v-2c0-2-4-2-6-4l-3-4-3 2-6-1zM3 14h9"/>',quest:'<path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .600-1.500 1.200-1.500 2.400M12 18v.500"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 const LIST=CATS.flatMap((c,ci)=>c.rows.flatMap(([k,d,l,hl])=>l.map(([v,name],i)=>({id:(hl?'hl_':'')+k+'-'+v,hl,c:ci,k,v,name,d:d(v),t:c.hid?2:l.length===1?1:Math.min(3,Math.floor(i/(l.length-1)*3.99))}))));
 
@@ -128,9 +128,35 @@ let memo=null;
 function all(){
   if(memo&&memo.day===today())return memo;
   const s=stats(),got=[],rest=[];for(const a of LIST){const m=s.M[a.k]||[],v=m.length?m[m.length-1][1]:0,at=v>=a.v?m.find(x=>x[1]>=a.v)[0]:null,x={...a,now:v,at};(at?got:rest).push(x)}
-  const oz=got.reduce((q,x)=>q+gain(x),0),xp=s.xp+oz;s.K.odznaky=oz;
+  const oz=got.reduce((q,x)=>q+gain(x),0),xp=s.xp+oz;s.K.odznaky=oz;for(const x of got)if(gain(x)){if(!s.P.has(x.at))s.P.set(x.at,{});const o=s.P.get(x.at);o.odznaky=(o.odznaky||0)+gain(x)}
   return memo={day:today(),...s,xp,got,left:rest,lv:level(xp)};
 }
+
+/* ---------- XP do detailu ---------- */
+const DRUH={trénink:['bar','Trénink'],zlepšení:['star','Zlepšení u cviku'],rekordy:['cup','Rekordy'],váha:['scale','Váha'],spánek:['moon','Spánek'],jídlo:['fork','Jídlo'],aktivita:['shoe','Kroky a aktivita'],'rest day':['moon','Rest day'],InBody:['body','Sken InBody'],výzvy:['cup','Výzvy'],'pozvaní kamarádi':['body','Pozvaní kamarádi'],odznaky:['med','Odznaky']};
+const secti=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);let xpDni=7;
+// Co jde získat dnes: [druh, kolik, poznámka, mám?, kolik už mám z nejvyššího počtu, je to nejvyšší počet]. Skryté části se nenabízejí.
+function dnesXp(a){
+  const T=today(),x=a.days.get(T)||{},P=a.P.get(T)||{},t=a.wT[monday(T)]||0,m=k=>!telo.hid(k);return[
+    ...(x.rest&&!x.train?[]:[['trénink',x.train?P.trénink||0:t<5?XP.train:XP.more,'',!!x.train],['zlepšení',6*XP.up,`${XP.up} za cvik`,(P.zlepšení||0)>=6*XP.up,P.zlepšení||0,1],['rekordy',2*XP.rec,`${XP.rec} za rekord`,(P.rekordy||0)>=2*XP.rec,P.rekordy||0,1]]),
+    ...(x.train?[]:[['rest day',XP.note,'',!!x.rest]]),['váha',XP.note,'',!!x.vaha],...(m('s')?[['spánek',XP.note,'',!!x.sleep]]:[]),...(m('j')?[['jídlo',XP.note,'',!!x.food]]:[]),...(m('a')?[['aktivita',XP.note,'',!!x.act]]:[]),...(m('i')?[['InBody',XP.scan,'',!!x.scan]]:[])]}
+function xpKarta(a){
+  const T=today(),L=a.lv,mo=monday(T),D=[...a.P.keys()].filter(d=>secti(a.P.get(d))>0).sort(),dnes=secti(a.P.get(T)),tyden=D.filter(d=>d>=mo).reduce((q,d)=>q+secti(a.P.get(d)),0);
+  // Den, kdy se přešlo na nový level
+  const up=new Map();let c=0,l=1;for(const d of D){c+=secti(a.P.get(d));const n=level(c).l;if(n>l)up.set(d,n);l=n}
+  const K=Object.entries(a.K).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]),max=K[0]?.[1]||1,dny_=[...D].reverse(),nazev=d=>d===T?'Dnes':d===plus(T,-1)?'Včera':asDate(d).toLocaleDateString('cs-CZ',{weekday:'short',day:'numeric',month:'numeric',...(d.slice(0,4)===T.slice(0,4)?{}:{year:'numeric'})});
+  const oz=d=>a.got.filter(x=>x.at===d&&gain(x)).map(x=>x.name);
+  return`<div class="xpk"><h2>Level ${L.l}, ${L.rank}</h2>
+  <p class="xpc"><b class="num">${f(a.xp)}</b> XP celkem</p><span class="xpb"><i style="width:${(L.in/L.of*100).toFixed(1)}%"></i></span><p class="dim note">Level ${L.l}: ${f(L.in)} z ${f(L.of)} XP. Do levelu ${L.l+1} chybí ${f(L.of-L.in)}.</p>
+  <div class="xpd2"><div><b class="num">+${f(dnes)}</b><small>dnes</small></div><div><b class="num">+${f(tyden)}</b><small>tento týden</small></div></div>
+  <h3>Co jde získat dnes</h3><ul class="xpl">${dnesXp(a).map(([k,n,p,ma,uz,az])=>`<li class="${ma?'ma':''}">${svg(DRUH[k][0])}<span class="x">${DRUH[k][1]}${p?`<small>${p}</small>`:''}</span><b class="num">${ma?'✓ ':uz?f(uz)+' z ':az?'až ':'+'}${f(n)}</b></li>`).join('')}</ul>
+  ${K.length?`<h3>Za co je máš</h3><ul class="xpl xpz">${K.map(([k,n])=>`<li>${svg(DRUH[k]?.[0]||'star')}<span class="x">${esc(DRUH[k]?.[1]||k)}<span class="pr"><i style="width:${Math.max(2,n/max*100).toFixed(0)}%"></i></span></span><b class="num">${f(n)}</b></li>`).join('')}</ul>
+  <h3>Den po dni</h3><ul class="xpp">${dny_.slice(0,xpDni).map(d=>`<li><div class="row"><b class="x">${nazev(d)}</b>${up.has(d)?`<span class="lup">Level ${up.get(d)}</span>`:''}<b class="num">+${f(secti(a.P.get(d)))}</b></div><p class="dim">${Object.entries(a.P.get(d)).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`${esc(k)} ${f(n)}`).join(', ')}</p>${oz(d).length?`<p class="dim">🏅 ${esc(oz(d).slice(0,4).join(', '))}${oz(d).length>4?` a ${pl(oz(d).length-4,'další','další','dalších')}`:''}</p>`:''}</li>`).join('')}</ul>${dny_.length>xpDni?`<button class="tsave" data-uxd>Ukázat starší dny</button>`:''}`:''}
+  <p class="dim note">Žebříček týdne s kamarády počítá jen zápisy a výzvy, bez odznaků a pozvaných kamarádů.</p><button class="go tsave" data-ux>Zavřít</button></div>`}
+// Okno s podrobnostmi, otevírá ho level nahoře na každé záložce, level v Přehledu a XP ve zvonečku
+function xpOkno(){
+  const d=$('#udlg');xpDni=7;const kresli=()=>{const y=d.scrollTop;d.innerHTML=xpKarta(all());d.scrollTop=y};
+  d.onclick=e=>{if(e.target===d||e.target.closest('[data-ux]'))return d.close();if(e.target.closest('[data-uxd]')){xpDni+=14;kresli()}};kresli();if(!d.open)d.showModal();d.scrollTop=0}
 
 /* ---------- obrazovka ---------- */
 const TN=['bronz','stříbro','zlato','diamant'];
@@ -176,7 +202,7 @@ function screen(){
   if(fr){$('#app').innerHTML=`${h.head('ach')}<main class="in ach">${kam.pri()?'':seg}${kam.screen()}</main>`;return}
   const a=all(),L=a.lv,T=today(),mo=monday(T),n=h.jmeno();
   const near=a.left.filter(x=>!Object.entries(HID).some(([k,l])=>l.includes(x.k)&&telo.hid(k))&&!CATS[x.c].hid&&x.now>0&&x.v>1).sort((x,y)=>y.now/y.v-x.now/x.v).filter((x,i,l)=>l.findIndex(y=>y.k===x.k)===i).slice(0,3),last=[...a.got].sort((x,y)=>x.at<y.at?1:x.at>y.at?-1:y.t-x.t).slice(0,3);
-  const over=()=>`${KARTA('us:hero',`<section class="hero"><button data-jm aria-label="Upravit profil">${ring(h.av(),L.l,L.in/L.of*100)}</button><div class="x"><h2>${n?esc(n):`<button class="bare" data-jm>Přidej jméno</button>`}</h2><b>${L.rank}</b><p class="num">Ještě ${f(L.of-L.in)} XP do levelu ${L.l+1}</p></div></section>`)}
+  const over=()=>`${KARTA('us:hero',`<section class="hero"><span class="hrg"><button data-jm aria-label="Upravit profil">${ring(h.av(),L.l,L.in/L.of*100)}</button><button class="hlv" data-lvl aria-label="Level ${L.l}, podrobnosti o XP"></button></span><div class="x"><h2>${n?esc(n):`<button class="bare" data-jm>Přidej jméno</button>`}</h2><b>${L.rank}</b><p class="num">Ještě ${f(L.of-L.in)} XP do levelu ${L.l+1}</p><button class="bare num" data-lvl>Celkem ${f(a.xp)} XP ›</button></div></section>`)}
   ${KARTA('us:cisla',`<div class="trio">${[[a.now,pl(a.now,'den v řadě','dny v řadě','dní v řadě')],[a.got.length,`z ${LIST.length} odznaků`],[a.M.trenink?.at(-1)[1]||0,pl(a.M.trenink?.at(-1)[1]||0,'trénink','tréninky','tréninků')]].map(([v,l],i)=>`<div class="${i?'':a.on?'fire':''}"><b class="num">${i?'':svg('flame')}${f(v)}</b><small>${l.replace(/^[\d\s\u00a0]+/,'')}</small></div>`).join('')}</div>`)}
   ${KARTA('us:tyden',`<section class="fbox"><h2>Zápisy tento týden</h2><div class="wk7">${['Po','Út','St','Čt','Pá','So','Ne'].map((l,i)=>{const d=plus(mo,i),on=a.days.has(d);return`<span class="${on?'on':''} ${d===T?'now':''}"><i>${on?'✓':''}</i>${l}</span>`}).join('')}</div><p>${a.on?'Dnešek máš zapsaný.':a.now?'Dnes ještě nic. Stačí váha, trénink nebo rest day.':'Zapiš cokoliv a série začne.'} Nejdelší série: ${dny(a.best).replace(' ','\u00a0')}.</p></section>`,`${Array.from({length:7},(_,i)=>plus(mo,i)).filter(d=>a.days.has(d)).length} ze 7`)}
   ${KARTA('us:serie',`<section class="fbox"><h2>Série podle zápisů</h2><ul class="srs">${runs(a).map(radekS).join('')}</ul><p class="dim note">Čtverečky jsou posledních 7 dní, u tréninku 7 týdnů. Poslední je dnešek. Dokud zápis chybí, je plamen šedý.</p></section>`)}
@@ -190,7 +216,7 @@ function screen(){
 }
 
 /* ---------- úvodní obrazovka a oslava ---------- */
-const chip=()=>{const a=all();return`<button class="lvb" data-go="uspechy" aria-label="Level ${a.lv.l}, série ${dny(a.now)}"><span class="lx"><b class="num">Level ${a.lv.l}</b><span class="xpb"><i style="width:${(a.lv.in/a.lv.of*100).toFixed(1)}%"></i></span></span><span class="${a.on?'on':''}">${svg('flame')}<b class="num">${f(a.now)}</b></span></button>`};
+const chip=()=>{const a=all();return`<span class="lvb"><button class="lx" data-lvl aria-label="Level ${a.lv.l}, podrobnosti o XP"><b class="num">Level ${a.lv.l}</b><span class="xpb"><i style="width:${(a.lv.in/a.lv.of*100).toFixed(1)}%"></i></span></button><button data-go="uspechy" class="${a.on?'on':''}" aria-label="Série ${dny(a.now)}">${svg('flame')}<b class="num">${f(a.now)}</b></button></span>`};
 let ct,hide;
 /* XP přidané za dnešek pro zvoneček: jeden řádek za den, který se během dne doplňuje. Smazaný zápis z něj zase ubere.
    localStorage xp-den {d den, z součty podle druhu na začátku dne, p naposled}. Velký skok najednou je načtená záloha nebo účet, ten se nehlásí. */
@@ -212,5 +238,5 @@ function cheer(){
     const el=$('#cheer');el.innerHTML=`<button data-go="uspechy">${up?`<span class="lvn num"><small>Level</small>${a.lv.l}</span>`:medal(nw[0])}<span class="x"><b>${up?`Nový level: ${a.lv.rank}`:nw.length>1?`${pl(nw.length,'nový úspěch','nové úspěchy','nových úspěchů')}`:'Nový úspěch'}</b><small>${nw.length?esc(nw.slice(0,2).map(x=>x.name).join(', '))+(nw.length>2?' a další':''):'Jen tak dál'}</small></span></button>`;
     el.hidden=false;clearTimeout(hide);hide=setTimeout(()=>el.hidden=true,5000);
   },900)}
-return{detail,me,ring,rank,screen,click,chip,cheer,all,fresh:()=>{memo=null},LIST};
+return{xpOkno,detail,me,ring,rank,screen,click,chip,cheer,all,fresh:()=>{memo=null},LIST};
 };
