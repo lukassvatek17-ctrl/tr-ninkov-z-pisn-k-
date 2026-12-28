@@ -13,12 +13,14 @@ const kg=x=>cis(1,2).format(x);
 const dm=d=>{const x=asDate(d);return x.getDate()+'. '+(x.getMonth()+1)+'.'},dmy=d=>d===H0?'bez data':dm(d)+' '+d.slice(0,4);
 const s=x=>isN(x)?String(x).replace('.',','):'';
 // Uložené záznamy i to, co ještě čeká na odeslání
-const raw=k=>({...(data[k]?.log||{}),...(h.pending()['telo-'+k]||{})});
+// Spojené se počítá znovu, až když se jedno z obojího změní. Výsledek je společný, proto se do něj nesmí zapisovat.
+const RAW=new Map(),slouc=k=>{const a=data[k]?.log,b=h.pending()['telo-'+k];let x=RAW.get(k);if(!x||x.a!==a||x.b!==b)RAW.set(k,x={a,b,v:{...a,...b},l:null});return x};
+const raw=k=>slouc(k).v;
 // Co si člověk v Nastavení skryl: s spánek, j jídlo a kalorie, a aktivita, i InBody, m Moje tréninky, tl tg ts tv tu záložky dole
 // us Úspěchy a ka Kamarádi jsou dvě půlky jedné záložky: bez obou zmizí celá, bez kamarádů zmizí i Rekordy s kamarády
 const hid=k=>{const n=raw('nastaveni'),x=k=>n['x_'+k]===1;return k==='tu'?x('tu')||x('us')&&x('ka'):k==='us'||k==='ka'?x('tu')||x(k):k==='rk'?x('rk')||x('tu')||x('ka'):x(k)};
-const log=k=>{const l={...(data[k]?.log||{}),...(h.pending()['telo-'+k]||{})};return Object.keys(l).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&l[d]!=null).sort().map(d=>({d,v:l[d]}))};
-const at=(k,d)=>log(k).find(x=>x.d===d)?.v;
+const log=k=>{const x=slouc(k),l=x.v;return(x.l??=Object.keys(l).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&l[d]!=null).sort().map(d=>({d,v:l[d]}))).slice()};
+const at=(k,d)=>/^\d{4}-\d\d-\d\d$/.test(d)?raw(k)[d]??undefined:undefined;
 const weights=()=>log('vaha').filter(x=>isN(x.v));
 const phases=()=>log('faze').filter(x=>PH[x.v]);
 const phaseOn=d=>phases().filter(x=>x.d<=d).pop()?.v||'bulk';

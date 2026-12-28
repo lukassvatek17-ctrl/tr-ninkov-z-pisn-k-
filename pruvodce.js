@@ -5,7 +5,9 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['27. 12. 2026',['Nahoře v průvodci je nové video, co aplikace umí: zápis tréninku, grafy, rekordy, váha i InBody. Pustíš ho kdykoliv, zvuk jde vypnout. Do telefonu se neukládá, potřebuje internet. Nováčkům se pustí samo při prvním otevření, nahradilo dřívější animovanou ukázku.',
+  ['27. 12. 2026',['Aplikace je rychlejší, hlavně když už v ní máš hodně zápisů: otevření, Kalendář, Tělo i přepínání záložek. Nic z ní nezmizelo.',
+    'Nahoře v průvodci je nové video, co aplikace umí: zápis tréninku, grafy, rekordy, váha i InBody. Pustíš ho kdykoliv, zvuk jde vypnout. Do telefonu se neukládá, potřebuje internet. Nováčkům se pustí samo při prvním otevření, nahradilo dřívější animovanou ukázku.',
+    'Kdo otevře odkaz na aplikaci uvnitř Instagramu nebo jiné aplikace, uvidí postup, jak ji otevřít v prohlížeči a nainstalovat.',
     'V Souhrnu je každý trénink, i když je v něm jen protažení, cvičení doma nebo něco mimo tvoje rozdělení.',
     'Nahrané listy InBody jdou ukládat i na účet. Zapneš to v InBody, Nahrané skeny. Bez zapnutí zůstanou jen v telefonu.',
     'Účet: když přihlášení vyprší, uvidíš v Nastavení, kdy se to stalo a proč. A když by z telefonu zmizely všechny cviky, vrátí se samy z účtu.',

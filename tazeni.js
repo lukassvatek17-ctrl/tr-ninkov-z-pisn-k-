@@ -10,6 +10,8 @@ function zvedni(){
   p.drzi=false;p.c?.el.classList.remove('drzi');
   // Velké karty se na chvíli smrsknou na nadpis, ať je vidět, kam je dát. Zvednutá zůstane pod prstem.
   if(p.s.mala){p.y0=scrollY;p.ul.classList.add('mala');const r=p.li.getBoundingClientRect();scrollBy(0,r.top+r.height/2-p.cy)}
+  // Položky mimo obrazovku mají do první kresby jen odhadnutou výšku (content-visibility). Při tažení platí skutečná a zvednutá zůstane pod prstem.
+  {const y=p.li.getBoundingClientRect().top;p.ul.classList.add('tahne');const o=p.li.getBoundingClientRect().top-y,s=scrollY;if(o&&!p.s.mala){scrollBy(0,o);p.bod[1]+=scrollY-s}}
   p.l=l;p.z=p.na=l.indexOf(p.li);p.m=mista(l);p.sl0=p.ul.scrollLeft;p.sl=0;p.slm=p.ul.scrollWidth-p.ul.clientWidth;
   // Posun se zadává v jednotkách prvku, které zvětšení písma mění
   p.li.style.transform='translateY(100px)';p.k=(p.li.getBoundingClientRect().top+scrollY-p.m[p.z].y)/100||1;p.li.style.transform='';
