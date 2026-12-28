@@ -5,6 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
+  ['28. 12. 2026',['Když skládáš trénink, přidáváš do něj cvik nebo cvik vyměňuješ, má každý cvik malé i s popisem. Tlačítko Filtr vybere cviky podle tréninku (Push, Pull, Legs), části svalu a vybavení.',
+    'U cviku jde odebrat všechny série a jen ho označit za odcvičený. Klepni na Bez sérií, jen označit za odcvičený, a pak dole na Označit za odcvičený. Příště se série zase nabídnou z posledního zápisu.']],
   ['27. 12. 2026',['Aplikace je rychlejší, hlavně když už v ní máš hodně zápisů: otevření, Kalendář, Tělo i přepínání záložek. Nic z ní nezmizelo.',
     'Nahoře v průvodci je nové video, co aplikace umí: zápis tréninku, grafy, rekordy, váha i InBody. Pustíš ho kdykoliv, zvuk jde vypnout. Do telefonu se neukládá, potřebuje internet. Nováčkům se pustí samo při prvním otevření, nahradilo dřívější animovanou ukázku.',
     'Kdo otevře odkaz na aplikaci uvnitř Instagramu nebo jiné aplikace, uvidí postup, jak ji otevřít v prohlížeči a nainstalovat.',
@@ -209,6 +211,7 @@ const L=[
     'Jakmile zapíšeš opakování, spustí se nahoře odpočet pauzy. Můžeš si přidat 30 sekund, nebo ho přeskočit. Na konci to pípne, když je aplikace otevřená.',
     'Když máš otevřený rozjetý trénink nebo cvik z něj, displej nezhasne. Po 10 minutách bez dotyku zhasne normálně. Vypneš to v Nastavení, Zobrazení.',
     'Každá série může mít jinou váhu. Série jde přidat i ubrat.',
+    'Nechceš zapisovat čísla? Odeber všechny série a cvik se uloží jen jako odcvičený. Počítá se do tréninku a kalendáře, do grafů, rekordů a porovnání ne.',
     'Starší zápis opravíš v historii pod cvikem.',
     'Graf Vývoj opakování je u cviku nad historií. Sloupce jsou série, vlevo jsou opakování, dole datum a nad skupinou váha. Zlatý kus s +1 je navíc proti minule, čárkovaný s −1 chybí. Porovnávají se jen série se stejnou váhou.',
     'Klepni na graf nebo na Zvětšit a uvidíš všechny tréninky. Starší najdeš posunutím do strany, klepnutím na trénink ho porovnáš s předchozím.',
