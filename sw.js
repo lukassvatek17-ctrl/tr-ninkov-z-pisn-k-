@@ -1,5 +1,5 @@
 // Ukládá aplikaci do telefonu, aby běžela bez internetu. VERZE se mění skriptem verze.mjs při každé úpravě.
-const VERZE='3cb8229cfd';
+const VERZE='ee8eec3c4e';
 const SOUBORY=['./','figury.js','telo.js','inbody.js','skeny.js','udaje.js','mereni.js','jidlo.js','uloziste.js','zaloha.js','prehled.js','profil.js','nastaveni.js','pruvodce.js','barvy.js','druhy.js','rozhrani.js','ukazka.js','uvod.js','tajne.js','tazeni.js','karty.js','nabidka.js','upravy.js','svaly.js','narocnost.js','navody.js','partie.js','filtry.js','doma.js','mesicpdf.js','vyvoj.js','sbaleni.js','info.js','hlasky.js','rekordy.js','uspechy.js','sluzba.js','kamaradi.js','ucet.js','upozorneni.js','ohlednuti.js','vyzvy.js','pozvani.js','privedl.js','zed.js','podnety.js','novi.js','oznameni.js','manifest.webmanifest','ikony/plamen-192.png','ikony/plamen-512.png','ikony/plamen-maska-512.png','ikony/lista-96.png',
   ...['barlow-latin-400','barlow-latin-500','barlow-latin-600','barlow-latin-ext-400','barlow-latin-ext-500','barlow-latin-ext-600','barlow-semi-condensed-latin-600','barlow-semi-condensed-latin-700','barlow-semi-condensed-latin-ext-600','barlow-semi-condensed-latin-ext-700'].map(x=>`pisma/${x}-normal.woff2`)];
 const CACHE='zapisnik-'+VERZE;

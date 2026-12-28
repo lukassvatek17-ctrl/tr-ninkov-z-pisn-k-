@@ -60,11 +60,28 @@ function okno(d,p=h.dily(d)[0]||'',pak){
   g.firstChild.onsubmit=e=>{e.preventDefault();const c=id=>{const t=$(id).value.trim();return t?/^\d{1,3}$/.test(t)?+t:NaN:0},n=c('#m-h')*60+c('#m-m');if(!(n>=1&&n<=MAX))return $('#m-e').textContent='Napiš délku od 1 minuty do 10 hodin.';dej({...(v?.z?{z:v.z,k:v.k}:{}),m:n,r:1},'Délka uložená')};
   g.showModal()}
 /* ---------- pauza ---------- */
-function pauzaGo(){if(!pz())return;const l=pauza();O={k:Date.now()+l*1000,l};store.set('odpocet',O);try{zvuk??=new AudioContext();zvuk.resume()}catch{}kresli()}
+function pauzaGo(){if(!pz())return;const l=pauza();O={k:Date.now()+l*1000,l};store.set('odpocet',O);zvukOn();kresli()}
 // Zahájil se jiný trénink, než běží. Ten běžící se přepne, jen když v něm ještě nic není, a měří se znovu od nuly.
 function prepni(p){if(!B||h.stav(B)?.h&&B.p!==p)return;if(B.p!==p){B=null;zacni(p)}stuj(false);kresli()}
 const pauzaStop=()=>{O=null;store.set('odpocet',null);kresli()};
-function pip(){if(!pipa())return;try{navigator.vibrate?.([200,100,200])}catch{}if(zvuk)try{for(const t of[0,.28]){const o=zvuk.createOscillator(),g=zvuk.createGain(),n=zvuk.currentTime+t;o.frequency.value=880;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.35,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.2);o.connect(g).connect(zvuk.destination);o.start(n);o.stop(n+.22)}}catch{}}
+function pip(){if(!pipa())return;try{navigator.vibrate?.([200,100,200])}catch{}ton(0,2);uspi(2)}
+// Pípnutí za s vteřin. Jde zvukem médií, takže zazní i při vypnutém zvonění a nezastaví hudbu.
+function ton(s,n){if(zvuk)try{for(let i=0;i<n;i++){const o=zvuk.createOscillator(),g=zvuk.createGain(),t=zvuk.currentTime+s+i*.28;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(zvuk.destination);o.start(t);o.stop(t+.22);tony.push(o)}}catch{}}
+/* Pípnutí v jiné aplikaci nebo při zhasnutém displeji: při odchodu se naplánuje přímo do zvukového výstupu, takže nečeká na časovač stránky.
+   Do té doby hraje neslyšitelně tichý hluboký tón, aby telefon aplikaci neuspal. Po návratu se všechno zruší a pípá zase tik(). */
+let tony=[],nap=0,usp;
+const ticho=()=>{for(const o of tony)try{o.stop();o.disconnect()}catch{}tony=[]};
+// Nepoužívaný zvukový výstup zbytečně bere baterii
+const uspi=s=>{clearTimeout(usp);usp=setTimeout(()=>{if(!O||O.p)zvuk?.suspend().catch(()=>{})},s*1000)};
+function vPozadi(){
+  if(!document.hidden){if(nap&&O&&O.k===nap&&nap<=Date.now()){O.p=1;store.set('odpocet',O)}if(nap)ticho();nap=0;return}
+  ticho();nap=0;if(!O||O.p||!pz()||!pipa()||zvuk?.state!=='running')return;const s=(O.k-Date.now())/1000;if(s<=0)return;
+  nap=O.k;try{const o=zvuk.createOscillator(),g=zvuk.createGain();o.frequency.value=30;g.gain.value=.002;o.connect(g).connect(zvuk.destination);o.start();o.stop(zvuk.currentTime+s+2);tony.push(o)}catch{}
+  ton(s,3)}
+document.addEventListener('visibilitychange',vPozadi);
+// Po znovunačtení aplikace pustí zvuk až první dotyk
+document.addEventListener('pointerup',()=>{if(O&&!O.p&&pipa()&&zvuk?.state!=='running')zvukOn()});
+function zvukOn(){clearTimeout(usp);try{zvuk??=new AudioContext();zvuk.resume().catch(()=>{})}catch{}}
 // Zapsaná série spustí jen odpočet. Trénink zahájí výhradně tlačítko.
 function serie(p=''){if(h.den())return;if(B&&p&&B.p!==p&&!h.stav(B)?.h){B.p=p;delete B.b;uloz()}stuj(false);akt();pauzaGo()}
 /* ---------- pruh nahoře ---------- */

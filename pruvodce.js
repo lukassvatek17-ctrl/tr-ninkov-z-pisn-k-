@@ -5,7 +5,9 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Běžící trénink vidíš nahoře v liště telefonu, i když jsi v jiné aplikaci. Klepnutím se do něj vrátíš, po ukončení zmizí. Aplikace se zeptá na povolení, když zahájíš trénink.',
+  ['28. 12. 2026',['Konec pauzy pípne, i když jsi zrovna v jiné aplikaci nebo máš zhasnutý displej. Pípnutí jde zvukem médií, takže zazní i při vypnutém zvonění a hudbu nezastaví. Vypneš ho v Nastavení, Zobrazení, Při tréninku.',
+    'V okně Přidat cviky už pod hledáním a filtrem neprosvítají kolečka i z odrolovaných cviků.',
+    'Běžící trénink vidíš nahoře v liště telefonu, i když jsi v jiné aplikaci. Klepnutím se do něj vrátíš, po ukončení zmizí. Aplikace se zeptá na povolení, když zahájíš trénink.',
     'Do lišty telefonu umí přijít i konec pauzy, nová upozornění ze zvonečku a trénink podle plánu. Každé zvlášť vypneš v Nastavení, Zobrazení, V liště telefonu.',
     'Když kamarád zahájí trénink, dá ti vědět zvoneček, a u kamaráda svítí Právě cvičí. Jen když ukazuje svoje cviky. Uvidíš to, až aplikaci otevřeš.',
     'U kamaráda je vidět, který den byl naposledy v aplikaci, třeba dnes nebo včera. Jen když si to sám zapne, a hodina se neposílá. Svoje zapneš v Nastavení, Soukromí jako Naposledy v aplikaci.',
@@ -234,7 +236,7 @@ const L=[
     ['Nastav <b>váhu</b> a <b>opakování</b>.',()=>mob(0,[hl('Bench'),tx('Váha (kg)'),z('mk-w','<span>−</span>','<b>60</b>',T('<span>+</span>')),tx('1. série'),z('mk-w','<span>−</span>','<b>10</b>','<span>+</span>')])],
     ['Dej <b>Uložit cvik</b>. Příště uvidíš, jestli jsi lepší.',()=>mob(0,[tx('2. série'),z('mk-w','<span>−</span>','<b>10</b>','<span>+</span>'),z('mk-l','▲ Lepší než minule'),T(btn('Uložit cvik'))])]],[
     'Zelená je zlepšení proti minule, červená slabší výkon. Vyšší váha je vždycky zlepšení, při stejné váze rozhodují opakování.',
-    'Jakmile zapíšeš opakování, spustí se nahoře odpočet pauzy. Můžeš si přidat 30 sekund, nebo ho přeskočit. Na konci to pípne, když je aplikace otevřená.',
+    'Jakmile zapíšeš opakování, spustí se nahoře odpočet pauzy. Můžeš si přidat 30 sekund, nebo ho přeskočit. Na konci to pípne, i když jsi v jiné aplikaci.',
     'Když máš otevřený rozjetý trénink nebo cvik z něj, displej nezhasne. Po 10 minutách bez dotyku zhasne normálně. Vypneš to v Nastavení, Zobrazení.',
     'Každá série může mít jinou váhu. Série jde přidat i ubrat.',
     'Nechceš zapisovat čísla? Odeber všechny série a cvik se uloží jen jako odcvičený. Počítá se do tréninku a kalendáře, do grafů, rekordů a porovnání ne.',
