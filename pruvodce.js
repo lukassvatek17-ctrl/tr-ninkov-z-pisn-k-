@@ -7,6 +7,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const NOVE=[
   ['28. 12. 2026',['V informacích ke cviku, v Moje cviky i v Knihovně, je postava zepředu a zezadu. Hlavní svaly jsou zlaté, vedlejší zelené a pod postavou je vysvětlené, která barva je co.',
     'Plamen nahoře vypadá stejně jako velké plameny v Sérii podle zápisů a má v sobě počet dní v řadě. Šedý je, dokud dnes nic nezapíšeš.',
+    'Aplikace má novou ikonu: plamen s činkou. Na ploše telefonu se změní sama, může to pár dní trvat. Kvůli ikoně aplikaci neodinstaluj, zápisy jsou uložené v ní.',
     'Klepni na level nahoře nebo v Přehledu a uvidíš XP do detailu: kolik jich máš celkem, kolik chybí do dalšího levelu, co jde získat dnes, za co je máš a kolik přibylo který den.',
     'U kamaráda, který dnes odcvičil, je vlevo zelený pruh. Když má volno, je pruh v barvě rest day.',
     'Počet kamarádů je vidět v Můj profil i v profilu kamaráda.',
