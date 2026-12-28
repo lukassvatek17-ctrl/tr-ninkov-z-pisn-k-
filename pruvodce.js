@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Klepni na level nahoře nebo v Přehledu a uvidíš XP do detailu: kolik jich máš celkem, kolik chybí do dalšího levelu, co jde získat dnes, za co je máš a kolik přibylo který den.',
+  ['28. 12. 2026',['Plamen nahoře vypadá stejně jako velké plameny v Sérii podle zápisů a má v sobě počet dní v řadě. Šedý je, dokud dnes nic nezapíšeš.',
+    'Klepni na level nahoře nebo v Přehledu a uvidíš XP do detailu: kolik jich máš celkem, kolik chybí do dalšího levelu, co jde získat dnes, za co je máš a kolik přibylo který den.',
     'U kamaráda, který dnes odcvičil, je vlevo zelený pruh. Když má volno, je pruh v barvě rest day.',
     'Počet kamarádů je vidět v Můj profil i v profilu kamaráda.',
     'V profilu kamaráda jde každá část sbalit klepnutím na nadpis, třeba Rekordy. Aplikace si to pamatuje.',
