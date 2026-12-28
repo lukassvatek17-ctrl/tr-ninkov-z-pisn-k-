@@ -1,10 +1,10 @@
 /* Oznámení v liště telefonu, bez serveru. Ukáže je sama aplikace přes sw.js, takže nic nikam neodchází:
-   běžící trénink (tiché, ukáže se znovu při každém odchodu z aplikace), konec pauzy a nová upozornění ze zvonečku, dokud telefon aplikaci na pozadí neuspí,
+   běžící trénink (tiché), konec pauzy a nová upozornění ze zvonečku, dokud telefon aplikaci na pozadí neuspí,
    a trénink podle plánu, který může Chrome ukázat i při zavřené aplikaci (periodicsync, jen nainstalovaná aplikace, čas určuje telefon).
    Stálé oznámení, které by nešlo odsunout, ani tikající vteřiny webová aplikace neumí. Uplynulý čas u oznámení počítá telefon podle timestamp.
    Volba je jen pro tenhle telefon: localStorage ozn {t trénink, p pauza, z zvoneček, d plán}, ozn-pt 1 = už se jednou zeptala. */
 const OZNAMENI=h=>{
-const{$,store,toast,today}=h,DRUHY=[['t','Běžící trénink','jak dlouho cvičíš a kolik máš hotovo'],['p','Konec pauzy','když jsi zrovna v jiné aplikaci'],['z','Upozornění ze zvonečku','kamarádi, výzvy a odznaky, dokud aplikace běží na pozadí'],['d','Trénink podle plánu','přibližně jednou denně, čas určuje telefon']];
+const{$,store,toast,today}=h,DRUHY=[['t','Běžící trénink','jak dlouho cvičíš, klepnutím se vrátíš'],['p','Konec pauzy','když jsi zrovna v jiné aplikaci'],['z','Upozornění ze zvonečku','kamarádi, výzvy a odznaky, dokud aplikace běží na pozadí'],['d','Trénink podle plánu','přibližně jednou denně, čas určuje telefon']];
 const umi=()=>'Notification'in window&&'serviceWorker'in navigator&&'showNotification'in(window.ServiceWorkerRegistration?.prototype||{});
 const smi=()=>umi()&&Notification.permission==='granted',volby=()=>store.get('ozn',null)||{},je=k=>smi()&&!!volby()[k];
 const cas=t=>new Date(t).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}),OBR={icon:'ikony/plamen-192.png',badge:'ikony/lista-96.png',lang:'cs'};
@@ -13,15 +13,18 @@ let fronta=Promise.resolve();const dej=fn=>fronta=fronta.then(async()=>{const r=
 const ukaz=(n,o)=>dej(r=>r.showNotification(n,{...OBR,...o})),zavri=tag=>{if(umi())dej(async r=>{for(const x of await r.getNotifications({tag}))x.close()})};
 
 /* ---------- běžící trénink ---------- */
+/* Hodinky zavibrují při každém vyvěšení nebo přepsání oznámení, i když je tiché. Proto se vyvěsí jen na začátku, při pozastavení a po něm,
+   text se během tréninku nemění (kolik je hotovo, říká až konec pauzy) a odsunuté se vrací až při odchodu z aplikace mimo pauzu. */
 let posl='',cek;
-function trenink(znovu){
+function trenink(odchod){
   const m=je('t')&&h.mereni().lista();if(!m){if(posl!=='-'){posl='-';zavri('trenink')}return}
-  const x=m.x,n=m.stoji?`${x.n}: pozastaveno`:`${x.n} běží od ${cas(m.od)}`,b=[x.c?`Hotovo ${x.h} z ${x.c} cviků`:x.h?`Hotovo: ${h.cviku(x.h)}`:'',m.pauza&&!m.stoji?`pauza do ${cas(m.pauza)}`:'','klepnutím se vrátíš'].filter(Boolean).join(', '),k=n+b;
-  if(k===posl&&!znovu)return;posl=k;ukaz(n,{body:b[0].toUpperCase()+b.slice(1),tag:'trenink',silent:true,requireInteraction:true,timestamp:m.stoji||Date.now()-m.ms,data:{k:'t',h:x.id?'trenink-'+x.id:'cviky'}})}
+  const x=m.x,n=m.stoji?`${x.n}: pozastaveno`:`${x.n} běží od ${cas(m.od)}`;if(n===posl&&(!odchod||m.pauza>Date.now()))return;posl=n;
+  dej(async r=>{if((await r.getNotifications({tag:'trenink'})).some(y=>y.title===n))return;
+    await r.showNotification(n,{...OBR,body:'Klepnutím se vrátíš do tréninku',tag:'trenink',silent:true,requireInteraction:true,timestamp:m.stoji||Date.now()-m.ms,data:{k:'t',h:x.id?'trenink-'+x.id:'cviky'}})})}
 /* ---------- konec pauzy, jen když aplikace není vidět ---------- */
 let pt;function pauza(){clearTimeout(pt);const k=document.hidden&&je('p')&&h.mereni().lista(true)?.pauza;if(!k)return;
   pt=setTimeout(()=>{const x=h.mereni().lista(true);if(!document.hidden||x?.pauza!==k||Date.now()-k>12e4)return;
-    ukaz('Pauza skončila',{body:'Jdi na další sérii',tag:'pauza',renotify:true,...(h.mereni().pipa()?{vibrate:[200,100,200]}:{silent:true}),data:{k:'t',h:x.x?.id?'trenink-'+x.x.id:'cviky'}})},Math.max(0,k-Date.now()))}
+    const y=x.x;ukaz('Pauza skončila',{body:'Jdi na další sérii'+(y?.c?`, hotovo ${y.h} z ${y.c} cviků`:''),tag:'pauza',renotify:true,...(h.mereni().pipa()?{vibrate:[200,100,200]}:{silent:true}),data:{k:'t',h:x.x?.id?'trenink-'+x.x.id:'cviky'}})},Math.max(0,k-Date.now()))}
 // Volá se po každé změně měření. Čeká chvilku, aby se víc změn najednou spojilo.
 const zmena=()=>{if(!umi())return;clearTimeout(cek);cek=setTimeout(()=>{if(!h.hotova())return;trenink();pauza()},300)};
 

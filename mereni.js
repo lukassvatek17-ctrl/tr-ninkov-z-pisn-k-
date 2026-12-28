@@ -60,7 +60,8 @@ function okno(d,p=h.dily(d)[0]||'',pak){
   g.firstChild.onsubmit=e=>{e.preventDefault();const c=id=>{const t=$(id).value.trim();return t?/^\d{1,3}$/.test(t)?+t:NaN:0},n=c('#m-h')*60+c('#m-m');if(!(n>=1&&n<=MAX))return $('#m-e').textContent='Napiš délku od 1 minuty do 10 hodin.';dej({...(v?.z?{z:v.z,k:v.k}:{}),m:n,r:1},'Délka uložená')};
   g.showModal()}
 /* ---------- pauza ---------- */
-function pauzaGo(){if(!pz())return;const l=pauza();O={k:Date.now()+l*1000,l};store.set('odpocet',O);zvukOn();kresli()}
+// l: vteřiny podle šablony, bez nich platí společná pauza
+function pauzaGo(l=pauza()){if(!pz())return;O={k:Date.now()+l*1000,l};store.set('odpocet',O);zvukOn();kresli()}
 // Zahájil se jiný trénink, než běží. Ten běžící se přepne, jen když v něm ještě nic není, a měří se znovu od nuly.
 function prepni(p){if(!B||h.stav(B)?.h&&B.p!==p)return;if(B.p!==p){B=null;zacni(p)}stuj(false);kresli()}
 const pauzaStop=()=>{O=null;store.set('odpocet',null);kresli()};
@@ -83,7 +84,8 @@ document.addEventListener('visibilitychange',vPozadi);
 document.addEventListener('pointerup',()=>{if(O&&!O.p&&pipa()&&zvuk?.state!=='running')zvukOn()});
 function zvukOn(){clearTimeout(usp);try{zvuk??=new AudioContext();zvuk.resume().catch(()=>{})}catch{}}
 // Zapsaná série spustí jen odpočet. Trénink zahájí výhradně tlačítko.
-function serie(p=''){if(h.den())return;if(B&&p&&B.p!==p&&!h.stav(B)?.h){B.p=p;delete B.b;uloz()}stuj(false);akt();pauzaGo()}
+// x: cvik, kterého se série týká. Pauzu může mít v šabloně svoji.
+function serie(p='',x=''){if(h.den())return;const l=h.pauzaU(p||B&&h.stav(B)?.id||'',x);if(B&&p&&B.p!==p&&!h.stav(B)?.h){B.p=p;delete B.b;uloz()}stuj(false);akt();pauzaGo(l)}
 /* ---------- pruh nahoře ---------- */
 // Kruh má dílek za každý cvik, hotové svítí barvou tréninku. Tečka oběhne jednou za minutu.
 function kruh(x){const c=Math.max(1,x.c),m=c>1?1.6:0,d=(on,i)=>`<circle class="${on?'on':''}" cx="26" cy="26" r="22" pathLength="${c*10}" stroke-dasharray="${10-m} ${c*10-10+m}" stroke-dashoffset="${-i*10-m/2}"/>`;
@@ -113,5 +115,13 @@ const posun=n=>put('telo-nastaveni','pzs',Math.min(600,Math.max(30,pauza()+n)));
 const radek=(d,p)=>{if(!dt())return'';const m=min(d,p);return`<div class="row mrd"><span class="x">Délka tréninku${m?` <b class="num">${txt(m)}</b>`:''}</span><button class="bare" data-mo>${m?'Opravit':'Dopsat délku'}</button></div>${zpetJde(d,p)?'<button class="bare rmday" data-mpk>Ještě cvičím, pokračovat</button>':''}`};
 // Průměr na trénink za vybrané dny
 const prumer=l=>{const x=l.flatMap(d=>kl(d).length<2?[min(d)]:h.dily(d).map(p=>min(d,p))).filter(isN);return x.length?{n:x.length,s:x.reduce((a,b)=>a+b,0),m:Math.round(x.reduce((a,b)=>a+b,0)/x.length)}:null};
-return{lista,otevri,zacatek:()=>bezi()?B.z:0,prepni,zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,bez:(d,l)=>slozit(d,null,null,l),txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
+/* ---------- pauza u cviku v šabloně ---------- */
+// v: vlastní pauza ve vteřinách nebo undefined, uloz_(n): n vteřin, undefined zpátky na společnou
+function pauzaDlg(nazev,sab,v,ulozP){
+  const g=$('#mdlg');let n=v||pauza(),spol=!v;
+  const kr=()=>{$('#ps-n').textContent=mmss(n);g.querySelectorAll('[data-pn]').forEach(b=>b.setAttribute('aria-pressed',!spol&&+b.dataset.pn===n));$('#ps-s').setAttribute('aria-pressed',spol);$('#ps-m').disabled=n<=15;$('#ps-v').disabled=n>=600};
+  g.innerHTML=`<h2 style="margin-top:0">Pauza po sérii</h2><p class="dim">${esc(nazev)}, šablona ${esc(sab)}</p><div class="mpz pzc"><button id="ps-m" data-pk="-15" aria-label="Zkrátit pauzu">−</button><b class="num" id="ps-n" role="status"></b><button id="ps-v" data-pk="15" aria-label="Prodloužit pauzu">+</button></div><div class="chips pzr" role="group" aria-label="Délka pauzy">${[45,60,90,120,180,300].map(s=>`<button data-pn="${s}">${mmss(s)}</button>`).join('')}</div><button class="tsave pzs" id="ps-s">Společná pauza ${mmss(pauza())}</button><p class="dim note">Společnou pauzu měníš v Nastavení, Zobrazení, Při tréninku. Platí u všech cviků, které nemají svoji.</p><div class="row" style="margin-top:16px"><button class="go x" data-pu>Uložit</button><button data-mx>Zrušit</button></div>`;
+  g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.pk){n=Math.min(600,Math.max(15,n+ +s.pk));spol=false}else if(s.pn){n=+s.pn;spol=false}else if(b.id==='ps-s'){n=pauza();spol=true}else{g.close();if('pu'in s)ulozP(spol?undefined:n);return}kr()};
+  kr();g.showModal()}
+return{pauzaDlg,pauzaTxt:s=>mmss(s||pauza()),pz,lista,otevri,zacatek:()=>bezi()?B.z:0,prepni,zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,bez:(d,l)=>slozit(d,null,null,l),txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
 };
