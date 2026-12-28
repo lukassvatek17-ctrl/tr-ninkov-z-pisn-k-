@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Panáček v informacích o cviku se hýbe a předvede celý pohyb. Malým kulatým tlačítkem v rohu ho zastavíš a zase pustíš. U výdrže ukáže polohu a drží ji.',
+  ['28. 12. 2026',['Když na dnešek nemáš nic v plánu, je na kartě Dnes vedle Zahájit trénink i Naplánovat. Otevře plán tohohle týdne a vybereš trénink na dnešek nebo na jiný den.',
+    'Panáček v informacích o cviku se hýbe a předvede celý pohyb. Malým kulatým tlačítkem v rohu ho zastavíš a zase pustíš. U výdrže ukáže polohu a drží ji.',
     'V informacích ke cviku, v Moje cviky i v Knihovně, je postava zepředu a zezadu. Hlavní svaly jsou zlaté, vedlejší zelené a pod postavou je vysvětlené, která barva je co.',
     'Každý cvik s popisem má náročnost od 1 do 5. Čím víc barevných činek, tím je náročnější, 5 je nejvíc.',
     'Video nahoře v průvodci je nové. Ukazuje i náročnost a svaly u cviku, vlastní druh tréninku a XP.',
@@ -81,6 +82,7 @@ const NOVE=[
     'V Knihovně je přes 70 nových cviků, třeba Pendlayovo veslování, shyby se závažím nebo hip thrust s gumou.',
     'Nová část Doma v Knihovně: cviky bez strojů a činek. Stačí zem, zeď a židle.',
     'U výdrží, třeba plank nebo sed u zdi, zapisuješ vteřiny. U cviků bez závaží už aplikace neradí zvýšit váhu, ale přidat opakování nebo zkusit těžší variantu.',
+    'Naplánovat na kartě Dnes otevře plán týdne rovnou na dnešku. Jiný den vybereš klepnutím na něj. Tlačítko je vidět, když je karta rozbalená.',
     'Na dnešek nemáš nic v plánu? Karta Dnes ti nabídne vybrat si trénink ze svých šablon. Trénink, který máš v plánu na jiný den, už se dnes nenabízí.',
     'Rest day v Hotových podrž a pusť: smažeš ho, nebo místo něj zapíšeš trénink.',
     'Nové odznaky za počet otevření aplikace. Počítá se od téhle verze a jsou bez XP.',
