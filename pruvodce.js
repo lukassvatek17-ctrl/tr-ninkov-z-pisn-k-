@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Konec pauzy pípne, i když jsi zrovna v jiné aplikaci nebo máš zhasnutý displej. Pípnutí jde zvukem médií, takže zazní i při vypnutém zvonění a hudbu nezastaví. Vypneš ho v Nastavení, Zobrazení, Při tréninku.',
+  ['28. 12. 2026',['Oznámení o běžícím tréninku se během tréninku nepřepisuje, takže hodinky v pauze zavibrují až na jejím konci. Kolik cviků máš hotovo, je teď v oznámení Pauza skončila.',
+    'Konec pauzy pípne, i když jsi zrovna v jiné aplikaci nebo máš zhasnutý displej. Pípnutí jde zvukem médií, takže zazní i při vypnutém zvonění a hudbu nezastaví. Vypneš ho v Nastavení, Zobrazení, Při tréninku.',
     'V okně Přidat cviky už pod hledáním a filtrem neprosvítají kolečka i z odrolovaných cviků.',
     'Běžící trénink vidíš nahoře v liště telefonu, i když jsi v jiné aplikaci. Klepnutím se do něj vrátíš, po ukončení zmizí. Aplikace se zeptá na povolení, když zahájíš trénink.',
     'Do lišty telefonu umí přijít i konec pauzy, nová upozornění ze zvonečku a trénink podle plánu. Každé zvlášť vypneš v Nastavení, Zobrazení, V liště telefonu.',
@@ -387,7 +388,7 @@ const L=[
     ['Klepni nahoře na <b>zvoneček</b>.',()=>mob(0,[z('mk-up','<b>Level 5</b>','<span>🔥 7</span>',T('<span>🔔</span>')),hl('Tréninkový zápisník')])],
     ['Pozvánku <b>přijmeš</b> rovnou tam.',()=>mob(-1,[hl('Upozornění'),tx('Petra tě zve na Pull, st 16. 12.'),dva(T(btn('Přijmout')),ob('Odmítnout'))])]],[
     'Zapni si je i do lišty telefonu: v Nastavení, Zobrazení, V liště telefonu. Je tam běžící trénink, konec pauzy, upozornění ze zvonečku a trénink podle plánu.',
-    'Oznámení o tréninku je tiché a jde odsunout. Když z aplikace znovu odejdeš, ukáže se zase.',
+    'Oznámení o tréninku je tiché a jde odsunout. Když z aplikace znovu odejdeš, ukáže se zase, během pauzy ale ne.',
     'Zprávy od kamarádů přijdou do lišty, jen dokud aplikace běží na pozadí. Když je zavřená, najdeš je pod zvonečkem po otevření.',
     'Klepnutím na upozornění se otevře přímo to, čeho se týká. U reakce nebo komentáře je to ten příspěvek na tvojí zdi, na chvíli se zlatě orámuje.',
     'Červené číslo zmizí hned po otevření zvonečku. Znovu se objeví, až přijde něco nového. V seznamu zůstává všechno.',
