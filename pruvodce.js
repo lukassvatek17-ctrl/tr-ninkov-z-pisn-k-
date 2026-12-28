@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Plamen nahoře vypadá stejně jako velké plameny v Sérii podle zápisů a má v sobě počet dní v řadě. Šedý je, dokud dnes nic nezapíšeš.',
+  ['28. 12. 2026',['V informacích ke cviku, v Moje cviky i v Knihovně, je postava zepředu a zezadu. Hlavní svaly jsou zlaté, vedlejší zelené a pod postavou je vysvětlené, která barva je co.',
+    'Plamen nahoře vypadá stejně jako velké plameny v Sérii podle zápisů a má v sobě počet dní v řadě. Šedý je, dokud dnes nic nezapíšeš.',
     'Klepni na level nahoře nebo v Přehledu a uvidíš XP do detailu: kolik jich máš celkem, kolik chybí do dalšího levelu, co jde získat dnes, za co je máš a kolik přibylo který den.',
     'U kamaráda, který dnes odcvičil, je vlevo zelený pruh. Když má volno, je pruh v barvě rest day.',
     'Počet kamarádů je vidět v Můj profil i v profilu kamaráda.',
@@ -69,6 +70,7 @@ const NOVE=[
     'V Souhrnu je Slabší než předtím hned pod největším zlepšením.',
     'Děláš cvik jinak, třeba s lepší technikou, a čísla šla dolů? Dej u něj Změnil jsem provedení. Začne se porovnávat znovu a jako zhoršení se nepočítá.',
     'Každý cvik má v levém rohu obrázku malé i. Klepni na něj a uvidíš, jak si nastavit stroj a sedačku, jak cvik dělat, na jaké svaly je a jaká je častá chyba. Vypneš to v Nastavení, Zobrazení, Popis u cviků.',
+    'Na postavě zepředu a zezadu jsou hlavní svaly zlaté a vedlejší zelené. Tmavší zlatá je část hlavního svalu, která pracuje míň, třeba přímá hlava stehna u dřepu. U protažení je zlaté to, co se protahuje nejvíc.',
     'U cviku jsou hlavní i vedlejší svaly a k nim část svalu, třeba u tricepsu dlouhá hlava. Když vedlejší sval není, je to tam napsané.',
     'V Knihovně je přes 70 nových cviků, třeba Pendlayovo veslování, shyby se závažím nebo hip thrust s gumou.',
     'Nová část Doma v Knihovně: cviky bez strojů a činek. Stačí zem, zeď a židle.',
