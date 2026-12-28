@@ -26,12 +26,12 @@ const pripis=d=>{if(raw(d)&&!raw(d).t){const v=slozit(d,null);if(v)put('telo-cas
 const bezi=()=>!!B&&dt();
 /* ---------- délka tréninku ---------- */
 // p: trénink, sam: spustilo se to samo první zapsanou sérií
-function zacni(p='',sam=0){if(!dt()||B||h.den())return false;const t=Date.now(),d=today();pripis(d);const b=cast(d,p)?.m;B={d,z:t,a:t,p,...(sam?{u:1}:{}),...(isN(b)?{b,v:2}:{})};pred=null;uloz();kresli();return true}
+function zacni(p='',sam=0){if(!dt()||B||h.den())return false;const t=Date.now(),d=today();pripis(d);const b=cast(d,p)?.m;B={d,z:t,a:t,p,...(sam?{u:1}:{}),...(isN(b)?{b,v:2}:{})};pred=null;uloz();kresli();h.zmena?.();return true}
 // Něco se zapsalo. Hotová délka se už nemění, dál se měří jen po Ještě cvičím.
 // Kdo začal před půlnocí a první cvik zapsal až po ní, má trénink v novém dni.
 function akt(){if(B){B.a=Date.now();if(B.d!==today()&&!h.ma(B))B.d=today();uloz()}}
 // Zapíše délku a vrátí minuty, 0 když není co uložit
-function uloz_(k){const o=B,byl=raw(o.d)||null,p=h.stav(o).id,ma=h.ma(o),z=o.b&&cast(o.d,p)?.z||o.z;B=null;uloz();O=null;store.set('odpocet',null);kresli();
+function uloz_(k){const o=B,byl=raw(o.d)||null,p=h.stav(o).id,ma=h.ma(o),z=o.b&&cast(o.d,p)?.z||o.z;B=null;uloz();h.zmena?.();O=null;store.set('odpocet',null);kresli();
   const n=Math.max(0,Math.round((Math.min(k,o.s||k)-o.z-(o.o||0))/MIN)),m=Math.min(MAX,(o.b||0)+n);pred={o,byl,p,k:o.s||k};if(!ma||n<1||o.u&&n<MALO)return 0;
   put('telo-casy',o.d,slozit(o.d,p,{m,z,k}));return m}
 // Pozastavený čas se do délky nepočítá
@@ -39,7 +39,7 @@ const cas_=()=>(B.s||Date.now())-B.z-(B.o||0)+(B.b||0)*MIN;
 function stuj(on=!B?.s){if(!B||!!B.s===on)return;const t=Date.now();if(on){B.s=t;O=null;store.set('odpocet',null)}else{B.o=(B.o||0)+t-B.s;delete B.s;B.a=t}uloz();kresli();h.redraw()}
 // Ještě cvičím: měří se dál tentýž trénink. Čas od jeho ukončení se nepočítá.
 const zpetJde=(d,p)=>!B&&d===today()&&(pred?.o.d===d&&pred.p===p||!!min(d,p));
-function zpet(p=pred?.p){if(B)return;if(!pred||pred.p!==p)return void(zacni(p)&&h.redraw());const{o,byl,k}=pred,t=Date.now();pred=null;put('telo-casy',o.d,byl);B={...o,a:t,o:(o.o||0)+Math.max(0,t-k)};delete B.s;uloz();kresli();h.redraw()}
+function zpet(p=pred?.p){if(B)return;if(!pred||pred.p!==p)return void(zacni(p)&&h.redraw());const{o,byl,k}=pred,t=Date.now();pred=null;put('telo-casy',o.d,byl);B={...o,a:t,o:(o.o||0)+Math.max(0,t-k)};delete B.s;uloz();kresli();h.zmena?.();h.redraw()}
 // Tlačítko Ukončit: shrnutí, nebo hláška, proč se nic neuložilo. Bez zapsaného cviku se napřed zeptá.
 function ukonci(){if(!B)return;if(!h.ma(B))return nic();const d=B.d,b=B.b,p=h.stav(B).id,m=uloz_(Date.now());h.redraw();
   if(!m&&!b)toast('Bylo to jen chvilku, délka se neuložila',()=>okno(d,p),'Dopsat');h.konec(d,p)}
@@ -94,5 +94,5 @@ const posun=n=>put('telo-nastaveni','pzs',Math.min(600,Math.max(30,pauza()+n)));
 const radek=(d,p)=>{if(!dt())return'';const m=min(d,p);return`<div class="row mrd"><span class="x">Délka tréninku${m?` <b class="num">${txt(m)}</b>`:''}</span><button class="bare" data-mo>${m?'Opravit':'Dopsat délku'}</button></div>${zpetJde(d,p)?'<button class="bare rmday" data-mpk>Ještě cvičím, pokračovat</button>':''}`};
 // Průměr na trénink za vybrané dny
 const prumer=l=>{const x=l.flatMap(d=>kl(d).length<2?[min(d)]:h.dily(d).map(p=>min(d,p))).filter(isN);return x.length?{n:x.length,s:x.reduce((a,b)=>a+b,0),m:Math.round(x.reduce((a,b)=>a+b,0)/x.length)}:null};
-return{prepni,zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,bez:(d,l)=>slozit(d,null,null,l),txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
+return{zacatek:()=>bezi()?B.z:0,prepni,zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,bez:(d,l)=>slozit(d,null,null,l),txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
 };

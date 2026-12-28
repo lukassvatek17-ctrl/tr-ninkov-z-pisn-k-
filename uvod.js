@@ -1,4 +1,4 @@
-/* Úvod pro nového uživatele: účet, jméno a profilovka, údaje, jak cvičí, a co dál. Každý krok jde přeskočit, bez účtu funguje všechno.
+/* Úvod pro nového uživatele: účet, jméno a profilovka, co uvidí kamarádi, údaje, jak cvičí, a co dál. Každý krok jde přeskočit, bez účtu funguje všechno.
    Sám se ukáže jednou v nové prázdné aplikaci, po videu (ukazka.js), potom je v Nastavení > Průvodce aplikací. Údaje se ukládají stejně jako v Nastavení, kamarádům se samy neposílají.
    Rozdělaný krok je v localStorage zapisnik-uvod, aby se po zavření nebo načtení účtu pokračovalo dál. */
 const UVOD=h=>{
@@ -15,8 +15,11 @@ ucet:{n:'Vítej!',t:'Nastavíme to spolu, zabere to minutu. Všechno jde přesko
     :`<section class="fbox uvc"><b>Chceš účet?</b><p>Zápisy se budou ukládat i mimo telefon a v novém telefonu se jen přihlásíš. Bez účtu zůstanou jen v tomhle telefonu.</p><button class="go tsave" data-uc="novy">Založit účet</button><button class="tsave" data-uc="mam">Už účet mám</button><p class="dim note">Účet je dobrovolný. Správce aplikace by zápisy uložené na účtu mohl vidět, heslo ne.</p></section>${h.novi().text()}`,
   dal:()=>h.ucet().me()?'Pokračovat':'Pokračovat bez účtu'},
 kdo:{n:'Kdo jsi?',t:'Jméno a profilovka budou nahoře v aplikaci.',
-  o:()=>`<button class="uvf" data-vf aria-label="Vybrat profilovku">${h.av()}<span>Vybrat fotku nebo ikonku</span></button><label class="f">Jméno<input id="v-n" maxlength="20" autocomplete="off" value="${esc(h.jmeno())}"></label>`,
+  o:()=>`<button class="uvf" data-vf aria-label="Vybrat profilovku">${h.av()}<span>Vybrat fotku nebo ikonku</span></button><label class="f">Jméno<input id="v-n" maxlength="20" autocomplete="off" value="${esc(h.jmeno()||h.novi().jmeno())}"></label>`,
   uloz:()=>{const n=v('#v-n').replace(/\s+/g,' ');if(n!==h.jmeno())putAll([['telo-profil','jmeno',n||null]])}},
+sdilet:{n:'Co uvidí kamarádi?',t:'Vyber si, co jim chceš ukázat. Dokud si nezapneš Kamarády, nic z toho nikam neodejde.',
+  o:()=>`${h.kam().volby()}<p class="dim note">Nemusíš vybrat nic. Kdykoliv to změníš v Úspěchy a kamarádi, Kamarádi.</p>`,
+  uloz:()=>{h.kam().ulozVolby(d())}},
 cisla:{n:'Něco o tobě',t:'Aplikace z toho odhadne, kolik toho denně spálíš. Kamarádi to neuvidí.',
   o:()=>{const o=raw('profil'),w=raw('vaha')[h.today()];return`<div class="four"><label class="f">Výška (cm)<input id="v-v" inputmode="numeric" autocomplete="off" placeholder="180" value="${isN(o.vyska)?f(o.vyska):''}"></label><label class="f">Váha dnes (kg)<input id="v-w" inputmode="decimal" autocomplete="off" placeholder="80" value="${isN(w)?f(w):''}"></label></div><div class="four"><label class="f">Rok narození<input id="v-r" inputmode="numeric" autocomplete="off" placeholder="2000" value="${isN(o.rok)?o.rok:''}"></label>${vyb('v-p','Pohlaví pro výpočet',o.pohlavi,[['m','Muž'],['z','Žena']])}</div>`},
   uloz:()=>{const y=+h.today().slice(0,4),a=v('#v-v'),r=v('#v-r'),w=cti(v('#v-w')),old=raw('vaha')[h.today()];
@@ -43,7 +46,7 @@ const poUctu=()=>{i=mam()?K.length-1:i+1;kresli()};
 function zavri(){store.set('uvod',0);const g=d();if(g.open)g.close();g.replaceChildren();document.body.classList.remove('uvo-on');if(!znovu&&h.prazdno())h.rozbal();h.hotovo()}
 const cviky=()=>{if(h.prazdno())h.katalog()};
 function spust(od=0,rucne=false){
-  znovu=rucne;K=Object.keys(KROKY).filter(k=>k!=='ucet'||h.ucet().on());i=Math.min(od,K.length-1);store.set('ukazka',1);document.body.classList.add('uvo-on');
+  znovu=rucne;K=Object.keys(KROKY).filter(k=>k==='ucet'?h.ucet().on():k!=='sdilet'||h.kam().on());i=Math.min(od,K.length-1);store.set('ukazka',1);document.body.classList.add('uvo-on');
   if(!rucne&&K[i]==='ucet'&&h.ucet().me())i=mam()?K.length-1:i+1;
   kresli();if(!d().open)d().showModal();$('#uv-t').focus({preventScroll:true})}
 d().addEventListener('input',()=>{const x=$('#v-e');if(x)x.textContent=''});
