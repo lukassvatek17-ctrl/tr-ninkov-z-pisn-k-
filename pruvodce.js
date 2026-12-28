@@ -5,7 +5,9 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['V profilu kamaráda jde každá část sbalit klepnutím na nadpis, třeba Rekordy. Aplikace si to pamatuje.',
+  ['28. 12. 2026',['U kamaráda, který dnes odcvičil, je vlevo zelený pruh. Když má volno, je pruh v barvě rest day.',
+    'Počet kamarádů je vidět v Můj profil i v profilu kamaráda.',
+    'V profilu kamaráda jde každá část sbalit klepnutím na nadpis, třeba Rekordy. Aplikace si to pamatuje.',
     'Vlastní druh tréninku: když skládáš trénink, dej v části Co to je za trénink na + Vlastní, napiš název a vyber barvu. Barva pak platí na kartě, v kalendáři i v plánu. Upravíš nebo smažeš ho podržením a trénink, který ho už má, o něj nepřijde.',
     'Pozvánku na stupně, výzvu i pozvánku na společný trénink jde po třech dnech bez odpovědi poslat znovu. Kamarád na ni dostane nové upozornění.',
     'Zvoneček ukazuje i přidané XP: kolik jich dnes přibylo a za co, vždycky v jednom řádku za den. Vypneš to v Nastavení, Zobrazení, Upozornění.',

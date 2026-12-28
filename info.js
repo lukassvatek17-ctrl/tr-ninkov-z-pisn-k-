@@ -56,7 +56,7 @@ const K={
   'us:xp':['Za co jsou XP','Přehled, kolik XP je za co. Klepnutím ho rozbalíš.','XP, levely a odznaky'],
   'km:zed':['Zeď','Nová PR a vyhrané výzvy tvoje i kamarádů. Dáš reakci nebo napíšeš komentář. Svoji zeď si zapínáš sám.','Přidej kamaráda'],
   'km:parta':['','Kdo má z vaší party nejvíc XP. Klepni na hráče a uvidíš jeho profil.','Porovnej se s kamarády'],
-  'km:kam':['Kamarádi','Kdo dnes odcvičil a kdo to má v plánu, když to ukazuje. Klepnutím otevřeš profil a tam ho můžeš i vyzvat, 💪 ho podpoříš.','Přidej kamaráda'],
+  'km:kam':['Kamarádi','Zelený pruh vlevo znamená, že kamarád dnes odcvičil, pruh v barvě rest day, že má volno. Je to vidět, jen když to ukazuje. Klepnutím otevřeš profil a tam ho můžeš i vyzvat, 💪 ho podpoříš.','Přidej kamaráda'],
   'km:zeb':['','Kdo má nejvíc XP tenhle týden. V pondělí se začíná znovu.','Porovnej se s kamarády'],
   'km:spol':['','Společný cíl celé party: kolik tréninků dáte dohromady za týden.','Porovnej se s kamarády'],
   'km:vyzvy':['Výzvy','Vyzvi kamaráda, kdo se víc zlepší, zvedne víc nebo bude víckrát cvičit. Za výhru je 100 XP.','Porovnej se s kamarády'],
