@@ -47,7 +47,7 @@ const K={
   vy:['','Dlouhodobý pohled na tvoje tréninky. Klepnutím do grafu uvidíš přesné číslo.','Zapiš cvik'],
   'vy:cas':['','Kolik času jsi každý týden cvičil. Počítají se jen tréninky, u kterých je délka.','Slož si trénink'],
   'vy:max':['','Kolik bys asi zvedl jednou. Je to jen odhad ze zapsaných sérií, nezkoušej to kvůli němu.','Zadej svoje PR'],
-  'us:hero':['Tvůj level','Level roste za XP. XP dostaneš za tréninky, zápisy a odznaky.','XP, levely a odznaky'],
+  'us:hero':['Tvůj level','Level roste za XP. Klepni na level a uvidíš, za co jsi XP dostal a co jde získat dnes.','XP, levely a odznaky'],
   'us:cisla':['Série, odznaky a tréninky','Kolik dní po sobě něco zapisuješ, kolik máš odznaků a tréninků celkem.','XP, levely a odznaky'],
   'us:tyden':['','Dny, kdy sis něco zapsal. I volno se počítá, takže sérii nepřerušíš.','XP, levely a odznaky'],
   'us:serie':['','Jak dlouho v kuse zapisuješ trénink, váhu, spánek, jídlo a pohyb. Číslo v plameni je délka série, čtverečky jsou posledních 7 dní, u tréninku týdnů.','XP, levely a odznaky'],
