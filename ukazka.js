@@ -1,7 +1,7 @@
-/* Video, co aplikace umí (video/ukazka-1.mp4, minuta). Nováčkům se jednou pustí samo při prvním otevření (uvod.js), potom je v Nastavení > Průvodce aplikací.
+/* Video, co aplikace umí (video/ukazka-2.mp4, minuta). Nováčkům se jednou pustí samo při prvním otevření (uvod.js), potom je v Nastavení > Průvodce aplikací.
    Čísla ve videu jsou vymyšlená. Do telefonu se neukládá, stahuje se jen při přehrání. Nové video ulož pod novým názvem, ať prohlížeč nepustí staré. */
 const UKAZKA=h=>{
-const{$}=h,VIDEO='video/ukazka-1.mp4',CEKEJ=8000;
+const{$}=h,VIDEO='video/ukazka-2.mp4',CEKEJ=8000;
 const d=()=>$('#ukdlg');
 // Samo se nepustí bez internetu, při šetření dat a tomu, kdo má v telefonu vypnuté animace
 const samo=()=>navigator.onLine!==false&&!navigator.connection?.saveData&&!matchMedia('(prefers-reduced-motion:reduce)').matches;

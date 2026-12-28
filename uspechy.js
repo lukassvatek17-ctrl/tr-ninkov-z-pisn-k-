@@ -216,7 +216,7 @@ function screen(){
 }
 
 /* ---------- úvodní obrazovka a oslava ---------- */
-const chip=()=>{const a=all();return`<span class="lvb"><button class="lx" data-lvl aria-label="Level ${a.lv.l}, podrobnosti o XP"><b class="num">Level ${a.lv.l}</b><span class="xpb"><i style="width:${(a.lv.in/a.lv.of*100).toFixed(1)}%"></i></span></button><button data-go="uspechy" class="${a.on?'on':''}" aria-label="Série ${dny(a.now)}">${svg('flame')}<b class="num">${f(a.now)}</b></button></span>`};
+const chip=()=>{const a=all();return`<span class="lvb"><button class="lx" data-lvl aria-label="Level ${a.lv.l}, podrobnosti o XP"><b class="num">Level ${a.lv.l}</b><span class="xpb"><i style="width:${(a.lv.in/a.lv.of*100).toFixed(1)}%"></i></span></button><button data-go="uspechy" class="pls" aria-label="Série ${dny(a.now)}${a.on?'':', dnešek ještě chybí'}">${plamen(a.now,a.on)}</button></span>`};
 let ct,hide;
 /* XP přidané za dnešek pro zvoneček: jeden řádek za den, který se během dne doplňuje. Smazaný zápis z něj zase ubere.
    localStorage xp-den {d den, z součty podle druhu na začátku dne, p naposled}. Velký skok najednou je načtená záloha nebo účet, ten se nehlásí. */

@@ -5,7 +5,12 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Klepni na level nahoře nebo v Přehledu a uvidíš XP do detailu: kolik jich máš celkem, kolik chybí do dalšího levelu, co jde získat dnes, za co je máš a kolik přibylo který den.',
+  ['28. 12. 2026',['V informacích ke cviku, v Moje cviky i v Knihovně, je postava zepředu a zezadu. Hlavní svaly jsou zlaté, vedlejší zelené a pod postavou je vysvětlené, která barva je co.',
+    'Každý cvik s popisem má náročnost od 1 do 5. Čím víc barevných činek, tím je náročnější, 5 je nejvíc.',
+    'Video nahoře v průvodci je nové. Ukazuje i náročnost a svaly u cviku, vlastní druh tréninku a XP.',
+    'Plamen nahoře vypadá stejně jako velké plameny v Sérii podle zápisů a má v sobě počet dní v řadě. Šedý je, dokud dnes nic nezapíšeš.',
+    'Aplikace má novou ikonu: plamen s činkou. Na ploše telefonu se změní sama, může to pár dní trvat. Kvůli ikoně aplikaci neodinstaluj, zápisy jsou uložené v ní.',
+    'Klepni na level nahoře nebo v Přehledu a uvidíš XP do detailu: kolik jich máš celkem, kolik chybí do dalšího levelu, co jde získat dnes, za co je máš a kolik přibylo který den.',
     'U kamaráda, který dnes odcvičil, je vlevo zelený pruh. Když má volno, je pruh v barvě rest day.',
     'Počet kamarádů je vidět v Můj profil i v profilu kamaráda.',
     'V profilu kamaráda jde každá část sbalit klepnutím na nadpis, třeba Rekordy. Aplikace si to pamatuje.',
@@ -68,6 +73,8 @@ const NOVE=[
     'V Souhrnu je Slabší než předtím hned pod největším zlepšením.',
     'Děláš cvik jinak, třeba s lepší technikou, a čísla šla dolů? Dej u něj Změnil jsem provedení. Začne se porovnávat znovu a jako zhoršení se nepočítá.',
     'Každý cvik má v levém rohu obrázku malé i. Klepni na něj a uvidíš, jak si nastavit stroj a sedačku, jak cvik dělat, na jaké svaly je a jaká je častá chyba. Vypneš to v Nastavení, Zobrazení, Popis u cviků.',
+    'Náročnost 1 až 5 říká, jak těžké je naučit se cvik a udělat ho správně. Váha na čince se do ní nepočítá. Je orientační, někomu může cvik sednout víc nebo míň.',
+    'Na postavě zepředu a zezadu jsou hlavní svaly zlaté a vedlejší zelené. Tmavší zlatá je část hlavního svalu, která pracuje míň, třeba přímá hlava stehna u dřepu. U protažení je zlaté to, co se protahuje nejvíc.',
     'U cviku jsou hlavní i vedlejší svaly a k nim část svalu, třeba u tricepsu dlouhá hlava. Když vedlejší sval není, je to tam napsané.',
     'V Knihovně je přes 70 nových cviků, třeba Pendlayovo veslování, shyby se závažím nebo hip thrust s gumou.',
     'Nová část Doma v Knihovně: cviky bez strojů a činek. Stačí zem, zeď a židle.',
@@ -405,7 +412,7 @@ function list(){
   const w=plain(q).split(/\s+/).filter(Boolean),l=L.map((x,i)=>[x,i]).filter(([x])=>w.every(y=>plain(x[1]+' '+x[3].map(k=>holy(k[0])).join(' ')+' '+x[4].join(' ')).includes(y)));
   return l.map(([x,k])=>navod(x,k,w.length>0&&l.length<4||open.has(k))).join('')||'<p class="dim">Nic takového tu není. Zkus jiné slovo.</p>'}
 const html=()=>`<h2 class="gti">Průvodce aplikací</h2><p class="dim tsub">Co chceš udělat? Klepni a obrázky ti ukážou kam.</p>
-  <button class="uhr" data-ukaz><i aria-hidden="true">▶</i><span class="x"><b>Pustit video</b><small>co aplikace umí, minuta, stáhne asi 3 MB</small></span></button>
+  <button class="uhr" data-ukaz><i aria-hidden="true">▶</i><span class="x"><b>Pustit video</b><small>co aplikace umí, minuta, stáhne asi 4 MB</small></span></button>
   <button class="tsave" data-uvod style="margin:0 0 12px">Spustit úvodní nastavení znovu</button>
   <input id="pv-q" type="search" placeholder="Hledat, třeba spánek" aria-label="Hledat v průvodci" autocomplete="off" value="${esc(q)}"><div id="pv-l">${list()}</div>
   <details class="fbox prv" id="pv-n" ${vic?'open':''}><summary><span aria-hidden="true">✨</span><b>Co je nového</b></summary>${NOVE.map(([d,l])=>`<h3>${d}</h3><ul class="tips">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`;
