@@ -2,14 +2,19 @@
    Seznam je jen v tomhle telefonu (localStorage zapisnik-upo), do zálohy ani na účet nejde. Co čeká na odpověď a co je dnes v plánu, se počítá pokaždé znovu. */
 const UPOZORNENI=h=>{
 const{$,esc,store,today,asDate,key,shift}=h,MAX=60;
-const BELL='<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>',I={kal:'<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>',srdce:'<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',pohar:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500a4 4 0 0 0 4 4.500M17 5.500h3.500a4 4 0 0 1-4 4.500M12 14v4M8 20.500h8"/>',lide:'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500c.7-4 3.400-6 7.500-6s6.800 2 7.500 6"/>',odznak:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500 5 2.500-1.500-7.500"/>',cinka:'<path d="M7 7v10M17 7v10M4 9.500v5M20 9.500v5M7 12h10"/>',mesic:'<path d="M5 20V10M12 20V4M19 20v-7"/>',level:'<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/>'};
+const BELL='<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>',I={kal:'<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4"/>',srdce:'<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',pohar:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500a4 4 0 0 0 4 4.500M17 5.500h3.500a4 4 0 0 1-4 4.500M12 14v4M8 20.500h8"/>',lide:'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500c.7-4 3.400-6 7.500-6s6.800 2 7.500 6"/>',odznak:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500 5 2.500-1.500-7.500"/>',cinka:'<path d="M7 7v10M17 7v10M4 9.500v5M20 9.500v5M7 12h10"/>',mesic:'<path d="M5 20V10M12 20V4M19 20v-7"/>',xp:'<path d="M12 4l2.400 5 5.600.700-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/>',level:'<path d="M12 20V5M5.500 11.500L12 5l6.500 6.500"/>'};
 const svg=x=>`<svg viewBox="0 0 24 24" aria-hidden="true">${x}</svg>`;
-// Vypnuté druhy (telo/nastaveni): upo všechno, up plán, uo odznaky a levely, uk kamarádi, um měsíční ohlédnutí
+// Vypnuté druhy (telo/nastaveni): upo všechno, up plán, uo odznaky a levely, uk kamarádi, um měsíční ohlédnutí, ux přidané XP
 // Schované Úspěchy (us) nebo Kamarádi (ka) schovají i svoje upozornění
-const JE={uk:'ka',uo:'us',um:'ts'},off=k=>h.hid('upo')||h.hid(k)||h.hid(JE[k]||k),videt=x=>!h.hid(JE[kind(x)]),kind=x=>x.i==='mesic'?'um':x.i==='odznak'||x.i==='level'?'uo':'uk';
+const JE={uk:'ka',uo:'us',um:'ts',ux:'us'},off=k=>h.hid('upo')||h.hid(k)||h.hid(JE[k]||k),videt=x=>!h.hid(JE[kind(x)]),kind=x=>x.i==='mesic'?'um':x.i==='xp'?'ux':x.i==='odznak'||x.i==='level'?'uo':'uk';
 const list=()=>{const l=store.get('upo',null);return Array.isArray(l)?l.filter(x=>x&&typeof x.n==='string'):null};
 // {i ikona, n text, s podrobnost, g kam vede, u a d kamarád a den, který se otevře, b odznak, r přečtené, c přesný cíl a jeho údaje, viz cesty}
 const add=(...l)=>{l=l.filter(x=>!off(kind(x)));if(!l.length)return;const t=Date.now();store.set('upo',[...l.map(x=>({t,...x})),...(list()||seed())].slice(0,MAX));h.bar();if(h.shown()&&!document.querySelector('dialog[open]'))screen()};
+// XP za den d (pole x): jeden řádek, který se doplňuje. Nepřečtený je znovu jen tehdy, když něco přibylo. Bez XP řádek zmizí.
+function xp(d,n,s,vic){
+  if(off('ux'))return;const l=list()||seed(),o=l.find(x=>x.i==='xp'&&x.x===d),z=l.filter(x=>x!==o);if(n<=0&&!o)return;
+  store.set('upo',(n<=0?z:vic||!o?[{t:Date.now(),i:'xp',n:`+${h.f(n)} XP`,s,g:'uspechy',x:d},...z]:l.map(x=>x===o?{...o,n:`+${h.f(n)} XP`,s}:x)).slice(0,MAX));
+  h.bar();if(h.shown()&&!document.querySelector('dialog[open]'))screen()}
 // Než přijde první upozornění, jsou v seznamu poslední získané odznaky
 const seed=()=>off('uo')?[]:h.badges().sort((a,b)=>a.at<b.at?1:-1).slice(0,5).map(x=>({t:+asDate(x.at),i:'odznak',n:'Odznak: '+x.name,s:x.d,b:x.id,r:1,den:1}));
 const plan=()=>{const p=off('up')?null:h.plan(),k=p&&p.n+'|'+today();return p&&{...p,k,nove:store.get('upo-plan','')!==k}};
@@ -67,5 +72,5 @@ function click(b){const s=b.dataset,redraw=()=>{const y=scrollY;screen();scrollT
   if('ua'in s){store.set('upo',list().map(x=>videt(x)?{...x,r:1}:x));const p=plan();if(p)store.set('upo-plan',p.k);redraw();return true}
   if('uv'in s){const l=list();store.set('upo',l.filter(x=>!x.r||!videt(x)));redraw();h.toast('Vymazáno',()=>{store.set('upo',l);screen()});return true}
   return false}
-return{add,bell,off,screen,click,otevri};
+return{add,xp,bell,off,screen,click,otevri};
 };

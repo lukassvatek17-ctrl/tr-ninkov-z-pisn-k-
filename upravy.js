@@ -32,7 +32,7 @@ function barva(id,n){
   g.addEventListener('close',()=>{const y=scrollY;h.refresh();scrollTo(0,y)},{once:true});g.showModal();g.scrollTop=0}
 // Barva a skrytí, stejné pro všechny karty
 const spolecne=(id,n)=>JDE(id)?[{i:'ba',t:'Změnit barvu karty',s:get('kb_'+id)?'Máš svoji, jde vrátit původní':'',f:()=>barva(id,n)},{i:'sk',t:'Skrýt kartu',s:'Nic se nesmaže, vrátíš ji dole na záložce',f:()=>zmen('ks_'+id,n,'Skryto: '+n)}]:[];
-const typy=()=>({i:'ba',t:'Barvy tréninků',s:'Push, Pull, Legs, Rest a další',dal:1,f:()=>h.okno('','Barvy tréninků','Změní se v celé aplikaci.',barvy.typy().map(([k,n])=>({i:'ba',t:n,f:()=>barvy.okno(k)})))});
+const typy=()=>({i:'ba',t:'Barvy tréninků',s:'Push, Pull, Legs, Rest a další',dal:1,f:()=>h.okno('','Barvy tréninků','Změní se v celé aplikaci.',[...barvy.typy().map(([k,n])=>({i:'ba',t:n,f:()=>barvy.okno(k)})),...h.druhy().zive().map(x=>({i:'ba',t:x.n,f:()=>h.druhy().okno(x.id)}))])});
 const tyden=()=>({i:'ca',t:'Upravit plán týdne',s:'Který den co cvičíš',f:h.weekDlg});
 // Úpravy, které má jen některá karta
 const SVE={'log:mesic':()=>[tyden(),typy()],'log:plan':()=>[tyden(),typy()],'log:hotove':()=>[typy()],'su:dny':()=>[typy()],'su:deleni':()=>[typy()],'us:hero':()=>[{i:'up',t:'Upravit jméno a fotku',f:h.profil}]};

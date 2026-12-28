@@ -34,11 +34,13 @@ const his=()=>{const o=store.get('kam-vyz',null);return o&&o.me===h.me()?o.u:{}}
 const row=x=>{const t=Array.isArray(x)&&x[7]&&'ZAN'.includes(x[7])?x[9]:'';if(t&&!DR.some(y=>y[0]===t)||t==='c'&&!(x[10]>0&&x[10]<=2000&&Number.isInteger(x[11])&&x[11]>0&&x[11]<=100))return null;return Array.isArray(x)&&/^v[a-z0-9]{6,30}$/.test(x[0])&&x[1]===h.me()&&typeof x[2]==='string'&&x[2].trim()&&D.test(x[5])&&D.test(x[6])&&typeof x[7]==='string'&&x[7].length===1&&(t?'ZAN':'zan').includes(x[7])?{nm:x[2].trim().slice(0,60),g:String(x[3]||'').slice(0,20),p:String(x[4]||'').slice(0,30),od:x[5],do:x[6],st:x[7].toLowerCase(),pc:Number.isFinite(x[8])?x[8]:null,...(t?{t}:{}),...(t==='c'?{w:x[10],o:x[11]}:{})}:null};
 // l: [{u, n, v řádky, nebo null když se nepodařilo načíst}]. Vrátí upozornění na to, co je nového.
 function take(l){
-  const old=his(),u={},ev=[],m=new Map(mine().map(v=>[v.id,v]));
+  const old=his(),u={},ev=[],zas=[],m=new Map(mine().map(v=>[v.id,v]));
   for(const x of l){if(x.v===null){if(old[x.u])u[x.u]=old[x.u];continue}
-    const o=u[x.u]={};for(const r of(Array.isArray(x.v)?x.v:[]).slice(0,30)){const q=row(r);if(!q)continue;o[r[0]]=q;const v=m.get(r[0]);
+    const o=u[x.u]={};for(const r of(Array.isArray(x.v)?x.v:[]).slice(0,30)){const q=row(r);if(!q)continue;o[r[0]]=q;if(q.st==='z'&&q.do>=today())zas.push([x,r[0],q]);const v=m.get(r[0]);
       if(!v||v.u!==x.u||v.st!=='z'||(v.t||'')!==(q.t||''))continue;
       if(q.st==='a'){put(v.id,{...own(v),st:'a'});ev.push({v:v.id,n:`${x.n} jde do výzvy`,s:v.nm})}else if(q.st==='n'){put(v.id,{...own(v),st:'n'});ev.push({v:v.id,n:`Výzva odmítnutá: ${x.n}`,s:v.nm})}}}
+  // Výzva poslaná znovu má nové id, proto se pozná podle toho, že stejná předchozí zmizela
+  for(const[x,id,q]of zas){const o=old[x.u];if(o&&!o[id]&&Object.entries(o).some(([k,y])=>!u[x.u][k]&&y.nm===q.nm&&(y.t||'')===(q.t||'')))ev.push({c:'cek',ck:'v'+id,n:`${x.n} tě znovu vyzývá`,s:q.t==='d'?co(q):q.nm})}
   store.set('kam-vyz',{me:h.me(),u});
   for(const v of mine())if(v.st==='a'&&!v.r&&(hotova(v)||dal(v,jeho(v)))&&v.do>=plus(today(),-14)){const z=vysledek(v,jeho(v));if(!z&&v.k)continue;put(v.id,{...own(v),k:1,...z});
     if(v.t==='c'){const ok=dal(v,jeho(v));ev.push({v:v.id,n:ok?v.my?`${v.n} dal ${cil(v)}`:`Výzva splněná: ${cil(v)}`:`Výzva skončila: ${v.nm}`,s:(ok?v.nm:z?`${cil(v)} nepadlo`:'Bez výsledku, nic není zapsané.')+(z?.x?`, máš +${z.x} XP`:'')});continue}
@@ -58,7 +60,7 @@ function card(v){
   const st=v.st==='z'?'Čeká na odpověď':v.st==='n'?'✕ Odmítnuto':C?(cx??0)>=v.w?v.my?`🏆 ${v.n} to dal.`:'🏆 Splněno!':end?'Nepadlo to.':v.my?`${v.n} to má zvednout do ${dm(v.do)}`:`Zvedni to do ${dm(v.do)}`:a===null&&b===null?end?'Nikdo z vás nic nezapsal.':'Zatím bez zápisu od začátku výzvy.':a===b?'Je to nerozhodně.':(a??-1e3)>(b??-1e3)?end?'🏆 Výhra je tvoje.':'Vedeš ty.':end?`Výhra pro: ${v.n}`:`Vede ${v.n}.`;
   const xp=v.st!=='a'?'':v.r?v.x?`Máš +${v.x} XP.`:'XP jsou nejvýš za 4 výzvy v měsíci.':end?hotova(v)?'':'Výsledek a XP se potvrdí zítra, ať oba stihnete dopsat.':C&&v.my?`Za výzvu máš ${XPV.o} XP.`:`Za ${C?'splnění':'výhru'} je ${XPV.w} XP.`;
   const bar=(n,x,me)=>`<li class="${me?'ja':''}"><span class="x"><b>${esc(n)}</b><span class="xpb"><i style="width:${x>0?Math.min(100,x/(C?v.w:top)*100).toFixed(0):0}%"></i></span></span><b class="num">${fmt(v,x)}</b></li>`;
-  return`<section class="fbox vyz"><button class="vyo" data-vy="info" data-id="${v.id}" aria-label="Podrobnosti výzvy: ${esc(v.nm)}, ${esc(v.n)}"><div class="cvh">${pic(v)}<h2 class="x">${esc(v.nm)}</h2><small class="dim">${v.st!=='a'?`s kamarádem ${esc(v.n)}`:end?v.do<T?'skončilo '+dm(v.do):'hotovo':zb?`ještě ${pl(zb,'den','dny','dní')}`:'končí dnes'}</small></div><p><b>${esc(v.t==='d'?`do ${dm(v.do)}`:co(v))}</b></p>${v.st==='a'?`<ul class="vyl">${C&&v.my?'':bar('Ty',a,1)}${C&&!v.my?'':bar(v.n,b)}</ul>`:''}<p class="${v.st==='n'?'dim':''}">${esc(st)}${v.st==='a'&&!q?' <span class="dim">Druhá strana výzvu teď neukazuje.</span>':''}${xp?` <b>${xp}</b>`:''}</p><span class="vyi">Podrobnosti${v.st==='z'&&v.my?' a úprava':''} ›</span></button><button class="bare" data-vy="konec" data-id="${v.id}">${v.st==='z'?'Zrušit':v.st==='n'||end?'Skrýt':'Ukončit výzvu'}</button></section>`}
+  return`<section class="fbox vyz"><button class="vyo" data-vy="info" data-id="${v.id}" aria-label="Podrobnosti výzvy: ${esc(v.nm)}, ${esc(v.n)}"><div class="cvh">${pic(v)}<h2 class="x">${esc(v.nm)}</h2><small class="dim">${v.st!=='a'?`s kamarádem ${esc(v.n)}`:end?v.do<T?'skončilo '+dm(v.do):'hotovo':zb?`ještě ${pl(zb,'den','dny','dní')}`:'končí dnes'}</small></div><p><b>${esc(v.t==='d'?`do ${dm(v.do)}`:co(v))}</b></p>${v.st==='a'?`<ul class="vyl">${C&&v.my?'':bar('Ty',a,1)}${C&&!v.my?'':bar(v.n,b)}</ul>`:''}<p class="${v.st==='n'?'dim':''}">${esc(st)}${v.st==='a'&&!q?' <span class="dim">Druhá strana výzvu teď neukazuje.</span>':''}${xp?` <b>${xp}</b>`:''}</p><span class="vyi">Podrobnosti${v.st==='z'&&v.my?' a úprava':''} ›</span></button>${jdeZnovu(v)?`<button class="tsave" data-vy="znovu" data-id="${v.id}">Poslat znovu</button>`:''}<button class="bare" data-vy="konec" data-id="${v.id}">${v.st==='z'?'Zrušit':v.st==='n'||end?'Skrýt':'Ukončit výzvu'}</button></section>`}
 // Podrobnosti po klepnutí na kartu. Upravit jde jen výzva, kterou druhý ještě nepřijal.
 function detail(v){
   const g=$('#ydlg'),q=jeho(v),a=v.r?v.a:skore(v),b=v.r?v.b:q?.pc??null,C=v.t==='c',ceka=v.st==='z',T=today(),zb=Math.round((asDate(v.do)-asDate(T))/864e5),end=v.do<T||C&&!!v.r,uprav=ceka&&v.my&&v.do>=T;
@@ -72,6 +74,9 @@ const shown=()=>{const u=new Set(h.friends().map(x=>x.uid));return mine().filter
 // Souhrn u sbalených výzev
 const sou=()=>{const l=shown(),c=l.filter(v=>v.st==='z').length,b=l.filter(v=>v.st==='a'&&!v.r).length;return[b&&pl(b,'běží','běží','běží'),c&&pl(c,'čeká','čekají','čeká')].filter(Boolean).join(', ')};
 const html=()=>`${shown().map(card).join('')}<section class="fbox"><p>Vyzvi kamaráda. Vybereš si, jestli rozhodne zlepšení, nejtěžší váha, opakování nebo počet tréninků, nebo mu zadáš váhu, kterou má zvednout.</p><p class="dim">Výhra ${XPV.w} XP, remíza ${XPV.d}, prohra ${XPV.l}. Za zadanou váhu má ${XPV.w} XP ten, kdo ji zvedne. Zapisovat musí oba a odmění se nejvýš ${CAP} výzvy za měsíc.</p><button class="go tsave" data-vy="nova">Nová výzva</button></section>`;
+// Čekající nebo odmítnutou výzvu jde po třech dnech poslat znovu, stejně dlouhou a od dneška
+const ZNOVU=3,jdeZnovu=v=>v.my&&(v.st==='z'||v.st==='n')&&!v.r&&v.od<=plus(today(),-ZNOVU);
+function znovu(v){const id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),{k,s,...z}=own(v);put(v.id,{...own(v),st:'x'});put(id,{...z,st:'z',od:today(),do:plus(today(),Math.round((asDate(v.do)-asDate(v.od))/864e5))});h.send(`Výzva poslaná znovu: ${v.n}`)}
 /* ---------- okna a odpovědi ---------- */
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const list=()=>h.exs().map(ex=>({ex,d:h.entries(ex).filter(rep).at(-1)?.d})).sort((a,b)=>(a.d===undefined)-(b.d===undefined)||((a.d||'')<(b.d||'')?1:-1)).map(x=>x.ex);
@@ -105,12 +110,12 @@ function click(s){
   const n=nove().find(x=>x.id===s.id);
   if(s.vy==='ano')return n&&prijmout(n);
   if(s.vy==='ne'){if(!n)return;put(n.id,{u:n.u,n:n.n,nm:n.nm,g:n.g,p:n.p,od:n.od,do:n.do,st:'n',...druhy(n)});return h.send('Výzva odmítnutá')}
-  const v=mine().find(x=>x.id===s.id);if(!v)return;if(s.vy==='info')return detail(v);const kon=v.st==='a'&&(v.do<today()||v.r);put(v.id,kon?{...own(v),s:1}:{...own(v),st:'x'});h.send(v.st==='a'&&!kon?'Výzva ukončená':'Hotovo',()=>{put(v.id,own(v));h.send('Výzva vrácená')})}
+  const v=mine().find(x=>x.id===s.id);if(!v)return;if(s.vy==='info')return detail(v);if(s.vy==='znovu')return jdeZnovu(v)?znovu(v):undefined;const kon=v.st==='a'&&(v.do<today()||v.r);put(v.id,kon?{...own(v),s:1}:{...own(v),st:'x'});h.send(v.st==='a'&&!kon?'Výzva ukončená':'Hotovo',()=>{put(v.id,own(v));h.send('Výzva vrácená')})}
 // Podržení karty výzvy (nabidka.js)
 function menu(t){
   const id=t.closest('.vyz')?.querySelector('[data-vy="info"]')?.dataset.id,v=id&&mine().find(x=>x.id===id);if(!v)return null;
   const c=v.st==='z',kon=v.st==='n'||v.do<today()||v.r;
-  return{el:t.closest('.vyz'),me:()=>({obr:pic(v),n:v.nm,t:`Výzva s: ${v.n}`,l:[{i:'na',t:'Podrobnosti',f:()=>detail(v)},...(c&&v.my&&v.do>=today()?[{i:'up',t:'Upravit výzvu',f:()=>nova(v.u,v.id)}]:[]),{i:'sm',t:c?'Zrušit výzvu':kon?'Skrýt výzvu':'Ukončit výzvu',s:v.st==='a'&&!kon?'Přijatá výzva už se neupravuje. Ukončení jde hned vrátit':'Hned to jde vrátit',z:1,f:()=>click({vy:'konec',id:v.id})}]})}}
+  return{el:t.closest('.vyz'),me:()=>({obr:pic(v),n:v.nm,t:`Výzva s: ${v.n}`,l:[{i:'na',t:'Podrobnosti',f:()=>detail(v)},...(c&&v.my&&v.do>=today()?[{i:'up',t:'Upravit výzvu',f:()=>nova(v.u,v.id)}]:[]),...(jdeZnovu(v)?[{i:'vr',t:'Poslat znovu',s:'Začne běžet od dneška',f:()=>znovu(v)}]:[]),{i:'sm',t:c?'Zrušit výzvu':kon?'Skrýt výzvu':'Ukončit výzvu',s:v.st==='a'&&!kon?'Přijatá výzva už se neupravuje. Ukončení jde hned vrátit':'Hned to jde vrátit',z:1,f:()=>click({vy:'konec',id:v.id})}]})}}
 // Z upozornění rovnou podrobnosti výzvy. Starší upozornění id nemají, tam pomůže název cviku, když je taková výzva jen jedna.
 function ukaz(id,nm){const l=shown(),m=l.filter(v=>v.nm===nm),v=id?l.find(v=>v.id===id):m.length===1?m[0]:null;if(v)detail(v);else if(id)h.toast('Tahle výzva už v seznamu není')}
 return{ukaz,menu,out,take,zvou,cekaji:ceka_,html,sou,click,count:()=>nove().length};
