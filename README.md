@@ -38,6 +38,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `karty.js` | pořadí karet na záložkách |
 | `nabidka.js` | nabídka po podržení cviku nebo tréninku |
 | `upravy.js` | úpravy, barva a skrytí karet pod popisem po podržení |
+| `svaly.js` | postava zepředu a zezadu se svaly do popisu cviku: vlastní kresba, hlavní a vedlejší svaly podle názvů z navody.js |
 | `navody.js` | popis ke každému cviku: nastavení, postup, častá chyba, hlavní a vedlejší svaly i s částí svalu |
 | `doma.js` | domácí cvičení: co mám doma, cesty k těžším cvikům, rekordy bez váhy |
 | `partie.js` | nabídka po podržení partie: barva, skrytí všude nebo jen v Knihovně |

@@ -646,6 +646,7 @@ function otevri(x){
   const d=najdi(x),g=$('#nvdlg');if(!d)return;const s=l=>l.map(([y,c])=>`<span>${esc(y)}${c?`<small>${esc(c)}</small>`:''}</span>`).join('');
   g.innerHTML=`<div class="row"><h2 id="nv-t" tabindex="-1" class="x">${esc(d.n)}</h2><button data-nvz>Zavřít</button></div>${d.cizi?`<p class="dim note">Popis je podle obrázku, který u cviku máš: ${esc(d.zn)}.</p>`:''}
   <div class="nvo ${h.barva(d.p)}">${FIG.svg(d.p,0)}${FIG.svg(d.p,1)}</div>
+  ${SVALY.karta(d.hl,d.ved,d.pr)}
   <h3>${d.pr?'Co protahuje':'Hlavní svaly'}</h3><p class="nvs">${s(d.hl)}</p>${d.pr?d.ved.length?'<h3>Trochu i</h3>':'':'<h3>Vedlejší svaly</h3>'}${d.pr&&!d.ved.length?'':d.ved.length?`<p class="nvs ved">${s(d.ved)}</p>`:'<p>Žádný výrazný, cvik míří jen na hlavní sval.</p>'}
   ${d.lis?`<h3>V čem je jiný</h3><p>${esc(d.lis)}</p>`:''}
   <h3>Než začneš</h3><p>${esc(d.nas)}</p>
