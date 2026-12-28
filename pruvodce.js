@@ -7,6 +7,7 @@ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const NOVE=[
   ['28. 12. 2026',['V informacích ke cviku, v Moje cviky i v Knihovně, je postava zepředu a zezadu. Hlavní svaly jsou zlaté, vedlejší zelené a pod postavou je vysvětlené, která barva je co.',
     'Každý cvik s popisem má náročnost od 1 do 5. Čím víc barevných činek, tím je náročnější, 5 je nejvíc.',
+    'Video nahoře v průvodci je nové. Ukazuje i náročnost a svaly u cviku, vlastní druh tréninku a XP.',
     'Plamen nahoře vypadá stejně jako velké plameny v Sérii podle zápisů a má v sobě počet dní v řadě. Šedý je, dokud dnes nic nezapíšeš.',
     'Aplikace má novou ikonu: plamen s činkou. Na ploše telefonu se změní sama, může to pár dní trvat. Kvůli ikoně aplikaci neodinstaluj, zápisy jsou uložené v ní.',
     'Klepni na level nahoře nebo v Přehledu a uvidíš XP do detailu: kolik jich máš celkem, kolik chybí do dalšího levelu, co jde získat dnes, za co je máš a kolik přibylo který den.',
@@ -411,7 +412,7 @@ function list(){
   const w=plain(q).split(/\s+/).filter(Boolean),l=L.map((x,i)=>[x,i]).filter(([x])=>w.every(y=>plain(x[1]+' '+x[3].map(k=>holy(k[0])).join(' ')+' '+x[4].join(' ')).includes(y)));
   return l.map(([x,k])=>navod(x,k,w.length>0&&l.length<4||open.has(k))).join('')||'<p class="dim">Nic takového tu není. Zkus jiné slovo.</p>'}
 const html=()=>`<h2 class="gti">Průvodce aplikací</h2><p class="dim tsub">Co chceš udělat? Klepni a obrázky ti ukážou kam.</p>
-  <button class="uhr" data-ukaz><i aria-hidden="true">▶</i><span class="x"><b>Pustit video</b><small>co aplikace umí, minuta, stáhne asi 3 MB</small></span></button>
+  <button class="uhr" data-ukaz><i aria-hidden="true">▶</i><span class="x"><b>Pustit video</b><small>co aplikace umí, minuta, stáhne asi 4 MB</small></span></button>
   <button class="tsave" data-uvod style="margin:0 0 12px">Spustit úvodní nastavení znovu</button>
   <input id="pv-q" type="search" placeholder="Hledat, třeba spánek" aria-label="Hledat v průvodci" autocomplete="off" value="${esc(q)}"><div id="pv-l">${list()}</div>
   <details class="fbox prv" id="pv-n" ${vic?'open':''}><summary><span aria-hidden="true">✨</span><b>Co je nového</b></summary>${NOVE.map(([d,l])=>`<h3>${d}</h3><ul class="tips">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</details>`;
