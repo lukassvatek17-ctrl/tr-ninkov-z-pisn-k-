@@ -611,6 +611,9 @@ for(const k in NAVODY_T)T[k]=NAVODY_T[k];for(const n in NAVODY_V)V.set(plain(n),
 for(const[,x]of[...VN])VN.has(plain(x.e))||VN.set(plain(x.e),x);
 // Výdrže se nedělají na opakování, u nich se jen plynule dýchá
 const VYDRZ=new Set(['plank','bear','revplank','sidep','wallsit','hollow','lsit','deadhang','farmer',...'sledpush sledpull ohcarry rackcarry bagcarry yoke ropes flever blever planche hflag hipflex pigeon childp cobra catcow downdog hamst butterf quadst calfst chestst shcross tricst thorac deepsq legswing armcirc worldst kneech jumpjack'.split(' ')]);
+// U výdrží panáček zůstane v poloze: 'v' zajde do ní a drží, 's' stojí na místě (stojky, kresba k nim má i pohyb), '' je běžný pohyb
+const DRZI=new Set('plank bear revplank sidep wallsit hollow lsit deadhang flever blever planche hflag hipflex pigeon childp cobra downdog hamst butterf quadst calfst chestst shcross tricst deepsq kneech'.split(' ')),JINAK=new Set(['Stahování lopatek ve visu','Kolébání v lodičce']);
+const drz=d=>['Stojka u zdi','Volná stojka'].includes(d.zn)?'s':DRZI.has(d.p)&&!JINAK.has(d.zn)||d.zn==='Výdrž vleže na břiše'?'v':'';
 // Hlavní a vedlejší svaly kresby i s částí svalu: [[název, část], …]. U vedlejších se část píše jen u tricepsu, jinde by jen překážela.
 const cast=(k,p)=>(NAVODY_C[k]||[]).find(([l])=>!l||l.split(' ').includes(p))?.[1]||'';
 const dvoj=t=>t?t.split('|').map(x=>x.match(/^([^(]+?)(?: \((.*)\))?$/)).map(m=>[m[1],m[2]||'']):[];
@@ -642,10 +645,20 @@ function najdi(x){
   return{p,n:jm,zn:v&&v.p===p?v.n:m.n,cizi:x.name!==undefined&&!(v&&v.p===p)&&![m.n,m.e,m.n.replace(/ \(.*\)$/,'')].some(y=>plain(y)===plain(jm.trim())),lis:vv?.[0]||'',c:vv?.[1]||m.c,nas:T[p][0],chyba:T[p][1],pr:FIG.part(p)==='Protažení',...svaly(p,v&&v.p===p?v.n:m.n)}}
 const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.2v.1"/></svg>';
 const tlac=(x,kl)=>h.hid()||!najdi(x)?'':`<button type="button" class="ibt" data-nv="${esc(kl)}" aria-label="Jak na to: ${esc(x.name??x.n)}">${ico}</button>`;
+// Panáček v popisu se hýbe, dokud je okno otevřené. Kdo má v telefonu vypnuté animace, vidí začátek a konec a pustí si ho sám.
+let beh=0;
+function hybej(d,o){
+  beh++;const g=$('#nvdlg'),v=drz(d),st='<span class="nvd">Výdrž, polohu drž</span>';if(v==='s'){o.innerHTML=FIG.svg(d.p,0)+st;return}
+  let hraje=!matchMedia('(prefers-reduced-motion:reduce)').matches,cas=0,pred=0,el=null;
+  o.innerHTML=(hraje?'<svg class="fig" role="img"></svg>':`<div class="two">${FIG.svg(d.p,0)}${FIG.svg(d.p,1)}</div>`)+(v?st:'')+'<button type="button" class="hra"></button>';const b=o.querySelector('.hra');
+  const pl=()=>{el=o.querySelector(':scope>.fig');if(!el){o.querySelector('.two').outerHTML='<svg class="fig" role="img"></svg>';el=o.querySelector(':scope>.fig')}el.setAttribute('viewBox',FIG.box(d.p));el.setAttribute('aria-label','Ukázka pohybu: '+d.zn)},
+    tl=()=>{b.innerHTML=hraje?FIG.PAUZA:FIG.HRAJ;b.setAttribute('aria-label',hraje?'Zastavit pohyb':'Pustit pohyb')};
+  const krok=(n,m)=>{if(m!==beh||!g.open||!hraje)return;cas+=pred?Math.min(60,n-pred):0;pred=n;el.innerHTML=FIG.draw(d.p,FIG.faze(cas,v));requestAnimationFrame(x=>krok(x,m))},jed=()=>{pl();pred=0;const m=++beh;requestAnimationFrame(x=>krok(x,m))};
+  b.onclick=()=>{hraje=!hraje;tl();if(hraje)jed()};tl();if(hraje){pl();el.innerHTML=FIG.draw(d.p,0);jed()}}
 function otevri(x){
   const d=najdi(x),g=$('#nvdlg');if(!d)return;const s=l=>l.map(([y,c])=>`<span>${esc(y)}${c?`<small>${esc(c)}</small>`:''}</span>`).join('');
   g.innerHTML=`<div class="row"><h2 id="nv-t" tabindex="-1" class="x">${esc(d.n)}</h2><button data-nvz>Zavřít</button></div>${d.cizi?`<p class="dim note">Popis je podle obrázku, který u cviku máš: ${esc(d.zn)}.</p>`:''}
-  <div class="nvo ${h.barva(d.p)}">${FIG.svg(d.p,0)}${FIG.svg(d.p,1)}</div>
+  <div class="nvo ${h.barva(d.p)}"></div>
   ${NAROCNOST.karta(d.p,d.zn)}
   ${SVALY.karta(d.hl,d.ved,d.pr)}
   <h3>${d.pr?'Co protahuje':'Hlavní svaly'}</h3><p class="nvs">${s(d.hl)}</p>${d.pr?d.ved.length?'<h3>Trochu i</h3>':'':'<h3>Vedlejší svaly</h3>'}${d.pr&&!d.ved.length?'':d.ved.length?`<p class="nvs ved">${s(d.ved)}</p>`:'<p>Žádný výrazný, cvik míří jen na hlavní sval.</p>'}
@@ -654,6 +667,6 @@ function otevri(x){
   <h3>Jak na to</h3><ol>${d.c.map(y=>`<li>${esc(y)}</li>`).join('')}</ol><p class="dim">${VYDRZ.has(d.p)||/výdrž/i.test(d.zn)&&/[Vv]teřin/.test(d.lis)&&/místo/.test(d.lis)?'Dýchej plynule, dech nezadržuj.':'Vydechni při námaze, nadechni se při návratu.'}</p>
   <div class="nvch"><b>Častá chyba</b><p>${esc(d.chyba)}</p></div>
   <p class="dim note">Stroje se liší. Sedák i opěrky dolaď tak, aby ti pohyb seděl a nic nebolelo. Když si nejsi jistý, zeptej se trenéra v posilovně.</p>`;
-  g.onclick=e=>{if(e.target===g||e.target.closest('[data-nvz]'))g.close()};if(!g.open)g.showModal();g.scrollTop=0;$('#nv-t').focus({preventScroll:true})}
-return{dily,DILY,najdi,tlac,otevri,svaly,veta};
+  g.onclick=e=>{if(e.target===g||e.target.closest('[data-nvz]'))g.close()};if(!g.open)g.showModal();g.scrollTop=0;$('#nv-t').focus({preventScroll:true});hybej(d,g.querySelector('.nvo'))}
+return{drz,dily,DILY,najdi,tlac,otevri,svaly,veta};
 };
