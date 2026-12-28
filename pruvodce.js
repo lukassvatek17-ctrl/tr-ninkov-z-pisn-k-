@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Klepnutí na upozornění otevře rovnou to, čeho se týká: příspěvek na zdi, na který ti kamarád reagoval, komentář, výzvu, profil kamaráda nebo den společného tréninku.',
+  ['28. 12. 2026',['Když aplikaci někdo otevře úplně poprvé, tvůrce se dozví jen to, že ji otevřel někdo nový. Neposílá se nic o něm ani o jeho zápisech a od těch, kdo už aplikaci mají, nejde nic.',
+    'Klepnutí na upozornění otevře rovnou to, čeho se týká: příspěvek na zdi, na který ti kamarád reagoval, komentář, výzvu, profil kamaráda nebo den společného tréninku.',
     'Když skládáš trénink, přidáváš do něj cvik nebo cvik vyměňuješ, má každý cvik malé i s popisem. Tlačítko Filtr vybere cviky podle tréninku (Push, Pull, Legs), části svalu a vybavení.',
     'U cviku jde odebrat všechny série a jen ho označit za odcvičený. Klepni na Bez sérií, jen označit za odcvičený, a pak dole na Označit za odcvičený. Příště se série zase nabídnou z posledního zápisu.']],
   ['27. 12. 2026',['Aplikace je rychlejší, hlavně když už v ní máš hodně zápisů: otevření, Kalendář, Tělo i přepínání záložek. Nic z ní nezmizelo.',
