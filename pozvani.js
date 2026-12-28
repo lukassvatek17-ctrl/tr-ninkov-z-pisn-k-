@@ -15,8 +15,8 @@ function take(l){
   for(const x of l){if(x.q===null){if(old[x.u])u[x.u]=old[x.u];continue}
     const r=(Array.isArray(x.q)?x.q:[]).slice(0,40).map(radek).filter(Boolean);u[x.u]=r.filter(y=>!y.ne);
     for(const v of cekaji().filter(v=>v.u===x.u)){
-      if(h.ma(x.u,v)){put(v.id,{...own(v),st:'a'});ev.push({n:`${x.n} je na stupních`,s:v.nm,g:'rekordy'})}
-      else if(r.some(y=>y.ne&&y.id===v.id)){put(v.id,{...own(v),st:'n'});ev.push({n:`${x.n} teď na stupně nechce`,s:v.nm,g:'rekordy'})}}}
+      if(h.ma(x.u,v)){put(v.id,{...own(v),st:'a'});ev.push({n:`${x.n} je na stupních`,s:v.nm,g:'rekordy',c:'stupne',nm:v.nm,cg:v.g,cp:v.p})}
+      else if(r.some(y=>y.ne&&y.id===v.id)){put(v.id,{...own(v),st:'n'});ev.push({n:`${x.n} teď na stupně nechce`,s:v.nm,g:'rekordy',c:'stupne',nm:v.nm,cg:v.g,cp:v.p})}}}
   store.set('kam-poz',{me:h.me(),u});return ev.map(x=>({i:'pohar',...x}))}
 const nove=()=>{if(h.off())return[];const m=h.raw('pozvani'),s=h.vidi(),fr=new Map(h.friends().map(x=>[x.uid,x]));
   return Object.entries(jeho()).flatMap(([u,l])=>fr.has(u)?l.filter(q=>q.d>=od()&&!m[q.id]&&!(s&&h.muj(q))).map(q=>({...q,u,n:fr.get(u).n})):[])};

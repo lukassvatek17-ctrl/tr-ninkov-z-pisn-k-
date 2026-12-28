@@ -70,7 +70,7 @@ function sync(force){
       let o;try{o={at:Date.now(),d:JSON.parse((await get('sdilene/'+x.uid)).d)||{}}}catch(e){if(e.k==='sit')throw e;o={at:Date.now(),d:null,e:e.k}}seen.set(x.uid,o);if(o.d||o.e==='neni'||o.e==='nesmi')x.zv=o.d?.z===1;else x.zv=!!old.l.find(y=>y.uid===x.uid)?.zv;
       // Co z podrobností zůstane v telefonu pro žebříčky a kartu: nejlepší PR, počet přátel, dnešní trénink
       const S=o.d||o.e==='neni'||o.e==='nesmi'?o.d||{}:null,p=old.l.find(y=>y.uid===x.uid)||{};if(S){x.o=Array.isArray(S.o)?h.rekordy.nej(S.o):null;x.pp=arr([S.f])[0]?.[0];x.dn=dnes_(S);TR.push(...odcvicil(x,S.t,p.tr));x.zvan=S.g===uid;x.zd=h.zed().cti(S.m)}else{x.zd=p.zd;x.tr=p.tr;x.o=p.o;x.pp=p.pp;x.dn=p.dn;x.zvan=p.zvan}PR.push({u:x.uid,n:x.n,g:o.d?.g,t:x.d?.t});V.push({u:x.uid,n:x.n,v:o.d?o.d.v:[]});if(o.d||o.e==='neni'||o.e==='nesmi')R.push({u:x.uid,n:x.n,o:o.d?.o});PZ.push({u:x.uid,n:x.n,q:o.d?o.d.q:o.e==='neni'||o.e==='nesmi'?[]:null})}));
-    if(ja()?.uid===uid){odmitl(l);store.set('kam',{uid,l,at:Date.now()});at=Date.now();err='';try{await share2(ja());if(!denied)store.set('kam-dluh',0)}catch(e){if(e.k==='plno')throw e}if(!on())return;const vy=[...h.vyzvy().take(V),...h.rekordy.novinky(R),...h.pozvani().take(PZ),...h.privedl().take(PR,ja().poz),...await h.zed().nove(),...await h.podnety().nove()];if(TR.length&&!h.upoOff()){h.upo(...TR);const t=TR[0];toast(t.n,()=>{h.go('kamaradi');setTimeout(()=>ukaz(t.u,t.d),80)},'Ukázat')}news(old.l,l,!!old.at);if(vy.length&&!h.upoOff()){h.upo(...vy);toast(vy[0].n,()=>h.go('kamaradi'),'Ukázat')}}
+    if(ja()?.uid===uid){odmitl(l);store.set('kam',{uid,l,at:Date.now()});at=Date.now();err='';try{await share2(ja());if(!denied)store.set('kam-dluh',0)}catch(e){if(e.k==='plno')throw e}if(!on())return;const vy=[...h.vyzvy().take(V),...h.rekordy.novinky(R),...h.pozvani().take(PZ),...h.privedl().take(PR,ja().poz),...await h.zed().nove(),...await h.podnety().nove()];if(TR.length&&!h.upoOff()){h.upo(...TR);const t=TR[0];toast(t.n,()=>h.otevri(t),'Ukázat')}news(old.l,l,!!old.at);if(vy.length&&!h.upoOff()){h.upo(...vy);toast(vy[0].n,()=>h.otevri(vy[0]),'Ukázat')}}
   }catch(e){err=e.k||'jina'}finally{running=null;h.redraw()}})();
 }
 // Po uložení zápisu se výsledky pošlou s malým zpožděním, ať se nevolá po každém klepnutí
@@ -82,17 +82,17 @@ function odcvicil(x,t,od){
 function news(old,l,known){
   if(!known)return;const was=id=>old.find(x=>x.id===id),ev=[];
   for(const x of l){const o=was(x.id);
-    if(x.ok&&x.moje&&o&&!o.ok)ev.push({i:'lide',n:`${x.n} tě má v kamarádech`,g:'kamaradi'});
-    if(x.z?.ok&&x.z.od!==x.uid&&o?.z&&!o.z.ok)ev.push({i:'srdce',n:`${x.n} s tebou jde cvičit`,s:`${x.z.n}, ${den(x.z.d)}`,g:'treninky'});
-    if(x.ne&&!o?.ne)ev.push({i:'srdce',n:`Pozvánka odmítnutá: ${x.n}`,s:`${x.ne.n}, ${den(x.ne.d)}`,g:'kamaradi'});
-    if(x.ok&&x.p===today()&&o?.p!==x.p)ev.push({i:'lide',n:`Podpora od: ${x.n} 💪`,g:'kamaradi'})}
-  if(h.upoOff())return;if(ev.length)h.upo(...ev);
+    if(x.ok&&x.moje&&o&&!o.ok)ev.push({i:'lide',n:`${x.n} tě má v kamarádech`,g:'kamaradi',u:x.uid});
+    if(x.z?.ok&&x.z.od!==x.uid&&o?.z&&!o.z.ok)ev.push({i:'srdce',n:`${x.n} s tebou jde cvičit`,s:`${x.z.n}, ${den(x.z.d)}`,g:'treninky',c:'spolu',u:x.uid,d:x.z.d});
+    if(x.ne&&!o?.ne)ev.push({i:'srdce',n:`Pozvánka odmítnutá: ${x.n}`,s:`${x.ne.n}, ${den(x.ne.d)}`,g:'kamaradi',c:'poz',u:x.uid});
+    if(x.ok&&x.p===today()&&o?.p!==x.p)ev.push({i:'lide',n:`Podpora od: ${x.n} 💪`,g:'kamaradi',u:x.uid})}
+  if(h.upoOff())return;if(ev.length)h.upo(...ev);const uk=x=>h.otevri(ev.find(e=>e.u===x.uid));
   const r=l.find(x=>!x.ok&&!x.moje&&!was(x.id));if(r)return toast(`${r.n} si tě chce přidat do kamarádů`,()=>h.go('kamaradi'),'Ukázat');
-  const a=l.find(x=>x.ok&&x.moje&&was(x.id)&&!was(x.id).ok);if(a)return toast(`${a.n} tě má v kamarádech`,()=>h.go('kamaradi'),'Ukázat');
-  const z=l.find(x=>ceka(x)&&!ceka(was(x.id)));if(z)return toast(`${z.n} tě zve na trénink`,()=>h.go('kamaradi'),'Ukázat');
-  const y=l.find(x=>x.z?.ok&&x.z.od!==x.uid&&was(x.id)?.z&&!was(x.id).z.ok);if(y)return toast(`♥ ${y.n} s tebou jde cvičit`,()=>h.go('kamaradi'),'Ukázat');
-  const o=l.find(x=>x.ne&&!was(x.id)?.ne);if(o)return toast(`Pozvánka odmítnutá: ${o.n}`,()=>h.go('kamaradi'),'Ukázat');
-  const p=l.find(x=>x.ok&&x.p===today()&&was(x.id)?.p!==x.p);if(p)toast(`💪 Podpora od: ${p.n}`,()=>h.go('kamaradi'),'Ukázat');
+  const a=l.find(x=>x.ok&&x.moje&&was(x.id)&&!was(x.id).ok);if(a)return toast(`${a.n} tě má v kamarádech`,()=>uk(a),'Ukázat');
+  const z=l.find(x=>ceka(x)&&!ceka(was(x.id)));if(z)return toast(`${z.n} tě zve na trénink`,()=>h.otevri({g:'kamaradi',c:'cek',ck:'t'+z.id}),'Ukázat');
+  const y=l.find(x=>x.z?.ok&&x.z.od!==x.uid&&was(x.id)?.z&&!was(x.id).z.ok);if(y)return toast(`♥ ${y.n} s tebou jde cvičit`,()=>uk(y),'Ukázat');
+  const o=l.find(x=>x.ne&&!was(x.id)?.ne);if(o)return toast(`Pozvánka odmítnutá: ${o.n}`,()=>uk(o),'Ukázat');
+  const p=l.find(x=>x.ok&&x.p===today()&&was(x.id)?.p!==x.p);if(p)toast(`💪 Podpora od: ${p.n}`,()=>uk(p),'Ukázat');
 }
 const wait=()=>!on()?0:ja()?h.vyzvy().count()+h.pozvani().count()+cache().l.filter(x=>!x.ok&&!x.moje||ceka(x)).length:store.get('kam-pozvan','')?1:0;
 
@@ -112,7 +112,7 @@ function odmitl(l){for(const x of l){const o=cache().l.find(y=>y.id===x.id);if(!
   if(!x.z&&plati(o)&&o.z.od!==x.uid)x.ne={n:o.z.n,d:o.z.d};else if(!x.z&&o.ne?.d>=today())x.ne=o.ne}}
 // Moje pozvánky a společné tréninky, které teprve budou, i s odpovědí
 const stavy=fr=>fr.filter(x=>!ceka(x)&&(x.z?.d>=today()||x.ne)).map(x=>{const z=x.z||x.ne,[c,t]=x.ne&&!x.z?['ne','✕ Odmítnuto']:x.z.ok?['ano','✓ Přijato']:['','Čeká na odpověď'];
-  return`<div class="row snt fbox"><span class="x">${esc(x.n)}: ${esc(z.n)}, ${kdy(z.d)}<small class="odp ${c}">${t}</small></span>${c==='ano'?'':`<button class="bare" data-sk="${c?'skryt':'zrus'}" data-id="${x.id}">${c?'Skrýt':'Zrušit'}</button>`}</div>`}).join('');
+  return`<div class="row snt fbox" data-u="${esc(x.uid)}"><span class="x">${esc(x.n)}: ${esc(z.n)}, ${kdy(z.d)}<small class="odp ${c}">${t}</small></span>${c==='ano'?'':`<button class="bare" data-sk="${c?'skryt':'zrus'}" data-id="${x.id}">${c?'Skrýt':'Zrušit'}</button>`}</div>`}).join('');
 const setZ=(id,z)=>{const c=cache();for(const x of c.l)if(x.id===id){x.z=z;delete x.ne}store.set('kam',c)};
 // Okno s výběrem kamaráda a dne
 function pozvat(t){
@@ -127,7 +127,7 @@ function pozvat(t){
     // Nejdřív stav ve službě, ať se nepřepíše jeho pozvánka ani už přijatý trénink
     try{let z=null;try{z=zvan(await get('spolecne/'+id))}catch(e){if(e.k!=='neni')throw e}
       const x=cache().l.find(y=>y.id===id);if(!x)return g.close();if(z?.ok)h.spolu(z.d,x.uid,x.n);if(z&&ceka({...x,z})){setZ(id,z);h.redraw(true);return err(`${x.n} tě už zve na ${z.n}. Odpověz nejdřív na tu pozvánku.`)}
-      const o={od:ja().uid,d,t:JSON.stringify(t),ok:false};await commit([up('spolecne/'+id,o)]);setZ(id,zvan(o));h.upo({i:'srdce',n:`Pozvánka odeslaná: ${x.n}`,s:`${t.n}, ${den(d)}`,g:'kamaradi',r:1});g.close();toast(`Pozvánka odeslaná, ${x.n} ji uvidí v aplikaci`)}
+      const o={od:ja().uid,d,t:JSON.stringify(t),ok:false};await commit([up('spolecne/'+id,o)]);setZ(id,zvan(o));h.upo({i:'srdce',n:`Pozvánka odeslaná: ${x.n}`,s:`${t.n}, ${den(d)}`,g:'kamaradi',c:'poz',u:x.uid,r:1});g.close();toast(`Pozvánka odeslaná, ${x.n} ji uvidí v aplikaci`)}
     catch(e){err(e.k==='sit'?'Nejsi na internetu. Zkus to, až budeš.':e.k==='nesmi'?'Tohle služba zatím nepovoluje.':HL[e.k]||HL.jina)}};
   g.showModal();
 }
@@ -135,7 +135,7 @@ function odpoved({sk,id}){
   const x=cache().l.find(y=>y.id===id),z=x?.z;if(sk==='skryt'){setZ(id,null);return h.redraw(true)}if(!z)return;
   if(sk!=='ano')return act(async()=>{await commit([del('spolecne/'+id)]);setZ(id,null);h.upo({i:'srdce',n:`${sk==='zrus'?'Pozvánka zrušená':'Pozvánka odmítnutá tebou'}: ${x.n}`,s:`${z.n}, ${den(z.d)}`,g:'kamaradi',r:1})},sk==='zrus'?'Pozvánka zrušená':'Pozvánka odmítnutá');
   let go='';act(async()=>{try{await commit([up('spolecne/'+id,{ok:true},['ok'])])}catch(e){if(e.k==='neni'||e.k==='nesmi'||e.k==='zmena'){setZ(id,null);throw say('Pozvánka už neplatí.')}throw e}
-    setZ(id,{...z,ok:true});h.spolu(z.d,x.uid,x.n);h.upo({i:'srdce',n:`Jdeš cvičit s: ${x.n}`,s:`${z.n}, ${den(z.d)}`,g:'treninky',r:1});go=await h.prijmi(z)}).then(()=>{if(go){h.go('sablona-'+go);setTimeout(()=>toast(`Trénink ${z.n} máš připravený, doplň svoje váhy`),80)}});
+    setZ(id,{...z,ok:true});h.spolu(z.d,x.uid,x.n);h.upo({i:'srdce',n:`Jdeš cvičit s: ${x.n}`,s:`${z.n}, ${den(z.d)}`,g:'treninky',c:'spolu',u:x.uid,d:z.d,r:1});go=await h.prijmi(z)}).then(()=>{if(go){h.go('sablona-'+go);setTimeout(()=>toast(`Trénink ${z.n} máš připravený, doplň svoje váhy`),80)}});
 }
 
 /* ---------- obrazovka ---------- */
@@ -317,5 +317,5 @@ function setNick(t){const n=nick(t),j=ja();if(!n||!j)return false;nm='';save({..
 function menu(t){
   const b=t.closest('.kl li,.zeb li,.stp')?.querySelector('[data-k="kdo"]')||t.closest('[data-k="kdo"]'),x=b&&cache().l.find(y=>y.id===b.dataset.id&&y.ok);if(!x)return null;
   return{el:b.closest('li')||b,me:()=>({obr:face(x),n:x.n,t:'',l:[{i:'na',t:'Otevřít profil',f:()=>click({dataset:{k:'kdo',id:x.id}})},...(x.ja===today()?[]:[{i:'ob',t:'Podpořit 💪',f:()=>click({dataset:{k:'palec',id:x.id}})}]),{i:'pr',t:'Vyzvat',f:()=>h.vyzvy().click({vy:'nova',id:x.uid})},{i:'sm',t:'Odebrat kamaráda',s:'Ještě se zeptá',z:1,f:()=>{conf=x.id;profile(x.id)}}]})}}
-return{menu,api:{token,commit,up,del,dotaz,send},ukaz,pozvan:()=>{const c=ja()||!on()?'':store.get('kam-pozvan','');return c&&pretty(c)},me:()=>ja()?.uid||'',friends:()=>ja()&&on()?cache().l.filter(x=>x.ok):[],posli:(t,undo)=>{h.redraw(true);act(async()=>{await send();if(denied)throw say('Služba to nepovolila. Zkus to znovu.')}).then(()=>{if(!msg)toast(t,undo)})},zadosti:()=>!on()||!ja()?'':zadosti(cache().l.filter(x=>!x.ok&&!x.moje)),cekaji:()=>!on()||!ja()?'':stavy(cache().l.filter(x=>plati(x))),zve:()=>zve()+(on()&&ja()?h.vyzvy().zvou()+h.pozvani().zvou():''),pozvat,odpoved,hrac,SD,priv,setPriv,setNick,share,setShare,on,screen,pri,click,input,sync,back,later,wait,invite,typing:()=>/^k-[nk]$/.test(document.activeElement?.id||'')};
+return{rozbal:k=>rozb.add(k),menu,api:{token,commit,up,del,dotaz,send},ukaz,pozvan:()=>{const c=ja()||!on()?'':store.get('kam-pozvan','');return c&&pretty(c)},me:()=>ja()?.uid||'',friends:()=>ja()&&on()?cache().l.filter(x=>x.ok):[],posli:(t,undo)=>{h.redraw(true);act(async()=>{await send();if(denied)throw say('Služba to nepovolila. Zkus to znovu.')}).then(()=>{if(!msg)toast(t,undo)})},zadosti:()=>!on()||!ja()?'':zadosti(cache().l.filter(x=>!x.ok&&!x.moje)),cekaji:()=>!on()||!ja()?'':stavy(cache().l.filter(x=>plati(x))),zve:()=>zve()+(on()&&ja()?h.vyzvy().zvou()+h.pozvani().zvou():''),pozvat,odpoved,hrac,SD,priv,setPriv,setNick,share,setShare,on,screen,pri,click,input,sync,back,later,wait,invite,typing:()=>/^k-[nk]$/.test(document.activeElement?.id||'')};
 };

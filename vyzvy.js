@@ -38,12 +38,12 @@ function take(l){
   for(const x of l){if(x.v===null){if(old[x.u])u[x.u]=old[x.u];continue}
     const o=u[x.u]={};for(const r of(Array.isArray(x.v)?x.v:[]).slice(0,30)){const q=row(r);if(!q)continue;o[r[0]]=q;const v=m.get(r[0]);
       if(!v||v.u!==x.u||v.st!=='z'||(v.t||'')!==(q.t||''))continue;
-      if(q.st==='a'){put(v.id,{...own(v),st:'a'});ev.push({n:`${x.n} jde do výzvy`,s:v.nm})}else if(q.st==='n'){put(v.id,{...own(v),st:'n'});ev.push({n:`Výzva odmítnutá: ${x.n}`,s:v.nm})}}}
+      if(q.st==='a'){put(v.id,{...own(v),st:'a'});ev.push({v:v.id,n:`${x.n} jde do výzvy`,s:v.nm})}else if(q.st==='n'){put(v.id,{...own(v),st:'n'});ev.push({v:v.id,n:`Výzva odmítnutá: ${x.n}`,s:v.nm})}}}
   store.set('kam-vyz',{me:h.me(),u});
   for(const v of mine())if(v.st==='a'&&!v.r&&(hotova(v)||dal(v,jeho(v)))&&v.do>=plus(today(),-14)){const z=vysledek(v,jeho(v));if(!z&&v.k)continue;put(v.id,{...own(v),k:1,...z});
-    if(v.t==='c'){const ok=dal(v,jeho(v));ev.push({n:ok?v.my?`${v.n} dal ${cil(v)}`:`Výzva splněná: ${cil(v)}`:`Výzva skončila: ${v.nm}`,s:(ok?v.nm:z?`${cil(v)} nepadlo`:'Bez výsledku, nic není zapsané.')+(z?.x?`, máš +${z.x} XP`:'')});continue}
-    ev.push({n:z?.r==='w'?`Vyhráváš výzvu: ${v.nm}`:`Výzva skončila: ${v.nm}`,s:!z?'Bez výsledku, zapisovat musí oba.':(z.r==='w'?`Porážíš kamaráda ${v.n}`:z.r==='d'?`Remíza s kamarádem ${v.n}`:`Výhra pro: ${v.n}`)+(z.x?`, máš +${z.x} XP`:'')})}
-  return ev.map(x=>({i:'pohar',g:'kamaradi',...x}))}
+    if(v.t==='c'){const ok=dal(v,jeho(v));ev.push({v:v.id,n:ok?v.my?`${v.n} dal ${cil(v)}`:`Výzva splněná: ${cil(v)}`:`Výzva skončila: ${v.nm}`,s:(ok?v.nm:z?`${cil(v)} nepadlo`:'Bez výsledku, nic není zapsané.')+(z?.x?`, máš +${z.x} XP`:'')});continue}
+    ev.push({v:v.id,n:z?.r==='w'?`Vyhráváš výzvu: ${v.nm}`:`Výzva skončila: ${v.nm}`,s:!z?'Bez výsledku, zapisovat musí oba.':(z.r==='w'?`Porážíš kamaráda ${v.n}`:z.r==='d'?`Remíza s kamarádem ${v.n}`:`Výhra pro: ${v.n}`)+(z.x?`, máš +${z.x} XP`:'')})}
+  return ev.map(x=>({i:'pohar',g:'kamaradi',c:'vyzva',...x}))}
 const nove=()=>{const m=new Set(Object.keys(h.raw('vyzvy')).filter(k=>h.raw('vyzvy')[k])),fr=new Map(h.friends().map(x=>[x.uid,x]));return Object.entries(his()).flatMap(([u,o])=>fr.has(u)?Object.entries(o).filter(([id,q])=>q.st==='z'&&q.do>=today()&&!m.has(id)).map(([id,q])=>({id,u,n:fr.get(u).n,...q})):[])};
 const dm=d=>{const x=asDate(d);return x.getDate()+'. '+(x.getMonth()+1)+'.'},p1=x=>x===null?'zatím nic':(x>0?'+':x<0?'−':'')+f(Math.abs(x))+' %';
 const pic=v=>v.t==='d'?'':h.mini({name:v.nm,group:v.g,pic:v.p}),fmt=(v,x)=>!v.t?p1(x):x===null?'zatím nic':v.t==='o'?pl(x,'opakování','opakování','opakování'):v.t==='d'?pl(x,'trénink','tréninky','tréninků'):f(x)+' kg';
@@ -92,12 +92,12 @@ function nova(on,id0){const fr=h.friends(),l=list(),S=id0?ceka(id0):null;if(id0&
     if((D||o.id)&&mine().some(v=>v.id!==S?.id&&v.u===u.uid&&(v.t||'')===t&&(D||v.e===o.id)&&!v.r&&(v.st==='a'||v.st==='z')&&v.do>=today()))return h.toast('Tuhle výzvu už spolu máte');
     busy=1;const ex=D?{id:'',name:'Počet tréninků',group:'',pic:''}:h.ex(await idOf(o));if(!ex)return busy=0;
     const id='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);g.close();if(S){const{id:_,...z}=S;put(S.id,{...z,st:'x'})}
-    put(id,{u:u.uid,n:u.n,e:ex.id,nm:ex.name.slice(0,60),g:ex.group,p:ex.pic||'',od:today(),do:plus(today(),d),st:'z',my:1,...(t?{t}:{}),...(t==='c'?{w,o:n}:{})});h.upo({i:'pohar',n:`Výzva ${S?'upravená':'odeslaná'}: ${u.n}`,s:ex.name,g:'kamaradi',r:1});h.send(S?'Výzva upravená':'Výzva odeslaná')});
+    put(id,{u:u.uid,n:u.n,e:ex.id,nm:ex.name.slice(0,60),g:ex.group,p:ex.pic||'',od:today(),do:plus(today(),d),st:'z',my:1,...(t?{t}:{}),...(t==='c'?{w,o:n}:{})});h.upo({i:'pohar',n:`Výzva ${S?'upravená':'odeslaná'}: ${u.n}`,s:ex.name,g:'kamaradi',c:'vyzva',v:id,r:1});h.send(S?'Výzva upravená':'Výzva odeslaná')});
   const G=$('#ydlg'),typ=()=>{for(const b of G.querySelectorAll('[data-vt]'))b.setAttribute('aria-pressed',b.dataset.vt===t);$('#v-p').textContent=DR.find(x=>x[0]===t)[2];$('#v-cv').hidden=t==='d';$('#v-ci').hidden=t!=='c';$('#v-i').textContent=`${S?`${S.n} uvidí novou podobu a odpoví na ni. `:''}Začíná dnes. ${t==='d'?'':'Cvik, který ještě nemáš, se ti přidá. '}${ven(t,1)}`};
   G.querySelector('.vyt').onclick=e=>{const b=e.target.closest('[data-vt]');if(b){t=b.dataset.vt;typ()}};pole(G,l,o,x=>o=x);typ()}
 function prijmout(v){const D=v.t==='d',l=list(),m=l.find(x=>plain(x.name)===plain(v.nm))||v.p&&l.find(x=>x.pic===v.p&&x.group===v.g),k=m?'':h.find(v);let o=m?{id:m.id}:k?{k}:null,busy=0;
   dlg(`<h2 id="y-t" style="margin-top:0">Přijmout výzvu</h2><p><b>${esc(D?co(v):v.nm)}</b> do ${dm(v.do)}${v.t&&!D?`<br>${esc(co(v))}`:''}</p>${D?'':`<div class="f">Který tvůj cvik to je${POLE}</div>`}<p class="dim note">${D?'':'Cvik, který ještě nemáš, se ti přidá. '}${ven(v.t||'')}</p>${btn('Jdu do toho')}`,async g=>{
-    if(busy)return;if(!D&&!o)return h.toast('Vyber cvik');busy=1;const ex=D?{id:''}:h.ex(await idOf(o));if(!ex)return busy=0;g.close();put(v.id,{u:v.u,n:v.n,e:ex.id,nm:v.nm,g:v.g,p:v.p,od:v.od,do:v.do,st:'a',...druhy(v)});h.upo({i:'pohar',n:`Jdeš do výzvy s: ${v.n}`,s:v.nm,g:'kamaradi',r:1});h.send('Výzva přijatá')});
+    if(busy)return;if(!D&&!o)return h.toast('Vyber cvik');busy=1;const ex=D?{id:''}:h.ex(await idOf(o));if(!ex)return busy=0;g.close();put(v.id,{u:v.u,n:v.n,e:ex.id,nm:v.nm,g:v.g,p:v.p,od:v.od,do:v.do,st:'a',...druhy(v)});h.upo({i:'pohar',n:`Jdeš do výzvy s: ${v.n}`,s:v.nm,g:'kamaradi',c:'vyzva',v:v.id,r:1});h.send('Výzva přijatá')});
   if(!D)pole($('#ydlg'),l,o,x=>o=x)}
 const druhy=v=>({...(v.t?{t:v.t}:{}),...(v.t==='c'?{w:v.w,o:v.o}:{})});
 function click(s){
@@ -111,5 +111,7 @@ function menu(t){
   const id=t.closest('.vyz')?.querySelector('[data-vy="info"]')?.dataset.id,v=id&&mine().find(x=>x.id===id);if(!v)return null;
   const c=v.st==='z',kon=v.st==='n'||v.do<today()||v.r;
   return{el:t.closest('.vyz'),me:()=>({obr:pic(v),n:v.nm,t:`Výzva s: ${v.n}`,l:[{i:'na',t:'Podrobnosti',f:()=>detail(v)},...(c&&v.my&&v.do>=today()?[{i:'up',t:'Upravit výzvu',f:()=>nova(v.u,v.id)}]:[]),{i:'sm',t:c?'Zrušit výzvu':kon?'Skrýt výzvu':'Ukončit výzvu',s:v.st==='a'&&!kon?'Přijatá výzva už se neupravuje. Ukončení jde hned vrátit':'Hned to jde vrátit',z:1,f:()=>click({vy:'konec',id:v.id})}]})}}
-return{menu,out,take,zvou,cekaji:ceka_,html,sou,click,count:()=>nove().length};
+// Z upozornění rovnou podrobnosti výzvy. Starší upozornění id nemají, tam pomůže název cviku, když je taková výzva jen jedna.
+function ukaz(id,nm){const l=shown(),m=l.filter(v=>v.nm===nm),v=id?l.find(v=>v.id===id):m.length===1?m[0]:null;if(v)detail(v);else if(id)h.toast('Tahle výzva už v seznamu není')}
+return{ukaz,menu,out,take,zvou,cekaji:ceka_,html,sou,click,count:()=>nove().length};
 };

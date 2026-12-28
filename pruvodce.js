@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Když skládáš trénink, přidáváš do něj cvik nebo cvik vyměňuješ, má každý cvik malé i s popisem. Tlačítko Filtr vybere cviky podle tréninku (Push, Pull, Legs), části svalu a vybavení.',
+  ['28. 12. 2026',['Klepnutí na upozornění otevře rovnou to, čeho se týká: příspěvek na zdi, na který ti kamarád reagoval, komentář, výzvu, profil kamaráda nebo den společného tréninku.',
+    'Když skládáš trénink, přidáváš do něj cvik nebo cvik vyměňuješ, má každý cvik malé i s popisem. Tlačítko Filtr vybere cviky podle tréninku (Push, Pull, Legs), části svalu a vybavení.',
     'U cviku jde odebrat všechny série a jen ho označit za odcvičený. Klepni na Bez sérií, jen označit za odcvičený, a pak dole na Označit za odcvičený. Příště se série zase nabídnou z posledního zápisu.']],
   ['27. 12. 2026',['Aplikace je rychlejší, hlavně když už v ní máš hodně zápisů: otevření, Kalendář, Tělo i přepínání záložek. Nic z ní nezmizelo.',
     'Nahoře v průvodci je nové video, co aplikace umí: zápis tréninku, grafy, rekordy, váha i InBody. Pustíš ho kdykoliv, zvuk jde vypnout. Do telefonu se neukládá, potřebuje internet. Nováčkům se pustí samo při prvním otevření, nahradilo dřívější animovanou ukázku.',
@@ -355,6 +356,7 @@ const L=[
     ['Klepni nahoře na <b>zvoneček</b>.',()=>mob(0,[z('mk-up','<b>Level 5</b>','<span>🔥 7</span>',T('<span>🔔</span>')),hl('Tréninkový zápisník')])],
     ['Pozvánku <b>přijmeš</b> rovnou tam.',()=>mob(-1,[hl('Upozornění'),tx('Petra tě zve na Pull, st 16. 12.'),dva(T(btn('Přijmout')),ob('Odmítnout'))])]],[
     'Upozornění se ukážou, když aplikaci otevřeš. Na zamčený telefon nechodí.',
+    'Klepnutím na upozornění se otevře přímo to, čeho se týká. U reakce nebo komentáře je to ten příspěvek na tvojí zdi, na chvíli se zlatě orámuje.',
     'Červené číslo zmizí hned po otevření zvonečku. Znovu se objeví, až přijde něco nového. V seznamu zůstává všechno.',
     'Dozvíš se tu i to, že kamarád odcvičil. Klepni a otevře se jeho trénink. Funguje to, když kamarád sdílí svoje cviky.',
     'Které chceš, vybereš dole v Upozorněních nebo v Nastavení, Zobrazení.']],
