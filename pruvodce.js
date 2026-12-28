@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['U cviku jde odebrat všechny série a jen ho označit za odcvičený. Klepni na Bez sérií, jen označit za odcvičený, a pak dole na Označit za odcvičený. Příště se série zase nabídnou z posledního zápisu.']],
+  ['28. 12. 2026',['Když skládáš trénink, přidáváš do něj cvik nebo cvik vyměňuješ, má každý cvik malé i s popisem. Tlačítko Filtr vybere cviky podle tréninku (Push, Pull, Legs), části svalu a vybavení.',
+    'U cviku jde odebrat všechny série a jen ho označit za odcvičený. Klepni na Bez sérií, jen označit za odcvičený, a pak dole na Označit za odcvičený. Příště se série zase nabídnou z posledního zápisu.']],
   ['27. 12. 2026',['Aplikace je rychlejší, hlavně když už v ní máš hodně zápisů: otevření, Kalendář, Tělo i přepínání záložek. Nic z ní nezmizelo.',
     'Nahoře v průvodci je nové video, co aplikace umí: zápis tréninku, grafy, rekordy, váha i InBody. Pustíš ho kdykoliv, zvuk jde vypnout. Do telefonu se neukládá, potřebuje internet. Nováčkům se pustí samo při prvním otevření, nahradilo dřívější animovanou ukázku.',
     'Kdo otevře odkaz na aplikaci uvnitř Instagramu nebo jiné aplikace, uvidí postup, jak ji otevřít v prohlížeči a nainstalovat.',
