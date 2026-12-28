@@ -36,7 +36,7 @@ async function nove(){
   if(!ano())return[];let l;try{l=await zed_(me())}catch(e){if(e.k==='sit')throw e;return[]}
   const o=pamet();o.o[me()]=l;store.set('zed',o);const m=l.filter(x=>x.od!==me()&&!zakaz(x.od)),v=store.get('zed-vid','');if(l[0])store.set('zed-vid',l[0].c>v?l[0].c:v);
   const P=new Map(moje().map(x=>[x[0],x[2]]));
-  return v?m.filter(x=>x.c>v&&P.has(x.p)).slice(0,5).map(x=>({i:'lide',n:x.id.startsWith('r_')?`Reakce od: ${x.n} ${x.t}`:`Komentář od: ${x.n}`,s:x.id.startsWith('r_')?P.get(x.p):x.t,g:'kamaradi'})):[]}
+  return v?m.filter(x=>x.c>v&&P.has(x.p)).slice(0,5).map(x=>({i:'lide',n:x.id.startsWith('r_')?`Reakce od: ${x.n} ${x.t}`:`Komentář od: ${x.n}`,s:x.id.startsWith('r_')?P.get(x.p):x.t,g:'kamaradi',c:'zed',p:x.p,...(x.id.startsWith('r_')?{}:{k:1})})):[]}
 const zakaz=u=>typeof raw()['b_'+u]==='string',pod=(u,p)=>(pamet().o[u]||[]).filter(x=>x.p===p&&!zakaz(x.od));
 const kom=(u,p)=>pod(u,p).filter(x=>!x.id.startsWith('r_')).reverse(),rea=(u,p)=>pod(u,p).filter(x=>x.id.startsWith('r_')&&EMO.includes(x.t));
 const zmen=(u,fn)=>{const o=pamet();o.o[u]=fn(o.o[u]||[]);store.set('zed',o)};
@@ -66,7 +66,7 @@ const kdy=d=>d===today()?'dnes':d===key(shift(asDate(today()),-1))?'včera':asDa
 const co=x=>x[1]?`Vyhraná výzva${x[2]?': '+esc(x[2]):''}`:`${esc(x[2])} <span class="num">${f(x[5])} kg</span>`;
 const av=q=>q.me?h.av(q.n):h.face(q.k),mini=x=>h.mini({name:x[2],group:x[3],pic:x[4]});
 const post=q=>{const x=q.x,R=rea(q.u,x[0]),K=kom(q.u,x[0]),a=`data-u="${esc(q.u)}" data-p="${x[0]}"`,l=K.at(-1);
-  return`<article class="zp"><div class="zph">${av(q)}<span class="x"><b>${esc(q.n)}${q.me?' (ty)':''}</b><small>${kdy(x[6])}</small></span></div><div class="cvh">${mini(x)}<p class="x"><small>${x[1]?'🏆 Výzva':'🎉 Nové PR'}</small><b>${co(x)}</b>${x[7]?`<small class="lep">+${f(x[7])} kg</small>`:''}</p></div>
+  return`<article class="zp"${q.me?` data-pr="${x[0]}"`:''}><div class="zph">${av(q)}<span class="x"><b>${esc(q.n)}${q.me?' (ty)':''}</b><small>${kdy(x[6])}</small></span></div><div class="cvh">${mini(x)}<p class="x"><small>${x[1]?'🏆 Výzva':'🎉 Nové PR'}</small><b>${co(x)}</b>${x[7]?`<small class="lep">+${f(x[7])} kg</small>`:''}</p></div>
   <div class="zre">${EMO.map(e=>{const n=R.filter(y=>y.t===e),j=n.some(y=>y.od===me());return`<button data-zd="r" data-e="${e}" ${a} aria-pressed="${j}" aria-label="Reakce ${e}, ${n.length}" title="${esc(n.map(y=>y.n).join(', '))}">${e}${n.length?` <b class="num">${n.length}</b>`:''}</button>`}).join('')}<button data-zd="k" ${a} aria-label="Komentáře, ${K.length}">💬${K.length?` <b class="num">${K.length}</b>`:' Napsat'}</button></div>${l?`<button class="bare zpo" data-zd="k" ${a}><b>${esc(l.n)}</b> ${esc(l.t)}</button>`:''}</article>`};
 const nabid=v=>`<p>${v?'Tvoje PR tu zatím nejsou.':'Ukaž kamarádům nová PR a vyhrané výzvy. Můžou ti dát reakci nebo napsat komentář.'}</p><button class="${v?'':'go '}tsave" data-zd="ano">Zapnout moji zeď</button><p class="dim note">Všichni tvoji kamarádi uvidí tvoje nová PR i s kily a vyhrané výzvy za posledních 30 dní. Komentáře pod nimi uvidí taky jen oni.</p>`;
 function html(){
@@ -90,5 +90,9 @@ function click(s){
   else if(s.zd==='ano')prepni(true);else if(s.zd==='ne')prepni(false);else if(s.zd==='pust')pust(s.u).then(()=>h.redraw())}
 // Souhrn vedle nadpisu, když je zeď sbalená
 const nadpis=()=>{const n=vse().length;return n?String(n):''};
-return{ano,out,cti,nadpis,html,click,nove,uklid,nacti};
+// Upozornění na reakci nebo komentář: najde můj příspěvek a ukáže ho, i kdyby byl schovaný pod Ukázat starší. Bez p (starší upozornění) podle cviku nebo textu komentáře.
+function priprav({p,k,s}){
+  const l=vse(),m=l.filter(x=>x.me),q=p?m.find(x=>x.x[0]===p):k?m.find(x=>kom(x.u,x.x[0]).some(y=>y.t===s)):m.find(x=>x.x[2]===s&&rea(x.u,x.x[0]).length)||m.find(x=>x.x[2]===s);
+  if(!q)return'';plno=Math.max(plno,l.indexOf(q)+1);return q.x[0]}
+return{priprav,okno:p=>okno(me(),p),ano,out,cti,nadpis,html,click,nove,uklid,nacti};
 };

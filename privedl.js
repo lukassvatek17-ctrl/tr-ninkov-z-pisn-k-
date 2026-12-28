@@ -10,7 +10,7 @@ const plati=poz=>!!poz&&typeof poz.u==='string'&&poz.d>=pred(60),out=poz=>plati(
 const muj=x=>x.g===h.me(),zacal=x=>Number.isFinite(x.t)&&x.t>=1;
 // l: potvrzení kamarádi [{u, n, g kdo ho pozval, t počet tréninků}]. Vrátí upozornění na nové odměny.
 function take(l,poz){
-  const ev=[],dej=(k,n,x,t)=>{h.put('telo-prizval',k,{n,d:today(),x});ev.push({i:'lide',n:t,s:`+${x} XP`,g:'kamaradi'})};let ma=odmeny().length;
+  const ev=[],dej=(k,n,x,t)=>{h.put('telo-prizval',k,{n,d:today(),x});ev.push({i:'lide',n:t,s:`+${x} XP`,g:'kamaradi',u:k==='ja'?poz.u:k})};let ma=odmeny().length;
   for(const x of l)if(muj(x)&&zacal(x)&&!raw()[x.u]&&ma<NEJ){ma++;dej(x.u,x.n,JA,`${x.n} už cvičí s tebou`)}
   const k=plati(poz)&&l.find(x=>x.u===poz.u);if(k&&!raw().ja&&h.treninku()>=1)dej('ja',k.n,ON,`Odměna za první trénink s aplikací`);
   return ev}

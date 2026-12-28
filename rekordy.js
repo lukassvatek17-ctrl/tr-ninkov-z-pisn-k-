@@ -71,7 +71,7 @@ function novinky(l){
     if(was){const w=Object.entries(now).filter(([k,x])=>x.d>=od&&!(was[k]>=x.w)).map(([,x])=>x);
       for(const x of w){const t=TRI.find(y=>y.t===h.lift(ex(x)))||x,m=vyk(t,groups().map(y=>({...y.b,n:y.n}))),pred=Math.max(0,...vsechny(t,Object.values(now)).map(y=>was[h.plain(y.n)]||0));
         if(m&&h.priv()?.o&&pred<=m.w&&x.w>m.w){x.pred=1;dole.push({j:n,n:x.n,w:x.w,m:m.w})}}
-      if(w.length)ev.push({i:'pohar',n:`${n} má nový PR: ${w[0].n} ${kg(w[0].w)}`,s:w.length>1?'A ještě '+w.slice(1,4).map(x=>`${x.n} ${kg(x.w)}`).join(', '):was[h.plain(w[0].n)]?`O ${kg(Math.round((w[0].w-was[h.plain(w[0].n)])*100)/100)} víc než předtím`:'První u tohohle cviku',g:'kamaradi',...(w[0].pred?{s:'Je teď před tebou. Vezmi si to zpátky.'}:{})})}
+      if(w.length)ev.push({i:'pohar',n:`${n} má nový PR: ${w[0].n} ${kg(w[0].w)}`,s:w.length>1?'A ještě '+w.slice(1,4).map(x=>`${x.n} ${kg(x.w)}`).join(', '):was[h.plain(w[0].n)]?`O ${kg(Math.round((w[0].w-was[h.plain(w[0].n)])*100)/100)} víc než předtím`:'První u tohohle cviku',g:'kamaradi',u,...(w[0].pred?{s:'Je teď před tebou. Vezmi si to zpátky.'}:{})})}
     s[u]=Object.fromEntries(Object.entries(now).map(([k,x])=>[k,x.w]))}
   h.store.set('kam-pr',s);if(dole.length)h.dole(dole);return ev}
 const sdilet=()=>{const p=h.priv();return p===undefined?'':p?`<label class="sw rsd"><span class="x"><b>Ukázat kamarádům</b><small>${p.denied?'Služba to teď nepovoluje':p.o?'Vidí tvoje PR a jak ses zlepšoval':'Teď je nevidí nikdo'}</small></span><input type="checkbox" role="switch" data-np="o" ${p.o?'checked':''}></label>`:'<button class="tsave rsd" data-go="kamaradi">Ukázat kamarádům</button>'};
@@ -235,5 +235,7 @@ function click(b){const s=b.dataset;
   if('rvse'in s){vse=!vse;const y=scrollY;screen();if(vse)scrollTo(0,y);return true}
   if(s.rday||s.rmon){if(s.rday)on=s.rday;else{mon=Math.max(0,mon+ +s.rmon);on=''}const y=scrollY;screen();scrollTo(0,y);return true}
   return false}
-return{menu,nove,maVykon,muj,zTreninku,zapis:(x,w,d)=>{const z=bez(),k=[h.lift(ex(x)),h.plain(x.n)];if(z.some(y=>k.includes(y)))setBez(z.filter(y=>!k.includes(y)));return put('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{n:x.n,g:x.g,p:x.p,w,d})},klice:()=>groups().map(x=>x.k),poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,zMenu,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
+// Z upozornění na stupně: přepne na část s kamarády, rozbalí stupně toho cviku a vrátí klíč karty
+function priprav(x){if(casti().some(y=>y[0]==='k')){cast='k';h.store.set('rt',cast)}const o=!x.g&&groups().find(y=>h.plain(y.n)===h.plain(x.n));if(o)x={...o.b,n:o.n};const b=desky().find(b=>vsechny(b,[x]).length);if(!b)return'';h.rozbal((b.m?'rko-':'rk-')+(b.t||h.plain(b.n)));return'rk:'+h.plain(b.n)}
+return{priprav,menu,nove,maVykon,muj,zTreninku,zapis:(x,w,d)=>{const z=bez(),k=[h.lift(ex(x)),h.plain(x.n)];if(z.some(y=>k.includes(y)))setBez(z.filter(y=>!k.includes(y)));return put('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),{n:x.n,g:x.g,p:x.p,w,d})},klice:()=>groups().map(x=>x.k),poTerminu,videno,smazCil,cilDlg,nejl,uCviku,klikCvik,zMenu,poTreninku,screen,redraw:h.redraw,click,ven,kamarad,novinky,nej,stupne,dalsi};
 };

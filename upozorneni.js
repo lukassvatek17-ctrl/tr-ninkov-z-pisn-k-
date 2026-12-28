@@ -8,7 +8,7 @@ const svg=x=>`<svg viewBox="0 0 24 24" aria-hidden="true">${x}</svg>`;
 // Schované Úspěchy (us) nebo Kamarádi (ka) schovají i svoje upozornění
 const JE={uk:'ka',uo:'us',um:'ts'},off=k=>h.hid('upo')||h.hid(k)||h.hid(JE[k]||k),videt=x=>!h.hid(JE[kind(x)]),kind=x=>x.i==='mesic'?'um':x.i==='odznak'||x.i==='level'?'uo':'uk';
 const list=()=>{const l=store.get('upo',null);return Array.isArray(l)?l.filter(x=>x&&typeof x.n==='string'):null};
-// {i ikona, n text, s podrobnost, g kam vede, u a d kamarád a den, který se otevře, b odznak, r přečtené}
+// {i ikona, n text, s podrobnost, g kam vede, u a d kamarád a den, který se otevře, b odznak, r přečtené, c přesný cíl a jeho údaje, viz cesty}
 const add=(...l)=>{l=l.filter(x=>!off(kind(x)));if(!l.length)return;const t=Date.now();store.set('upo',[...l.map(x=>({t,...x})),...(list()||seed())].slice(0,MAX));h.bar();if(h.shown()&&!document.querySelector('dialog[open]'))screen()};
 // Než přijde první upozornění, jsou v seznamu poslední získané odznaky
 const seed=()=>off('uo')?[]:h.badges().sort((a,b)=>a.at<b.at?1:-1).slice(0,5).map(x=>({t:+asDate(x.at),i:'odznak',n:'Odznak: '+x.name,s:x.d,b:x.id,r:1,den:1}));
@@ -27,13 +27,45 @@ function screen(){
   $('#app').innerHTML=`${h.nav('upo')}<main class="in ach upoz"><h1 class="ih">${svg(BELL).replace('<svg','<svg class="hi" style="--k:var(--goldt)"')}Upozornění</h1>${c}${n?`<h2>Nepřečtené</h2>${ul(rows(nw),p?.nove&&P)}${n>1?'<button class="tsave" data-ua>Označit vše jako přečtené</button>':''}`:''}${old.length||p&&!p.nove?`<h2>Přečtené</h2>${ul(rows(old),!p?.nove&&P)}${old.length?'<button class="tsave" data-uv>Vymazat přečtené</button>':''}`:n||c?'':h.hid('upo')?'<p class="dim">Upozornění máš vypnutá.</p>':'<p class="dim">Zatím tu nic není. Uvidíš tu pozvánky, tréninky kamarádů, trénink podle plánu a nové odznaky.</p>'}${h.sw()}</main>`;
   h.bar();
 }
+/* ---------- kam upozornění vede ---------- */
+// Počká, až se nová záložka vykreslí, posune na prvek a na chvíli ho orámuje. Když tam prvek není, nic se nestane.
+const najdi=sel=>document.querySelector('.upoz')?null:document.querySelector(sel);
+let beh=0;
+function ukazPrvek(sel,pak,k=0,id=++beh){
+  if(id!==beh)return;if(!k)for(const e of document.querySelectorAll('.sviti'))e.classList.remove('sviti');
+  const e=najdi(sel);if(!e)return k<20?void setTimeout(()=>ukazPrvek(sel,pak,k+1,id),60):undefined;
+  e.scrollIntoView({block:'center'});const on=a=>id===beh&&najdi(sel)?.classList.toggle('sviti',a);
+  // Stažení novinek může záložku mezitím překreslit, proto víckrát
+  for(const t of[0,500,1000,1500])setTimeout(()=>on(true),t);setTimeout(()=>on(false),2800);pak?.()}
+// Podle c: zed příspěvek (p, k 1 = komentář), vyzva (v), spolu trénink s kamarádem (d, u), poz pozvánka (u), stupne (nm, cg, cp), cek čeká na odpověď (ck)
+const cesty={
+  zed(x){store.set('kam-tab','z');const p=h.zed().priprav(x);h.go('kamaradi');if(!p)return void setTimeout(()=>h.toast('Tenhle příspěvek už na tvojí zdi není'),120);ukazPrvek(`.zp[data-pr="${p}"]`,x.k?()=>h.zed().okno(p):null)},
+  vyzva(x){store.set('kam-tab','v');h.go('kamaradi');setTimeout(()=>h.vyzvy().ukaz(x.v,x.s),80)},
+  spolu(x){if(x.d&&h.den(x.d))return ukazPrvek(`.nap[data-nap="${x.d}"]`);if(x.d&&x.d<today())return h.go('treninky');cesty.poz(x)},
+  poz(x){h.go('kamaradi');if(x.u)ukazPrvek(`.snt[data-u="${CSS.escape(x.u)}"]`)},
+  stupne(x){const k=h.rekordy().priprav({n:x.nm,g:x.cg||'',p:x.cp||''});h.go('rekordy');if(k)ukazPrvek(`[data-karta="${CSS.escape(k)}"]`)},
+  cek(x){h.kam().rozbal(x.ck);h.go('kamaradi');ukazPrvek(`details[data-cek="${CSS.escape(x.ck)}"]`)}};
+// Upozornění uložená dřív cíl nemají, pozná se podle textu
+function cil(x){
+  if(x.c||x.u||x.b||x.m||x.i==='level')return x;const n=x.n,kdo=()=>h.kam().friends().filter(y=>n.startsWith(y.n+' ')||n.endsWith(': '+y.n)||n.endsWith(': '+y.n+' 💪')).sort((a,b)=>b.n.length-a.n.length)[0]?.uid;
+  if(/^(Reakce|Komentář) od: /.test(n))return{...x,c:'zed',k:n[0]==='K'?1:0};
+  if(/ (je na stupních|teď na stupně nechce)$/.test(n))return{...x,c:'stupne',nm:x.s||''};
+  if(/ má nový PR: | tě má v kamarádech$| už cvičí s tebou$|^Podpora od: /.test(n))return{...x,u:kdo()};
+  if(/ s tebou jde cvičit$|^Jdeš cvičit s: /.test(n))return{...x,c:'spolu',u:kdo()};
+  if(/^Pozvánka (odeslaná|odmítnutá): /.test(n))return{...x,c:'poz',u:kdo()};
+  return x.i==='pohar'&&x.g==='kamaradi'?{...x,c:'vyzva'}:x}
+// Otevře přímo to, čeho se upozornění týká. Volá se ze seznamu i z tlačítka Ukázat na hlášce dole.
+function otevri(x0){beh++;
+  const l=list(),y=l?.find(z=>!z.r&&z.n===x0.n&&z.s===x0.s);if(y){y.r=1;store.set('upo',l);h.bar()}
+  const x=cil(x0);if(x.c&&cesty[x.c])return cesty[x.c](x);
+  if(x.m)h.mesic(x.m);h.go(x.g);if(x.m)setTimeout(()=>document.querySelector('.ohl')?.scrollIntoView({block:'center'}),80);if(x.u)setTimeout(()=>h.kam().ukaz(x.u,x.d),80)}
 // Číslo zmizí otevřením seznamu, přečtené je až to, na co se klepne
 function click(b){const s=b.dataset,redraw=()=>{const y=scrollY;screen();scrollTo(0,y)};
   if(s.k)return h.kam().click(b);
   if(s.ur==='plan'){const p=plan();if(p){store.set('upo-plan',p.k);h.bar();h.go(p.g)}else redraw();return true}
-  if(s.ur){const l=list(),x=l?.[+s.ur];if(!x)return true;x.r=1;store.set('upo',l);if(x.b){redraw();h.badge(x.b)}else if(x.g){h.bar();if(x.m)h.mesic(x.m);h.go(x.g);if(x.m)setTimeout(()=>document.querySelector('.ohl')?.scrollIntoView({block:'center'}),80);if(x.u)setTimeout(()=>h.kam().ukaz(x.u,x.d),80)}else redraw();return true}
+  if(s.ur){const l=list(),x=l?.[+s.ur];if(!x)return true;x.r=1;store.set('upo',l);if(x.b){redraw();h.badge(x.b)}else if(x.g){h.bar();otevri(x)}else redraw();return true}
   if('ua'in s){store.set('upo',list().map(x=>videt(x)?{...x,r:1}:x));const p=plan();if(p)store.set('upo-plan',p.k);redraw();return true}
   if('uv'in s){const l=list();store.set('upo',l.filter(x=>!x.r||!videt(x)));redraw();h.toast('Vymazáno',()=>{store.set('upo',l);screen()});return true}
   return false}
-return{add,bell,off,screen,click};
+return{add,bell,off,screen,click,otevri};
 };
