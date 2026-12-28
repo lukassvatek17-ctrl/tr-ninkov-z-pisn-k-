@@ -36,6 +36,12 @@ service cloud.firestore {
         && request.resource.data.c == request.time;
     }
     // <<<
+    // >>> Noví lidé. Zpráva o prvním otevření je bez přihlášení a je v ní jen čas. Číst a mazat ji smí jen tvůrce, místo TVURCE vloží aplikace jeho označení.
+    match /novi/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == 'TVURCE';
+      allow create: if id.matches('^n_[0-9]{1,3}$') && request.resource.data.keys().hasOnly(['c']) && request.resource.data.c == request.time;
+    }
+    // <<<
     function path(c, id) { return /databases/$(db)/documents/$(c)/$(id); }
     function pair(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
     function friends(u) { return exists(path('pratele', pair(me(), u))) && get(path('pratele', pair(me(), u))).data.ok == true; }

@@ -3,7 +3,7 @@
 Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulým tréninkem, vlastní sestavy a ranní váha.
 
 - Po otevření stránky v Chromu na Androidu ji jde nainstalovat na plochu. Pak běží i bez internetu.
-- V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu. Kdo si založí účet, tomu se kopírují i do Firebase, kde je přečte jen on a správce projektu. Kdo si zapne kamarády, posílá do Firebase přezdívku, level, XP, sérii, počet tréninků a po povolení i rekordy, profilovku, cviky, váhu, jídlo nebo InBody. Vidí to jen potvrzení kamarádi.
+- V tomhle repozitáři je jen kód. Zápisy zůstávají v telefonu. Kdo si založí účet, tomu se kopírují i do Firebase, kde je přečte jen on a správce projektu. Kdo si zapne kamarády, posílá do Firebase přezdívku, level, XP, sérii, počet tréninků a po povolení i rekordy, profilovku, cviky, váhu, jídlo nebo InBody. Vidí to jen potvrzení kamarádi. Při úplně prvním otevření odejde jednou zpráva, ve které je jen čas. Vidí ji jen tvůrce a na úvodní obrazovce je to napsané.
 - Záloha a obnovení: tlačítko **Záloha** na obrazovce Cviky. Soubor se zálohou ani fotky InBody sem nenahrávej, repozitář je veřejný.
 
 ## Pro úpravy
@@ -56,6 +56,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `privedl.js` | pozvání do aplikace a XP za nového kamaráda |
 | `zed.js` | zeď kamarádů: nová PR, reakce a komentáře |
 | `podnety.js` | podněty pro tvůrce |
+| `novi.js` | anonymní zpráva o prvním otevření a její přehled pro tvůrce |
 | `upozorneni.js` | upozornění pod zvonečkem |
 | `ohlednuti.js` | měsíční ohlédnutí v Souhrnu a jeho upozornění |
 | `firestore.rules` | pravidla ve Firebase, kdo co smí číst a měnit |

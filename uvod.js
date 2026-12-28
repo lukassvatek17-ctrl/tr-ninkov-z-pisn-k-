@@ -12,7 +12,7 @@ const mam=()=>{const p=raw('profil');return['jmeno','vyska','rok','pohlavi','cil
 const KROKY={
 ucet:{n:'Vítej!',t:'Nastavíme to spolu, zabere to minutu. Všechno jde přeskočit a změnit později.',
   o:()=>h.ucet().me()?`<section class="fbox uvc"><b>✓ Jsi přihlášený</b><p>Zápisy se samy ukládají na tvůj účet.</p></section>`
-    :`<section class="fbox uvc"><b>Chceš účet?</b><p>Zápisy se budou ukládat i mimo telefon a v novém telefonu se jen přihlásíš. Bez účtu zůstanou jen v tomhle telefonu.</p><button class="go tsave" data-uc="novy">Založit účet</button><button class="tsave" data-uc="mam">Už účet mám</button><p class="dim note">Účet je dobrovolný. Správce aplikace by zápisy uložené na účtu mohl vidět, heslo ne.</p></section>`,
+    :`<section class="fbox uvc"><b>Chceš účet?</b><p>Zápisy se budou ukládat i mimo telefon a v novém telefonu se jen přihlásíš. Bez účtu zůstanou jen v tomhle telefonu.</p><button class="go tsave" data-uc="novy">Založit účet</button><button class="tsave" data-uc="mam">Už účet mám</button><p class="dim note">Účet je dobrovolný. Správce aplikace by zápisy uložené na účtu mohl vidět, heslo ne.</p></section>${h.novi().text()}`,
   dal:()=>h.ucet().me()?'Pokračovat':'Pokračovat bez účtu'},
 kdo:{n:'Kdo jsi?',t:'Jméno a profilovka budou nahoře v aplikaci.',
   o:()=>`<button class="uvf" data-vf aria-label="Vybrat profilovku">${h.av()}<span>Vybrat fotku nebo ikonku</span></button><label class="f">Jméno<input id="v-n" maxlength="20" autocomplete="off" value="${esc(h.jmeno())}"></label>`,
