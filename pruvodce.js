@@ -5,7 +5,8 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Vlastní druh tréninku: když skládáš trénink, dej v části Co to je za trénink na + Vlastní, napiš název a vyber barvu. Barva pak platí na kartě, v kalendáři i v plánu. Upravíš nebo smažeš ho podržením a trénink, který ho už má, o něj nepřijde.',
+  ['28. 12. 2026',['V profilu kamaráda jde každá část sbalit klepnutím na nadpis, třeba Rekordy. Aplikace si to pamatuje.',
+    'Vlastní druh tréninku: když skládáš trénink, dej v části Co to je za trénink na + Vlastní, napiš název a vyber barvu. Barva pak platí na kartě, v kalendáři i v plánu. Upravíš nebo smažeš ho podržením a trénink, který ho už má, o něj nepřijde.',
     'Pozvánku na stupně, výzvu i pozvánku na společný trénink jde po třech dnech bez odpovědi poslat znovu. Kamarád na ni dostane nové upozornění.',
     'Zvoneček ukazuje i přidané XP: kolik jich dnes přibylo a za co, vždycky v jednom řádku za den. Vypneš to v Nastavení, Zobrazení, Upozornění.',
     'Když aplikaci někdo otevře úplně poprvé, tvůrce se dozví jen to, že ji otevřel někdo nový. Neposílá se nic o něm ani o jeho zápisech a od těch, kdo už aplikaci mají, nejde nic.',
@@ -308,6 +309,7 @@ const L=[
     'Za každého nového kamaráda dostaneš 100 XP, až tvůj kód použije a zapíše první trénink. Kamarád dostane 50 XP. Počítá se nejvýš deset lidí a samotné poslání odkazu XP nedá.',
     'Když odkaz kód nepřenese, kamarád ho opíše při zapínání kamarádů.',
     'Co uvidí, vybíráš v Nastavení, Soukromí. Váha, jídlo, InBody, cviky, plán i rekordy jsou na začátku vypnuté.',
+    'V profilu kamaráda sbalíš Rekordy, Tréninky po dnech i další části klepnutím na nadpis. Zůstane to tak u všech kamarádů.',
     'Podrž kamaráda a pusť: otevřeš profil, podpoříš ho, vyzveš, nebo ho odebereš. Stejně podržením upravíš nebo zrušíš výzvu.',
     'Kdo vede partu řadí podle XP a ukazuje i počet všech odjetých tréninků. Žebříček týdne začíná každé pondělí od nuly.',
     'Kdo už aplikaci má, tomu pošli svůj kód, nebo zadej ten jeho. Obojí je pod tlačítkem Přidat.',

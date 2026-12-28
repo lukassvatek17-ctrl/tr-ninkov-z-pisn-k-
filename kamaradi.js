@@ -213,20 +213,30 @@ function profile(id,kdy=''){
   const line=(l,a,b,z=y=>y)=>`<tr><th scope="row">${l}</th><td class="num ${a>b?'win':''}">${f(z(a))}</td><td class="num ${b>a?'win':''}">${f(z(b))}</td></tr>`;
   g.innerHTML=`<div class="det fri"><div class="ftop">${face(x)}<div class="x"><h2>${esc(x.n)}</h2>${d?`<p>Level ${f(d.l)}, ${h.rank(d.l)}</p>`:''}</div></div><div class="fsh" id="fdw"></div>${d?`
   <table><thead><tr><td></td><th scope="col">Ty</th><th scope="col">${esc(x.n)}</th></tr></thead><tbody><tr class="gr"><th colspan="3">Tento týden</th></tr>${line('XP',m.wx,w.wx)}${line('Tréninky',m.wt,w.wt)}<tr class="gr"><th colspan="3">Celkem</th></tr>${line('Level',m.l,d.l)}${line('XP',m.x,d.x)}${line('Dní v řadě',m.s,live(x))}${line('Tréninky',m.t,d.t)}</tbody></table>
-  <h3>Poslední rekordy</h3>${r.length?`<ul class="rek">${r.map(y=>`<li><span>${esc(y[0].slice(0,40))}</span><b class="num">${Number.isFinite(y[1])&&y[1]?f(y[1])+' kg × ':''}${f(y[2])}${h.jd(y[0])||(Number.isFinite(y[1])&&y[1]?'':' opak.')}</b></li>`).join('')}</ul>`:'<p class="dim">Zatím žádné, nebo je kamarád neukazuje.</p>'}`:'<p>Výsledky teď nejsou k dispozici.</p>'}
+  <div class="fsh" id="fpo"><h3>Poslední rekordy</h3>${r.length?`<ul class="rek">${r.map(y=>`<li><span>${esc(y[0].slice(0,40))}</span><b class="num">${Number.isFinite(y[1])&&y[1]?f(y[1])+' kg × ':''}${f(y[2])}${h.jd(y[0])||(Number.isFinite(y[1])&&y[1]?'':' opak.')}</b></li>`).join('')}</ul>`:'<p class="dim">Zatím žádné, nebo je kamarád neukazuje.</p>'}</div>`:'<p>Výsledky teď nejsou k dispozici.</p>'}
   <div class="fsh" id="fpr"></div><div class="fsh" id="fsh"></div>
   ${conf===id?`<p>Opravdu odebrat? Přestanete vidět výsledky toho druhého.</p><div class="two"><button class="danger" data-k="no" data-id="${id}">Odebrat</button><button data-k="nech">Nechat</button></div>`:`<button class="go" data-k="palec" data-id="${id}" ${q?'disabled':''}>${q?'Dnes podpořeno 💪':'Podpořit 💪'}</button><button class="tsave" data-vy="nova" data-id="${esc(x.uid)}">⚔️ Vyzvat</button><div class="two"><button data-k="odeb" data-id="${id}">Odebrat</button><button data-ux>Zavřít</button></div>`}</div>`;
-  g.onclick=e=>{const b=e.target.closest('button');if(e.target===g||b&&'ux'in b.dataset){conf='';return g.close()}if(!b)return;const k=b.dataset.k,B=b.dataset;if(B.vy){g.close();return h.vyzvy().click(B)}if(B.fw||B.fd){if(B.fw){tyd.w+=+B.fw;tyd.d=''}else tyd.d=B.fd;$('#fdn').innerHTML=tydny();return $(B.fd?`[data-fd="${B.fd}"]`:`[data-fw="${B.fw}"]`,g)?.focus({preventScroll:true})}if(k==='odeb'||k==='nech'){conf=k==='odeb'?id:'';profile(id)}else if(k){g.close();click(b)}};
-  if(!g.open)g.showModal();more(x);
+  g.onclick=e=>{const b=e.target.closest('button');if(e.target===g||b&&'ux'in b.dataset){conf='';return g.close()}if(!b)return;const k=b.dataset.k,B=b.dataset;if(B.fz)return prepni(b);if(B.vy){g.close();return h.vyzvy().click(B)}if(B.fw||B.fd){if(B.fw){tyd.w+=+B.fw;tyd.d=''}else tyd.d=B.fd;$('#fdn').innerHTML=tydny();return $(B.fd?`[data-fd="${B.fd}"]`:`[data-fw="${B.fw}"]`,g)?.focus({preventScroll:true})}if(k==='odeb'||k==='nech'){conf=k==='odeb'?id:'';profile(id)}else if(k){g.close();click(b)}};
+  casti($('#fpo'));if(!g.open)g.showModal();more(x);
 }
+// Části profilu jde sbalit klepnutím na nadpis. Co je sbalené, platí u všech kamarádů a zůstane to tak (localStorage kam-sb).
+const sbal=()=>{const l=store.get('kam-sb',[]);return Array.isArray(l)?l:[]},sipka=z=>`<path d="${z?'M5 9l7 7 7-7':'M5 15l7-7 7 7'}"/>`;
+const jeH=x=>/^H[23]$/.test(x.tagName);
+function casti(e){
+  for(const n of e?[...e.children].filter(jeH):[]){
+    const k=n.textContent.replace(/\(.*/,'').trim(),z=sbal().includes(k),b=document.createElement('button'),o=document.createElement('div');
+    b.className='bare fzb';b.dataset.fz=k;b.setAttribute('aria-expanded',!z);b.append(...n.childNodes);b.insertAdjacentHTML('beforeend',`<svg class="fzs" viewBox="0 0 24 24" aria-hidden="true">${sipka(z)}</svg>`);
+    o.className='fzo';o.hidden=z;while(n.nextElementSibling&&!jeH(n.nextElementSibling))o.append(n.nextElementSibling);n.append(b);n.after(o)}}
+function prepni(b,z=b.getAttribute('aria-expanded')==='true'){
+  const k=b.dataset.fz,l=sbal().filter(x=>x!==k);store.set('kam-sb',z?[...l,k]:l);b.setAttribute('aria-expanded',!z);b.lastElementChild.innerHTML=sipka(z);b.parentElement.nextElementSibling.hidden=z}
 // Podrobnosti, které kamarád povolil. Stahují se až při otevření profilu.
 const seen=new Map(),num=x=>Number.isFinite(x),day=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)?+d.slice(8)+'. '+ +d.slice(5,7)+'.':'',arr=x=>Array.isArray(x)?x.filter(Array.isArray).slice(0,200):[];
 async function more(x){
-  let o=seen.get(x.uid);const put_=t=>{const e=$('#fsh');if(e&&e.dataset.u!==t){e.dataset.u=t;e.innerHTML=t}};
+  let o=seen.get(x.uid);const put_=t=>{const e=$('#fsh');if(e&&e.dataset.u!==t){e.dataset.u=t;e.innerHTML=t;casti(e)}};
   if(!o||Date.now()-o.at>60000){if(!o)put_('<p class="dim">Načítám…</p>');
     try{o={at:Date.now(),d:JSON.parse((await get('sdilene/'+x.uid)).d)||{}}}catch(e){o={at:e.k==='sit'?0:Date.now(),d:null,e:e.k}}seen.set(x.uid,o)}
-  const w=$('#fdw'),D=h.rekordy.kamarad(o.d?.o)+dny(o.d||{});if(w&&w.dataset.u!==D){w.dataset.u=D;w.innerHTML=D;if(cilD)$('#fdn')?.previousElementSibling.scrollIntoView({block:'start'})}
-  const F=$('#fpr'),L=okruh(x,o.d||{});if(F&&F.dataset.u!==L){F.dataset.u=L;F.innerHTML=L}
+  const w=$('#fdw'),D=h.rekordy.kamarad(o.d?.o)+dny(o.d||{});if(w&&w.dataset.u!==D){w.dataset.u=D;w.innerHTML=D;casti(w);const b=cilD&&$('#fdn')?.parentElement.previousElementSibling;if(b){b.nextElementSibling.hidden&&prepni(b.firstChild,false);b.scrollIntoView({block:'start'})}}
+  const F=$('#fpr'),L=okruh(x,o.d||{});if(F&&F.dataset.u!==L){F.dataset.u=L;F.innerHTML=L;casti(F)}
   if($('#fsh'))put_(o.e==='sit'?'<p class="dim">Podrobnosti nejdou bez internetu načíst.</p>':details(o.d||{},x.n));
 }
 const sets=l=>{l=arr(l).slice(0,6);const w=l[0]?.[0],same=l.every(s=>s[0]===w),r=s=>num(s[1])?f(s[1]):'–';return!l.length?'':same?`${num(w)&&w?f(w)+' kg × ':''}${l.map(r).join(' / ')}`:l.map(s=>`${num(s[0])?f(s[0]):0}×${r(s)}`).join(' / ')+' kg'};
