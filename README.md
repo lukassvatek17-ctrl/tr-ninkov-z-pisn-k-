@@ -59,7 +59,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `privedl.js` | pozvání do aplikace a XP za nového kamaráda |
 | `zed.js` | zeď kamarádů: nová PR, reakce a komentáře |
 | `podnety.js` | podněty pro tvůrce |
-| `novi.js` | anonymní zpráva o prvním otevření a její přehled pro tvůrce |
+| `novi.js` | zpráva o prvním otevření, dobrovolné jméno a přehled pro tvůrce |
 | `upozorneni.js` | upozornění pod zvonečkem |
 | `ohlednuti.js` | měsíční ohlédnutí v Souhrnu a jeho upozornění |
 | `firestore.rules` | pravidla ve Firebase, kdo co smí číst a měnit |

@@ -169,7 +169,7 @@ const F={
     const r=await auth('signUp',{email:m,password:p,returnSecureToken:true});
     // Když služba účty ještě nepovoluje, nezůstane po pokusu nic
     try{await pull(r.localId,r.idToken,'',1)}catch(e){await auth('delete',{idToken:r.idToken}).catch(()=>{});throw e}
-    hold={r,mail:m};await joinUp('Účet je založený, zápisy jsou uložené')},
+    hold={r,mail:m};await joinUp('Účet je založený, zápisy jsou uložené');h.zalozen?.()},
   mam:async()=>{const m=typed=$('#u-m').value.trim(),p=$('#u-h').value;if(!m||!p)throw'Napiš e-mail a heslo.';
     const r=await auth('signInWithPassword',{email:m,password:p,returnSecureToken:true}),uid=r.localId;hold={r,mail:m};
     const known=(await readBase(uid)).m.size>0,mine=await has();if(known&&mine)return joinUp('Přihlášeno, zápisy jsou uložené');
