@@ -42,7 +42,7 @@ function privacy(){
   <section class="fbox"><ul class="rows"><li><button class="ex" data-go="kamaradi"><span class="x"><b>Kamarádi</b><small>přidat, nový kód, vypnout a smazat ze služby</small></span><span class="dim">›</span></button></li></ul></section>`;
 }
 // Stejné přepínače jsou i dole v Upozornění
-const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('us')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI)+sw('ux','Přidané XP','kolik a za co, jeden řádek za den',...UI))+(telo.hid('ts')||telo.hid('tg')?'':sw('um','Měsíční ohlédnutí','na začátku nového měsíce',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>`;
+const upo=()=>`<section class="fbox"><h2>Co ti má chodit</h2>${sw('upo','Všechna upozornění','zvoneček nahoře',...UI)}${telo.hid('upo')?'':sw('up','Trénink podle plánu','co tě dnes čeká',...UI)+(telo.hid('us')?'':sw('uo','Odznaky a levely','i okénko při získání',...UI)+sw('ux','Přidané XP','kolik a za co, jeden řádek za den',...UI))+(telo.hid('ts')||telo.hid('tg')?'':sw('um','Měsíční ohlédnutí','na začátku nového měsíce',...UI))+(h.kam().on()?sw('uk','Kamarádi a pozvánky','pozvánky najdeš dál v Kamarádech',...UI):'')}</section>${h.oznameni().nast((k,l,s,a,on)=>sw(k,l,s,a,on,{t:IC.dt,p:IC.pz,z:UI[2],d:ofTab('tg')}[k]))}`;
 const looks=()=>`<p class="dim tsub">Co chceš vidět. Vypnuté se jen schová, zápisy zůstanou a po zapnutí se vrátí.</p>
   ${h.rozhrani.sbalVolba()}
   <section class="fbox"><h2>Nápověda</h2>${sw('inf','Info po podržení','podrž záložku nebo část a uvidíš, k čemu je','data-nx',undefined,IC.in)}${sw('nv','Popis u cviků','malé i v rohu obrázku: nastavení, postup a svaly','data-nx',undefined,IC.in)}</section>
@@ -78,7 +78,7 @@ function saveInfo(){
 }
 const redraw=()=>{if(!$(".nast"))return;const y=scrollY;screen();scrollTo(0,y)};
 function click(b){const s=b.dataset;if(h.rozhrani.click(b)||h.upravy().click(b))return true;if(s.nt){if(tab!==s.nt)h.pruvodce.reset();tab=s.nt;screen()}else if('nu'in s)saveInfo();else if('nk'in s){const t=$('#n-k').value;document.activeElement?.blur();if(h.kam().setNick(t)){redraw();toast('Přezdívka uložená')}else $('#n-ke').textContent='Napiš si přezdívku.'}else if('prof'in s)h.profil();else if(s.mn){h.mereni().posun(+s.mn);redraw()}else return false;return true}
-function change(t){if('pip'in(t.dataset||{})){put('telo-nastaveni','pzz',t.checked?null:0);return}const q=t.dataset?.np;if(q){h.kam().setPriv(q,t.checked);return redraw()}const k=t.dataset?.nx;if(!k)return;
+function change(t){if('pip'in(t.dataset||{})){put('telo-nastaveni','pzz',t.checked?null:0);return}if(t.dataset?.oz)return void h.oznameni().prepni(t.dataset.oz,t.checked);const q=t.dataset?.np;if(q){h.kam().setPriv(q,t.checked);return redraw()}const k=t.dataset?.nx;if(!k)return;
   // Zapnutí celé záložky, kterou schovaly vypnuté obě půlky, zapne i je
   const n=telo.raw('nastaveni'),l=k==='tu'&&t.checked&&n.x_us===1&&n.x_ka===1?['tu','us','ka']:[k];putAll(l.map(x=>['telo-nastaveni','x_'+x,t.checked?null:1]));h.changed();if(t.checked&&(k==='tu'||k==='ka'))h.kam().sync()}
 return{since,cil:k=>CIL[k]||'',upo,prof:()=>{tab='p'},ukaz:k=>{tab=k},ik:k=>icon(ofTab(k)||IC[k],'hi '),screen,redraw,click,change,busy:()=>!!document.activeElement?.id?.startsWith('n-')};

@@ -26,7 +26,7 @@ const pripis=d=>{if(raw(d)&&!raw(d).t){const v=slozit(d,null);if(v)put('telo-cas
 const bezi=()=>!!B&&dt();
 /* ---------- délka tréninku ---------- */
 // p: trénink, sam: spustilo se to samo první zapsanou sérií
-function zacni(p='',sam=0){if(!dt()||B||h.den())return false;const t=Date.now(),d=today();pripis(d);const b=cast(d,p)?.m;B={d,z:t,a:t,p,...(sam?{u:1}:{}),...(isN(b)?{b,v:2}:{})};pred=null;uloz();kresli();h.zmena?.();return true}
+function zacni(p='',sam=0){if(!dt()||B||h.den())return false;const t=Date.now(),d=today();pripis(d);const b=cast(d,p)?.m;B={d,z:t,a:t,p,...(sam?{u:1}:{}),...(isN(b)?{b,v:2}:{})};pred=null;uloz();kresli();h.zmena?.();h.zacal?.();return true}
 // Něco se zapsalo. Hotová délka se už nemění, dál se měří jen po Ještě cvičím.
 // Kdo začal před půlnocí a první cvik zapsal až po ní, má trénink v novém dni.
 function akt(){if(B){B.a=Date.now();if(B.d!==today()&&!h.ma(B))B.d=today();uloz()}}
@@ -74,12 +74,14 @@ function kruh(x){const c=Math.max(1,x.c),m=c>1?1.6:0,d=(on,i)=>`<circle class="$
 function kresli(){
   const e=$('#mer'),b=bezi(),o=O&&pz();e.hidden=!b&&!o;
   const x=b?h.stav(B):null,k=(b?'b'+(B.s?'s':'')+'|'+x.k+'|'+x.n+'|'+x.h+'|'+x.c:'')+(o?'o':'');if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=(b?`<div class="mt ${x.k} ${B.s?'stoji':''}"><button class="mtx" data-mk aria-label="Otevřít trénink ${esc(x.n)}, hotovo ${x.c?`${x.h} z ${x.c}`:x.h}">${kruh(x)}<span class="x"><small>${esc(x.n)}</small><span class="mtc"><b class="num" id="mer-t" role="timer"></b><small>${B.s?'Pozastaveno':x.c?`${x.h} z ${x.c} cviků`:h.cviku(x.h)}</small></span></span></button><button data-mstuj>${B.s?'Pokračovat':'Pozastavit'}</button></div>`:'')+(o?`<div class="mo"><i></i><span class="x"><small id="mer-l"></small><b class="num" id="mer-o" role="timer"></b></span><button data-mp aria-label="Přidat 30 sekund">+30 s</button><button data-mz></button></div>`:'')}
-  tik()}
+  tik();h.lista?.()}
 function tik(){
   if(B&&$('#mer-t')){const c=cas_();$('#mer-t').textContent=hms(c);$('#mer-s').style.transform=`rotate(${Math.floor(c/1000)*6}deg)`}
   if(!O)return;const l=Math.ceil((O.k-Date.now())/1000);if(l<-60||l>O.l+600||!pz())return pauzaStop();
   if(l<=0&&!O.p){O.p=1;store.set('odpocet',O);if(l>-5)pip()}
   const e=$('.mo');if(!e)return;e.classList.toggle('end',l<=0);$('#mer-l').textContent=l>0?'Pauza':'';$('#mer-o').textContent=l>0?mmss(l):'Jdi na další sérii';$('[data-mp]').hidden=l<=0;$('.mo [data-mz]').textContent=l>0?'Přeskočit':'Zavřít';e.firstChild.style.width=Math.max(0,Math.min(100,l/O.l*100))+'%'}
+// Co ukázat v liště telefonu (oznameni.js). S vse i samotná pauza bez měřeného tréninku.
+const lista=vse=>{const b=bezi(),p=O&&pz()&&O.k>Date.now()-12e4?O.k:0;return b||vse&&p?{x:b?h.stav(B):null,od:b?B.z:0,ms:b?cas_():0,stoji:b&&B.s||0,pauza:p}:null};
 $('#mer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const s=b.dataset;if('mk'in s)otevri();else if('mstuj'in s)stuj();else if('mp'in s){O.k+=3e4;O.l=Math.max(O.l,Math.ceil((O.k-Date.now())/1000));store.set('odpocet',O);tik()}else if('mz'in s)pauzaStop()});
 // Klepnutí na pruh: trénink, nebo přehled dneška, když se cvičí bez uloženého tréninku
 function otevri(){const x=h.stav(B);if(x.id)return h.go('trenink-'+x.id);
@@ -94,5 +96,5 @@ const posun=n=>put('telo-nastaveni','pzs',Math.min(600,Math.max(30,pauza()+n)));
 const radek=(d,p)=>{if(!dt())return'';const m=min(d,p);return`<div class="row mrd"><span class="x">Délka tréninku${m?` <b class="num">${txt(m)}</b>`:''}</span><button class="bare" data-mo>${m?'Opravit':'Dopsat délku'}</button></div>${zpetJde(d,p)?'<button class="bare rmday" data-mpk>Ještě cvičím, pokračovat</button>':''}`};
 // Průměr na trénink za vybrané dny
 const prumer=l=>{const x=l.flatMap(d=>kl(d).length<2?[min(d)]:h.dily(d).map(p=>min(d,p))).filter(isN);return x.length?{n:x.length,s:x.reduce((a,b)=>a+b,0),m:Math.round(x.reduce((a,b)=>a+b,0)/x.length)}:null};
-return{zacatek:()=>bezi()?B.z:0,prepni,zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,bez:(d,l)=>slozit(d,null,null,l),txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
+return{lista,otevri,zacatek:()=>bezi()?B.z:0,prepni,zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,bez:(d,l)=>slozit(d,null,null,l),txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
 };

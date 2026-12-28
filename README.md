@@ -60,6 +60,7 @@ Aplikace do telefonu na zápis tréninků: série na cvik, porovnání s minulý
 | `zed.js` | zeď kamarádů: nová PR, reakce a komentáře |
 | `podnety.js` | podněty pro tvůrce |
 | `novi.js` | zpráva o prvním otevření, dobrovolné jméno a přehled pro tvůrce |
+| `oznameni.js` | oznámení v liště telefonu: běžící trénink, konec pauzy, zvoneček, plán |
 | `upozorneni.js` | upozornění pod zvonečkem |
 | `ohlednuti.js` | měsíční ohlédnutí v Souhrnu a jeho upozornění |
 | `firestore.rules` | pravidla ve Firebase, kdo co smí číst a měnit |

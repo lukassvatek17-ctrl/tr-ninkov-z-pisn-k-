@@ -5,7 +5,9 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['28. 12. 2026',['Když kamarád zahájí trénink, dá ti vědět zvoneček, a u kamaráda svítí Právě cvičí. Jen když ukazuje svoje cviky. Uvidíš to, až aplikaci otevřeš.',
+  ['28. 12. 2026',['Běžící trénink vidíš nahoře v liště telefonu, i když jsi v jiné aplikaci. Klepnutím se do něj vrátíš, po ukončení zmizí. Aplikace se zeptá na povolení, když zahájíš trénink.',
+    'Do lišty telefonu umí přijít i konec pauzy, nová upozornění ze zvonečku a trénink podle plánu. Každé zvlášť vypneš v Nastavení, Zobrazení, V liště telefonu.',
+    'Když kamarád zahájí trénink, dá ti vědět zvoneček, a u kamaráda svítí Právě cvičí. Jen když ukazuje svoje cviky. Uvidíš to, až aplikaci otevřeš.',
     'U kamaráda je vidět, který den byl naposledy v aplikaci, třeba dnes nebo včera. Jen když si to sám zapne, a hodina se neposílá. Svoje zapneš v Nastavení, Soukromí jako Naposledy v aplikaci.',
     'Co uvidí kamarádi, si vybereš hned v úvodu, při založení účtu nebo při zapnutí Kamarádů. Předem není zaškrtnuté nic. Kdo už kamarády má, tomu se volby jednou ukážou samy.',
     'Při prvním otevření se aplikace zeptá, jak ti říkají. Je to nepovinné a jméno uvidí jen tvůrce aplikace.',
@@ -382,7 +384,9 @@ const L=[
   ['🔔','Upozornění','upozorneni',[
     ['Klepni nahoře na <b>zvoneček</b>.',()=>mob(0,[z('mk-up','<b>Level 5</b>','<span>🔥 7</span>',T('<span>🔔</span>')),hl('Tréninkový zápisník')])],
     ['Pozvánku <b>přijmeš</b> rovnou tam.',()=>mob(-1,[hl('Upozornění'),tx('Petra tě zve na Pull, st 16. 12.'),dva(T(btn('Přijmout')),ob('Odmítnout'))])]],[
-    'Upozornění se ukážou, když aplikaci otevřeš. Na zamčený telefon nechodí.',
+    'Zapni si je i do lišty telefonu: v Nastavení, Zobrazení, V liště telefonu. Je tam běžící trénink, konec pauzy, upozornění ze zvonečku a trénink podle plánu.',
+    'Oznámení o tréninku je tiché a jde odsunout. Když z aplikace znovu odejdeš, ukáže se zase.',
+    'Zprávy od kamarádů přijdou do lišty, jen dokud aplikace běží na pozadí. Když je zavřená, najdeš je pod zvonečkem po otevření.',
     'Klepnutím na upozornění se otevře přímo to, čeho se týká. U reakce nebo komentáře je to ten příspěvek na tvojí zdi, na chvíli se zlatě orámuje.',
     'Červené číslo zmizí hned po otevření zvonečku. Znovu se objeví, až přijde něco nového. V seznamu zůstává všechno.',
     'Dozvíš se tu i to, že kamarád odcvičil. Klepni a otevře se jeho trénink. Funguje to, když kamarád sdílí svoje cviky.',

@@ -9,7 +9,7 @@ const svg=x=>`<svg viewBox="0 0 24 24" aria-hidden="true">${x}</svg>`;
 const JE={uk:'ka',uo:'us',um:'ts',ux:'us'},off=k=>h.hid('upo')||h.hid(k)||h.hid(JE[k]||k),videt=x=>!h.hid(JE[kind(x)]),kind=x=>x.i==='mesic'?'um':x.i==='xp'?'ux':x.i==='odznak'||x.i==='level'?'uo':'uk';
 const list=()=>{const l=store.get('upo',null);return Array.isArray(l)?l.filter(x=>x&&typeof x.n==='string'):null};
 // {i ikona, n text, s podrobnost, g kam vede, u a d kamarád a den, který se otevře, b odznak, r přečtené, c přesný cíl a jeho údaje, viz cesty}
-const add=(...l)=>{l=l.filter(x=>!off(kind(x)));if(!l.length)return;const t=Date.now();store.set('upo',[...l.map(x=>({t,...x})),...(list()||seed())].slice(0,MAX));h.bar();if(h.shown()&&!document.querySelector('dialog[open]'))screen()};
+const add=(...l)=>{l=l.filter(x=>!off(kind(x)));if(!l.length)return;const t=Date.now();h.lista?.(l.map(x=>({t,...x})));store.set('upo',[...l.map(x=>({t,...x})),...(list()||seed())].slice(0,MAX));h.bar();if(h.shown()&&!document.querySelector('dialog[open]'))screen()};
 // XP za den d (pole x): jeden řádek, který se doplňuje. Nepřečtený je znovu jen tehdy, když něco přibylo. Bez XP řádek zmizí.
 function xp(d,n,s,vic){
   if(off('ux'))return;const l=list()||seed(),o=l.find(x=>x.i==='xp'&&x.x===d),z=l.filter(x=>x!==o);if(n<=0&&!o)return;
@@ -73,5 +73,7 @@ function click(b){const s=b.dataset,redraw=()=>{const y=scrollY;screen();scrollT
   if('ua'in s){store.set('upo',list().map(x=>videt(x)?{...x,r:1}:x));const p=plan();if(p)store.set('upo-plan',p.k);redraw();return true}
   if('uv'in s){const l=list();store.set('upo',l.filter(x=>!x.r||!videt(x)));redraw();h.toast('Vymazáno',()=>{store.set('upo',l);screen()});return true}
   return false}
-return{add,xp,bell,off,screen,click,otevri};
+// Klepnutí na oznámení v liště telefonu: stejný cíl jako v seznamu. Co už v seznamu není, otevře seznam.
+function zOznameni(t,n){const x=(list()||[]).find(y=>y.t===t&&(!n||y.n===n));if(!x||!x.g&&!x.b)return h.go('upozorneni');if(x.b){x.r=1;store.set('upo',list().map(y=>y.t===t&&y.n===x.n?x:y));h.go('upozorneni');return h.badge(x.b)}otevri(x)}
+return{zOznameni,add,xp,bell,off,screen,click,otevri};
 };
