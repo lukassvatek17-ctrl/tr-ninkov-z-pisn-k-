@@ -2,8 +2,8 @@
    Vybavení se pozná podle nářadí v kresbě, u variant se stejnou kresbou rozhoduje název. Nic se neukládá, je to jen pohled na seznam. */
 const FILTRY=h=>{
 const{FIG,plain}=h;
-const VYB=['Velká činka, kotouč','Jednoručky','Kettlebell','Smith machine','Kladka','Stroj','Vlastní váha','Guma','Ostatní pomůcky'],[OSA,JED,KB,MUL,KLA,STR,TEL,GUM,OST]=VYB;
-const NARADI=[[MUL,'smith'],[GUM,'guma gumaK band'],[KB,'kb'],[OST,'wheel ball strap batoh batohW svih pytel lana'],[KLA,'cable rope cables low cableF ankle'],[JED,'db dbs dbv mid'],
+const VYB=['Velká činka, kotouč','Jednoručky','Kettlebell','Smith machine','Kladka','Stroj','Vlastní váha','Guma','Hladký válec','Válec s vroubky','Ostatní pomůcky'],[OSA,JED,KB,MUL,KLA,STR,TEL,GUM,VAL,VRO,OST]=VYB;
+const NARADI=[[MUL,'smith'],[VAL,'valec valecp valeck valecy'],[VRO,'valecv'],[GUM,'guma gumaK band'],[KB,'kb'],[OST,'wheel ball strap batoh batohW svih pytel lana'],[KLA,'cable rope cables low cableF ankle'],[JED,'db dbs dbv mid'],
   [STR,'lever levers pads elb sled padS crpl pullover overarm lowarm tbar presarm knee belt foot plat seat'],[OSA,'bar barS barH mine wrist']].map(([n,l])=>[n,new Set(l.split(' '))]);
 // Kresby, u kterých nářadí samo nestačí
 const RUCNE={calfsit:STR,sledpush:STR,sledpull:STR,legext:STR,legext1:STR,legcurl:STR,legcurls:STR,legcurlsit:STR,bulgm:STR,svend:OSA,latsit:JED,press:JED,arnold:JED,pressbs:OSA};

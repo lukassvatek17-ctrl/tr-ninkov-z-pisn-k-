@@ -50,7 +50,7 @@ const K={
   'us:hero':['Tvůj level','Level roste za XP. Klepni na level a uvidíš, za co jsi XP dostal a co jde získat dnes.','XP, levely a odznaky'],
   'us:cisla':['Série, odznaky a tréninky','Kolik dní po sobě něco zapisuješ, kolik máš odznaků a tréninků celkem.','XP, levely a odznaky'],
   'us:tyden':['','Dny, kdy sis něco zapsal. I volno se počítá, takže sérii nepřerušíš.','XP, levely a odznaky'],
-  'us:serie':['','Jak dlouho v kuse zapisuješ trénink, váhu, spánek, jídlo a pohyb. Číslo v plameni je délka série, čtverečky jsou posledních 7 dní, u tréninku týdnů.','XP, levely a odznaky'],
+  'us:serie':['','Jak dlouho v kuse zapisuješ trénink, váhu, spánek, jídlo a pohyb. Číslo v plameni je délka série, čtverečky jsou posledních 7 dní. U tréninku se počítá i rest day.','XP, levely a odznaky'],
   'us:blizko':['','Odznaky, ke kterým ti chybí nejmíň. Klepni a uvidíš, co ještě udělat.','XP, levely a odznaky'],
   'us:posledni':['','Odznaky, které jsi dostal nedávno.','XP, levely a odznaky'],
   'us:xp':['Za co jsou XP','Přehled, kolik XP je za co. Klepnutím ho rozbalíš.','XP, levely a odznaky'],

@@ -94,13 +94,13 @@ const Z={'široký sval zádový':['la'],'střed zad':['rh trs trd'],'trapézy':
 'předloktí':['fav fao fan',[['palcové','fav','fan'],['natahovače','fan fav'],['ohýbače','fao'],['úchop','fao','fav fan']]],
 'přímé břišní svaly':['abh abd',[['horní','abh','abd'],['spodní','abd','abh']]],'šikmé břišní svaly':['ob'],
 'přední stehna':['qur qul qum',[['přímá míň','qul qum','qur']]],'zadní stehna':['hab has'],'vnitřní stehna':['ad'],'zadek':['gl'],'boční strana zadku':['gm'],
-'lýtka':['cal cav cas',[['pod dvojhlavým','cas','cal cav'],['dvojhlavý','cal cav','cas']]],'přední strana bérců':['ti'],'spodní záda':['lo'],'ohýbače kyčle':['hf'],
+'lýtka':['cal cav cas',[['pod dvojhlavým','cas','cal cav'],['dvojhlavý','cal cav','cas']]],'přední strana bérců':['ti'],'spodní záda':['lo'],'ohýbače kyčle':['hf'],'chodidla':['cho'],
 'celé tělo':['la rh trh trs trd re si fr chu chl bis bil ted tel tem fav fao fan abh abd ob qur qul qum hab has ad gl gm cal cav cas ti lo hf']};
 function sily(hl,ved){const o={},dej=(l,a,b)=>l.forEach(([n,c])=>{const z=Z[n];if(!z)return;const t=c&&(z[1]||[]).find(x=>c.includes(x[0]))||['',z[0]];
   t[1].split(' ').forEach(k=>o[k]=a);if(b&&t[2])t[2].split(' ').forEach(k=>o[k]??=b)});dej(ved,'v');dej(hl,'h','g');
   // Slabší část hlavního svalu nesmí zůstat jako vedlejší
   hl.forEach(([n,c])=>{const t=c&&(Z[n]?.[1]||[]).find(x=>c.includes(x[0]));t?.[2]?.split(' ').forEach(k=>{if(o[k]==='v')o[k]='g'})});return o}
-function karta(hl,ved,pr){const s=sily(hl,ved),m=Object.values(s).includes('g');
-  return`<div class="svk"><div class="svp">${[0,1].map(i=>`<figure>${telo(i,s)}<figcaption>${i?'Zezadu':'Zepředu'}</figcaption></figure>`).join('')}</div><ul class="svl"><li><i class="mh"></i>${pr?'Protahuje':'Hlavní'}</li>${m?'<li><i class="svm"></i>Hlavní, ale míň</li>':''}${ved.length?`<li><i class="mv"></i>${pr?'Trochu i':'Vedlejší'}</li>`:''}</ul></div>`}
+function karta(hl,ved,pr,vl){const s=sily(hl,ved),m=Object.values(s).includes('g');
+  return`<div class="svk"><div class="svp">${[0,1].map(i=>`<figure>${telo(i,s)}<figcaption>${i?'Zezadu':'Zepředu'}</figcaption></figure>`).join('')}</div><ul class="svl"><li><i class="mh"></i>${vl?'Uvolňuje':pr?'Protahuje':'Hlavní'}</li>${m?'<li><i class="svm"></i>Hlavní, ale míň</li>':''}${ved.length?`<li><i class="mv"></i>${pr?'Trochu i':'Vedlejší'}</li>`:''}</ul></div>`}
 return{telo,sily,karta,zna:n=>n in Z,klice:()=>[...new Set(data().flat().map(m=>m.k))]};
 })();
