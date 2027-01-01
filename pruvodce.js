@@ -5,9 +5,10 @@ const{$,esc}=h;
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 // [den, co je nového]
 const NOVE=[
-  ['1. 1. 2027',['Cviky s masážním válcem: válcování celého těla zvlášť na hladkém válci a na válci s vroubky, protažení přes válec a posilování s ním. Najdeš je v Knihovně, nejrychleji ve Filtru pod Vybavením.',
+  ['1. 1. 2027',['Pauzu mezi sériemi nastavíš rovnou v seznamu cviků otevřeného tréninku: klepni na čas vpravo u cviku. Zelený čas je vlastní pauza, šedý společná.',
+    'Cviky s masážním válcem: válcování celého těla zvlášť na hladkém válci a na válci s vroubky, protažení přes válec a posilování s ním. Najdeš je v Knihovně, nejrychleji ve Filtru pod Vybavením.',
     'Cvik přidaný jen pro ten den v otevřeném tréninku přetáhneš na jiné místo i vyměníš za jiný, stejně jako ostatní.',
-    'Délku pauzy změníš i během tréninku: klepni na běžící čas nahoře, nebo na Pauza mezi sériemi u cviku. Platí jen pro dnešek, zaškrtnutím ji uložíš i do šablony.',
+    'Délku pauzy změníš i během tréninku: klepni na čas u cviku v seznamu, na běžící čas nahoře, nebo na Pauza mezi sériemi u cviku. Platí jen pro dnešek, zaškrtnutím ji uložíš i do šablony.',
     'Pauza běží jen mezi sériemi. Po poslední sérii cviku a po jeho uložení už neběží a nic neupozorní.',
     'V týdnu nahoře má odjetý trénink svoji barvu, třeba Legs oranžovou. Stejně je barevný i pruh nahoře v otevřeném tréninku.',
     'Série tréninků v Úspěších se počítá na dny jako ostatní a rest day se do ní počítá taky.']],
