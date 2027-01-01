@@ -60,8 +60,8 @@ function okno(d,p=h.dily(d)[0]||'',pak){
   g.firstChild.onsubmit=e=>{e.preventDefault();const c=id=>{const t=$(id).value.trim();return t?/^\d{1,3}$/.test(t)?+t:NaN:0},n=c('#m-h')*60+c('#m-m');if(!(n>=1&&n<=MAX))return $('#m-e').textContent='Napiš délku od 1 minuty do 10 hodin.';dej({...(v?.z?{z:v.z,k:v.k}:{}),m:n,r:1},'Délka uložená')};
   g.showModal()}
 /* ---------- pauza ---------- */
-// l: vteřiny podle šablony, bez nich platí společná pauza
-function pauzaGo(l=pauza()){if(!pz())return;O={k:Date.now()+l*1000,l};store.set('odpocet',O);zvukOn();kresli()}
+// l: vteřiny podle šablony, bez nich platí společná pauza. O: {k konec, l délka, z začátek, x cvik, t trénink, p 1 = už pípla}
+function pauzaGo(l=pauza(),x='',t='',z=Date.now()){if(!pz())return;O={k:z+l*1000,l,z,x,t};store.set('odpocet',O);zvukOn();kresli()}
 // Zahájil se jiný trénink, než běží. Ten běžící se přepne, jen když v něm ještě nic není, a měří se znovu od nuly.
 function prepni(p){if(!B||h.stav(B)?.h&&B.p!==p)return;if(B.p!==p){B=null;zacni(p)}stuj(false);kresli()}
 const pauzaStop=()=>{O=null;store.set('odpocet',null);kresli()};
@@ -84,24 +84,31 @@ document.addEventListener('visibilitychange',vPozadi);
 document.addEventListener('pointerup',()=>{if(O&&!O.p&&pipa()&&zvuk?.state!=='running')zvukOn()});
 function zvukOn(){clearTimeout(usp);try{zvuk??=new AudioContext();zvuk.resume().catch(()=>{})}catch{}}
 // Zapsaná série spustí jen odpočet. Trénink zahájí výhradně tlačítko.
-// x: cvik, kterého se série týká. Pauzu může mít v šabloně svoji.
-function serie(p='',x=''){if(h.den())return;const l=h.pauzaU(p||B&&h.stav(B)?.id||'',x);if(B&&p&&B.p!==p&&!h.stav(B)?.h){B.p=p;delete B.b;uloz()}stuj(false);akt();pauzaGo(l)}
+// x: cvik, kterého se série týká. Pauzu může mít svoji. dal: jestli u cviku ještě nějaká série zbývá, po poslední pauza není.
+let konS=null;
+function serie(p='',x='',dal=true){if(h.den())return;const t=p||B&&h.stav(B)?.id||'',l=h.pauzaU(t,x);if(B&&p&&B.p!==p&&!h.stav(B)?.h){B.p=p;delete B.b;uloz()}stuj(false);akt();konS=dal?null:{x,t,z:Date.now()};if(dal)pauzaGo(l,x,t);else bezPauzy()}
+// Po poslední sérii si člověk přidal další: pauza doběhne od té poslední
+function serieNavic(x){if(!konS||konS.x!==x)return;const{t,z}=konS,l=h.pauzaU(t,x)||pauza();konS=null;if(Date.now()<z+l*1000){pauzaGo(l,x,t,z)}}
+// Uložený cvik je hotový, mezi cviky pauza neběží. Bez x (hotový celý trénink) skončí každá.
+function poCviku(x){konS=null;if(O&&(!x||!O.x||O.x===x))bezPauzy()}
+// Změněná délka platí i pro pauzu, která zrovna běží. l jsou vteřiny od poslední série.
+function zmenPauzu(x,l){if(!O||O.p||!O.z||x&&O.x!==x)return;O.k=Math.max(Date.now(),O.z+l*1000);O.l=l;store.set('odpocet',O);kresli()}
 /* ---------- pruh nahoře ---------- */
 // Kruh má dílek za každý cvik, hotové svítí barvou tréninku. Tečka oběhne jednou za minutu.
 function kruh(x){const c=Math.max(1,x.c),m=c>1?1.6:0,d=(on,i)=>`<circle class="${on?'on':''}" cx="26" cy="26" r="22" pathLength="${c*10}" stroke-dasharray="${10-m} ${c*10-10+m}" stroke-dashoffset="${-i*10-m/2}"/>`;
   return`<svg class="mkr" viewBox="0 0 52 52" aria-hidden="true"><g transform="rotate(-90 26 26)">${Array.from({length:c},(_,i)=>d(!x.c||i<x.h,i)).join('')}</g><g id="mer-s"><circle class="te" cx="26" cy="4" r="3.600"/></g><text x="26" y="31.500" text-anchor="middle">${x.c?`${x.h}/${x.c}`:x.h}</text></svg>`}
 function kresli(){
   const e=$('#mer'),b=bezi(),o=O&&pz();e.hidden=!b&&!o;
-  const x=b?h.stav(B):null,k=(b?'b'+(B.s?'s':'')+'|'+x.k+'|'+x.n+'|'+x.h+'|'+x.c:'')+(o?'o':'');if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=(b?`<div class="mt ${x.k} ${B.s?'stoji':''}"><button class="mtx" data-mk aria-label="Otevřít trénink ${esc(x.n)}, hotovo ${x.c?`${x.h} z ${x.c}`:x.h}">${kruh(x)}<span class="x"><small>${esc(x.n)}</small><span class="mtc"><b class="num" id="mer-t" role="timer"></b><small>${B.s?'Pozastaveno':x.c?`${x.h} z ${x.c} cviků`:h.cviku(x.h)}</small></span></span></button><button data-mstuj>${B.s?'Pokračovat':'Pozastavit'}</button></div>`:'')+(o?`<div class="mo"><i></i><span class="x"><small id="mer-l"></small><b class="num" id="mer-o" role="timer"></b></span><button data-mp aria-label="Přidat 30 sekund">+30 s</button><button data-mz></button></div>`:'')}
+  const x=b?h.stav(B):null,k=(b?'b'+(B.s?'s':'')+'|'+x.k+'|'+x.n+'|'+x.h+'|'+x.c:'')+(o?'o':'');if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=(b?`<div class="mt ${x.k} ${B.s?'stoji':''}"><button class="mtx" data-mk aria-label="Otevřít trénink ${esc(x.n)}, hotovo ${x.c?`${x.h} z ${x.c}`:x.h}">${kruh(x)}<span class="x"><small>${esc(x.n)}</small><span class="mtc"><b class="num" id="mer-t" role="timer"></b><small>${B.s?'Pozastaveno':x.c?`${x.h} z ${x.c} cviků`:h.cviku(x.h)}</small></span></span></button><button data-mstuj>${B.s?'Pokračovat':'Pozastavit'}</button></div>`:'')+(o?`<div class="mo"><i></i><button class="mox" data-mzp aria-label="Změnit délku pauzy"><small id="mer-l"></small><b class="num" id="mer-o" role="timer"></b></button><button data-mp="-30" aria-label="Ubrat 30 sekund">−30</button><button data-mp="30" aria-label="Přidat 30 sekund">+30</button><button data-mz></button></div>`:'')}
   tik();h.lista?.()}
 function tik(){
   if(B&&$('#mer-t')){const c=cas_();$('#mer-t').textContent=hms(c);$('#mer-s').style.transform=`rotate(${Math.floor(c/1000)*6}deg)`}
   if(!O)return;const l=Math.ceil((O.k-Date.now())/1000);if(l<-60||l>O.l+600||!pz())return pauzaStop();
   if(l<=0&&!O.p){O.p=1;store.set('odpocet',O);if(l>-5)pip()}
-  const e=$('.mo');if(!e)return;e.classList.toggle('end',l<=0);$('#mer-l').textContent=l>0?'Pauza':'';$('#mer-o').textContent=l>0?mmss(l):'Jdi na další sérii';$('[data-mp]').hidden=l<=0;$('.mo [data-mz]').textContent=l>0?'Přeskočit':'Zavřít';e.firstChild.style.width=Math.max(0,Math.min(100,l/O.l*100))+'%'}
+  const e=$('.mo');if(!e)return;e.classList.toggle('end',l<=0);$('#mer-l').textContent=l>0?'Pauza':'';$('#mer-o').textContent=l>0?mmss(l):'Jdi na další sérii';document.querySelectorAll('.mo [data-mp]').forEach(x=>{x.hidden=l<=0});$('.mox').disabled=l<=0;$('.mo [data-mz]').textContent=l>0?'Přeskočit':'Zavřít';e.firstChild.style.width=Math.max(0,Math.min(100,l/O.l*100))+'%'}
 // Co ukázat v liště telefonu (oznameni.js). S vse i samotná pauza bez měřeného tréninku.
 const lista=vse=>{const b=bezi(),p=O&&pz()&&O.k>Date.now()-12e4?O.k:0;return b||vse&&p?{x:b?h.stav(B):null,od:b?B.z:0,ms:b?cas_():0,stoji:b&&B.s||0,pauza:p}:null};
-$('#mer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const s=b.dataset;if('mk'in s)otevri();else if('mstuj'in s)stuj();else if('mp'in s){O.k+=3e4;O.l=Math.max(O.l,Math.ceil((O.k-Date.now())/1000));store.set('odpocet',O);tik()}else if('mz'in s)pauzaStop()});
+$('#mer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const s=b.dataset;if('mk'in s)otevri();else if('mstuj'in s)stuj();else if('mzp'in s)h.pauzaDnes(O?.t||'',O?.x||'');else if('mp'in s){if(!O)return;O.k=Math.max(Date.now(),O.k+s.mp*1000);O.l=Math.max(O.l,Math.ceil((O.k-Date.now())/1000));store.set('odpocet',O);tik()}else if('mz'in s)pauzaStop()});
 // Klepnutí na pruh: trénink, nebo přehled dneška, když se cvičí bez uloženého tréninku
 function otevri(){const x=h.stav(B);if(x.id)return h.go('trenink-'+x.id);
   const g=$('#mdlg'),l=h.dnes(B.d);g.innerHTML=`<h2 style="margin-top:0">Trénink běží</h2>${l.length?`<ul class="shl">${l.join('')}</ul>`:'<p class="dim">Zatím nemáš nic zapsané.</p>'}<button class="tsave" data-mx>Cvičit dál</button><button class="go tsave" data-mkon>Ukončit trénink</button>`;
@@ -115,13 +122,14 @@ const posun=n=>put('telo-nastaveni','pzs',Math.min(600,Math.max(30,pauza()+n)));
 const radek=(d,p)=>{if(!dt())return'';const m=min(d,p);return`<div class="row mrd"><span class="x">Délka tréninku${m?` <b class="num">${txt(m)}</b>`:''}</span><button class="bare" data-mo>${m?'Opravit':'Dopsat délku'}</button></div>${zpetJde(d,p)?'<button class="bare rmday" data-mpk>Ještě cvičím, pokračovat</button>':''}`};
 // Průměr na trénink za vybrané dny
 const prumer=l=>{const x=l.flatMap(d=>kl(d).length<2?[min(d)]:h.dily(d).map(p=>min(d,p))).filter(isN);return x.length?{n:x.length,s:x.reduce((a,b)=>a+b,0),m:Math.round(x.reduce((a,b)=>a+b,0)/x.length)}:null};
-/* ---------- pauza u cviku v šabloně ---------- */
-// v: vlastní pauza ve vteřinách nebo undefined, uloz_(n): n vteřin, undefined zpátky na společnou
-function pauzaDlg(nazev,sab,v,ulozP){
-  const g=$('#mdlg');let n=v||pauza(),spol=!v;
-  const kr=()=>{$('#ps-n').textContent=mmss(n);g.querySelectorAll('[data-pn]').forEach(b=>b.setAttribute('aria-pressed',!spol&&+b.dataset.pn===n));$('#ps-s').setAttribute('aria-pressed',spol);$('#ps-m').disabled=n<=15;$('#ps-v').disabled=n>=600};
-  g.innerHTML=`<h2 style="margin-top:0">Pauza po sérii</h2><p class="dim">${esc(nazev)}, šablona ${esc(sab)}</p><div class="mpz pzc"><button id="ps-m" data-pk="-15" aria-label="Zkrátit pauzu">−</button><b class="num" id="ps-n" role="status"></b><button id="ps-v" data-pk="15" aria-label="Prodloužit pauzu">+</button></div><div class="chips pzr" role="group" aria-label="Délka pauzy">${[45,60,90,120,180,300].map(s=>`<button data-pn="${s}">${mmss(s)}</button>`).join('')}</div><button class="tsave pzs" id="ps-s">Společná pauza ${mmss(pauza())}</button><p class="dim note">Společnou pauzu měníš v Nastavení, Zobrazení, Při tréninku. Platí u všech cviků, které nemají svoji.</p><div class="row" style="margin-top:16px"><button class="go x" data-pu>Uložit</button><button data-mx>Zrušit</button></div>`;
-  g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.pk){n=Math.min(600,Math.max(15,n+ +s.pk));spol=false}else if(s.pn){n=+s.pn;spol=false}else if(b.id==='ps-s'){n=pauza();spol=true}else{g.close();if('pu'in s)ulozP(spol?undefined:n);return}kr()};
+/* ---------- pauza u cviku ---------- */
+/* o: {t čeho se týká, v vlastní pauza ve vteřinách nebo nic, z pauza, která platí bez vlastní (jinak společná), zt její název, sab název šablony, do které jde změnu taky uložit, den 1 = platí jen pro dnešek, jen 1 = mění se rovnou společná}
+   ulozP(n, i do šablony): n vteřin, undefined zpátky na výchozí */
+function pauzaDlg(o,ulozP){
+  const g=$('#mdlg'),z=o.z||pauza(),MI=o.jen?30:15;let n=o.v||z,spol=!o.v;
+  const kr=()=>{$('#ps-n').textContent=mmss(n);g.querySelectorAll('[data-pn]').forEach(b=>b.setAttribute('aria-pressed',!spol&&+b.dataset.pn===n));$('#ps-s')?.setAttribute('aria-pressed',spol);$('#ps-m').disabled=n<=MI;$('#ps-v').disabled=n>=600;const c=$('#ps-c');if(c)c.disabled=spol};
+  g.innerHTML=`<h2 style="margin-top:0">${o.jen?'Společná pauza':'Pauza mezi sériemi'}</h2><p class="dim">${esc(o.t)}</p><div class="mpz pzc"><button id="ps-m" data-pk="-15" aria-label="Zkrátit pauzu">−</button><b class="num" id="ps-n" role="status"></b><button id="ps-v" data-pk="15" aria-label="Prodloužit pauzu">+</button></div><div class="chips pzr" role="group" aria-label="Délka pauzy">${[45,60,90,120,180,300].map(s=>`<button data-pn="${s}">${mmss(s)}</button>`).join('')}</div>${o.jen?'':`<button class="tsave pzs" id="ps-s">${o.zt||'Společná pauza'} ${mmss(z)}</button>`}${o.sab?`<label class="check"><input type="checkbox" id="ps-c">Uložit i do šablony ${esc(o.sab)}</label><p class="dim note">Bez zaškrtnutí platí změna jen pro dnešek.</p>`:o.jen?'':o.den?'<p class="dim note">Platí jen pro dnešek.</p>':'<p class="dim note">Společnou pauzu měníš v Nastavení, Zobrazení, Při tréninku. Platí u všech cviků, které nemají svoji.</p>'}<div class="row" style="margin-top:16px"><button class="go x" data-pu>Uložit</button><button data-mx>Zrušit</button></div>`;
+  g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if(s.pk){n=Math.min(600,Math.max(MI,n+ +s.pk));spol=false}else if(s.pn){n=+s.pn;spol=false}else if(b.id==='ps-s'){n=z;spol=true}else{const c=!!$('#ps-c')?.checked;g.close();if('pu'in s)ulozP(spol&&!o.jen?undefined:n,c);return}kr()};
   kr();g.showModal()}
-return{pauzaDlg,pauzaTxt:s=>mmss(s||pauza()),pz,lista,otevri,zacatek:()=>bezi()?B.z:0,prepni,zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,bez:(d,l)=>slozit(d,null,null,l),txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
+return{poCviku,serieNavic,zmenPauzu,pauzaS:s=>s||pauza(),pauzaDlg,pauzaTxt:s=>mmss(s||pauza()),pz,lista,otevri,zacatek:()=>bezi()?B.z:0,prepni,zacni,akt,ukonci,bezPauzy,serie,kresli,hlidej,okno,zpet,bezi,den:()=>B?.d||'',min,bez:(d,l)=>slozit(d,null,null,l),txt,radek,nast,posun,pipa,prumer,zap:dt,stav:()=>bezi()?h.stav(B):null};
 };

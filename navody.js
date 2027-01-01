@@ -2,6 +2,52 @@
    Provedení a svaly jsou u kreseb ve figury.js, tady je ke každé kresbě [nastavení, častá chyba]. Víc kreseb se stejným textem je v jednom klíči.
    VAR: varianty z knihovny (FIG.V) podle názvu, [čím se liší, vlastní provedení, když to u kresby nesedí]. */
 const NAVODY_T={
+vlcalf:['Jedna noha přes druhou přidá tlak. Drž každou nohu zvlášť. Hladký válec tlačí rovnoměrně, začni s ním.','Rychlé ježdění sem a tam a zadržený dech.'],
+vlcalfv:['Jedna noha přes druhou přidá tlak. Drž každou nohu zvlášť. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Rychlé ježdění sem a tam a zadržený dech. Když to ostře bolí, vezmi hladký válec.'],
+vlham:['Válec dej kolmo k nohám. Jedna noha přes druhou přidá tlak. Hladký válec tlačí rovnoměrně, začni s ním.','Tlak do jamky pod kolenem.'],
+vlhamv:['Válec dej kolmo k nohám. Jedna noha přes druhou přidá tlak. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Tlak do jamky pod kolenem. Když to ostře bolí, vezmi hladký válec.'],
+vlglute:['Válec dej kolmo k tělu a drž každou stranu zvlášť. Hladký válec tlačí rovnoměrně, začni s ním.','Sezení přímo na kostrči. Nakloň se na jednu půlku.'],
+vlglutev:['Válec dej kolmo k tělu a drž každou stranu zvlášť. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Sezení přímo na kostrči. Nakloň se na jednu půlku. Když to ostře bolí, vezmi hladký válec.'],
+vlquad:['Podložka pod předloktí. Pokrčené koleno přidá tlak. Hladký válec tlačí rovnoměrně, začni s ním.','Prohnutá bedra a ježdění přes koleno.'],
+vlquadv:['Podložka pod předloktí. Pokrčené koleno přidá tlak. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Prohnutá bedra a ježdění přes koleno. Když to ostře bolí, vezmi hladký válec.'],
+vlhip:['Válec dej na měkké místo nad stehnem, ne na kost. Drž každou stranu. Hladký válec tlačí rovnoměrně, začni s ním.','Tlak do břicha a prohnutá bedra.'],
+vlhipv:['Válec dej na měkké místo nad stehnem, ne na kost. Drž každou stranu. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Tlak do břicha a prohnutá bedra. Když to ostře bolí, vezmi hladký válec.'],
+vlside:['Bývá to citlivé místo. Váhu ubereš horní nohou opřenou o zem. Hladký válec tlačí rovnoměrně, začni s ním.','Moc velký tlak a ježdění přes kost na boku.'],
+vlsidev:['Bývá to citlivé místo. Váhu ubereš horní nohou opřenou o zem. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Moc velký tlak a ježdění přes kost na boku. Když to ostře bolí, vezmi hladký válec.'],
+vladd:['Válec polož rovnoběžně s tělem vedle sebe. Hladký válec tlačí rovnoměrně, začni s ním.','Tlak až do třísla a ježdění přes koleno.'],
+vladdv:['Válec polož rovnoběžně s tělem vedle sebe. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Tlak až do třísla a ježdění přes koleno. Když to ostře bolí, vezmi hladký válec.'],
+vltib:['Podložka pod ruce. Na začátek nech část váhy na rukou. Hladký válec tlačí rovnoměrně, začni s ním.','Ježdění přímo po holenní kosti.'],
+vltibv:['Podložka pod ruce. Na začátek nech část váhy na rukou. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Ježdění přímo po holenní kosti. Když to ostře bolí, vezmi hladký válec.'],
+vlback:['Válec dej příčně pod lopatky. Hlavu si můžeš podepřít rukama. Hladký válec tlačí rovnoměrně, začni s ním.','Ježdění po bedrech a zakloněná hlava.'],
+vlbackv:['Válec dej příčně pod lopatky. Hlavu si můžeš podepřít rukama. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Ježdění po bedrech a zakloněná hlava. Když to ostře bolí, vezmi hladký válec.'],
+vllat:['Válec dej těsně pod podpaží. Drž každou stranu. Hladký válec tlačí rovnoměrně, začni s ním.','Tlak přímo do podpaží a na spodní žebra.'],
+vllatv:['Válec dej těsně pod podpaží. Drž každou stranu. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Tlak přímo do podpaží a na spodní žebra. Když to ostře bolí, vezmi hladký válec.'],
+vlpec:['Podložka pod sebe. Stačí malý pohyb. Drž každou stranu. Hladký válec tlačí rovnoměrně, začni s ním.','Tlak na klíční kost nebo na hrudní kost.'],
+vlpecv:['Podložka pod sebe. Stačí malý pohyb. Drž každou stranu. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Tlak na klíční kost nebo na hrudní kost. Když to ostře bolí, vezmi hladký válec.'],
+vltri:['Druhá ruka se opírá o zem a řídí tlak. Hladký válec tlačí rovnoměrně, začni s ním.','Ježdění přes loket a rameno u ucha.'],
+vltriv:['Druhá ruka se opírá o zem a řídí tlak. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Ježdění přes loket a rameno u ucha. Když to ostře bolí, vezmi hladký válec.'],
+vlfa:['Jde to i u stolu, válec polož na desku. Hladký válec tlačí rovnoměrně, začni s ním.','Tlak na zápěstí a na kost u lokte.'],
+vlfav:['Jde to i u stolu, válec polož na desku. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Tlak na zápěstí a na kost u lokte. Když to ostře bolí, vezmi hladký válec.'],
+vlneck:['Válec dej pod zátylek, ne pod střed krku. Když je moc vysoký, vezmi složený ručník. Hladký válec tlačí rovnoměrně, začni s ním.','Ježdění po krku a záklon hlavy.'],
+vlneckv:['Válec dej pod zátylek, ne pod střed krku. Když je moc vysoký, vezmi složený ručník. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Ježdění po krku a záklon hlavy. Když to ostře bolí, vezmi hladký válec.'],
+vlfoot:['Bez bot, u zdi nebo židle. Jde to i v sedě. Hladký válec tlačí rovnoměrně, začni s ním.','Celá váha na jedné noze hned od začátku.'],
+vlfootv:['Bez bot, u zdi nebo židle. Jde to i v sedě. Vroubky tlačí víc a do hloubky, na začátek uber váhu.','Celá váha na jedné noze hned od začátku. Když to ostře bolí, vezmi hladký válec.'],
+vlext:['Válec stačí hladký. Začni pod lopatkami a zkus dvě až tři místa.','Záklon v bedrech a tahání za hlavu.'],
+vlopen:['Hladký válec, dost dlouhý na hlavu i kostrč. Pod ruce si můžeš dát polštáře.','Prohnutá bedra a ramena u uší.'],
+vlangel:['Hladký válec po délce těla. Pohyb jde pomalu s dechem.','Prohnutá bedra a ruce zvednuté od země.'],
+vlchild:['Podložka pod kolena. Válec stačí hladký.','Prohnutá bedra a ramena u uší.'],
+vlhipst:['Válec patří pod křížovou kost, ne pod bedra. Drž každou nohu.','Válec moc vysoko pod bedry.'],
+vlrot:['Pod hlavu si dej polštář. Drž každou stranu.','Koleno se zvedá z válce a otáčí se bedra.'],
+vlcurl:['Na kluzké podlaze dej pod válec podložku. Lehčí je to bez zvednutých boků.','Boky padají dolů, když se nohy natahují.'],
+vlbridge:['Válec opři o zeď, když ti ujíždí.','Prohnutá bedra nahoře.'],
+vlsqz:['Válec dej mezi kolena po délce nebo na výšku, podle toho, jak je velký.','Povolený stisk a prohnutá bedra.'],
+vlplank:['Válec polož na podložku, ať neujíždí. Zapisuj vteřiny.','Propadlé boky a ramena u uší.'],
+vltuck:['Podložka pod ruce. Válec začíná pod holeněmi.','Propadlá bedra a pohyb jen v kolenou.'],
+vlpush:['Válec opři o zeď nebo na podložku, ať se nekutálí.','Vytočená zápěstí a propadlé boky.'],
+vldead:['Hladký válec po délce těla. Lehčí je to s jednou nohou na zemi.','Zadržený dech a prohnutá bedra.'],
+vlsquat:['Bez kluzkých bot. Válec drží jen tím, že se opíráš o zeď.','Chodidla moc blízko zdi a kolena dovnitř.'],
+vlwall:['Stačí hladký válec a holá zeď.','Ramena vyjedou k uším a prohnou se bedra.'],
+vlswim:['Podložka pod břicho. Palce rukou míří nahoru.','Záklon hlavy a tlak jen v bedrech.'],
 getup:['Začni jen s lehkou váhou nebo s botou na pěsti. Nahoře i dole potřebuješ kolem sebe místo.','Spěch a pokrčený loket. Každý krok na chvíli zastav.'],
 kbclean:['Kettlebell kousek před sebe, nohy na šířku ramen. Zapisuj jednu ruku.','Kettlebell bouchá o předloktí. Drž ho blíž u těla a ruku pod něj podsuň.'],
 kbpress:['Kettlebell leží na předloktí, zápěstí je rovné. Zapisuj jednu ruku.','Záklon v bedrech a loket daleko od těla.'],
@@ -571,6 +617,13 @@ ti:[['','přední sval holenní']],lo:[['','vzpřimovače páteře']],
 ab:[['crunch crunchpl crunchf crunchc declsit','spíš horní část'],['legraise hangleg hangknee toesbar revcrunch flutter kneeup','spíš spodní část'],['','celá délka']]};
 // Varianty, u kterých pracuje jiná část svalu než u jejich kresby: název -> [hlavní svaly, vedlejší svaly]
 const NAVODY_M={
+'Chodidla na hladkém válci':['chodidla','lýtka'],
+'Chodidla na válci s vroubky':['chodidla','lýtka'],
+'Přední strana kyčlí na hladkém válci':['ohýbače kyčle|přední stehna',''],
+'Přední strana kyčlí na válci s vroubky':['ohýbače kyčle|přední stehna',''],
+'Šíje na hladkém válci':['trapézy (horní část)',''],
+'Šíje na válci s vroubky':['trapézy (horní část)',''],
+'Protažení kyčle s válcem pod křížem':['ohýbače kyčle|přední stehna','zadek'],
 'Kozácký dřep':['vnitřní stehna|přední stehna (všechny hlavy, přímá míň)','zadek|zadní stehna'],
 'Mrtvý tah sumo s kettlebellem':['zadek (velký sval hýžďový)|vnitřní stehna|přední stehna (všechny hlavy, přímá míň)','spodní záda|zadní stehna'],
 'Střídavé přítahy dvou kettlebellů':['široký sval zádový|střed zad (svaly mezi lopatkami a střední trapéz)','biceps|přímé břišní svaly'],
@@ -610,9 +663,9 @@ const ZN=new Map(Object.keys(FIG.M).flatMap(k=>[[plain(FIG.M[k].n.replace(/ \(.*
 for(const k in NAVODY_T)T[k]=NAVODY_T[k];for(const n in NAVODY_V)V.set(plain(n),NAVODY_V[n]);
 for(const[,x]of[...VN])VN.has(plain(x.e))||VN.set(plain(x.e),x);
 // Výdrže se nedělají na opakování, u nich se jen plynule dýchá
-const VYDRZ=new Set(['plank','bear','revplank','sidep','wallsit','hollow','lsit','deadhang','farmer',...'sledpush sledpull ohcarry rackcarry bagcarry yoke ropes flever blever planche hflag hipflex pigeon childp cobra catcow downdog hamst butterf quadst calfst chestst shcross tricst thorac deepsq legswing armcirc worldst kneech jumpjack'.split(' ')]);
+const VYDRZ=new Set(['plank','bear','revplank','sidep','wallsit','hollow','lsit','deadhang','farmer',...'sledpush sledpull ohcarry rackcarry bagcarry yoke ropes flever blever planche hflag hipflex pigeon childp cobra catcow downdog hamst butterf quadst calfst chestst shcross tricst thorac deepsq legswing armcirc worldst kneech jumpjack vlplank vlcalf vlham vlglute vlquad vlhip vlside vladd vltib vlback vllat vlpec vltri vlfa vlneck vlfoot vlcalfv vlhamv vlglutev vlquadv vlhipv vlsidev vladdv vltibv vlbackv vllatv vlpecv vltriv vlfav vlneckv vlfootv vlext vlopen vlangel vlchild vlhipst vlrot'.split(' ')]);
 // U výdrží panáček zůstane v poloze: 'v' zajde do ní a drží, 's' stojí na místě (stojky, kresba k nim má i pohyb), '' je běžný pohyb
-const DRZI=new Set('plank bear revplank sidep wallsit hollow lsit deadhang flever blever planche hflag hipflex pigeon childp cobra downdog hamst butterf quadst calfst chestst shcross tricst deepsq kneech'.split(' ')),JINAK=new Set(['Stahování lopatek ve visu','Kolébání v lodičce']);
+const DRZI=new Set('plank bear revplank sidep wallsit hollow lsit deadhang flever blever planche hflag hipflex pigeon childp cobra downdog hamst butterf quadst calfst chestst shcross tricst deepsq kneech vlplank vlopen vlchild vlhipst vlrot'.split(' ')),JINAK=new Set(['Stahování lopatek ve visu','Kolébání v lodičce']);
 const drz=d=>['Stojka u zdi','Volná stojka'].includes(d.zn)?'s':DRZI.has(d.p)&&!JINAK.has(d.zn)||d.zn==='Výdrž vleže na břiše'?'v':'';
 // Hlavní a vedlejší svaly kresby i s částí svalu: [[název, část], …]. U vedlejších se část píše jen u tricepsu, jinde by jen překážela.
 const cast=(k,p)=>(NAVODY_C[k]||[]).find(([l])=>!l||l.split(' ').includes(p))?.[1]||'';
@@ -660,8 +713,8 @@ function otevri(x){
   g.innerHTML=`<div class="row"><h2 id="nv-t" tabindex="-1" class="x">${esc(d.n)}</h2><button data-nvz>Zavřít</button></div>${d.cizi?`<p class="dim note">Popis je podle obrázku, který u cviku máš: ${esc(d.zn)}.</p>`:''}
   <div class="nvo ${h.barva(d.p)}"></div>
   ${NAROCNOST.karta(d.p,d.zn)}
-  ${SVALY.karta(d.hl,d.ved,d.pr)}
-  <h3>${d.pr?'Co protahuje':'Hlavní svaly'}</h3><p class="nvs">${s(d.hl)}</p>${d.pr?d.ved.length?'<h3>Trochu i</h3>':'':'<h3>Vedlejší svaly</h3>'}${d.pr&&!d.ved.length?'':d.ved.length?`<p class="nvs ved">${s(d.ved)}</p>`:'<p>Žádný výrazný, cvik míří jen na hlavní sval.</p>'}
+  ${SVALY.karta(d.hl,d.ved,d.pr,FIG.M[d.p].vl)}
+  <h3>${d.pr?FIG.M[d.p].vl?'Co uvolňuje':'Co protahuje':'Hlavní svaly'}</h3><p class="nvs">${s(d.hl)}</p>${d.pr?d.ved.length?'<h3>Trochu i</h3>':'':'<h3>Vedlejší svaly</h3>'}${d.pr&&!d.ved.length?'':d.ved.length?`<p class="nvs ved">${s(d.ved)}</p>`:'<p>Žádný výrazný, cvik míří jen na hlavní sval.</p>'}
   ${d.lis?`<h3>V čem je jiný</h3><p>${esc(d.lis)}</p>`:''}
   <h3>Než začneš</h3><p>${esc(d.nas)}</p>
   <h3>Jak na to</h3><ol>${d.c.map(y=>`<li>${esc(y)}</li>`).join('')}</ol><p class="dim">${VYDRZ.has(d.p)||/výdrž/i.test(d.zn)&&/[Vv]teřin/.test(d.lis)&&/místo/.test(d.lis)?'Dýchej plynule, dech nezadržuj.':'Vydechni při námaze, nadechni se při návratu.'}</p>

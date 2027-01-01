@@ -5,13 +5,14 @@ const NAROCNOST=(()=>{
 const DLE={
 1:`highrow rowm lowrow revfly latm latms pressm benchm chest chestup chestdn fly flym pushsit dipm preacherm legpress legpress1 legext legext1 legcurl legcurls legcurlsit calf calfsit calfpress calfdb calfsm calfbw add abd crunch side crunchpl crunchplo pullover highrow1 lowrowh chesth tricm legpressh
  shrug shrugdb shrugsm shrugc pushupkn pushupin bridge donkey superman tib heeltap sidelegr addlie bandpull wristc snowangel gsit gpush gkick gside wallsit pushrope push kneeup stepbw
- hipflex childp cobra catcow hamst butterf quadst calfst chestst shcross tricst thorac legswing armcirc kneech jumpjack`,
+ hipflex childp cobra catcow hamst butterf quadst calfst chestst shcross tricst thorac legswing armcirc kneech jumpjack
+ vlcalf vlham vlglute vlquad vlhip vlside vladd vltib vlback vllat vlpec vltri vlfa vlneck vlfoot vlcalfv vlhamv vlglutev vlquadv vlhipv vlsidev vladdv vltibv vlbackv vllatv vlpecv vltriv vlfav vlneckv vlfootv vlext vlopen vlangel vlchild vlhipst vlrot vlsqz`,
 2:`pulldown row backext facepull lat latc latsit latone uprightc uprights smith smithinc declinesm closesm presssm smithsh crosshi crossmid crosslo crossone over overdb overone kick kickcable curl curldb curlsit curlc curlcs curlback curlhigh preacher preacherdb preacherc spider curlrev curlinc curlcon hammer hammerx hammersit hammerinc
  smithsq hack bulgm pullst pullupas tbar rowst rowinc push1 pushcross front frontpl frontc reardb rearc extrot landp rowinv tablerow goblet squatbw squatsumo squatdb goodkb minesq bsquat boxsq gsquat beltsq stepup lungebw kickc abdc addc pullthru revhyp ballcurl deadkb deadsm gdead bridge1 thrust
  plank situp crunchf crunchc legraise climb sidedb sidep twist birddog deadbug bicycle declsit tuck revcrunch flutter bear chop plankup shtap svend floorp cablepress yraise
- gcurl grow gpull gface gpress glat gchest gover brow pogo svih rdlbw farmer bagcarry sledpush sledpull ropes pigeon downdog deepsq worldst dipb revplank deadhang rowkb`,
+ gcurl grow gpull gface gpress glat gchest gover brow pogo svih rdlbw farmer bagcarry sledpush sledpull ropes pigeon downdog deepsq worldst dipb revplank deadhang rowkb vlbridge vlsquat vlwall vlswim`,
 3:`bent bents bentdb rowdb rowmine upright uprightdb press pressb pressbs pressdb arnold bench benchdb incline inclinedb decline declinedb flydb pulldb benchdbn overbar overbarsit overdbst skull skulldb skullinc skullbh closeb pushup pushupdec pushdia sphinx divebomb gpushup bpushup ballpush trxpush trxrow pike
- rdl rdldb rdlsm rdlkb rdlone sumo trapbar deaddb deadblk morning squatfdb lunge lungebar lungesm lungekb lungeside blunge bulg bulgs bulgbw jumpsq boxjump hangknee hollow vup bearwalk towelcurl burpee swing thrusterdb kbhalo kbpress renegade rackcarry yoke wheel`,
+ rdl rdldb rdlsm rdlkb rdlone sumo trapbar deaddb deadblk morning squatfdb lunge lungebar lungesm lungekb lungeside blunge bulg bulgs bulgbw jumpsq boxjump hangknee hollow vup bearwalk towelcurl burpee swing thrusterdb kbhalo kbpress renegade rackcarry yoke wheel vlcurl vlplank vltuck vlpush vldead`,
 4:`dead squat squatf bulgbar thruster pushpress pullup chinup dip dipchest hangleg toesbar sissy nordic ghr zercher hipull kbclean kbwind ohcarry getup lsit shrimp`,
 5:`clean snatch jerk ohsquat pistol dragon wheelst hands kbsnatch muscleup flever blever planche hflag`};
 const VAR={
