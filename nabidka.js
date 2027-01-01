@@ -52,6 +52,7 @@ function otevri(c){
     if(!h.hid('tp')&&!h.hid('rm')){const r=h.pr(e);add('pr',r?'Ukázat PR':'Přidat do PR',()=>h.klikPr(e),{s:r?`${h.f(r.w)} kg`:''})}
     if(!e.hidden&&plans().some(q=>!q.x.includes(e.id)))add('tr','Přidat do tréninku',()=>vyber(q=>doTreninku(q,e.id)),{dal:1});
   }
+  if(p&&e&&!c.sab&&h.pauzaDS(p.id,e.id))add('ca','Pauza mezi sériemi',()=>h.pauzaD(p.id,e.id),{s:h.pauzaDS(p.id,e.id)});
   if(p&&e&&c.sab&&h.pauzaS(p.id,e.id))add('ca','Pauza po sérii',()=>h.pauza(p.id,e.id),{s:h.pauzaS(p.id,e.id)});
   if(p&&c.sab)add('mi',`Odebrat ze šablony ${p.n}`,()=>odebrat(c),{s:e?'Cvik i zápisy zůstanou':''});
   if(e){const kde='Zápisy zůstanou, v Knihovně ho zase přidáš'+(h.zKnihovny(e)?'':' (Moje vlastní)');
