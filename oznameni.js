@@ -7,7 +7,7 @@ const OZNAMENI=h=>{
 const{$,store,toast,today}=h,DRUHY=[['t','Běžící trénink','jak dlouho cvičíš, klepnutím se vrátíš'],['p','Konec pauzy','když jsi zrovna v jiné aplikaci'],['z','Upozornění ze zvonečku','kamarádi, výzvy a odznaky, dokud aplikace běží na pozadí'],['d','Trénink podle plánu','přibližně jednou denně, čas určuje telefon']];
 const umi=()=>'Notification'in window&&'serviceWorker'in navigator&&'showNotification'in(window.ServiceWorkerRegistration?.prototype||{});
 const smi=()=>umi()&&Notification.permission==='granted',volby=()=>store.get('ozn',null)||{},je=k=>smi()&&!!volby()[k];
-const cas=t=>new Date(t).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}),OBR={icon:'ikony/plamen-192.png',badge:'ikony/lista-96.png',lang:'cs'};
+const cas=t=>new Date(t).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'}),OBR={icon:'ikony/zavazi-192.png',badge:'ikony/zavazi-lista-96.png',lang:'cs'};
 // Jedno po druhém, aby se oznámení po ukončení tréninku nevrátilo
 let fronta=Promise.resolve();const dej=fn=>fronta=fronta.then(async()=>{const r=await navigator.serviceWorker.getRegistration();if(r?.active)await fn(r)}).catch(()=>{});
 const ukaz=(n,o)=>dej(r=>r.showNotification(n,{...OBR,...o})),zavri=tag=>{if(umi())dej(async r=>{for(const x of await r.getNotifications({tag}))x.close()})};
